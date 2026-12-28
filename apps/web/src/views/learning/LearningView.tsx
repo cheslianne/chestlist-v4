@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpDown, ChevronDown, ExternalLink, LayoutGrid, Plus, Table as TableIcon } from 'lucide-react';
 import {
   ConfirmDeleteButton,
+  EmptyState,
   StitchButton,
   StitchProgressTrack,
   TactileCheckButton,
@@ -66,6 +67,7 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
               : 'Track the courses you take, one module at a time.'}
           </p>
         </div>
+        {courses.length > 0 && (
         <div role="group" aria-label="Show courses as" className="inline-flex rounded-full bg-[var(--c-soft)] p-1">
           {(
             [
@@ -88,12 +90,23 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
             </button>
           ))}
         </div>
+        )}
       </header>
 
-      <AddCourseForm onAdd={(draft) => run(() => addCourse(draft), 'Could not add the course.')} />
+      <AddCourseForm
+        empty={!q.isLoading && !q.isError && courses.length === 0}
+        onAdd={(draft) => run(() => addCourse(draft), 'Could not add the course.')}
+      />
 
       {q.isLoading ? (
         <p className="text-[13px] font-semibold text-[var(--c-muted)]">Loading your courses…</p>
+      ) : q.isError ? (
+        <p role="alert" className="text-[13px] font-semibold text-[var(--c-alert)]">
+          Your courses did not load.{' '}
+          <button type="button" onClick={() => void q.refetch()} className="font-extrabold underline cursor-pointer">
+            Try again
+          </button>
+        </p>
       ) : courses.length === 0 ? null : layout === 'table' ? (
         <CourseTable courses={courses} />
       ) : (
@@ -362,6 +375,8 @@ const CourseTable: React.FC<{ courses: Course[] }> = ({ courses }) => {
 };
 
 const AddCourseForm: React.FC<{
+  /** No courses yet: the button sits on a pinned card that says what the page is for. */
+  empty: boolean;
   onAdd: (draft: {
     title: string;
     platform: string | null;
@@ -370,7 +385,7 @@ const AddCourseForm: React.FC<{
     targetDate: string | null;
     modules: string[];
   }) => Promise<void>;
-}> = ({ onAdd }) => {
+}> = ({ empty, onAdd }) => {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [platform, setPlatform] = useState('');
@@ -379,11 +394,17 @@ const AddCourseForm: React.FC<{
   const [modules, setModules] = useState('');
   const [busy, setBusy] = useState(false);
   if (!open) {
-    return (
+    const button = (
       <StitchButton onClick={() => setOpen(true)}>
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span>Add a course</span>
       </StitchButton>
+    );
+    if (!empty) return button;
+    return (
+      <EmptyState icon="graduation-cap" title="Your first course goes here" action={button} className="mt-8">
+        Add a course and list its modules. You can then tick them off and log the minutes you study.
+      </EmptyState>
     );
   }
   return (

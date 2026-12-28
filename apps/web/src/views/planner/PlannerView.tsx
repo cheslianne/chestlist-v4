@@ -28,6 +28,7 @@ import {
   StitchMedallion,
   StitchProgressTrack,
   StitchTabPanel,
+  TactilePushpin,
 } from '../../components/ui';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { BibleVerseCard } from '../../components/BibleVerseCard';
@@ -1636,7 +1637,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </StitchCard>
             )}
 
-            {/* Week / month navigation */}
+            {/* Tear-off header with week / month navigation (ADR-077) */}
             {(() => {
               const today = getManilaDateString();
               const isWeek = calendarMode === 'week';
@@ -1654,7 +1655,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 ? weekDates.includes(today)
                 : selectedDate.slice(0, 7) === today.slice(0, 7);
               return (
-                <div className="flex items-center justify-between gap-2">
+                <div className="sk-calendar-head flex items-center justify-between gap-2 px-4 pb-4 pt-5 sm:px-5">
+                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 left-5" />
+                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 right-5" />
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1673,7 +1676,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     </button>
                     <h2
-                      className="ml-1.5 font-display text-[21px] text-[var(--c-tertiary)]"
+                      className="ml-1.5 font-display text-[21px] sm:text-[24px]"
                       aria-live="polite"
                     >
                       {label}
@@ -1791,10 +1794,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             ) : (
               <StitchCard className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Month View</h2>
-                  <span className="text-xs font-bold text-[var(--c-muted)]">
-                    Click any day to open it in Today
-                  </span>
+                  <p className="text-xs font-bold text-[var(--c-muted)]">
+                    Pick a day to open it in Today.
+                  </p>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5 text-center text-[12px] font-extrabold text-[var(--c-muted)]">
                   {WEEKDAY_NAMES.map((w) => (

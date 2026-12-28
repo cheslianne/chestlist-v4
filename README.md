@@ -83,7 +83,7 @@ chestlist-v4/
 │   └── web/             # React 19 + Vite 8 + Tailwind v4 + Motion v12 SPA
 ├── supabase/migrations/ # Sequential PostgreSQL migrations with RLS & ACID RPCs
 ├── docker/              # Dual-process container supervisor entrypoint
-└── docs/                # Canonical specs, ADRs (ADR-001 through ADR-076), and UAT matrix
+└── docs/                # Canonical specs, ADRs (ADR-001 through ADR-077), and UAT matrix
 ```
 
 **Clean Branching Policy:** Only `main` (production) and `dev` (integration) are permanent branches. All changes land via short-lived `feat/*`, `fix/*`, or `docs/*` branches that squash-merge into `dev` and auto-delete immediately.

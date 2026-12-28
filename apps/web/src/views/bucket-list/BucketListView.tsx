@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Camera, PiggyBank } from 'lucide-react';
 import {
   ConfirmDeleteButton,
+  EmptyState,
   StitchButton,
   StitchProgressTrack,
   TactileCheckButton,
@@ -128,9 +129,13 @@ export const BucketListView: React.FC<{
 
         {list.isLoading ? (
           <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">Loading your list…</p>
+        ) : items.length === 0 ? (
+          <EmptyState icon="glowing-star" as="h4" title="What do you want to do someday?" className="mb-1 mt-5">
+            Write one thing above. Give it a cost and you can save for it in a jar.
+          </EmptyState>
         ) : open.length === 0 ? (
           <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">
-            {items.length === 0 ? 'Start with one thing you want to do someday.' : 'Nothing here in this category.'}
+            {filter === 'all' ? 'Everything here is done.' : 'Nothing here in this category.'}
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-[var(--c-border)]">

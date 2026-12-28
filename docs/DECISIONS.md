@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-076)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-077)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -680,3 +680,12 @@ This log is the permanent record of every product and technical decision. Do not
   1. `CategoryIcon` draws a category's saved emoji as a clay icon. The emoji stays in the database as the key, so no data changes. An emoji the person typed themselves shows as typed. Menus list the category name alone, because a native `<option>` cannot hold a drawing.
   2. Status and surface colours use tokens: `--c-card-pure`, `--c-soft`, `--c-alert(-soft)`, `--c-warning-soft`, `--c-sticky-*` and `--c-secondary(-soft|-ink)`. Fixed colours stay only for modal backdrops, switch knobs, chart and category pastels, and brand marks.
   3. Page, card and dialog titles use `font-display` (Fraunces). Row titles, labels and numbers stay in Poppins.
+
+### ADR-077 — Pinned Empty States, Cloth Spines and a Tear-Off Calendar Header
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-058`, `ADR-064`, `ADR-072`)
+- **Context:** Learning was blank until a course existed, Library and Bucket list showed one grey line, months without photos stood as grey books, and the Planner calendar had a plain text header.
+- **Decision:**
+  1. `EmptyState` is the shared card for a list with nothing in it: a pinned sheet with one 3D icon, a title, one sentence and at most one button. When a page is empty, its add button sits on that card instead of appearing twice.
+  2. Months with no entries are pale cloth. `emptyCloth()` picks a theme tone and `.sk-spine--empty` mixes 32% of it into the card color, so the label stays readable in every theme.
+  3. The calendar's week and month navigation sits in `.sk-calendar-head`: a theme-colored strip with two pushpins and a perforated edge.

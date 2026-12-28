@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { Pencil, Quote, Trash2 } from 'lucide-react';
-import { StitchButton, ConfirmDeleteButton } from '../../components/ui';
+import { ConfirmDeleteButton, EmptyState, StitchButton } from '../../components/ui';
 import { BOOK_GENRES, finishEstimate, type BookGenre } from '@chestlist/domain/books';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import {
@@ -151,9 +151,11 @@ export const LibraryView: React.FC<{ showToast?: (message: string) => void }> = 
         {lib.isLoading ? (
           <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">Loading your books…</p>
         ) : reading.length === 0 ? (
-          <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">
-            Nothing open right now. Add a book below and set it to Reading.
-          </p>
+          <EmptyState icon="books" as="h4" title="No book open right now" className="mb-1 mt-5">
+            {books.length === 0
+              ? 'Search for a book below and set it to Reading. Your page and streak will show here.'
+              : 'Press Start reading on a book below, or add a new one.'}
+          </EmptyState>
         ) : shelfView ? (
           <BookShelf label="Reading now" books={reading} onOpen={openPreview} />
         ) : (

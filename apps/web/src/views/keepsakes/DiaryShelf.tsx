@@ -6,6 +6,7 @@ import { BookOpen, ChevronLeft } from 'lucide-react';
 import { MOOD_CONFIGS } from '../../api';
 import { StitchButton } from '../../components/ui';
 import { buildShelf, MONTH_NAMES, monthCalendar } from '@chestlist/domain/diaryShelf';
+import { SPINE_TONES, emptyCloth } from '../../lib/cloth';
 import { cn } from '../../lib/cn';
 import type { DiaryEntry, DiaryMood } from '@chestlist/domain/types';
 
@@ -22,14 +23,6 @@ const MOOD_DOT_COLORS: Record<DiaryMood, string> = {
   Frustrated: '#CF4444',
   Yearning: '#B05E9C',
 };
-/** Cloth colors for the month books, all mixed from theme tokens. */
-const SPINE_TONES = [
-  'color-mix(in srgb, var(--c-primary-btn) 85%, var(--c-tertiary))',
-  'color-mix(in srgb, var(--c-secondary) 80%, var(--c-tertiary))',
-  'color-mix(in srgb, var(--c-water) 75%, var(--c-tertiary))',
-  'color-mix(in srgb, var(--c-sticky-border) 80%, var(--c-tertiary))',
-];
-
 const moodColor = (m: DiaryMood) => MOOD_DOT_COLORS[m] ?? MOOD_DOT_COLORS.Calm;
 const moodLabel = (m: DiaryMood) => (MOOD_CONFIGS[m] ?? MOOD_CONFIGS.Calm).label;
 
@@ -100,11 +93,11 @@ export const DiaryShelf: React.FC<DiaryShelfProps> = ({
                   onClick={() => onOpenMonth(book.month)}
                   aria-label={`${book.name} ${year}, ${book.count === 1 ? '1 entry' : `${book.count} entries`}`}
                   initial={reduce ? false : { y: 24, opacity: 0 }}
-                  animate={{ y: 0, opacity: empty ? 0.75 : 1 }}
+                  animate={{ y: 0, opacity: 1 }}
                   transition={{ ...springPop, delay: stagger(i, 0.035, 0.05) }}
                   whileHover={reduce ? undefined : { y: -8, rotate: -2.5 }}
                   whileTap={{ y: -2, scale: 0.97 }}
-                  style={{ height: `${heightPct}%`, ...(empty ? {} : { ['--spine' as string]: SPINE_TONES[i % SPINE_TONES.length] }) }}
+                  style={{ height: `${heightPct}%`, ...(empty ? emptyCloth(i) : { ['--spine' as string]: SPINE_TONES[i % SPINE_TONES.length] }) }}
                   className={cn(
                     'sk-spine w-full flex flex-col items-center justify-between pt-4 pb-4 cursor-pointer origin-bottom-left',
                     'outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
@@ -133,7 +126,7 @@ export const DiaryShelf: React.FC<DiaryShelfProps> = ({
                   <span
                     className={cn(
                       'text-[11px] font-extrabold tabular leading-none rounded-[3px] px-1 py-0.5',
-                      empty ? 'text-[var(--c-muted)]' : 'bg-[var(--sk-paper)] text-[var(--c-tertiary)]'
+                      empty ? 'text-[var(--c-tertiary)]' : 'bg-[var(--sk-paper)] text-[var(--c-tertiary)]'
                     )}
                   >
                     {empty ? '·' : book.count}

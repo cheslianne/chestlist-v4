@@ -52,6 +52,7 @@ import type {
   MonthlyBookDetailPayload,
 } from '@chestlist/domain/types';
 import { cn } from '../../lib/cn';
+import { emptyCloth } from '../../lib/cloth';
 import { FlipBook } from './FlipBook';
 import { MemoryFrame } from './MemoryFrame';
 
@@ -632,7 +633,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                       )}
                       style={{
                         height: `${spineHeight}px`,
-                        ...(hasContent ? { ['--spine' as string]: book.spineColor } : {}),
+                        ...(hasContent ? { ['--spine' as string]: book.spineColor } : emptyCloth(i)),
                       }}
                     >
                       {hasContent && (
@@ -645,7 +646,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                           style={{ backgroundColor: 'var(--c-alert)' }}
                         />
                       )}
-                      <span className="relative flex items-center gap-1 text-[11px] font-extrabold" style={{ color: hasContent ? 'var(--sk-paper)' : 'var(--c-muted)' }}>
+                      <span className="relative flex items-center gap-1 text-[11px] font-extrabold" style={{ color: hasContent ? 'var(--sk-paper)' : 'var(--c-tertiary)' }}>
                         {MONTH_SHORT_NAMES[book.month - 1]}
                         {book.favoriteCount > 0 && <Star className="w-3 h-3 fill-current" aria-hidden="true" />}
                       </span>{' '}
