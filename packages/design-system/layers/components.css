@@ -1,0 +1,244 @@
+/* ==========================================================================
+ * Chestlist v4 — Reusable Stitch & Phone Pass 2 Components (ADR-025, ADR-073)
+ * ========================================================================== */
+
+@layer components {
+  /* Workspace container */
+  .chest-workspace {
+    inline-size: 100%;
+    max-inline-size: var(--workspace-max);
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+    padding-block: var(--space-5);
+  }
+
+  /* 4 Stitch Button Variants (WCAG 2.1 AA >= 4.5:1) */
+  .stitch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-min);
+    padding-inline: var(--space-4);
+    padding-block: var(--space-2);
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    font-size: var(--text-body);
+    line-height: 1.2;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .stitch-btn--primary {
+    background-color: var(--c-primary-btn);
+    color: var(--c-on-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-primary-hover);
+    }
+  }
+
+  .stitch-btn--secondary {
+    background-color: var(--c-secondary);
+    color: var(--c-on-secondary);
+  }
+
+  .stitch-btn--inverted {
+    background-color: var(--c-tertiary);
+    color: var(--c-on-tertiary);
+  }
+
+  .stitch-btn--outlined {
+    background-color: var(--c-card-pure);
+    color: var(--c-tertiary);
+    border-color: var(--c-border-strong);
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-soft);
+    }
+  }
+
+  /* Circular Stitch Icon Medallion */
+  .stitch-medallion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--c-primary);
+    color: var(--c-on-primary);
+    flex-shrink: 0;
+  }
+
+  .stitch-medallion--secondary {
+    background-color: var(--c-secondary);
+    color: var(--c-on-secondary);
+  }
+
+  .stitch-medallion--soft {
+    background-color: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  /* Thin 6px Stitch Progress Track */
+  .stitch-progress {
+    inline-size: 100%;
+    block-size: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--c-soft);
+    overflow: hidden;
+  }
+
+  .stitch-progress__fill {
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--c-primary);
+    transform-origin: left center;
+    transition: transform var(--dur-slow) var(--ease-soft);
+  }
+
+  /* Recessed Sub-Tab Well */
+  .stitch-tab-well {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background-color: var(--c-soft);
+    box-shadow: var(--sk-well-shadow);
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .stitch-tab-btn {
+    min-block-size: 36px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    border: 0;
+    background: transparent;
+    color: var(--c-muted);
+    font-weight: 700;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+
+    &[aria-selected="true"] {
+      background-color: var(--c-card-pure);
+      color: var(--c-tertiary);
+      font-weight: 800;
+      box-shadow: var(--sk-card-shadow);
+    }
+  }
+
+  /* Discrete Mode Masking (ADR-023) */
+  [data-discrete="true"] .discrete-money {
+    filter: blur(5px);
+    user-select: none;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Phone Pass 2 — Mobile Header Space Switcher (ADR-073)
+   * Keeps the 5-icon floating capsule dock clean (zero "More" drawer) while
+   * exposing all 8 spaces (incl. Library, Learning, Bucket list) in 1 tap.
+   * ------------------------------------------------------------------------ */
+  .mobile-space-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-min);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--c-card);
+    border: 1px solid var(--c-border-strong);
+    color: var(--c-tertiary);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--sk-card-shadow);
+  }
+
+  .mobile-space-popover {
+    position: fixed;
+    inset-block-start: 4rem;
+    inset-inline: var(--space-4);
+    margin: 0 auto;
+    max-inline-size: 22rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-card);
+    background-color: var(--c-card-pure);
+    border: 1px solid var(--c-border-strong);
+    box-shadow: var(--sk-card-lift);
+    color: var(--c-tertiary);
+    z-index: var(--z-modal);
+  }
+
+  .mobile-space-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mobile-space-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-min);
+    padding-inline: var(--space-3);
+    padding-block: var(--space-2);
+    border-radius: var(--radius-tile);
+    border: 1px solid var(--c-border);
+    background-color: var(--c-card);
+    color: var(--c-tertiary);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+
+    &[aria-current="page"] {
+      background-color: var(--c-primary-soft);
+      border-color: var(--c-primary);
+      color: var(--c-primary-ink);
+      font-weight: 800;
+    }
+  }
+
+  /* Stitch Floating 5-Icon Mobile Capsule Dock */
+  .mobile-capsule-dock {
+    position: fixed;
+    inset-block-end: max(var(--space-3), env(safe-area-inset-bottom));
+    inset-inline: var(--space-3);
+    margin-inline: auto;
+    max-inline-size: 26rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--c-card-pure);
+    border: 1px solid var(--c-border-strong);
+    box-shadow: var(--sk-card-lift);
+    z-index: var(--z-overlay);
+    transition: transform var(--dur-base) var(--ease-soft);
+
+    &[data-hidden="true"] {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(calc(100% + 1.5rem));
+      }
+    }
+  }
+
+  .fab-safe {
+    padding-block-end: 6rem;
+  }
+}

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Keep GitHub's language statistics accurate to real authored code
+package-lock.json linguist-generated=true
+pubspec.lock linguist-generated=true
+*.min.js linguist-generated=true
+*.min.css linguist-generated=true
+docs/** linguist-documentation=true
+*.md linguist-documentation=true
+tests/fixtures/** linguist-vendored=true

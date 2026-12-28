@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+*.exe
+services/dart-engine/bin/dart-engine
+
+# Build outputs
+dist/
+apps/api/dist/
+apps/web/dist/
+*.tsbuildinfo
+
+# Environment & local secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# Tests & artifacts
+coverage/
+test-results/
+playwright-report/
+.vitest/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*

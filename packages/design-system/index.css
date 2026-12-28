@@ -1,0 +1,13 @@
+/* ==========================================================================
+ * Chestlist v4 — Layered Modern CSS Design System (ADR-072)
+ * Explicit Cascade Layer ordering guarantees predictable overrides without
+ * BEM clutter or !important wars.
+ * ========================================================================== */
+
+@layer reset, tokens, themes, materials, motion, layout, components, utilities;
+
+@import "./layers/tokens.css";
+@import "./layers/themes.css";
+@import "./layers/materials.css";
+@import "./layers/motion.css";
+@import "./layers/components.css";
