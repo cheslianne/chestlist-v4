@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { Receipt, Trash2 } from 'lucide-react';
-import { StitchButton, TactileCheckButton } from '../../components/ui';
-import { getManilaWeekBounds } from '@chestlist/domain/dates';
+import { Plus, Trash2 } from 'lucide-react';
+import {
+  EmptyState,
+  ErrorNote,
+  FormDialog,
+  StitchButton,
+  TactileCheckButton,
+  WeekStrip,
+} from '../../components/ui';
+import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
+import { friendlyDate, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { formatPHP, parsePesoToCentavos } from '@chestlist/domain/money';
 import {
   MEAL_SLOTS,
@@ -22,13 +30,14 @@ import {
   saveMealPlan,
   updateGroceryItem,
 } from '../../services/planner';
-import { springSoft, stagger } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 
 const mealsKey = (weekStart: string) => ['meal-week', weekStart] as const;
 
-const dayLabel = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+const dayLabel = (date: string) => {
+  const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
+  return `${day} ${Number(date.slice(8, 10))}`;
+};
 
 /**
  * Planner › Meals (ADR-063): breakfast, lunch, merienda, dinner and midnight snack for each day of
@@ -64,9 +73,24 @@ export const MealsView: React.FC<{
   const spent = mealWeekSpent(cells);
   const money = (c: number) => formatPHP(c, { discrete: discreteMode });
 
-  const [editing, setEditing] = useState<{ date: string; slot: MealSlot; text: string } | null>(
-    null
-  );
+  const [editing, setEditing] = useState<{
+    date: string;
+    slot: MealSlot;
+    text: string;
+    hadPlan: boolean;
+  } | null>(null);
+  const startEdit = (cell: MealCell) =>
+    setEditing({
+      date: cell.date,
+      slot: cell.slot,
+      text: cell.planned?.title ?? '',
+      hadPlan: Boolean(cell.planned),
+    });
+  // Phones show one day at a time. A new day picked elsewhere in Planner wins.
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [picked, setPicked] = useState({ from: selectedDate, date: selectedDate });
+  const shownDate = picked.from === selectedDate ? picked.date : selectedDate;
+  const setPickedDate = (date: string) => setPicked({ from: selectedDate, date });
   const [saving, setSaving] = useState(false);
 
   const saveMeal = async (title: string) => {
@@ -83,96 +107,112 @@ export const MealsView: React.FC<{
     }
   };
 
+  const dayMeals = cells.find((d) => d[0].date === shownDate) ?? cells[0];
+  const plannedCount = cells.flat().filter((c) => c.planned || c.eaten.length > 0).length;
+
   return (
-    <div className="space-y-6">
-      <section
-        aria-labelledby="meals-week-heading"
-        className="sk-card rounded-[24px] border bg-[var(--c-card)] p-5"
-      >
-        <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2
-              id="meals-week-heading"
-              className="font-display text-[22px] text-[var(--c-tertiary)]"
-            >
+    <div className="space-y-7">
+      <section aria-labelledby="meals-week-heading" className="chest-panel-lead p-5 sm:p-7">
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div className="min-w-0">
+            <h2 id="meals-week-heading" className="chest-section-title">
               This week&rsquo;s meals
             </h2>
-            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
-              Log a meal as a Food expense under Breakfast, Lunch, Merienda, Dinner or Midnight snack and it shows up here.
+            <p className="mt-1 max-w-[56ch] text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
+              Tap a meal to plan it. Food expenses logged under a meal name fill in by themselves.
             </p>
           </div>
-          <p className="text-[13px] font-semibold text-[var(--c-muted)]">
-            Meals spent this week:{' '}
-            <span className="text-[16px] font-extrabold text-[var(--c-tertiary)] tabular">
+          <p className="text-[13px] font-semibold text-[var(--c-muted)] sm:text-end">
+            <span className="block text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
               {money(spent)}
+            </span>
+            <span className="mt-1.5 block">
+              spent on meals, {plannedCount} of {MEAL_SLOTS.length * 7} filled in
             </span>
           </p>
         </header>
 
         {week.isError && (
-          <p role="alert" className="mb-3 text-[13px] font-semibold text-[var(--c-alert)]">
-            Could not load your meal plan. Your logged meals still show below.
-          </p>
+          <ErrorNote
+            className="mb-4"
+            message="Could not load your meal plan. Your logged meals still show below."
+            onRetry={() => void week.refetch()}
+          />
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] table-fixed border-separate border-spacing-1.5">
-            <thead>
-              <tr>
-                <th scope="col" className="w-[92px]" />
-                {cells.map((day) => (
-                  <th
-                    key={day[0].date}
-                    scope="col"
-                    className={cn(
-                      'text-left text-[12px] font-bold',
-                      day[0].date === selectedDate
-                        ? 'text-[var(--c-primary-ink)]'
-                        : 'text-[var(--c-muted)]'
-                    )}
-                  >
-                    {dayLabel(day[0].date)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {MEAL_SLOTS.map((slot, si) => (
-                <tr key={slot}>
-                  <th
-                    scope="row"
-                    className="pt-2 align-top text-left text-[13px] font-extrabold text-[var(--c-tertiary)]"
-                  >
-                    {MEAL_SLOT_LABEL[slot]}
-                  </th>
-                  {cells.map((day, di) => (
-                    <td key={day[si].date} className="align-top">
-                      <MealCellView
-                        cell={day[si]}
-                        index={si * 7 + di}
-                        money={money}
-                        isEditing={editing?.date === day[si].date && editing.slot === slot}
-                        editText={editing?.text ?? ''}
-                        saving={saving}
-                        onStartEdit={() =>
-                          setEditing({
-                            date: day[si].date,
-                            slot,
-                            text: day[si].planned?.title ?? '',
-                          })
-                        }
-                        onChangeText={(text) => setEditing((e) => (e ? { ...e, text } : e))}
-                        onSave={() => void saveMeal(editing?.text ?? '')}
-                        onClear={() => void saveMeal('')}
-                        onCancel={() => setEditing(null)}
-                      />
-                    </td>
-                  ))}
-                </tr>
+        {isPhone ? (
+          <>
+            <WeekStrip
+              selectedDate={shownDate}
+              todayDate={getManilaDateString()}
+              onSelectDate={setPickedDate}
+              openCount={() => 0}
+              className="-mx-3 mb-3"
+            />
+            <ul className="divide-y divide-[var(--c-border)]">
+              {dayMeals.map((cell) => (
+                <li
+                  key={cell.slot}
+                  className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-3 py-2"
+                >
+                  <span className="text-[13px] font-bold text-[var(--c-tertiary)]">
+                    {MEAL_SLOT_LABEL[cell.slot]}
+                  </span>
+                  <MealCellView cell={cell} money={money} onEdit={startEdit} />
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          </>
+        ) : (
+          <div
+            role="region"
+            aria-label="Meal plan by day"
+            tabIndex={0}
+            className="-mx-2 overflow-x-auto px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+          >
+            <table className="w-full min-w-[820px] table-fixed border-separate border-spacing-1.5">
+              <caption className="sr-only">Meals planned and logged this week</caption>
+              <thead>
+                <tr>
+                  <td className="w-[84px]" />
+                  {cells.map((day) => {
+                    const on = day[0].date === selectedDate;
+                    return (
+                      <th
+                        key={day[0].date}
+                        scope="col"
+                        aria-current={on ? 'date' : undefined}
+                        className={cn(
+                          'rounded-[10px] px-2.5 py-1.5 text-start text-[13px] font-bold',
+                          on ? 'bg-[var(--c-primary-btn)] text-white' : 'text-[var(--c-muted)]'
+                        )}
+                      >
+                        {dayLabel(day[0].date)}
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {MEAL_SLOTS.map((slot, si) => (
+                  <tr key={slot}>
+                    <th
+                      scope="row"
+                      className="pt-3 align-top text-start text-[13px] font-bold text-[var(--c-tertiary)]"
+                    >
+                      {MEAL_SLOT_LABEL[slot]}
+                    </th>
+                    {cells.map((day) => (
+                      <td key={day[si].date} className="h-px align-top">
+                        <MealCellView cell={day[si]} money={money} onEdit={startEdit} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <GroceryList
@@ -184,88 +224,72 @@ export const MealsView: React.FC<{
         onLogReceipt={onLogReceipt}
         showToast={showToast}
       />
+
+      <FormDialog
+        open={Boolean(editing)}
+        onClose={() => setEditing(null)}
+        title={editing ? `Plan ${MEAL_SLOT_LABEL[editing.slot].toLowerCase()}` : 'Plan a meal'}
+        description={editing && friendlyDate(editing.date)}
+        className="w-[min(92vw,400px)]"
+      >
+        {editing && (
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveMeal(editing.text);
+            }}
+          >
+            <div>
+              <label
+                htmlFor="meal-plan"
+                className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              >
+                What will you eat?
+              </label>
+              <input
+                id="meal-plan"
+                autoComplete="off"
+                maxLength={80}
+                value={editing.text}
+                onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                placeholder="e.g. Tapsilog"
+                className="chest-input min-h-[42px] w-full px-3 py-2 text-[14px] pointer-coarse:min-h-11"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2 max-sm:flex-col-reverse">
+              {editing.hadPlan && (
+                <StitchButton
+                  variant="outlined"
+                  disabled={saving}
+                  onClick={() => void saveMeal('')}
+                >
+                  Clear the plan
+                </StitchButton>
+              )}
+              <StitchButton type="submit" disabled={saving}>
+                {saving ? 'Saving…' : 'Save meal'}
+              </StitchButton>
+            </div>
+          </form>
+        )}
+      </FormDialog>
     </div>
   );
 };
 
 const MealCellView: React.FC<{
   cell: MealCell;
-  index: number;
   money: (c: number) => string;
-  isEditing: boolean;
-  editText: string;
-  saving: boolean;
-  onStartEdit: () => void;
-  onChangeText: (t: string) => void;
-  onSave: () => void;
-  onClear: () => void;
-  onCancel: () => void;
-}> = ({
-  cell,
-  index,
-  money,
-  isEditing,
-  editText,
-  saving,
-  onStartEdit,
-  onChangeText,
-  onSave,
-  onClear,
-  onCancel,
-}) => {
+  onEdit: (cell: MealCell) => void;
+}> = ({ cell, money, onEdit }) => {
   const label = `${MEAL_SLOT_LABEL[cell.slot]} on ${dayLabel(cell.date)}`;
-  if (isEditing) {
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSave();
-        }}
-        className="space-y-1.5 rounded-[12px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] p-2"
-      >
-        <label className="sr-only" htmlFor={`meal-${cell.date}-${cell.slot}`}>
-          Plan {label}
-        </label>
-        <input
-          id={`meal-${cell.date}-${cell.slot}`}
-          autoFocus
-          autoComplete="off"
-          maxLength={80}
-          value={editText}
-          onChange={(e) => onChangeText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onCancel();
-          }}
-          placeholder="What's the plan?"
-          className="chest-input w-full px-2 py-1.5 text-[13px]"
-        />
-        <div className="flex flex-wrap gap-1">
-          <StitchButton type="submit" size="sm" disabled={saving}>
-            Save
-          </StitchButton>
-          {cell.planned && (
-            <StitchButton
-              type="button"
-              size="sm"
-              variant="outlined"
-              onClick={onClear}
-              disabled={saving}
-            >
-              Clear
-            </StitchButton>
-          )}
-        </div>
-      </form>
-    );
-  }
   const empty = !cell.planned && cell.eaten.length === 0;
+  const eaten = cell.eaten.length > 0;
   return (
-    <motion.button
+    <button
       type="button"
-      onClick={onStartEdit}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...springSoft, delay: stagger(index, 0.015) }}
+      onClick={() => onEdit(cell)}
       aria-label={
         empty
           ? `Add ${label}`
@@ -277,33 +301,31 @@ const MealCellView: React.FC<{
               .join('; ')}. Edit the plan`
       }
       className={cn(
-        'flex min-h-[64px] w-full flex-col items-start gap-1 rounded-[12px] p-2.5 text-left cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+        'group flex h-full min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-[12px] px-2.5 py-2 text-start cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] md:min-h-[60px]',
         empty
-          ? 'border border-dashed border-[var(--c-border-strong)] text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
-          : cell.eaten.length
-            ? 'border border-[var(--c-primary)]/30 bg-[var(--c-primary-soft)] text-[var(--c-tertiary)]'
-            : 'border border-[var(--c-border)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)]'
+          ? 'bg-[var(--c-soft)]/55 text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
+          : eaten
+            ? 'bg-[var(--c-primary-soft)] text-[var(--c-tertiary)]'
+            : 'border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)]'
       )}
     >
-      {empty && <span className="text-[13px] font-semibold">+ Add</span>}
+      {empty && (
+        <Plus className="mx-auto h-4 w-4 opacity-70 group-hover:opacity-100" aria-hidden="true" />
+      )}
       {cell.planned && (
-        <span className="text-[13px] font-extrabold leading-snug [overflow-wrap:anywhere]">
+        <span className="text-[13px] font-bold leading-snug [overflow-wrap:anywhere]">
           {cell.planned.title}
         </span>
       )}
       {cell.eaten.map((e, i) => (
-        <span
-          key={i}
-          className="flex items-start gap-1 text-[12px] font-bold text-[var(--c-primary-ink)]"
-        >
-          <Receipt className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-          <span className="[overflow-wrap:anywhere]">
-            {cell.planned?.title === e.title ? '' : `${e.title}, `}
+        <span key={i} className="text-[13px] leading-snug [overflow-wrap:anywhere]">
+          {cell.planned?.title !== e.title && <span className="font-bold">{e.title} </span>}
+          <span className="font-semibold text-[var(--c-primary-ink)] tabular">
             {money(e.amountCentavos)}
           </span>
         </span>
       ))}
-    </motion.button>
+    </button>
   );
 };
 
@@ -336,15 +358,12 @@ const GroceryList: React.FC<{
   };
 
   return (
-    <section
-      aria-labelledby="grocery-heading"
-      className="sk-card rounded-[24px] border bg-[var(--c-card)] p-5"
-    >
-      <h2 id="grocery-heading" className="font-display text-[22px] text-[var(--c-tertiary)]">
+    <section aria-labelledby="grocery-heading" className="chest-card p-5 sm:p-6">
+      <h2 id="grocery-heading" className="chest-section-title">
         Grocery list
       </h2>
-      <p className="text-[13px] font-semibold text-[var(--c-muted)]">
-        Tick what you bought, then log it all as one Groceries expense. Or scan the receipt.
+      <p className="mt-1 text-[13px] font-medium text-[var(--c-muted)]">
+        Tick what you bought, then log it all as one Groceries expense, or scan the receipt.
       </p>
       {onLogReceipt && (
         <div className="mt-3">
@@ -371,7 +390,7 @@ const GroceryList: React.FC<{
           }, 'Could not add that item.');
         }}
       >
-        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
           Item
           <input
             value={name}
@@ -379,10 +398,10 @@ const GroceryList: React.FC<{
             maxLength={60}
             autoComplete="off"
             placeholder="Eggs, 1 tray"
-            className="chest-input px-3 py-2 text-[14px]"
+            className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-2 text-[14px]"
           />
         </label>
-        <label className="flex w-[130px] flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+        <label className="flex w-[130px] flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
           Price (optional)
           <input
             value={price}
@@ -390,7 +409,7 @@ const GroceryList: React.FC<{
             inputMode="decimal"
             autoComplete="off"
             placeholder="₱0"
-            className="chest-input px-3 py-2 text-[14px] tabular-numbers"
+            className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-2 text-[14px] tabular-numbers"
           />
         </label>
         <StitchButton type="submit" disabled={busy || !name.trim()}>
@@ -399,9 +418,9 @@ const GroceryList: React.FC<{
       </form>
 
       {items.length === 0 ? (
-        <p className="mt-4 text-[13px] font-semibold text-[var(--c-muted)]">
-          Nothing on the list yet.
-        </p>
+        <EmptyState icon="shopping-cart" title="Your list is empty" as="h3" className="mt-6">
+          Add what you need above, then tick it off at the store.
+        </EmptyState>
       ) : (
         <ul className="mt-4 divide-y divide-[var(--c-border)]">
           <AnimatePresence initial={false}>
@@ -441,7 +460,8 @@ const GroceryList: React.FC<{
                     void run(() => deleteGroceryItem(g.id), 'Could not remove that item.')
                   }
                   aria-label={`Remove ${g.name}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+                  className="chest-icon-action"
+                  data-tone="danger"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

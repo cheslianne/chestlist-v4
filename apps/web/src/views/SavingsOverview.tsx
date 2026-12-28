@@ -78,7 +78,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
     <div className="space-y-7">
       <section
         aria-label="Savings summary"
-        className="chest-panel-lead grid gap-6 p-5 sm:p-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10"
+        className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10"
       >
         <div className="flex min-w-0 flex-col">
           <p className="text-[14px] font-bold text-[var(--c-muted)]">Saved so far</p>
@@ -148,7 +148,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
           </StitchButton>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           {goals.map((goal, i) => {
             const pct = Math.min(100, goal.percentage);
             const status = goal.isCompleted

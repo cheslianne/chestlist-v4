@@ -74,10 +74,13 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
    - *(Phase D)* Upload a lightweight **`.ics` timetable file** (`<= 1 MB`) to populate recurring school/work blocks.
 4. **`Habits` Tab (Phase C — Monthly Grid, Growing Habit Tree & Yearly Overview):**
    - Pick any month (`Jan`–`Dec`); up to 15 daily habits in a visual grid. Ticking any cell **instantly** recalculates goal/done/%/streak, **Today's Bloom** 5-stage tree (`Seed → Sprout → Sapling → Budding → Full Bloom`), daily progress chart with mini trees (**Daily Forest**), and weekly bars highlighting Best Week.
-   - Switch sub-views for Weekly (Weeks 1–5 + ring), Monthly (up to 16 + Monthly Learning & Reflection), Yearly habits (up to 15), and **Yearly Overview** (12 monthly trees, Year in Numbers, monthly breakdown rings).
+   - Weekly, monthly and yearly habits share one card under the daily check-in, with a tick for each week, month or quarter (`ADR-080`). **Year** shows the year's line chart and a card for each month. **Archive** restores old habits. Adding, editing and archiving a habit happen in one dialog.
+   - Below them: the month day by day, the habits kept most, and the month's notes. Phones fold these behind "in detail".
 5. **`Goals` Tab (Phase C — 6 Areas of Life Compass & Goals):**
    - Manage **6 Areas of Life** (`Finances`, `Career / School`, `Personal Growth`, `Health & Wellness`, `Relationships`, `Home`) in Board/Table Life Compass views (`Current Reality`, `Ideal Vision`, `Non-Negotiables`, `Challenges`, `Opportunities`).
    - Create monthly/yearly **Goals & Sub-Goals** with 6-area progress bars, status donut, **Word of the Year**, and **Yearly Focus**.
+   - **Goals layout (`ADR-080`):** word of the year with goals reached, then the six areas, which show progress and filter the goals, then goals, Life compass and the letter to future me.
+6. **`Meals` Tab (`ADR-080`):** the week as a table on laptops, one day at a time on phones; tap a meal to plan it. The grocery list sits below.
 - **Empty States:** Calm editorial prompts (`"No tasks yet. What's your Top 3?"`, `"Plant your first habit"`).
 
 ### Flow 5 — Energy & Cycle (`Dashboard` | `Mood & Patterns`)
@@ -103,6 +106,8 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
   - **Budget layout (`ADR-079`):** what is left this week with the receipt, Add expense, weekly limits, then expenses beside where the money went. On phones, expenses come right after Add expense.
 - **`Savings`:** Alkansya jars grid with mandatory backing account (`R-14`) & future deadline (`R-16`), 4 skins, dynamic `required_per_day` / `required_per_week` (`R-12`), coin-drop deposit animation, Goal Reached celebration (`R-15`). **Withdraw** (goal page, ADR-062): amount + "Send it to" account → one confirm ("Take ₱X out of {goal} and send it to {account}?" with "Yes, take it out" / "Keep it saved"); never more than the goal has saved; a completed goal reopens if it drops below target.
 - **`Debt & Wallet`:** Side-by-side manual account stack (`Bank`, `E-wallet`, `Digital bank`, `Cash stash`; `last4` max, auditable adjustments `R-2`, 7-day staleness prompt `R-37`) and Obligations list (overpayment prevention `R-17`, partial/full payments, 3-day reminders `R-19`, `"All paid!"` celebration `R-20`, synced read-only to `Planner → Calendar`).
+
+- **Savings, Debt & Wallet and Cravings layout (`ADR-080`):** each opens on its total (saved, still owed, kept by saying no), and add, pay, withdraw and balance forms open in dialogs.
 
 ### Flow 7 — Keepsakes (`Diary 🔒` | `Bookshelf`)
 1. **`Diary 🔒` Tab (Server PIN-Locked, Separate from Checklist):**

@@ -121,7 +121,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onConfirm}
             className={
               tone === 'danger'
-                ? 'bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)]'
+                ? 'bg-[var(--color-danger)] text-[var(--color-on-danger)] hover:bg-[var(--color-danger-hover)]'
                 : undefined
             }
           >

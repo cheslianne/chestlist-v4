@@ -75,6 +75,7 @@
     --color-border: var(--c-border-strong);
     --color-danger: var(--c-alert);
     --color-danger-hover: #8F2C20;
+    --color-on-danger: #FFFFFF;
     --color-warning: #9A4D06;
     --c-warning-soft: #FCEFD9;
     --color-success: var(--c-secondary);
@@ -249,6 +250,7 @@
     --color-border: var(--c-border-strong);
     --color-danger: var(--c-alert);
     --color-danger-hover: #F59387;
+    --color-on-danger: #1B1513; /* the dark-mode red is pale, so its text is dark */
     --color-warning: #E89F54;
     --c-warning-soft: #3A2A14;
     --color-success: var(--c-secondary);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DebtItem, DebtType } from '@chestlist/domain/types';
 import { pesosToCentavos, getManilaDateString, getUserSafeErrorMessage, formatPHP } from '../api';
-import { AlertCircle, Bell } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { ErrorNote, FormDialog, FormDialogActions } from './ui';
 
 interface AddDebtModalProps {
@@ -302,32 +302,23 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
           </div>
         </div>
 
-        {/* Reminders Toggle (default on) */}
-        <div className="p-3 rounded-[16px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
-              <Bell className="w-3.5 h-3.5" strokeWidth={2} />
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-[var(--color-text)] block">
-                Due date reminders
-              </span>
-              <span className="text-[12px] text-[var(--color-muted)]">
-                Highlights this debt 3 days before and on the due date
-              </span>
-            </div>
-          </div>
-
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={remindersEnabled}
-              onChange={(e) => setRemindersEnabled(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-[var(--c-border-strong)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
-          </label>
-        </div>
+        {/* Reminders (default on): the whole row is the label, so it is easy to tap. */}
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+          <span>
+            <span className="block text-[14px] font-bold text-[var(--c-tertiary)]">
+              Due date reminders
+            </span>
+            <span className="block text-[13px] font-medium text-[var(--c-muted)]">
+              Highlights this debt 3 days before and on the due date
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={remindersEnabled}
+            onChange={(e) => setRemindersEnabled(e.target.checked)}
+            className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--c-primary)]"
+          />
+        </label>
 
         {/* Number of installments (optional, ADR-053): exact cups on the Debts page */}
         <div>

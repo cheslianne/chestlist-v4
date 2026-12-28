@@ -179,7 +179,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
       <section
         aria-labelledby="goal-heading"
-        className="chest-panel-lead grid gap-6 overflow-hidden p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
+        className="chest-panel-lead grid grid-cols-1 gap-6 overflow-hidden p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
       >
         <div className="flex min-w-0 flex-col">
           <div className="flex items-start justify-between gap-3">
@@ -282,7 +282,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         </div>
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section
           aria-labelledby="goal-history-heading"
           className="chest-card p-4 max-lg:order-1 sm:p-6"
@@ -299,7 +299,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               <caption className="sr-only">Money in and out of {goal.title}</caption>
               <thead className="max-sm:sr-only">
                 <tr>
-                  <th scope="col">Date</th>
+                  <th scope="col" className="max-sm:hidden">
+                    Date
+                  </th>
                   <th scope="col">What</th>
                   <th scope="col" className="chest-ledger__num">
                     <span className="block text-end">Amount</span>
@@ -311,10 +313,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   const out = dep.kind === 'withdrawal' || dep.amountCentavos < 0;
                   return (
                     <tr key={dep.id} className="chest-ledger__row text-[var(--c-tertiary)]">
-                      <td className="text-[13px] font-medium">{friendlyDate(dep.date, 'short')}</td>
+                      <td className="text-[13px] font-medium max-sm:hidden">
+                        {friendlyDate(dep.date, 'short')}
+                      </td>
                       <td className="text-[14px] font-bold [overflow-wrap:anywhere]">
                         {out ? 'Taken out' : 'Deposit'}
                         {dep.fromAccount && `${out ? ' to' : ' from'} ${dep.fromAccount}`}
+                        <span className="block text-[13px] font-medium text-[var(--c-muted)] sm:hidden">
+                          {friendlyDate(dep.date, 'short')}
+                        </span>
                       </td>
                       <td
                         className={cn(

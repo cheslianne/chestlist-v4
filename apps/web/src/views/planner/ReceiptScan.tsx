@@ -79,8 +79,7 @@ export const ReceiptScanButton: React.FC<{
   }));
   const valid = priced.filter((l) => l.name && l.cents > 0);
   const total = valid.reduce((s, l) => s + l.cents, 0);
-  const printedDiffers =
-    scan?.totalCentavos != null && Math.abs(scan.totalCentavos - total) >= 100;
+  const printedDiffers = scan?.totalCentavos != null && Math.abs(scan.totalCentavos - total) >= 100;
   const account = accounts.find((a) => a.id === accountId);
   const today = getManilaDateString();
   const date = scan?.date && scan.date <= today ? scan.date : today;
@@ -134,7 +133,7 @@ export const ReceiptScanButton: React.FC<{
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-display text-[18px] text-[var(--c-tertiary)]">
+              <h3 className="font-display text-[20px] text-[var(--c-tertiary)]">
                 Check the receipt{scan.store ? `: ${scan.store}` : ''}
               </h3>
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -145,7 +144,7 @@ export const ReceiptScanButton: React.FC<{
               type="button"
               onClick={close}
               aria-label="Close the receipt check without logging"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+              className="chest-icon-action shrink-0"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -182,7 +181,7 @@ export const ReceiptScanButton: React.FC<{
                   type="button"
                   onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
                   aria-label={`Remove ${l.name || `item ${i + 1}`}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+                  className="chest-icon-action shrink-0"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -205,12 +204,11 @@ export const ReceiptScanButton: React.FC<{
               Total: {money(total)}
               {printedDiffers && scan.totalCentavos != null && (
                 <span className="block text-[12px] font-semibold text-[var(--c-muted)]">
-                  The receipt says {money(scan.totalCentavos)}. Check for a missing or misread
-                  line.
+                  The receipt says {money(scan.totalCentavos)}. Check for a missing or misread line.
                 </span>
               )}
             </p>
-            <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+            <label className="flex flex-col gap-1.5 text-[13px] font-bold text-[var(--c-tertiary)]">
               Paid from
               <select
                 value={accountId}

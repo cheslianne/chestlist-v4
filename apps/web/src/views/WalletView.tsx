@@ -239,7 +239,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
             </div>
           )}
 
-          <div className="grid items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-8">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-8">
             <section aria-labelledby="cards-heading" className="min-w-0">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="cards-heading" className="chest-section-title">

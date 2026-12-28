@@ -415,7 +415,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
           {/* What is left, how far along, and the one payment that comes next */}
           <section
             aria-label="Debt summary"
-            className="chest-panel-lead grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
+            className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
           >
             <div className="flex min-w-0 flex-col">
               <p className="text-[14px] font-bold text-[var(--c-muted)]">Left to pay</p>
@@ -491,7 +491,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               </StitchButton>
             </div>
 
-            <ul className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+            <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
               {activeDebts.map((item) => (
                 <li key={item.id} className="chest-card flex flex-col gap-4 p-5">
                   <div className="flex items-start justify-between gap-3">
