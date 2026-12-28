@@ -73,7 +73,7 @@ export const AddSavingsModal: React.FC<{
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <PiggyBank className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-bold text-[var(--color-text)]">Add Savings</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Add Savings</h3>
           </div>
           <button
             onClick={onClose}
@@ -298,7 +298,7 @@ export const LogPaymentModal: React.FC<{
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <CreditCard className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-bold text-[var(--color-text)]">Log Debt Payment</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Log Debt Payment</h3>
           </div>
           <button
             onClick={onClose}
@@ -486,7 +486,7 @@ export const LogPaymentModal: React.FC<{
               {exceedsSelectedAccountBalance && selectedAccountObj && (
                 <p
                   role="status"
-                  className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
+                  className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
                   <span>
@@ -551,7 +551,7 @@ export const LogPaymentModal: React.FC<{
 
             <h3
               id="modal-no-account-confirm-title"
-              className="text-base font-bold text-[var(--color-text)] pr-6"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)] pr-6"
             >
               Record without an account?
             </h3>
@@ -566,7 +566,7 @@ export const LogPaymentModal: React.FC<{
                 autoFocus
                 disabled={isSubmitting}
                 onClick={() => setIsNoAccountConfirmOpen(false)}
-                className="min-h-[40px] chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Go back
               </button>
@@ -574,7 +574,7 @@ export const LogPaymentModal: React.FC<{
                 type="button"
                 disabled={isSubmitting}
                 onClick={performPayment}
-                className="min-h-[40px] chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 {isSubmitting ? 'Recording...' : 'Record payment'}
               </button>
@@ -640,7 +640,7 @@ export const AddNoteModal: React.FC<{
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <StickyNote className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-bold text-[var(--color-text)]">New Journal Note</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">New Journal Note</h3>
           </div>
           <button
             onClick={onClose}
@@ -698,7 +698,7 @@ export const AddNoteModal: React.FC<{
           {submitError && (
             <div
               role="alert"
-              className="p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+              className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />

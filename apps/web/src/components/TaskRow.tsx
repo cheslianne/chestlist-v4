@@ -150,8 +150,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   }
 
   return (
-    <li className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2.5 flex items-center justify-between gap-2.5">
-      <div className="flex items-center gap-2.5 min-w-0">
+    <li className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2.5 flex flex-wrap items-center justify-between gap-x-2.5 pointer-coarse:pb-1 sm:flex-nowrap">
+      <div className="flex w-full items-center gap-2.5 min-w-0 pointer-coarse:gap-1 sm:w-auto">
         <label className="shrink-0 inline-flex items-center justify-center w-7 h-7 -m-1 cursor-pointer">
           <input
             type="checkbox"
@@ -192,14 +192,14 @@ export const TaskRow: React.FC<TaskRowProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="ml-auto flex items-center gap-1 shrink-0">
         {onMoveToToday && !done && (
           <button
             type="button"
             onClick={() => onMoveToToday(task)}
             aria-label={`Move to today: ${task.title}`}
             title="Move to today"
-            className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
           >
             <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -211,7 +211,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           aria-pressed={task.isTopThree}
           title={task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}
           className={cn(
-            'p-1.5 rounded-[8px] cursor-pointer transition-colors',
+            'inline-flex items-center justify-center p-1.5 rounded-[8px] cursor-pointer transition-colors',
             task.isTopThree
               ? 'text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)]'
               : 'text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
@@ -228,7 +228,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           onClick={startEdit}
           aria-label={`Edit task: ${task.title}`}
           title="Edit task"
-          className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
         >
           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
         </button>

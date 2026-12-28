@@ -103,6 +103,7 @@ export const AnimatedBarChart: React.FC<AnimatedBarChartProps> = ({
                 <button
                   key={`${d.label}-${i}`}
                   type="button"
+                  data-dense
                   disabled={d.empty || !onSelect}
                   onClick={() => onSelect?.(i)}
                   aria-pressed={onSelect ? isSel : undefined}

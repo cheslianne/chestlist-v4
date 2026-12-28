@@ -70,7 +70,7 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[var(--color-text)]">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Reset Notes PIN
               </h3>
               <p className="text-xs text-[var(--color-muted)]">
@@ -150,7 +150,7 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
           {/* Custom inline validation error */}
           {errorMessage && (
             <div
-              className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+              className="p-3 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
               role="alert"
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -164,7 +164,7 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
                     void submitReset();
                   }}
                   disabled={isSubmitting}
-                  className="px-2.5 py-1 rounded-[8px] bg-[var(--c-card-pure)] border border-rose-200 text-[var(--c-alert)] font-semibold hover:bg-rose-100/60 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1 disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-[8px] bg-[var(--c-card-pure)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] font-semibold hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1 disabled:opacity-50"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Retry</span>

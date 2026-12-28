@@ -109,7 +109,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           aria-expanded={spaceMenuOpen}
           aria-haspopup="menu"
           aria-controls={spaceMenuOpen ? 'mobile-space-switcher-menu' : undefined}
-          className="flex items-center gap-1.5 cursor-pointer min-w-0 min-h-[36px] pr-2 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] hover:border-[var(--c-border-strong)] transition-colors"
+          className="flex items-center gap-1.5 cursor-pointer min-w-0 min-h-[36px] pointer-coarse:min-h-11 pr-2 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] hover:border-[var(--c-border-strong)] transition-colors"
         >
           <span className="w-8 h-8 shrink-0 rounded-[10px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
             <ChestIcon className="w-4 h-4" />
@@ -221,16 +221,6 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           {discreteMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
 
-        <button
-          type="button"
-          onClick={onToggleColorMode}
-          aria-pressed={colorMode === 'dark'}
-          aria-label={colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'}
-          className="w-9 h-9 rounded-[11px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center text-[var(--c-primary-ink)] cursor-pointer transition-colors"
-        >
-          {colorMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
-
         <ThemeSwitcher currentTheme={currentTheme} onThemeChange={onThemeChange} />
 
         {totalAlerts > 0 && (
@@ -258,7 +248,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-2.5 space-y-1 z-50">
+            <div className="absolute right-0 mt-2 w-60 max-h-[calc(100dvh-80px)] overflow-y-auto overscroll-contain rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-2.5 space-y-1 z-50">
               <div className="px-2.5 py-1.5 border-b border-[var(--c-border)]">
                 <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
                   {user?.name || 'My Chestlist'}
@@ -293,6 +283,24 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   ))}
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={onToggleColorMode}
+                aria-pressed={colorMode === 'dark'}
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  {colorMode === 'dark' ? (
+                    <Sun className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                  )}
+                  <span>Dark mode</span>
+                </span>
+                <span className="text-[12px] font-extrabold" aria-hidden="true">
+                  {colorMode === 'dark' ? 'ON' : 'OFF'}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => {

@@ -377,7 +377,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
               type="button"
               onClick={() => void finish(true)}
               disabled={busy}
-              className="min-h-10 px-2 text-xs font-bold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] underline-offset-2 hover:underline cursor-pointer disabled:opacity-50"
+              className="min-h-10 pointer-coarse:min-h-11 px-2 text-xs font-bold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] underline-offset-2 hover:underline cursor-pointer disabled:opacity-50"
             >
               Skip setup
             </button>
@@ -401,7 +401,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
               id="setup-title"
               ref={headingRef}
               tabIndex={-1}
-              className="text-xl font-extrabold text-[var(--c-tertiary)] outline-none"
+              className="font-display text-[24px] leading-snug text-[var(--c-tertiary)] outline-none"
             >
               {stepTitle(step, planYear)}
             </h2>
@@ -652,7 +652,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                         disabled={busy || tracking}
                         onClick={() => toggleSuggestion(sug.title, sug.lifeArea)}
                         className={cn(
-                          'min-h-10 px-3 rounded-full text-xs font-bold border cursor-pointer flex items-center gap-1.5 disabled:cursor-default',
+                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold border cursor-pointer flex items-center gap-1.5 disabled:cursor-default',
                           existing
                             ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)]',

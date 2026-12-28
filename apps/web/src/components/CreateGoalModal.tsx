@@ -133,7 +133,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
               <Target className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[var(--color-text)]">Create Savings Goal</h3>
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Create Savings Goal</h3>
               <p className="text-xs text-[var(--color-muted)]">
                 Set a target with an earmarked backing account
               </p>
@@ -345,7 +345,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
           {submitError && (
             <div
               role="alert"
-              className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+              className="p-3 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />

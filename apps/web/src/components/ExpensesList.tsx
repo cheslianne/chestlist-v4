@@ -8,7 +8,10 @@ import {
 } from '../api';
 import { AccountWallet, Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { EditExpenseModal } from './EditExpenseModal';
+import { StitchButton } from './ui/Button';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { Pencil, Trash2, Calendar, Coffee, AlertCircle, Search, X } from 'lucide-react';
+import { CategoryIcon } from './ui/CategoryIcon';
 
 interface ExpensesListProps {
   expenses: Expense[];
@@ -38,6 +41,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<{ id: string; message: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [showAllDays, setShowAllDays] = useState(false);
 
   const cancelDeleteBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -151,6 +156,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   }, [filteredExpenses, todayStr, yesterdayStr]);
 
   const hasActiveFilters = Boolean(normalizedQuery || activeCategoryFilter);
+  // Phones show the latest two days first; a search or category filter always shows every match.
+  const shownGroups =
+    isPhone && !showAllDays && !hasActiveFilters ? groups.slice(0, 2) : groups;
+  const hiddenDays = groups.length - shownGroups.length;
 
   if (expenses.length === 0) {
     return (
@@ -161,7 +170,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         >
           <Coffee className="w-5 h-5" strokeWidth={1.75} />
         </div>
-        <h3 className="text-base font-bold text-[var(--color-text)]">
+        <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
           No expenses logged this week
         </h3>
         <p className="text-xs text-[var(--color-muted)] max-w-sm mt-1">
@@ -190,7 +199,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search items, categories, accounts, or notes..."
-            className="chest-input w-full pl-9 pr-9 py-2 min-h-[40px] text-xs sm:text-sm"
+            className="chest-input w-full pl-9 pr-9 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs sm:text-sm"
           />
           {searchQuery && (
             <button
@@ -205,10 +214,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         </div>
 
         {activeCategoryFilter && (
-          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 min-h-[38px] rounded-full bg-[var(--color-container)] border border-[var(--color-primary)]/35 text-xs font-semibold text-[var(--color-text)]">
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 min-h-[38px] pointer-coarse:min-h-11 rounded-full bg-[var(--color-container)] border border-[var(--color-primary)]/35 text-xs font-semibold text-[var(--color-text)]">
             <span>
-              Category: {activeCategoryFilter.icon ? `${activeCategoryFilter.icon} ` : ''}
-              {activeCategoryFilter.label}
+              Category: {activeCategoryFilter.label}
             </span>
             {onClearCategoryFilter && (
               <button
@@ -227,7 +235,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       {deleteError && (
         <div
           role="alert"
-          className="p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-[var(--color-danger)] text-xs flex items-center justify-between gap-2"
+          className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--color-danger)] text-xs flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -236,7 +244,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           <button
             type="button"
             onClick={() => performDelete(deleteError.id)}
-            className="px-3 py-1.5 min-h-[34px] rounded-[8px] bg-[var(--color-danger)] text-white font-semibold hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
+            className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-white font-semibold hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
           >
             Retry
           </button>
@@ -267,7 +275,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           </button>
         </div>
       ) : (
-        groups.map((group) => {
+        <>
+          {shownGroups.map((group) => {
           const dayTotal = group.items.reduce((sum, item) => sum + item.amountCentavos, 0);
 
           return (
@@ -284,7 +293,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <h3 className="text-sm font-bold text-[var(--color-text)]">
+                  <h3 className="font-display text-[17px] leading-snug text-[var(--color-text)]">
                     {group.label}
                   </h3>
                   <span className="text-xs text-[var(--color-muted)]">
@@ -319,7 +328,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                               color: '#2B1C20',
                             }}
                           >
-                            <span aria-hidden="true">{matchedCat.icon}</span>
+                            <CategoryIcon icon={matchedCat.icon} />
                             <span>{matchedCat.label}</span>
                           </span>
 
@@ -336,7 +345,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                                   color: '#2B1C20',
                                 }}
                               >
-                                <span aria-hidden="true">{matchedCat.icon}</span>
+                                <CategoryIcon icon={matchedCat.icon} />
                                 <span>{matchedCat.label}</span>
                               </span>
 
@@ -371,7 +380,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                           <button
                             type="button"
                             onClick={() => setEditingExpense(item)}
-                            className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-[10px] bg-[var(--color-container)]/45 hover:bg-[var(--color-container)]/80 text-[var(--color-text)] transition-colors cursor-pointer"
+                            className="p-2 min-h-[36px] pointer-coarse:min-h-11 min-w-[36px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[10px] bg-[var(--color-container)]/45 hover:bg-[var(--color-container)]/80 text-[var(--color-text)] transition-colors cursor-pointer"
                             aria-label={`Edit ${item.title}`}
                             title={`Edit ${item.title}`}
                           >
@@ -383,7 +392,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                               lastTriggerRef.current = e.currentTarget;
                               setDeletingExpense(item);
                             }}
-                            className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-[10px] bg-rose-50 hover:bg-rose-100 text-[var(--color-danger)] transition-colors cursor-pointer"
+                            className="p-2 min-h-[36px] pointer-coarse:min-h-11 min-w-[36px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[10px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--color-danger)] transition-colors cursor-pointer"
                             aria-label={`Delete ${item.title}`}
                             title={`Delete ${item.title}`}
                           >
@@ -397,7 +406,13 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               </ul>
             </section>
           );
-        })
+        })}
+          {hiddenDays > 0 && (
+            <StitchButton variant="outlined" className="w-full" onClick={() => setShowAllDays(true)}>
+              Show {hiddenDays} earlier {hiddenDays === 1 ? 'day' : 'days'}
+            </StitchButton>
+          )}
+        </>
       )}
 
       {/* Edit Modal */}
@@ -424,7 +439,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           }}
         >
           <div
-            className="bg-white rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
+            className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-expense-confirm-title"
@@ -432,7 +447,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           >
             <h3
               id="delete-expense-confirm-title"
-              className="text-base font-bold text-[var(--color-text)]"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
               Delete this expense?
             </h3>
@@ -448,7 +463,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 type="button"
                 onClick={closeDeleteModal}
                 disabled={isDeleting}
-                className="chest-button-secondary px-4 py-2 min-h-[40px] text-xs font-medium cursor-pointer disabled:opacity-50"
+                className="chest-button-secondary px-4 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-medium cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -456,7 +471,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 type="button"
                 onClick={() => performDelete(deletingExpense.id)}
                 disabled={isDeleting}
-                className="px-4 py-2 min-h-[40px] rounded-[12px] bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 min-h-[40px] pointer-coarse:min-h-11 rounded-[12px] bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete expense'}
               </button>

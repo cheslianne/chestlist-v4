@@ -14,7 +14,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MoodSticker, StitchButton, StitchCard } from '../../components/ui';
 import { cn } from '../../lib/cn';
-import { getManilaDateString, getManilaHour } from '@chestlist/domain/dates';
+import { friendlyDate, getManilaDateString, getManilaHour } from '@chestlist/domain/dates';
 import {
   EMOTIONS,
   MAX_BOOK_TITLE_LENGTH,
@@ -596,7 +596,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         showToast?.("Saved on this phone. It will sync when you're back online.");
       } else if (res.starsAwarded) {
         showToast?.(
-          `Night check-in done! Chesty earned +${res.starsAwarded} ★ · ${res.streak.current}-day streak 🔥`
+          `Night check-in done! Chesty earned +${res.starsAwarded} ★ · ${res.streak.current}-day streak.`
         );
         onStarsAwarded?.();
       } else {
@@ -630,7 +630,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-[20px] text-[var(--c-tertiary)]">
-            {isToday ? 'Daily check-in' : `Check-in for ${date}`}
+            {isToday ? 'Daily check-in' : `Check-in for ${friendlyDate(date)}`}
           </h2>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
             A minute a day for your trackers and your year-end Wrapped.
@@ -800,7 +800,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                     ))}
                   </div>
                   <ul className="text-sm font-semibold text-[var(--c-tertiary)] space-y-1">
-                    {checkin.positive && <li className="break-words">✨ {checkin.positive}</li>}
+                    {checkin.positive && <li className="break-words">{checkin.positive}</li>}
                     {checkin.criedCount != null && (
                       <li>
                         {checkin.criedCount === 0

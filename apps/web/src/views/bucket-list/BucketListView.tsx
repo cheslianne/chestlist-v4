@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Camera, PiggyBank } from 'lucide-react';
 import {
   ConfirmDeleteButton,
+  EmptyState,
   StitchButton,
   StitchProgressTrack,
   TactileCheckButton,
@@ -116,7 +117,7 @@ export const BucketListView: React.FC<{
                 aria-pressed={filter === c}
                 onClick={() => setFilter(c)}
                 className={cn(
-                  'min-h-9 rounded-full px-3 text-[12px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                  'min-h-9 pointer-coarse:min-h-11 rounded-full px-3 text-[12px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                   filter === c ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'bg-[var(--c-soft)] text-[var(--c-tertiary)]'
                 )}
               >
@@ -128,9 +129,13 @@ export const BucketListView: React.FC<{
 
         {list.isLoading ? (
           <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">Loading your list…</p>
+        ) : items.length === 0 ? (
+          <EmptyState icon="glowing-star" as="h4" title="What do you want to do someday?" className="mb-1 mt-5">
+            Write one thing above. Give it a cost and you can save for it in a jar.
+          </EmptyState>
         ) : open.length === 0 ? (
           <p className="mt-3 text-[13px] font-semibold text-[var(--c-muted)]">
-            {items.length === 0 ? 'Start with one thing you want to do someday.' : 'Nothing here in this category.'}
+            {filter === 'all' ? 'Everything here is done.' : 'Nothing here in this category.'}
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-[var(--c-border)]">
@@ -196,7 +201,7 @@ export const BucketListView: React.FC<{
                     <button
                       type="button"
                       onClick={() => void run(() => removeBucketPhoto(item.id), 'Could not remove the photo.')}
-                      className="min-h-8 rounded-full px-2 text-[11px] font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
+                      className="min-h-8 pointer-coarse:min-h-11 rounded-full px-2 text-[11px] font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
                     >
                       Remove photo
                     </button>
@@ -204,7 +209,7 @@ export const BucketListView: React.FC<{
                   <button
                     type="button"
                     onClick={() => void run(() => updateBucketItem(item.id, { done: false }), 'Could not update it.')}
-                    className="min-h-8 rounded-full px-2 text-[11px] font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
+                    className="min-h-8 pointer-coarse:min-h-11 rounded-full px-2 text-[11px] font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
                   >
                     Not done yet
                   </button>

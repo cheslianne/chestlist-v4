@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-073)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-078)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -648,3 +648,55 @@ This log is the permanent record of every product and technical decision. Do not
   1. **Mobile Header Space Switcher:** Keep the 5-icon floating capsule dock clean (zero "More" drawer). On mobile (`< 768px`), tapping the compact header space-title pill opens an accessible top-layer tactile popover (`[popover]` / `@starting-style`) listing all 8 spaces so `Library`, `Learning`, and `Bucket list` are 1 tap away from anywhere, complemented by quick cards on `Overview`.
   2. Standardize `AI_DAILY_CALL_CAP` default to **`100`** per account per `Asia/Manila` day everywhere (`ENVIRONMENT.md`, `.env.example`, `render.yaml`, `ADR-059`).
   3. Update `docs/UAT.md` to cover all 8 spaces, 4 themes + Warm Dark, Meals + receipt scan, savings withdrawal, Intervals.icu, Dart 3 Engine, and Phone Pass 2. Keep Fluent 3D + clay + bunny stickers for Jan 1; defer the Bookshelf photo analyzer to Jan 2027.
+
+### ADR-074 — 44px Touch Controls by Input Type, Not Screen Width
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-073`)
+- **Context:** The `44×44px` rule only held on the capsule dock and a few primary buttons. On a 390px phone, all 103 controls on Habits and 63 of 71 on Budget were smaller, and the selected last sub-tab (Meals, Cravings) was cut off.
+- **Decision:**
+  1. One base-layer rule under `@media (pointer: coarse)` in `apps/web/src/index.css` gives every button, select and text field a `44px` minimum height, and every button a `44px` minimum width. Laptops with a mouse keep the compact sizes.
+  2. Utilities still win, so a smaller `min-h-*` or `min-w-*` needs `pointer-coarse:min-h-11` or `pointer-coarse:min-w-11` beside it.
+  3. Exceptions: `data-dense` for grids that cannot fit (year in pixels, which has a date field instead, and chart bars, which are tall); switches keep their drawn size with an invisible taller tap area; the seven weekday buttons share one row at full height and at least `36px` wide.
+  4. `.chest-input` text is `16px` on touch screens, so phones do not zoom the page when a field is focused.
+  5. The phone header's dark mode button moves into its settings menu as a "Dark mode" row, because five 44px buttons and the space switcher do not fit in 360px.
+  6. `tests/e2e/touch-targets.spec.ts` checks all 19 routes for small controls, controls past the screen edge, and a cut-off selected tab.
+
+### ADR-075 — Phone Pages Put the Main Action First and Fold Long Forms
+- **Date:** 2026-12-29
+- **Status:** Accepted (Amends the phone order in `ADR-050` and `ADR-051`; laptop layouts are unchanged)
+- **Context:** On a 390px phone, Budget was 7 screens long and Planner Today almost 6, with tasks starting below the first screen.
+- **Decision:**
+  1. `PhoneFold` (`apps/web/src/components/ui/PhoneFold.tsx`) folds a form or a detail section behind one button below `640px` and always shows it above that. The content stays mounted, so a half-filled form survives closing.
+  2. **Overview:** greeting, check-in, week strip and Your day come first; the vision board sits further down.
+  3. **Planner Today:** the four counts share one row, then tasks, time blocks, routines, affirmation and the rest. Time blocks open as a list on phones; Grid is one tap away.
+  4. **Budget:** Add expense follows the summary. Recent expenses show the latest two days, and limits show those at 80% or more, each with a button for the rest. A search or filter always shows every match.
+  5. Habits, goals, reflections and projects fold their add forms the same way.
+
+### ADR-076 — One Consistent Look: Clay Category Icons, Theme Tokens Only, Fraunces Titles
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-049`, `ADR-072`)
+- **Context:** Category emoji looked different on every phone, Finance and Diary still used fixed white, rose, amber and green Tailwind colours, and card titles mixed Poppins and Fraunces.
+- **Decision:**
+  1. `CategoryIcon` draws a category's saved emoji as a clay icon. The emoji stays in the database as the key, so no data changes. An emoji the person typed themselves shows as typed. Menus list the category name alone, because a native `<option>` cannot hold a drawing.
+  2. Status and surface colours use tokens: `--c-card-pure`, `--c-soft`, `--c-alert(-soft)`, `--c-warning-soft`, `--c-sticky-*` and `--c-secondary(-soft|-ink)`. Fixed colours stay only for modal backdrops, switch knobs, chart and category pastels, and brand marks.
+  3. Page, card and dialog titles use `font-display` (Fraunces). Row titles, labels and numbers stay in Poppins.
+
+### ADR-077 — Pinned Empty States, Cloth Spines and a Tear-Off Calendar Header
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-058`, `ADR-064`, `ADR-072`)
+- **Context:** Learning was blank until a course existed, Library and Bucket list showed one grey line, months without photos stood as grey books, and the Planner calendar had a plain text header.
+- **Decision:**
+  1. `EmptyState` is the shared card for a list with nothing in it: a pinned sheet with one 3D icon, a title, one sentence and at most one button. When a page is empty, its add button sits on that card instead of appearing twice.
+  2. Months with no entries are pale cloth. `emptyCloth()` picks a theme tone and `.sk-spine--empty` mixes 32% of it into the card color, so the label stays readable in every theme.
+  3. The calendar's week and month navigation sits in `.sk-calendar-head`: a theme-colored strip with two pushpins and a perforated edge.
+
+### ADR-078 — Plain Dates and Wording, One File per Space
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-037`, `ADR-044`)
+- **Context:** Screens printed stored values such as `2026-12-16` and `17:00`, and labels such as "Tier 3 Cloud OAuth" and "EXIF stripped". Every visit also downloaded the whole app as one 2.1 MB script.
+- **Decision:**
+  1. Show dates with `friendlyDate()` ("Wednesday, December 16", or "Wed, Dec 16" in tight rows) and times with `friendlyTime()` ("5:00 PM"), both in `@chestlist/domain/dates`. The year shows only when it is not this year. Stored values stay `YYYY-MM-DD` and `HH:MM`.
+  2. Labels say what something does for the person, not how it is built.
+  3. `layout/spaces.tsx` loads each space, and each signed-out page, as its own file. The space in the address bar starts loading at once, and the rest follow in the background three seconds later.
+  4. The background step also passes every loaded file through the service worker, so all spaces still open offline (`ADR-037`).
+  5. `SpaceBoundary` shows a Reload button when a page file cannot load, for example after an update.

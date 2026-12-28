@@ -32,7 +32,7 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <BookOpen className="w-4 h-4 text-[var(--c-primary-ink)] shrink-0" />
-          <span className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+          <span className="text-xs font-extrabold text-[var(--c-tertiary)]">
             Bible Verse of the Day
           </span>
         </div>
@@ -45,7 +45,7 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
             onClick={() => setOffset((prev) => prev + 1)}
             title="Show another verse"
             aria-label="Show another Bible verse"
-            className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -54,7 +54,7 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
             onClick={() => void handleCopy()}
             title="Copy verse"
             aria-label="Copy Bible verse"
-            className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
           >
             {copied ? (
               <Check className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]" />

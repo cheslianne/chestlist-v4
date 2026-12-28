@@ -194,7 +194,7 @@ export const ReceiptScanButton: React.FC<{
             onClick={() =>
               setLines((ls) => [...ls, { key: nextKey.current++, name: '', price: '' }])
             }
-            className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+            className="mt-2 inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add a line

@@ -45,7 +45,7 @@ export const LayoutSwitch: React.FC<{ value: LibraryLayout; onChange: (l: Librar
         aria-pressed={value === v}
         onClick={() => onChange(v)}
         className={cn(
-          'inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+          'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
           value === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
         )}
       >

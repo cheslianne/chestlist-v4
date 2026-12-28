@@ -273,7 +273,7 @@ const AchievementForm: React.FC<{
               </button>
             </span>
           )}
-          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-xs font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] focus-within:ring-[3px] focus-within:ring-[var(--ring-focus)]">
+          <label className="inline-flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-xs font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] focus-within:ring-[3px] focus-within:ring-[var(--ring-focus)]">
             {photoBusy ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -381,7 +381,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
     setMode(null);
     setReloadKey((k) => k + 1);
     showToast?.(
-      editing ? 'Achievement updated.' : `🏅 "${draft.title.trim()}" added to your shelf!`
+      editing ? 'Achievement updated.' : `"${draft.title.trim()}" added to your shelf!`
     );
   };
 
@@ -470,7 +470,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
       ) : (
         byYear.map(([year, items]) => (
           <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
-            <h3 id={`ach-year-${year}`} className="text-sm font-extrabold text-[var(--c-tertiary)]">
+            <h3 id={`ach-year-${year}`} className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
               {year} · {items.length} achievement{items.length === 1 ? '' : 's'}
             </h3>
             <StitchCard className="!pb-4">

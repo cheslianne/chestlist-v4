@@ -107,19 +107,19 @@ export const ChecklistCelebrationModal: React.FC<ChecklistCelebrationModalProps>
       `}</style>
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-sm rounded-[24px] bg-white border border-[var(--color-border)] p-7 text-center shadow-2xl animate-in zoom-in-95 duration-200 z-20">
+      <div className="relative w-full max-w-sm rounded-[24px] bg-[var(--c-card-pure)] border border-[var(--color-border)] p-7 text-center shadow-2xl animate-in zoom-in-95 duration-200 z-20">
         {/* Close icon button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           aria-label="Close celebration modal"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Mini badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[var(--c-secondary-ink)] text-xs font-semibold mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 text-[var(--c-secondary-ink)] text-xs font-semibold mb-3">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--c-sticky-muted)]" />
           <span>All Tasks Completed!</span>
         </div>
 
@@ -138,7 +138,7 @@ export const ChecklistCelebrationModal: React.FC<ChecklistCelebrationModalProps>
 
         <h3
           id="celebration-modal-title"
-          className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans'] mt-2"
+          className="font-display text-[19px] leading-snug text-[var(--color-text)] mt-2"
         >
           Congratulations!
         </h3>

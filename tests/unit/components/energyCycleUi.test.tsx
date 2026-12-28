@@ -50,7 +50,7 @@ describe('Energy & Cycle tactile pieces (ADR-057)', () => {
       <CycleCalendar today="2026-12-18" settings={settings} logs={logs} discreteMode={false} onPeriodStarted={noop} />
     );
     expect(open).toContain('December 2026');
-    expect(open).toContain('2026-12-03: Logged period');
+    expect(open).toMatch(/Thursday, December 3(, 2026)?: Logged period/);
     expect(open).toContain('Luteal');
     const hidden = renderToStaticMarkup(
       <CycleCalendar today="2026-12-18" settings={settings} logs={logs} discreteMode onPeriodStarted={noop} />

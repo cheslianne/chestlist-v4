@@ -122,7 +122,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
               <Landmark className="w-4 h-4" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 id="add-account-modal-title" className="text-base font-bold text-[var(--color-text)]">
+              <h3 id="add-account-modal-title" className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Add Account
               </h3>
               <p className="text-[12px] text-[var(--color-muted)]">
@@ -319,7 +319,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
                     className={`h-9 rounded-[10px] border flex items-center justify-center transition-all cursor-pointer ${
                       isSelected
                         ? 'ring-2 ring-slate-800 scale-105 border-slate-700'
-                        : 'border-slate-300 hover:scale-102'
+                        : 'border-[var(--c-border-strong)] hover:scale-102'
                     }`}
                     style={{ backgroundColor: swatch.bg }}
                     title={swatch.name}
@@ -335,8 +335,8 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
           </div>
 
           {/* Privacy Note */}
-          <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-slate-200 text-[var(--c-muted)] text-xs flex items-start gap-2 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-[var(--c-border-strong)] text-[var(--c-muted)] text-xs flex items-start gap-2 leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0 mt-0.5" />
             <p className="text-[12px]">
               We never ask for your bank login, OTP, or full card number. You add your accounts yourself, and Chestlist adds up your totals.
             </p>
@@ -345,7 +345,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
           {submitError && (
             <div
               role="alert"
-              className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+              className="p-3 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />

@@ -34,6 +34,7 @@ import {
   Sparkles,
   AlertCircle,
 } from 'lucide-react';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface WalletViewProps {
   accounts: AccountWallet[];
@@ -224,7 +225,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
               <span className="text-xs font-bold text-[var(--color-muted)] block">
                 All accounts total
               </span>
-              <div className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers font-['Plus_Jakarta_Sans'] mt-1">
+              <div className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers mt-1">
                 {formatPHP(allAccountsTotalCentavos)}
               </div>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -280,7 +281,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   setBalanceModalAccount(activeAccounts[0]);
                 }
               }}
-              className="px-4 py-2 rounded-[12px] bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto min-h-[40px]"
+              className="px-4 py-2 rounded-[12px] bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto min-h-[40px] pointer-coarse:min-h-11"
             >
               Update now
             </button>
@@ -292,7 +293,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
           <div className="chest-card p-12 text-center max-w-md mx-auto space-y-4 my-8 lg:col-span-2 lg:row-start-3">
             <Icon3D name="purse" size={80} className="mx-auto" />
             <div>
-              <h3 className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 No accounts yet. Add your first one.
               </h3>
               <p className="text-xs text-[var(--color-muted)] mt-1 max-w-xs mx-auto leading-relaxed">
@@ -456,7 +457,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                     {/* Balance Display: Large tabular numerals */}
                     <div className="mt-3 flex items-baseline justify-between border-t border-current/10 pt-3">
                       <span className="text-xs font-semibold opacity-75">Balance</span>
-                      <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-numbers font-['Plus_Jakarta_Sans']">
+                      <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-numbers">
                         {formatPHP(acc.balanceCentavos)}
                       </span>
                     </div>
@@ -471,7 +472,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <button
                             onClick={() => setBalanceModalAccount(acc)}
-                            className="px-4 py-2 rounded-[12px] bg-black/10 hover:bg-black/15 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer min-h-[40px]"
+                            className="px-4 py-2 rounded-[12px] bg-black/10 hover:bg-black/15 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer min-h-[40px] pointer-coarse:min-h-11"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Update balance</span>
@@ -519,7 +520,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                                           {tx.description}
                                         </p>
                                         <p className="text-[12px] opacity-70">
-                                          {tx.date} · {formatTransactionTypeLabel(tx.type)}
+                                          {friendlyDate(tx.date, 'short')} · {formatTransactionTypeLabel(tx.type)}
                                         </p>
                                       </div>
                                     </div>
@@ -598,7 +599,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                                       performLinkGoal(selectedGoalToLink, acc.name);
                                     }
                                   }}
-                                  className="px-3 py-1.5 rounded-[10px] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] text-xs font-semibold disabled:opacity-40 cursor-pointer min-h-[36px]"
+                                  className="px-3 py-1.5 rounded-[10px] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] text-xs font-semibold disabled:opacity-40 cursor-pointer min-h-[36px] pointer-coarse:min-h-11"
                                 >
                                   {isLinkingGoal ? 'Linking...' : 'Link'}
                                 </button>

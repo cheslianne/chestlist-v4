@@ -37,6 +37,7 @@ import { VisionBoard } from './VisionBoard';
 import { YearDashboard } from './YearDashboard';
 import { cn } from '../../lib/cn';
 import { isHabitDueOn } from '@chestlist/domain/habits';
+import { BELOW_LAPTOP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
 interface OverviewViewProps {
   userName?: string;
@@ -100,6 +101,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       .map((t) => `${t.id}:${t.status}`),
   ].join('|');
   const [isSundayModalOpen, setIsSundayModalOpen] = useState(false);
+  const isBelowLaptop = useMediaQuery(BELOW_LAPTOP_QUERY);
   const [view, setView] = useState<'today' | 'year'>('today');
   const [isClosetOpen, setIsClosetOpen] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -216,10 +218,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     }
   };
 
+  // Phones open on the greeting and the day, so the board waits further down (ADR-075).
+  const visionBoard = (
+    <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />
+  );
+
   return (
     <div className="space-y-4 lg:space-y-5">
-      {/* Her corkboard photo sits above everything (ADR-051) */}
-      <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />
+      {/* The corkboard photo sits above everything on laptops (ADR-051) */}
+      {!isBelowLaptop && visionBoard}
 
       <header className="flex items-end justify-between gap-3">
         <div className="min-w-0">
@@ -518,6 +525,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
             <div className="contents lg:block lg:col-span-5 lg:space-y-5">
               {/* Daily affirmation sits beside Your day (Dec 22); on phones it follows it. */}
+              {isBelowLaptop && <div className="order-3">{visionBoard}</div>}
               <div className="max-lg:order-1">
                 <AffirmationStickyNote
                   selectedDate={selectedDate}

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpDown, ChevronDown, ExternalLink, LayoutGrid, Plus, Table as TableIcon } from 'lucide-react';
 import {
   ConfirmDeleteButton,
+  EmptyState,
   StitchButton,
   StitchProgressTrack,
   TactileCheckButton,
@@ -28,6 +29,7 @@ import {
 } from '../../services/pursuits';
 import { springSoft } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 const COURSES_KEY = ['learning-courses'] as const;
 const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
@@ -66,6 +68,7 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
               : 'Track the courses you take, one module at a time.'}
           </p>
         </div>
+        {courses.length > 0 && (
         <div role="group" aria-label="Show courses as" className="inline-flex rounded-full bg-[var(--c-soft)] p-1">
           {(
             [
@@ -79,7 +82,7 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
               aria-pressed={layout === v}
               onClick={() => setLayout(v)}
               className={cn(
-                'inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                 layout === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
               )}
             >
@@ -88,12 +91,23 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
             </button>
           ))}
         </div>
+        )}
       </header>
 
-      <AddCourseForm onAdd={(draft) => run(() => addCourse(draft), 'Could not add the course.')} />
+      <AddCourseForm
+        empty={!q.isLoading && !q.isError && courses.length === 0}
+        onAdd={(draft) => run(() => addCourse(draft), 'Could not add the course.')}
+      />
 
       {q.isLoading ? (
         <p className="text-[13px] font-semibold text-[var(--c-muted)]">Loading your courses…</p>
+      ) : q.isError ? (
+        <p role="alert" className="text-[13px] font-semibold text-[var(--c-alert)]">
+          Your courses did not load.{' '}
+          <button type="button" onClick={() => void q.refetch()} className="font-extrabold underline cursor-pointer">
+            Try again
+          </button>
+        </p>
       ) : courses.length === 0 ? null : layout === 'table' ? (
         <CourseTable courses={courses} />
       ) : (
@@ -143,7 +157,7 @@ const CourseCard: React.FC<{
         <div className="min-w-0">
           <h3 className="font-display text-[19px] leading-tight text-[var(--c-tertiary)]">{course.title}</h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            {[course.platform, course.targetDate ? `finish by ${course.targetDate}` : null].filter(Boolean).join(' · ') || 'No platform set'}
+            {[course.platform, course.targetDate ? `finish by ${friendlyDate(course.targetDate, 'short')}` : null].filter(Boolean).join(' · ') || 'No platform set'}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -210,7 +224,7 @@ const CourseCard: React.FC<{
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+          className="ml-auto inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-full px-3 text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
         >
           Modules
           <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
@@ -362,6 +376,8 @@ const CourseTable: React.FC<{ courses: Course[] }> = ({ courses }) => {
 };
 
 const AddCourseForm: React.FC<{
+  /** No courses yet: the button sits on a pinned card that says what the page is for. */
+  empty: boolean;
   onAdd: (draft: {
     title: string;
     platform: string | null;
@@ -370,7 +386,7 @@ const AddCourseForm: React.FC<{
     targetDate: string | null;
     modules: string[];
   }) => Promise<void>;
-}> = ({ onAdd }) => {
+}> = ({ empty, onAdd }) => {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [platform, setPlatform] = useState('');
@@ -379,11 +395,17 @@ const AddCourseForm: React.FC<{
   const [modules, setModules] = useState('');
   const [busy, setBusy] = useState(false);
   if (!open) {
-    return (
+    const button = (
       <StitchButton onClick={() => setOpen(true)}>
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span>Add a course</span>
       </StitchButton>
+    );
+    if (!empty) return button;
+    return (
+      <EmptyState icon="graduation-cap" title="Your first course goes here" action={button} className="mt-8">
+        Add a course and list its modules. You can then tick them off and log the minutes you study.
+      </EmptyState>
     );
   }
   return (

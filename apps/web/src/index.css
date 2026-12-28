@@ -587,6 +587,46 @@ textarea:focus-visible {
   outline-color: var(--c-primary);
 }
 
+/* Touch screens (ADR-074): every control is at least 44px tall and every button 44px wide, so
+   taps land without aiming. Mouse users keep the compact sizes. In the base layer, so a bigger `min-h-*`
+   still wins; a smaller one needs `pointer-coarse:min-h-11` beside it. `data-dense` opts out grids
+   whose cells cannot be 44px (year in pixels, chart bars). */
+@layer base {
+  @media (pointer: coarse) {
+    :is(button, select, summary, input):not(
+        [data-dense],
+        [role="switch"],
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="color"],
+        [type="file"]
+      ) {
+      min-height: 44px;
+    }
+    button:not([data-dense], [role="switch"]) {
+      min-width: 44px;
+    }
+    label:has(> :is([type="checkbox"], [type="radio"])) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* Switches keep their drawn size and get an invisible taller tap area. */
+    [role="switch"]::after {
+      content: "";
+      position: absolute;
+      inset: -10px 0;
+    }
+  }
+}
+
+/* Phones zoom the page when a field with text under 16px is focused, so this has to beat `text-xs`. */
+@media (pointer: coarse) {
+  .chest-input {
+    font-size: 16px;
+  }
+}
+
 /* Forced Colors Mode (High Contrast) support per Modern Web Guidance */
 @media (forced-colors: active) {
   .chest-card,

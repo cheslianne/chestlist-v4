@@ -177,6 +177,8 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Primitive & Motion Stack (`ADR-025`):**
   - **`shadcn/ui`** (Radix UI accessible primitives: Dialog, Tabs, Select, Switch, Tooltip, Popover) styled strictly with Chestlist's `--c-*` Stitch tokens.
   - **`Animate UI`** (`animate-ui.com`, open-source copy-paste animated React primitives & Lucide icons powered by our existing `motion` `^12.23.24` dependency — smooth gliding active tab/sidebar pills, tactile checkboxes, animated number counters, subtle spring popovers).
+- **Empty lists (`ADR-077`):** Use `EmptyState`, with one button at most. Never leave a page or list blank.
+- **Category icons (`ADR-076`):** `CategoryIcon` draws a category's saved emoji as a clay icon. Never print the emoji itself in the interface.
 - **Stitch Circular Icon Medallions (`32–44px`):** Solid circular icon badges in 4 semantic tones (`Primary`, `Secondary`, `Tertiary`, `Alert`) anchoring card headers and key callouts.
 - **4 Stitch Button Variants:**
   - `Primary`: `--c-primary-btn` fill, white ExtraBold/Bold text (max 1 per card).
@@ -208,5 +210,5 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Accessibility (WCAG 2.1 AA Mandatory):**
   - `>= 4.5:1` text contrast across all **4 themes** and their Warm Dark variants, including status chips (§3.4).
   - Full keyboard navigation (`Tab`, `Escape`, `ArrowLeft`/`ArrowRight` on sub-tabs and Energy selector).
-  - Minimum `44×44px` touch targets on mobile capsule dock & primary controls.
+  - Minimum `44×44px` for every control on touch screens (`pointer: coarse`, `ADR-074`), with `16px` field text. Mouse screens keep compact sizes. Opt out only with `data-dense`, for grids that cannot fit.
   - Native `<dialog>` / Radix Dialog focus trapping, `aria-label` on all icon buttons, `role="status"` live toasts, and text + icon pairing (never color-only meaning).

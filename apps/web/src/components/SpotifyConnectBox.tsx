@@ -132,7 +132,7 @@ export const SpotifyConnectBox: React.FC<SpotifyConnectBoxProps> = ({
                 }}
                 aria-label="Cancel Spotify sign-in"
                 title="Cancel"
-                className="p-1 rounded-full text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                className="inline-flex items-center justify-center p-1 rounded-full text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -167,7 +167,7 @@ export const SpotifyConnectBox: React.FC<SpotifyConnectBoxProps> = ({
               onClick={() => void handleCopyUri()}
               className="px-2 py-1 rounded-[8px] border border-[var(--c-border-strong)] text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
-              {copiedUri ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedUri ? <Check className="w-3 h-3 text-[var(--c-secondary-ink)]" /> : <Copy className="w-3 h-3" />}
               <span>{copiedUri ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
@@ -178,7 +178,7 @@ export const SpotifyConnectBox: React.FC<SpotifyConnectBoxProps> = ({
               onChange={(e) => setClientIdInput(e.target.value)}
               placeholder="Paste your Spotify Client ID here"
               aria-label="Spotify Client ID"
-              className="flex-1 chest-input px-2.5 py-1.5 text-[12px] font-semibold"
+              className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-[12px] font-semibold"
             />
             <button
               type="button"

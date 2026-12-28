@@ -138,7 +138,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="paste-import-title" className="text-base font-bold text-[var(--color-text)]">
+              <h3 id="paste-import-title" className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Paste SMS or Notification
               </h3>
               <p className="text-[12px] text-[var(--color-muted)]">
@@ -185,7 +185,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
 
           {/* Parse error */}
           {parseError && (
-            <div className="p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center gap-2 animate-in fade-in" role="alert">
+            <div className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center gap-2 animate-in fade-in" role="alert">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span className="font-semibold">{parseError}</span>
             </div>
@@ -210,8 +210,8 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
               </div>
 
               {parsedResult.isDuplicate && (
-                <div className="p-2.5 rounded-[12px] bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2 font-medium">
-                  <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
+                <div className="p-2.5 rounded-[12px] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)] text-xs flex items-center gap-2 font-medium">
+                  <ShieldAlert className="w-4 h-4 text-[var(--c-sticky-muted)] shrink-0" />
                   <span>This transaction was already added.</span>
                 </div>
               )}
@@ -259,7 +259,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
                           .filter((c) => !c.isArchived)
                           .map((cat) => (
                             <option key={cat.id} value={cat.label}>
-                              {cat.icon} {cat.label}
+                              {cat.label}
                             </option>
                           ))}
                       </select>
@@ -339,7 +339,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
               {importError && (
                 <div
                   role="alert"
-                  className="p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+                  className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />

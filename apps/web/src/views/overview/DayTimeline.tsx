@@ -344,7 +344,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAllTasks((v) => !v)}
-                  className="mt-2 min-h-10 px-1 text-[13px] font-extrabold text-[var(--c-primary-ink)] cursor-pointer"
+                  className="mt-2 min-h-10 pointer-coarse:min-h-11 px-1 text-[13px] font-extrabold text-[var(--c-primary-ink)] cursor-pointer"
                 >
                   {showAllTasks ? 'Show less' : `Show ${anytimeOpen.length - 4} more`}
                 </button>
@@ -355,7 +355,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                     type="button"
                     aria-expanded={showDone}
                     onClick={() => setShowDone((v) => !v)}
-                    className="mt-2 flex min-h-10 items-center gap-1 px-1 text-[13px] font-extrabold text-[var(--c-muted)] cursor-pointer"
+                    className="mt-2 flex min-h-10 pointer-coarse:min-h-11 items-center gap-1 px-1 text-[13px] font-extrabold text-[var(--c-muted)] cursor-pointer"
                   >
                     {showDone ? 'Hide done' : `Done (${anytimeDone.length})`}
                   </button>

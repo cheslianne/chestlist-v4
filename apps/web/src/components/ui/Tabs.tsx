@@ -61,9 +61,21 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
       ro?.disconnect();
     };
   }, [items.length]);
+  // Keep the selected tab fully in view. It is centred rather than nudged, so it never sits under
+  // the edge fade, and re-centred when its width changes because the web font has just loaded.
   React.useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>('[data-state="active"]');
-    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!list || !tab) return;
+    const centre = () => {
+      list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+    };
+    centre();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(centre);
+    ro.observe(list);
+    ro.observe(tab);
+    return () => ro.disconnect();
   }, [value]);
   const fade =
     edges.left && edges.right
@@ -78,7 +90,7 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
       <TabsPrimitive.List
         ref={listRef}
         aria-label={ariaLabel}
-        className="sk-well flex w-full sm:inline-flex sm:w-auto max-w-full items-center gap-1 overflow-x-auto rounded-[16px] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="sk-well relative flex w-full sm:inline-flex sm:w-auto max-w-full items-center gap-1 overflow-x-auto rounded-[16px] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
       >
         {items.map((item) => {

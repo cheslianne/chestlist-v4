@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
+- **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
+- **One consistent look (`ADR-076`):** Category emoji became clay icons, fixed white and status colours became theme tokens, and every card and dialog title uses Fraunces.
+- **Tactile details (`ADR-077`):** Learning, Library and Bucket list have pinned empty cards, empty months are pale cloth books, and the Planner calendar has a tear-off header.
+- **Plain wording and faster first load (`ADR-078`):** Dates read "Wednesday, December 16", technical labels are gone, and each space loads as its own file while still working offline.
+
+### Added
+- `PhoneFold`, a section that folds on phones and stays open on larger screens.
+- `tests/e2e/touch-targets.spec.ts` checks touch sizes, sideways overflow and tab visibility on all 19 routes.
+
+---
+
 ## [4.0.0-rc.1] — 2026-12-28 (Chestlist v4 Polyglot Foundation)
 
 ### Added

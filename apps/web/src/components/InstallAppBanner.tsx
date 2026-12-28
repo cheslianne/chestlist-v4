@@ -42,7 +42,7 @@ export const InstallAppBanner: React.FC<{ showToast?: (msg: string) => void }> =
   return (
     <aside
       aria-label="Install Chestlist"
-      className="chest-card bg-white p-3 sm:p-4 flex items-center gap-3"
+      className="chest-card bg-[var(--c-card-pure)] p-3 sm:p-4 flex items-center gap-3"
     >
       <img
         src="/icons/icon-192.png"

@@ -101,7 +101,7 @@ const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'rec
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[8px] text-xs font-bold text-[var(--c-primary-ink)]"
+          className="inline-flex min-h-[36px] pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 rounded-[8px] text-xs font-bold text-[var(--c-primary-ink)]"
         >
           {show ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
           {show ? 'Hide passwords' : 'Show passwords'}

@@ -25,6 +25,7 @@ import {
 import { WEEKLY_ALLOWANCE_PRESETS_CENTAVOS } from '@chestlist/domain/budget';
 import { parsePesoToCentavos } from '@chestlist/domain/money';
 import { Calendar, Check, History, Pencil, Sparkles, X } from 'lucide-react';
+import { PhoneFold } from '../components/ui/PhoneFold';
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -330,7 +331,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
   }, [allowanceInput]);
 
   return (
-    <div className="space-y-7 pb-20 md:pb-12 animate-in fade-in duration-300">
+    <div className="flex flex-col gap-5 pb-20 sm:gap-7 md:pb-12 animate-in fade-in duration-300">
       {/* 1. Header with Week Range, Editable Weekly Allowance & "Past weeks" button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
         <div className="min-w-0">
@@ -355,7 +356,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
               onClick={() =>
                 isEditingAllowance ? setIsEditingAllowance(false) : openAllowanceEditor()
               }
-              className="chest-button-secondary px-3.5 py-2 min-h-[40px] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="chest-button-secondary px-3.5 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Pencil
                 className="w-3.5 h-3.5 text-[var(--c-primary-ink)]"
@@ -368,7 +369,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           <button
             type="button"
             onClick={() => setIsRecapOpen(true)}
-            className="chest-button-secondary px-3.5 py-2 min-h-[40px] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+            className="chest-button-secondary px-3.5 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             <History
               className="w-4 h-4 text-[var(--c-primary-ink)]"
@@ -393,9 +394,9 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             }}
             className="mb-5 pb-5 border-b border-[var(--color-border)] space-y-3 animate-in fade-in duration-150"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-extrabold text-[var(--color-text)]">
+                <h2 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                   Set your weekly allowance
                 </h2>
                 <p className="text-xs text-[var(--color-muted)]">
@@ -406,7 +407,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 type="button"
                 onClick={() => setIsEditingAllowance(false)}
                 aria-label="Close allowance editor"
-                className="p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-container)]/50 cursor-pointer"
+                className="inline-flex items-center justify-center p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-container)]/50 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -441,7 +442,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 <button
                   type="submit"
                   disabled={isSavingAllowance}
-                  className="chest-button-primary px-4 py-2.5 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="chest-button-primary px-4 py-2.5 min-h-[40px] pointer-coarse:min-h-11 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{isSavingAllowance ? 'Saving...' : 'Save allowance'}</span>
@@ -450,7 +451,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                   type="button"
                   onClick={() => setIsEditingAllowance(false)}
                   disabled={isSavingAllowance}
-                  className="chest-button-secondary px-3.5 py-2.5 min-h-[40px] text-xs font-semibold cursor-pointer"
+                  className="chest-button-secondary px-3.5 py-2.5 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -547,23 +548,25 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
         {/* Left Side (7 Cols on desktop): Add expense form + Recent expenses */}
         <div className="lg:col-span-7 space-y-7 min-w-0">
-          <AddExpenseForm
-            categories={categories}
-            useSubcategories={useSubcategories}
-            accounts={accounts}
-            onExpenseAdded={onAddExpense}
-            onSubcategoryCreated={onSubcategoryCreated}
-            onCategoriesChanged={onSubcategoryCreated}
-            onOpenManageCategories={onOpenManageCategories}
-            showToast={showToast}
-          />
+          <PhoneFold label="Add expense" variant="primary">
+            <AddExpenseForm
+              categories={categories}
+              useSubcategories={useSubcategories}
+              accounts={accounts}
+              onExpenseAdded={onAddExpense}
+              onSubcategoryCreated={onSubcategoryCreated}
+              onCategoriesChanged={onSubcategoryCreated}
+              onOpenManageCategories={onOpenManageCategories}
+              showToast={showToast}
+            />
+          </PhoneFold>
 
           <section aria-labelledby="recent-expenses-heading" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2
                   id="recent-expenses-heading"
-                  className="text-base font-bold text-[var(--color-text)]"
+                  className="font-display text-[19px] leading-snug text-[var(--color-text)]"
                 >
                   Recent expenses
                 </h2>
@@ -607,7 +610,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 />
                 <h2
                   id="spending-breakdown-heading"
-                  className="text-sm font-bold text-[var(--color-text)]"
+                  className="font-display text-[19px] leading-snug text-[var(--color-text)]"
                 >
                   {effectiveChartMode === 'subcategory'
                     ? 'Spending by subcategory'
@@ -639,8 +642,8 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
         </div>
       </div>
 
-      {/* 4. Category Limits Grid */}
-      <div className="pt-2">
+      {/* 4. Category Limits Grid. On phones the receipt sits just above it, so Add expense comes first (ADR-075). */}
+      <div className="pt-2 max-sm:order-2">
         <CategoryLimitsGrid
           categories={categoryLimits}
           onSetLimit={onSetCategoryLimit}

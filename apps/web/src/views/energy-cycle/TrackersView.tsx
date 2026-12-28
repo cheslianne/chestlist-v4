@@ -182,7 +182,7 @@ export const TrackersView: React.FC = () => {
 
       <StitchCard className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             {tracker.label} · {year}
           </h3>
           {data && (
@@ -261,6 +261,7 @@ export const TrackersView: React.FC = () => {
                             <button
                               type="button"
                               tabIndex={-1}
+                              data-dense
                               disabled={future}
                               title={`${MONTH_NAMES[m]} ${d + 1}${label ? `: ${label}` : ''}`}
                               onClick={() => setSelected(date)}

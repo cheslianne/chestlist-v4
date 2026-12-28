@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import {
   AccountType,
   AccountWallet,
@@ -80,17 +80,22 @@ import { QuickActionsButton } from './components/QuickActionsButton';
 import { RemindersModal } from './components/RemindersModal';
 import { FirstUseSetup } from './components/FirstUseSetup';
 import { AppShell } from './layout/AppShell';
-import { OverviewView } from './views/overview/OverviewView';
-import { PlannerView } from './views/planner/PlannerView';
-import { EnergyCycleView } from './views/energy-cycle/EnergyCycleView';
-import { FinancesView } from './views/finances/FinancesView';
-import { KeepsakesView } from './views/keepsakes/KeepsakesView';
-import { LibraryView } from './views/library/LibraryView';
-import { LearningView } from './views/learning/LearningView';
-import { BucketListView } from './views/bucket-list/BucketListView';
-import { LandingView } from './views/LandingView';
-import { SignUpView } from './views/SignUpView';
-import { LoginView } from './views/LoginView';
+import {
+  BucketListView,
+  EnergyCycleView,
+  FinancesView,
+  KeepsakesView,
+  LandingView,
+  LearningView,
+  LibraryView,
+  LoginView,
+  OverviewView,
+  PlannerView,
+  SignUpView,
+  SpaceBoundary,
+  preloadPages,
+  preloadSpace,
+} from './layout/spaces';
 import { LogoutModal } from './components/LogoutModal';
 import {
   AddSavingsModal,
@@ -108,6 +113,9 @@ interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
   percent: number;
 }
+
+// Fetch the space in the address bar right away, next to sign-in and data.
+if (typeof window !== 'undefined') preloadSpace(parseSpaceRoute(window.location.pathname).space);
 
 export default function App() {
   if (typeof window !== 'undefined' && window.location.pathname === SPOTIFY_CALLBACK_PATH) {
@@ -189,6 +197,12 @@ function ChestlistApp() {
 
   const queryClient = useQueryClient();
   useFinanceSnapshot(isAuthenticated && isSupabaseConfigured);
+
+  // Once things settle, fetch the remaining pages in the background.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void preloadPages(isAuthenticated), 3000);
+    return () => window.clearTimeout(timer);
+  }, [isAuthenticated]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -513,7 +527,7 @@ function ChestlistApp() {
     celebratedRewardsRef.current = key;
     const top = rewards[rewards.length - 1];
     const stars = rewards.reduce((sum, r) => sum + r.stars, 0);
-    showToast(`🔥 ${top.days}-day walking streak! Chesty earned ${stars} ★`);
+    showToast(`${top.days}-day walking streak! Chesty earned ${stars} ★`);
     void reloadCompanion();
   }, [energyData, showToast, reloadCompanion]);
 
@@ -1067,6 +1081,8 @@ function ChestlistApp() {
 
     return (
       <div className="min-h-screen bg-[var(--c-canvas)] text-[var(--c-tertiary)] flex flex-col">
+        <SpaceBoundary>
+        <Suspense fallback={<LoadingScreen variant="page" />}>
         {authView === 'landing' && (
           <LandingView
             currentTheme={currentTheme}
@@ -1097,6 +1113,9 @@ function ChestlistApp() {
             showToast={showToast}
           />
         )}
+
+        </Suspense>
+        </SpaceBoundary>
 
         <SavedToast message={toastMessage} className="bottom-6" />
       </div>
@@ -1176,7 +1195,8 @@ function ChestlistApp() {
             </div>
           </div>
         ) : (
-          <div key={activeSpace}>
+          <SpaceBoundary key={activeSpace}>
+            <Suspense fallback={<LoadingScreen />}>
             {activeSpace === 'overview' && (
               <OverviewView
                 userName={currentUser?.name}
@@ -1393,7 +1413,8 @@ function ChestlistApp() {
                 showToast={showToast}
               />
             )}
-          </div>
+            </Suspense>
+          </SpaceBoundary>
         )}
       </AppShell>
 
@@ -1523,7 +1544,7 @@ function ChestlistApp() {
 
             <h3
               id="reset-sample-data-title"
-              className="text-lg font-extrabold text-[var(--c-tertiary)]"
+              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
             >
               Replace all your data with sample data?
             </h3>

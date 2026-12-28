@@ -59,7 +59,7 @@ export const WithdrawFromGoal: React.FC<WithdrawFromGoalProps> = ({
 
   return (
     <div className="chest-card p-6 space-y-4">
-      <h3 className="text-base font-bold text-[var(--c-tertiary)] flex items-center gap-2">
+      <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-2">
         <ArrowUpFromLine className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
         <span>Take money out</span>
       </h3>

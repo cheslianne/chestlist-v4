@@ -35,6 +35,7 @@ import type {
   WeeklyReview,
 } from '@chestlist/domain/types';
 import { cn } from '../../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 const SUNDAY_RESET_PANEL_ID = 'sunday-reset-tab-panel';
 
 
@@ -232,7 +233,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                     Unfinished Tasks ({preview.unaccomplishedTasks.length})
                   </h3>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -278,7 +279,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                           </div>
                           <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-0.5 pl-4">
                             {pMeta.shortLabel}
-                            {task.scheduledDate ? ` · Scheduled ${task.scheduledDate}` : ''}
+                            {task.scheduledDate ? ` · Scheduled ${friendlyDate(task.scheduledDate, 'short')}` : ''}
                           </p>
                         </div>
 
@@ -366,7 +367,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
-                          Week of {rev.weekStart} → {rev.resetDate}
+                          {friendlyDate(rev.weekStart, 'short')} to {friendlyDate(rev.resetDate, 'short')}
                         </p>
                         {rev.nextWeekFocus && (
                           <p className="text-xs font-semibold text-[var(--c-primary-ink)] mt-0.5">
@@ -489,7 +490,7 @@ const WeekWrappedCard: React.FC<{
       className="rounded-[22px] bg-[var(--c-tertiary)] p-5 text-[var(--c-on-tertiary)]"
     >
       <p className="text-[12px] font-bold opacity-80">
-        {preview.weekStart} to {preview.resetDate}
+        {friendlyDate(preview.weekStart, 'short')} to {friendlyDate(preview.resetDate, 'short')}
       </p>
       <h3 id="week-wrapped-heading" className="font-display mt-1 text-[24px]">
         Your week, wrapped

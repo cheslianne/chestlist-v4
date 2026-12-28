@@ -167,8 +167,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           className={`p-4 rounded-[18px] flex items-center justify-between gap-3 shadow-xs animate-in fade-up duration-300 ${
             primaryReminder.type === 'due_today'
-              ? 'bg-rose-50/90 border border-rose-200 text-rose-950'
-              : 'bg-amber-50/80 border border-amber-200/90 text-amber-950'
+              ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
+              : 'bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)]'
           }`}
           style={staggerStyle(1)}
           role="region"
@@ -178,8 +178,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                 primaryReminder.type === 'due_today'
-                  ? 'bg-rose-100 text-[var(--c-alert)]'
-                  : 'bg-amber-100 text-[var(--color-warning)]'
+                  ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
+                  : 'bg-[var(--c-warning-soft)] text-[var(--color-warning)]'
               }`}
             >
               <AlertTriangle className="w-4 h-4" strokeWidth={2} />
@@ -252,7 +252,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="mt-4">
-              <div className="w-full bg-slate-200/80 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-[var(--c-soft)] rounded-full h-2 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-700"
                   style={{ width: `${budgetProgressPercent}%` }}
@@ -303,7 +303,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <div className="mt-4 pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-xs">
               <span className="text-[var(--color-muted)]">Upcoming due:</span>
-              <span className="font-semibold text-amber-700">
+              <span className="font-semibold text-[var(--c-sticky-muted)]">
                 {financialHealth.dueSoonDebt
                   ? `In ${financialHealth.dueSoonDebt.daysLeft} days (${formatPHP(financialHealth.dueSoonDebt.remainingCentavos)})`
                   : 'All settled'}
@@ -361,7 +361,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             onClick={() => onQuickAction('addSavings')}
             className="chest-card p-4 text-left hover:border-[#3D7950] hover:scale-[1.01] transition-all cursor-pointer group flex flex-col justify-between h-28"
           >
-            <div className="w-9 h-9 rounded-[12px] bg-emerald-50 text-[var(--c-secondary-ink)] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-[12px] bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] flex items-center justify-center group-hover:scale-105 transition-transform">
               <PiggyBank className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
@@ -475,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       of {formatPHP(nearestGoal.targetCentavos)}
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                  <div className="w-full bg-[var(--c-soft)] rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#3D7950] transition-all duration-500"
                       style={{ width: `${goalPercent}%` }}
@@ -547,7 +547,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             {/* Mini Mascot Preview with state mapping & caption */}
-            <div className="py-3 px-2 bg-slate-50/60 rounded-[14px] mt-2.5 flex items-center gap-3 border border-[var(--color-border)]/50">
+            <div className="py-3 px-2 bg-[var(--c-soft)] rounded-[14px] mt-2.5 flex items-center gap-3 border border-[var(--color-border)]/50">
               <div className="shrink-0 pointer-events-none">
                 <ChecklistMascot
                   progress={checklistProgress}
@@ -557,7 +557,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="flex-1 min-w-0 pr-1">
                 <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-[12px] font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+                  <span className="text-[12px] font-bold text-[var(--color-text)]">
                     Chest Mascot
                   </span>
                   <span className="text-[12px] font-semibold text-[var(--color-muted)]">
@@ -568,7 +568,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   "{checklistProgress.mascotCaption}"
                 </p>
                 {/* Mini progress bar */}
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+                <div className="w-full h-1.5 bg-[var(--c-soft)] rounded-full overflow-hidden mt-1.5">
                   <div
                     className="h-full bg-[var(--color-primary)] rounded-full transition-all duration-300"
                     style={{ width: `${checklistProgress.percentage}%` }}
@@ -588,7 +588,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       e.stopPropagation();
                       onToggleChecklist(item.id);
                     }}
-                    className="flex items-center gap-2 p-1.5 rounded-[8px] hover:bg-slate-100/70 transition-colors cursor-pointer"
+                    className="flex items-center gap-2 p-1.5 rounded-[8px] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
                   >
                     <div
                       className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all shrink-0 ${

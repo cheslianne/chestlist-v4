@@ -66,7 +66,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="w-9 h-9 rounded-xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] shadow-xs">
               <ChestIcon className="w-5 h-5" />
             </div>
-            <span className="font-bold text-lg tracking-tight font-['Plus_Jakarta_Sans'] text-[var(--color-text)]">
+            <span className="font-bold text-lg tracking-tight text-[var(--color-text)]">
               Chestlist
             </span>
           </div>
@@ -74,7 +74,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {/* Right Controls: Palette switcher, Log in, Sign up */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Theme switcher button */}
-            <div className="flex items-center p-1 rounded-full bg-white border border-[var(--color-border)] shadow-xs">
+            <div className="flex items-center p-1 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] shadow-xs">
               {themes.map((t) => (
                 <button
                   key={t.name}
@@ -96,7 +96,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <button
               type="button"
               onClick={onGoToLogin}
-              className="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100/60 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             >
               Log in
             </button>
@@ -125,7 +125,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <span>Keepsake finance & life tracker</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--color-text)] tracking-tight leading-[1.15] font-['Plus_Jakarta_Sans']">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--color-text)] tracking-tight leading-[1.15]">
               Your money and thoughts, kept in one chest.
             </h1>
 
@@ -346,7 +346,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         {/* FOUR FEATURE CARDS (Fade up in sequence) */}
         <section className="space-y-6">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+            <h2 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
               Four tools in one quiet space
             </h2>
             <p className="text-sm text-[var(--color-muted)]">
@@ -360,7 +360,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
                 <PieChart className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Budget
               </h3>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed">
@@ -373,7 +373,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
                 <PiggyBank className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Savings
               </h3>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed">
@@ -386,7 +386,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
                 <CreditCard className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Debt
               </h3>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed">
@@ -399,7 +399,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
                 <BookOpen className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Notes
               </h3>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed">
@@ -410,13 +410,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </section>
 
         {/* "HOW IT FEELS" STRIP */}
-        <section className="chest-card p-6 sm:p-8 border border-[var(--color-border)] bg-white/70 shadow-xs">
+        <section className="chest-card p-6 sm:p-8 border border-[var(--color-border)] bg-[var(--c-card-pure)]/70 shadow-xs">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left max-w-md">
               <span className="text-[12px] font-bold text-[var(--c-primary-ink)]">
                 How it feels
               </span>
-              <h3 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
                 See where your money goes, in percentages.
               </h3>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed">
@@ -479,7 +479,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <span className="text-[12px] font-bold text-[var(--color-muted)]">
                     Spent
                   </span>
-                  <span className="text-sm font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+                  <span className="text-sm font-bold text-[var(--color-text)]">
                     68%
                   </span>
                 </div>
@@ -511,7 +511,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         {/* THEME PREVIEW ROW */}
         <section className="text-center space-y-4">
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
               Choose your atmosphere
             </h3>
             <p className="text-xs text-[var(--color-muted)]">
@@ -529,8 +529,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   onClick={() => onThemeChange(t.name)}
                   className={`min-h-[44px] px-4 py-2 rounded-full border flex items-center gap-2.5 transition-all duration-400 cursor-pointer ${
                     isSelected
-                      ? 'bg-white shadow-md border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20 font-bold'
-                      : 'bg-white/70 hover:bg-white border-[var(--color-border)] text-[var(--color-muted)]'
+                      ? 'bg-[var(--c-card-pure)] shadow-md border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20 font-bold'
+                      : 'bg-[var(--c-card-pure)]/70 hover:bg-[var(--c-card-pure)] border-[var(--color-border)] text-[var(--color-muted)]'
                   }`}
                 >
                   <span
@@ -552,7 +552,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div className="w-6 h-6 rounded-lg bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
             <ChestIcon className="w-3.5 h-3.5" />
           </div>
-          <span className="font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+          <span className="font-bold text-[var(--color-text)]">
             Chestlist
           </span>
           <span>•</span>

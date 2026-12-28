@@ -52,6 +52,9 @@ import { cn } from '../../lib/cn';
 import { motion } from 'motion/react';
 import { springSoft, stagger } from '../../lib/motion';
 import { iconForActivity } from '../overview/DayTimeline';
+import { flushSync } from 'react-dom';
+import { PhoneFold } from '../../components/ui/PhoneFold';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface HabitsSubViewProps {
   year: number;
@@ -239,11 +242,14 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
   const activeMonthBtnRef = useRef<HTMLButtonElement | null>(null);
   const nonDailySectionRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    activeMonthBtnRef.current?.scrollIntoView({
-      inline: 'center',
-      block: 'nearest',
-      behavior: 'smooth',
-    });
+    const centre = () => {
+      const chip = activeMonthBtnRef.current;
+      const strip = chip?.parentElement;
+      if (chip && strip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+    };
+    centre();
+    // The web font makes the months wider once it loads, which would cut December off.
+    void document.fonts?.ready.then(centre);
   }, [month, innerView]);
 
   const handleSwitchInnerView = (next: typeof innerView) => {
@@ -313,7 +319,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Edit habit"
         aria-label={`Edit ${habit.title}`}
         onClick={() => openEditHabit(habit)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
       >
         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -322,7 +328,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Archive habit"
         aria-label={`Archive ${habit.title}`}
         onClick={() => void handleArchiveHabit(habit.id)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
       >
         <Archive className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -331,7 +337,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Delete habit"
         aria-label={`Delete ${habit.title}`}
         onClick={() => setDeletingHabit(habit)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
       >
         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -480,114 +486,121 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
   const analytics = monthlyData?.analytics;
   const addInputRef = useRef<HTMLInputElement | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const focusAddWithCadence = (cadence: HabitCadence) => {
-    setNewCadence(cadence);
+    // On phones the form is folded, so it has to be on screen before it can take focus.
+    flushSync(() => {
+      setNewCadence(cadence);
+      setIsAddOpen(true);
+    });
     addInputRef.current?.focus();
     addInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const renderAddHabitBar = () => (
-    <StitchCard className="p-4">
-      <form
-        onSubmit={handleAddHabit}
-        className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
-      >
-        <input
-          ref={addInputRef}
-          type="text"
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="Plant a new habit (e.g., 20m walk, Study flashcards, Hydrate)"
-          aria-label="New habit title"
-          className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
-        />
-        <select
-          value={newCadence}
-          onChange={(e) => setNewCadence(e.target.value as HabitCadence)}
-          aria-label="Habit cadence"
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+    <PhoneFold label="Add a habit" open={isAddOpen} onOpenChange={setIsAddOpen}>
+      <StitchCard className="p-4">
+        <form
+          onSubmit={handleAddHabit}
+          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
         >
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
-        {newCadence === 'daily' && newDays.length > 0 ? (
-          <div className="hidden sm:block sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
-            Only on picked days
-          </div>
-        ) : newCadence === 'daily' ? (
+          <input
+            ref={addInputRef}
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Plant a new habit (e.g., 20m walk, Study flashcards, Hydrate)"
+            aria-label="New habit title"
+            className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
+          />
           <select
-            value={newWeeklyGoal}
-            onChange={(e) => setNewWeeklyGoal(Number(e.target.value))}
-            aria-label="Weekly goal days"
+            value={newCadence}
+            onChange={(e) => setNewCadence(e.target.value as HabitCadence)}
+            aria-label="Habit cadence"
             className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
           >
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <option key={n} value={n}>
-                Goal: {n}d / week
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          {newCadence === 'daily' && newDays.length > 0 ? (
+            <div className="hidden sm:block sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
+              Only on picked days
+            </div>
+          ) : newCadence === 'daily' ? (
+            <select
+              value={newWeeklyGoal}
+              onChange={(e) => setNewWeeklyGoal(Number(e.target.value))}
+              aria-label="Weekly goal days"
+              className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+            >
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <option key={n} value={n}>
+                  Goal: {n}d / week
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
+              {CADENCE_HINT[newCadence]}
+            </div>
+          )}
+          {newCadence === 'daily' && (
+            <div className="sm:col-span-12 sm:max-w-sm sm:order-last">
+              <HabitDayPicker
+                value={newDays}
+                onChange={setNewDays}
+                label="Only on these days (optional)"
+                compact
+              />
+            </div>
+          )}
+          <CategoryPicker
+            label="Habit category"
+            value={newCategory}
+            onChange={(v) => {
+              setNewCategory(v);
+              const area = categories.find((c) => c.name === v)?.lifeArea;
+              if (area) setNewArea(area);
+            }}
+            categories={categories}
+            onCreated={reloadCategories}
+            allowNone
+            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+          />
+          <select
+            value={newArea}
+            onChange={(e) => setNewArea(e.target.value as LifeArea)}
+            aria-label="Life area"
+            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+          >
+            {Object.entries(LIFE_AREA_META).map(([k, m]) => (
+              <option key={k} value={k}>
+                {m.label}
               </option>
             ))}
           </select>
-        ) : (
-          <div className="sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
-            {CADENCE_HINT[newCadence]}
-          </div>
-        )}
-        {newCadence === 'daily' && (
-          <div className="sm:col-span-12 sm:max-w-sm sm:order-last">
-            <HabitDayPicker
-              value={newDays}
-              onChange={setNewDays}
-              label="Only on these days (optional)"
-              compact
-            />
-          </div>
-        )}
-        <CategoryPicker
-          label="Habit category"
-          value={newCategory}
-          onChange={(v) => {
-            setNewCategory(v);
-            const area = categories.find((c) => c.name === v)?.lifeArea;
-            if (area) setNewArea(area);
-          }}
-          categories={categories}
-          onCreated={reloadCategories}
-          allowNone
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-        />
-        <select
-          value={newArea}
-          onChange={(e) => setNewArea(e.target.value as LifeArea)}
-          aria-label="Life area"
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-        >
-          {Object.entries(LIFE_AREA_META).map(([k, m]) => (
-            <option key={k} value={k}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-        <StitchButton
-          type="submit"
-          size="sm"
-          disabled={addingHabit || !newTitle.trim()}
-          aria-label="Add habit"
-          className="sm:col-span-1 px-2"
-        >
-          <Plus className="w-4 h-4" />
-        </StitchButton>
-      </form>
-    </StitchCard>
+          <StitchButton
+            type="submit"
+            size="sm"
+            disabled={addingHabit || !newTitle.trim()}
+            aria-label="Add habit"
+            className="sm:col-span-1 px-2"
+          >
+            <Plus className="w-4 h-4" />
+          </StitchButton>
+        </form>
+      </StitchCard>
+    </PhoneFold>
   );
 
   const renderWeeklyHabitsCard = () => (
     <StitchCard className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             Weekly Habits ({activeWeeklyHabits.length})
           </h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -659,7 +672,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
     <StitchCard className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             Monthly Habits ({activeMonthlyHabits.length}/16)
           </h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -730,7 +743,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
   const renderYearlyHabitsCard = () => (
     <StitchCard className="space-y-4">
       <div>
-        <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+        <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
           Yearly Habits ({activeYearlyHabits.length}/15)
         </h3>
         <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -779,7 +792,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       title="Edit habit"
                       aria-label={`Edit ${h.title}`}
                       onClick={() => openEditHabit(h)}
-                      className="p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -788,7 +801,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       title="Archive habit"
                       aria-label={`Archive ${h.title}`}
                       onClick={() => void handleArchiveHabit(h.id)}
-                      className="p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                     >
                       <Archive className="w-3.5 h-3.5" />
                     </button>
@@ -894,7 +907,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
       {/* 12-Month Tabs Ribbon (for Monthly Grid & W/M/Y) */}
       {(innerView === 'monthly' || innerView === 'cadences') && (
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+        <div className="relative flex items-center gap-1 overflow-x-auto pb-1">
           {MONTH_LABELS_SHORT.map((mLabel, idx) => {
             const mNum = idx + 1;
             const active = mNum === month;
@@ -944,7 +957,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             <StitchCard className="lg:col-span-7 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Habit Momentum &amp; Progress Rings ({MONTH_LABELS_SHORT[month - 1]} {year})
                 </h3>
                 <span className="text-xs font-extrabold tabular-numbers text-[var(--c-muted)]">
@@ -998,7 +1011,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   aria-pressed={habitView === v}
                   onClick={() => setHabitView(v)}
                   className={cn(
-                    'min-h-9 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                    'min-h-9 pointer-coarse:min-h-11 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                     habitView === v
                       ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]'
                       : 'text-[var(--c-tertiary)]'
@@ -1020,21 +1033,19 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   return `${ymPrefix}-${String(d).padStart(2, '0')}`;
                 });
                 const short = (d: string) =>
-                  new Date(`${d}T00:00:00`)
-                    .toLocaleDateString('en-US', { weekday: 'short' })
-                    .slice(0, 2);
+                  new Date(`${d}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
                 return (
                   <>
                     <div className="mb-2 flex items-center justify-between gap-3">
-                      <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                      <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                         Your habits
                       </h3>
-                      <div className="flex gap-1.5 pr-1" aria-hidden="true">
+                      <div className="hidden gap-1.5 pr-1 sm:flex pointer-coarse:sm:gap-1" aria-hidden="true">
                         {recent.map((d) => (
                           <span
                             key={d}
                             className={cn(
-                              'w-7 text-center text-[12px] font-bold',
+                              'w-7 pointer-coarse:w-11 text-center text-[12px] font-bold',
                               d === todayStr
                                 ? 'rounded-[8px] bg-[var(--c-soft)] text-[var(--c-tertiary)]'
                                 : 'text-[var(--c-muted)]'
@@ -1054,7 +1065,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                             initial={{ opacity: 0, x: -8 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ ...springSoft, delay: stagger(i, 0.05) }}
-                            className="flex items-center gap-3 py-2.5"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap"
                           >
                             <span
                               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
@@ -1066,7 +1077,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                               <ClayIcon name={iconForActivity(habit.title)} size={26} />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[15px] font-bold text-[var(--c-tertiary)]">
+                              <p className="text-[15px] font-bold leading-snug text-[var(--c-tertiary)] sm:truncate">
                                 {habit.title}
                               </p>
                               {streak > 0 ? (
@@ -1082,7 +1093,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                 </p>
                               )}
                             </div>
-                            <div className="flex gap-1.5">
+                            {/* Phones: the days sit under the name, so the name shows in full. */}
+                            <div className="flex w-full justify-between pl-14 sm:w-auto sm:justify-start sm:gap-1.5 sm:pl-0 pointer-coarse:sm:gap-1">
                               {recent.map((d) => {
                                 const done = completedLogMap.has(`${habit.id}:${d}`);
                                 const due = isHabitDueOn(habit, d);
@@ -1093,29 +1105,41 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                     disabled={!due && !done}
                                     onClick={() => void handleToggleTick(habit.id, d)}
                                     aria-pressed={done}
-                                    aria-label={`${habit.title} on ${d}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-[8px] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-default"
+                                    aria-label={`${habit.title}, ${friendlyDate(d, 'short')}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
+                                    className="flex h-7 w-7 flex-col items-center justify-center gap-1 rounded-[8px] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-default"
                                   >
-                                    <motion.span
-                                      initial={false}
-                                      animate={
-                                        done
-                                          ? { width: 22, height: 22, borderRadius: 7 }
-                                          : { width: 8, height: 8, borderRadius: 8 }
-                                      }
-                                      transition={{ type: 'spring', stiffness: 500, damping: 24 }}
-                                      className="block"
-                                      style={{
-                                        backgroundColor: done
-                                          ? habit.color
-                                          : due
-                                            ? `color-mix(in srgb, ${habit.color} 35%, var(--c-card-pure))`
-                                            : 'transparent',
-                                        boxShadow: done
-                                          ? 'inset 0 1px 0 var(--sk-highlight)'
-                                          : undefined,
-                                      }}
-                                    />
+                                    <span
+                                      className={cn(
+                                        'text-[12px] font-bold leading-none sm:hidden',
+                                        d === todayStr
+                                          ? 'text-[var(--c-tertiary)] underline underline-offset-2'
+                                          : 'text-[var(--c-muted)]'
+                                      )}
+                                    >
+                                      {short(d)}
+                                    </span>
+                                    <span className="flex h-[22px] w-[22px] items-center justify-center">
+                                      <motion.span
+                                        initial={false}
+                                        animate={
+                                          done
+                                            ? { width: 22, height: 22, borderRadius: 7 }
+                                            : { width: 8, height: 8, borderRadius: 8 }
+                                        }
+                                        transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+                                        className="block"
+                                        style={{
+                                          backgroundColor: done
+                                            ? habit.color
+                                            : due
+                                              ? `color-mix(in srgb, ${habit.color} 35%, var(--c-card-pure))`
+                                              : 'transparent',
+                                          boxShadow: done
+                                            ? 'inset 0 1px 0 var(--sk-highlight)'
+                                            : undefined,
+                                        }}
+                                      />
+                                    </span>
                                   </button>
                                 );
                               })}
@@ -1137,7 +1161,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 <h3
                   id="daily-habit-grid-title"
                   tabIndex={-1}
-                  className="text-base font-extrabold text-[var(--c-tertiary)] outline-none"
+                  className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] outline-none"
                 >
                   {MONTH_LABELS_SHORT[month - 1]} {year} Daily Habit Grid (
                   {activeDailyHabits.length}/15)
@@ -1283,7 +1307,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => void handleToggleTick(habit.id, dStr)}
-                                  aria-label={`${habit.title} on ${dStr}: ${checked ? 'done' : 'not done'}`}
+                                  aria-label={`${habit.title} on ${friendlyDate(dStr)}: ${checked ? 'done' : 'not done'}`}
                                   aria-pressed={checked}
                                   className={cn(
                                     'w-6 h-6 rounded-[7px] border inline-flex items-center justify-center transition-all cursor-pointer',
@@ -1318,7 +1342,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
             <div ref={nonDailySectionRef} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                     Weekly · Monthly · Yearly Habits
                   </h3>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1363,7 +1387,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
           <StitchCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Daily Progress Chart &amp; Daily Forest
                 </h3>
                 <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1388,7 +1412,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   return (
                     <div
                       key={pt.date}
-                      title={`${pt.date}: ${pt.doneCount}/${pt.totalHabits} (${pt.percentage}%)`}
+                      title={`${friendlyDate(pt.date, 'short')}: ${pt.doneCount}/${pt.totalHabits} (${pt.percentage}%)`}
                       className="flex-1 flex flex-col items-center gap-1"
                     >
                       <div className="w-full h-24 rounded-t-[8px] bg-[var(--c-soft)]/60 flex items-end overflow-hidden p-0.5">
@@ -1422,7 +1446,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Weekly Progress Bars + Best Week */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Weekly Progress</span>
               </h3>
@@ -1456,7 +1480,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             {/* Top Habits Ranked Automatically */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <Trophy className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                 <span>Top Habits</span>
               </h3>
@@ -1490,7 +1514,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             {/* Monthly Learning, Mini Reminders & Habit Reflection */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>{MONTH_LABELS_SHORT[month - 1]} Learnings &amp; Reflection</span>
               </h3>
@@ -1503,7 +1527,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     value={newLearningText}
                     onChange={(e) => setNewLearningText(e.target.value)}
                     placeholder="What I learned this month..."
-                    className="flex-1 chest-input px-2.5 py-1.5 text-xs"
+                    className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-xs"
                   />
                   <StitchButton
                     size="sm"
@@ -1527,8 +1551,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                           onClick={() =>
                             setLearningsList((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          aria-label="Remove learning"
-                          className="text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
+                          aria-label={`Remove learning: ${item}`}
+                          className="-my-1.5 pointer-coarse:-mr-2 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
                         >
                           ×
                         </button>
@@ -1546,7 +1570,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     value={newReminderText}
                     onChange={(e) => setNewReminderText(e.target.value)}
                     placeholder="Add a mini reminder..."
-                    className="flex-1 chest-input px-2.5 py-1.5 text-xs"
+                    className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-xs"
                   />
                   <StitchButton
                     size="sm"
@@ -1570,7 +1594,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                           onClick={() =>
                             setRemindersList((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="ml-0.5 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
+                          aria-label={`Remove reminder: ${rem}`}
+                          className="-my-2 ml-0.5 pointer-coarse:-mr-2.5 pointer-coarse:ml-0 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
                         >
                           ×
                         </button>
@@ -1652,7 +1677,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
               {/* Monthly habit completion as a line (ADR-055) */}
               <StitchCard className="space-y-2">
-                <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Habit completion by month
                 </h3>
                 <AnimatedLineChart
@@ -1669,7 +1694,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               {/* Year At A Glance — All 12 Months + Monthly Trees */}
               <StitchCard className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-extrabold text-[var(--c-tertiary)] flex items-center gap-2">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[var(--c-primary-ink)]" />
                     <span>{year} Forest at a Glance</span>
                   </h3>
@@ -1735,7 +1760,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         <StitchCard className="space-y-4">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[var(--c-primary-ink)]" />
-            <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">Archived Habits</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">Archived Habits</h3>
           </div>
           {archivedHabits.length === 0 ? (
             <p className="text-xs font-semibold text-[var(--c-muted)] py-4 text-center">
@@ -1774,7 +1799,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       type="button"
                       onClick={() => setDeletingHabit(h)}
                       aria-label={`Delete ${h.title}`}
-                      className="p-2 rounded-[10px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-2 rounded-[10px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

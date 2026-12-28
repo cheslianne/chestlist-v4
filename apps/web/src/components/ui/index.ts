@@ -26,6 +26,7 @@ export {
   type TactilePaperProps,
   type TactileStickyProps,
 } from './Tactile';
+export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { TactileCheckButton, type TactileCheckButtonProps } from './CheckButton';
 export {
   AnimatedBarChart,

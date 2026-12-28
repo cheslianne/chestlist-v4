@@ -211,7 +211,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
           <div className="min-w-0">
             <h2
               id="reminders-title"
-              className="text-lg font-extrabold text-[var(--c-tertiary)] flex items-center gap-2"
+              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-2"
             >
               <Bell className="w-5 h-5 text-[var(--c-primary-ink)]" aria-hidden="true" />
               Reminders
@@ -248,7 +248,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
               >
                 <h3
                   id="reminders-device"
-                  className="text-sm font-extrabold text-[var(--c-tertiary)]"
+                  className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
                 >
                   This phone
                 </h3>
@@ -359,7 +359,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
                         aria-pressed={on}
                         onClick={() => toggleBillDay(o.days)}
                         className={cn(
-                          'min-h-10 px-3 rounded-full text-xs font-bold border cursor-pointer',
+                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold border cursor-pointer',
                           on
                             ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)]'

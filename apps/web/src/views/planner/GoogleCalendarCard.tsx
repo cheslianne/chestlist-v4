@@ -176,7 +176,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close Google Calendar settings"
-          className="p-1.5 rounded-full text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
+          className="inline-flex items-center justify-center p-1.5 rounded-full text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

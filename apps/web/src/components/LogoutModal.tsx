@@ -33,11 +33,11 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
       aria-modal="true"
       aria-labelledby="logout-modal-title"
     >
-      <div className="relative w-full max-w-sm rounded-[24px] bg-white border border-[var(--color-border)] p-6 md:p-7 text-center shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-sm rounded-[24px] bg-[var(--c-card-pure)] border border-[var(--color-border)] p-6 md:p-7 text-center shadow-2xl animate-in zoom-in-95 duration-200">
         {/* Close icon button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           aria-label="Close logout modal"
         >
           <X className="w-4 h-4" />
@@ -51,7 +51,7 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
         {/* Title & Message */}
         <h3
           id="logout-modal-title"
-          className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']"
+          className="font-display text-[19px] leading-snug text-[var(--color-text)]"
         >
           Log out of Chestlist?
         </h3>

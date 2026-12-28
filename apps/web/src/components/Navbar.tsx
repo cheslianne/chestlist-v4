@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Notification Popover */}
               {isNotifOpen && (
-                <div className="absolute right-0 mt-2 w-72 sm:w-80 p-3 bg-white rounded-[20px] shadow-xl border border-[var(--color-border)] z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-72 sm:w-80 p-3 bg-[var(--c-card-pure)] rounded-[20px] shadow-xl border border-[var(--color-border)] z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)] px-1">
                     <span className="text-xs font-bold text-[var(--color-muted)]">
                       Notifications
@@ -298,8 +298,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                           key={reminder.debt.id}
                           className={`p-2.5 rounded-[14px] text-xs transition-colors ${
                             isDanger
-                              ? 'bg-rose-50/90 border border-rose-200 text-rose-950'
-                              : 'bg-amber-50/80 border border-amber-200/80 text-amber-950'
+                              ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
+                              : 'bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)]'
                           }`}
                         >
                           <div className="flex items-start gap-2">
@@ -378,7 +378,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {isAvatarOpen && (
-                <div className="absolute right-0 mt-2 w-72 p-2 bg-white rounded-[20px] shadow-xl border border-[var(--color-border)] z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-72 p-2 bg-[var(--c-card-pure)] rounded-[20px] shadow-xl border border-[var(--color-border)] z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="p-2.5 pb-2 border-b border-[var(--color-border)]">
                     <p className="text-xs font-bold text-[var(--color-text)]">
                       {user?.name || 'Chestlist User'}
@@ -423,7 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <span>Song language</span>
                         </span>
                       </div>
-                      <div className="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-[10px]">
+                      <div className="grid grid-cols-3 gap-1 bg-[var(--c-soft)] p-0.5 rounded-[10px]">
                         {api.SONG_LANGUAGE_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
@@ -448,7 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             className={`py-1 text-[12px] font-semibold rounded-[8px] transition-colors cursor-pointer text-center ${
                               songLanguage === opt.value ||
                               (opt.value === 'All' && songLanguage === 'Mixed')
-                                ? 'bg-white text-[var(--c-primary-ink)] shadow-xs'
+                                ? 'bg-[var(--c-card-pure)] text-[var(--c-primary-ink)] shadow-xs'
                                 : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
                             }`}
                           >
@@ -474,7 +474,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           aria-checked={autoReadMoodOnSave}
                           onClick={() => onToggleAutoReadMoodOnSave?.(!autoReadMoodOnSave)}
                           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                            autoReadMoodOnSave ? 'bg-[var(--color-primary)]' : 'bg-slate-200'
+                            autoReadMoodOnSave ? 'bg-[var(--color-primary)]' : 'bg-[var(--c-soft)]'
                           }`}
                         >
                           <span
@@ -496,9 +496,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onOpenLogoutModal();
                         }
                       }}
-                      className="w-full px-3 py-2 rounded-[10px] text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 rounded-[10px] text-left text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-rose-500" />
+                      <LogOut className="w-4 h-4 text-[var(--c-alert)]" />
                       <span>Log out</span>
                     </button>
 
@@ -513,9 +513,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onResetData();
                             setIsAvatarOpen(false);
                           }}
-                          className="w-full px-3 py-2 rounded-[10px] text-left text-amber-800 hover:bg-amber-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 rounded-[10px] text-left text-[var(--c-sticky-muted)] hover:bg-[var(--c-warning-soft)] flex items-center gap-2.5 transition-colors cursor-pointer"
                         >
-                          <Sparkles className="w-4 h-4 text-amber-700" />
+                          <Sparkles className="w-4 h-4 text-[var(--c-sticky-muted)]" />
                           <span>Reset to sample data</span>
                         </button>
                       </div>

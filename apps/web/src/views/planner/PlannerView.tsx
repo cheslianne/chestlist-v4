@@ -28,6 +28,7 @@ import {
   StitchMedallion,
   StitchProgressTrack,
   StitchTabPanel,
+  TactilePushpin,
 } from '../../components/ui';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { BibleVerseCard } from '../../components/BibleVerseCard';
@@ -45,7 +46,7 @@ import {
 } from '@chestlist/domain/taskList';
 import type { AccountWallet, Expense, PlannerTask } from '@chestlist/domain/types';
 import { CompactFocusTimer } from '../../components/CompactFocusTimer';
-import { addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
+import { friendlyDate, addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { formatPHP } from '@chestlist/domain/money';
 import { MAX_ICS_BYTES } from '@chestlist/domain/ics';
 import type { YearlyHabitDashboard } from '@chestlist/domain/habits';
@@ -93,6 +94,8 @@ import { RoutinesCard } from './RoutinesCard';
 import { cn } from '../../lib/cn';
 import { inkSafeFill } from '@chestlist/domain/colorContrast';
 import { ConfirmDeleteButton } from '../../components/ui/ConfirmDeleteButton';
+import { PhoneFold } from '../../components/ui/PhoneFold';
+import { PHONE_QUERY } from '../../hooks/useMediaQuery';
 
 /** Same day in the month `delta` months away, clamped to that month's length (Jan 31 → Feb 28). */
 function shiftMonth(date: string, delta: number): string {
@@ -240,7 +243,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
   // Inline Edit Time Block state
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
-  const [blockView, setBlockView] = useState<'grid' | 'list'>('grid');
+  const [blockView, setBlockView] = useState<'grid' | 'list'>(() =>
+    window.matchMedia?.(PHONE_QUERY).matches ? 'list' : 'grid'
+  );
   const [editBlockTitle, setEditBlockTitle] = useState('');
   const [editBlockStart, setEditBlockStart] = useState('09:00');
   const [editBlockEnd, setEditBlockEnd] = useState('10:00');
@@ -702,7 +707,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       <StitchTabPanel panelId={PLANNER_PANEL_ID} activeValue={activeSubTab} className="space-y-6">
         {/* SUB-TAB 1: TODAY */}
         {activeSubTab === 'today' && (
-          <div className="space-y-6">
+          <div className="flex flex-col gap-6">
             {/* Date Picker Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -761,7 +766,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 ];
               return (
                 <ul
-                  className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+                  className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4"
                   aria-label="Today at a glance"
                 >
                   {tiles.map((t, i) => (
@@ -775,18 +780,18 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         damping: 26,
                         delay: 0.05 + i * 0.06,
                       }}
-                      className="sk-card relative flex min-h-[104px] flex-col justify-between overflow-hidden rounded-[22px] border p-4"
+                      className="sk-card relative flex flex-col items-center justify-between gap-1 overflow-hidden rounded-[18px] border px-1 py-2.5 text-center sm:min-h-[104px] sm:items-stretch sm:rounded-[22px] sm:p-4 sm:text-left"
                       style={{
                         backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${t.tone} 26%, var(--c-card-pure)), color-mix(in srgb, ${t.tone} 10%, var(--c-card)))`,
                       }}
                     >
-                      <span className="flex items-start justify-between">
-                        <Icon3D name={t.icon} size={34} />
-                        <span className="text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+                      <span className="flex flex-col items-center gap-1 sm:flex-row sm:items-start sm:justify-between">
+                        <Icon3D name={t.icon} size={34} className="shrink-0 max-sm:h-6 max-sm:w-6" />
+                        <span className="whitespace-nowrap text-[17px] sm:text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
                           {t.value}
                         </span>
                       </span>
-                      <span className="text-[14px] font-extrabold text-[var(--c-tertiary)]">
+                      <span className="text-[12px] leading-tight sm:text-[14px] font-extrabold text-[var(--c-tertiary)]">
                         {t.label}
                       </span>
                     </motion.li>
@@ -796,21 +801,26 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             })()}
 
             {/* Morning, night and her own routines (ADR-056) */}
-            <RoutinesCard date={selectedDate} showToast={showToast} />
+            <div className="max-lg:order-3">
+              <RoutinesCard date={selectedDate} showToast={showToast} />
+            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Phones: tasks, then time blocks, routines and the rest (ADR-075). Laptops: two columns. */}
+            <div className="max-lg:contents lg:grid lg:grid-cols-12 lg:gap-5">
               {/* Left 7 Cols: Pinned Daily Affirmation Sticky Note + Top 3 Priorities + Custom Time Blocks */}
-              <div className="lg:col-span-7 space-y-5">
-                <AffirmationStickyNote
-                  key={selectedDate}
-                  selectedDate={selectedDate}
-                  affirmation={data?.dailyPlan?.affirmation ?? ''}
-                  onSaved={onRefreshPlanner}
-                  showToast={showToast}
-                />
+              <div className="max-lg:contents lg:col-span-7 lg:space-y-5">
+                <div className="max-lg:order-4">
+                  <AffirmationStickyNote
+                    key={selectedDate}
+                    selectedDate={selectedDate}
+                    affirmation={data?.dailyPlan?.affirmation ?? ''}
+                    onSaved={onRefreshPlanner}
+                    showToast={showToast}
+                  />
+                </div>
 
                 {/* Top 3 Priorities & Daily Tasks */}
-                <StitchCard className="space-y-4">
+                <StitchCard className="max-lg:order-1 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
                       Today&rsquo;s tasks
@@ -831,7 +841,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         onChange={(e) => setTaskTitle(e.target.value)}
                         placeholder="What do you need to do?"
                         aria-label="New task title"
-                        className="flex-1 chest-input px-3.5 py-2.5 text-xs"
+                        className="min-w-0 flex-1 chest-input px-3.5 py-2.5 text-xs"
                       />
                       <StitchButton
                         type="submit"
@@ -842,65 +852,67 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         <span>Add Task</span>
                       </StitchButton>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <select
-                        aria-label="Task priority"
-                        value={taskPriority}
-                        onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                        className="chest-input px-2.5 py-1.5 text-xs"
-                      >
-                        <option value="very_high">Very High</option>
-                        <option value="high">High Priority</option>
-                        <option value="medium">Medium</option>
-                        <option value="low">Low / Anytime</option>
-                      </select>
-                      <CategoryPicker
-                        label="Task category"
-                        value={taskCategory}
-                        onChange={(v) => setTaskCategory(v ?? 'General')}
-                        categories={categories}
-                        onCreated={reloadCategories}
-                      />
-                      <label className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
-                        <span>Est. time</span>
-                        <input
-                          type="number"
-                          min={5}
-                          max={360}
-                          value={taskEstimate}
-                          onChange={(e) => setTaskEstimate(e.target.value)}
-                          placeholder="optional"
-                          className="w-24 chest-input px-2.5 py-1.5 text-xs tabular-numbers"
-                        />
-                        <span>min</span>
-                      </label>
-
-                      {(data?.projects ?? []).length > 0 && (
+                    <PhoneFold label="Task details" kind="more">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
                         <select
-                          aria-label="Link project"
-                          value={taskProjectId}
-                          onChange={(e) => setTaskProjectId(e.target.value)}
+                          aria-label="Task priority"
+                          value={taskPriority}
+                          onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
                           className="chest-input px-2.5 py-1.5 text-xs"
                         >
-                          <option value="">No project</option>
-                          {(data?.projects ?? []).map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.title}
-                            </option>
-                          ))}
+                          <option value="very_high">Very High</option>
+                          <option value="high">High Priority</option>
+                          <option value="medium">Medium</option>
+                          <option value="low">Low / Anytime</option>
                         </select>
-                      )}
-
-                      <label className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--c-tertiary)] cursor-pointer ml-auto">
-                        <input
-                          type="checkbox"
-                          checked={taskTopThree}
-                          onChange={(e) => setTaskTopThree(e.target.checked)}
-                          className="accent-[var(--c-primary-btn)]"
+                        <CategoryPicker
+                          label="Task category"
+                          value={taskCategory}
+                          onChange={(v) => setTaskCategory(v ?? 'General')}
+                          categories={categories}
+                          onCreated={reloadCategories}
                         />
-                        <span>Top 3</span>
-                      </label>
-                    </div>
+                        <label className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
+                          <span>Est. time</span>
+                          <input
+                            type="number"
+                            min={5}
+                            max={360}
+                            value={taskEstimate}
+                            onChange={(e) => setTaskEstimate(e.target.value)}
+                            placeholder="optional"
+                            className="w-24 chest-input px-2.5 py-1.5 text-xs tabular-numbers"
+                          />
+                          <span>min</span>
+                        </label>
+
+                        {(data?.projects ?? []).length > 0 && (
+                          <select
+                            aria-label="Link project"
+                            value={taskProjectId}
+                            onChange={(e) => setTaskProjectId(e.target.value)}
+                            className="chest-input px-2.5 py-1.5 text-xs"
+                          >
+                            <option value="">No project</option>
+                            {(data?.projects ?? []).map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.title}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+
+                        <label className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--c-tertiary)] cursor-pointer ml-auto">
+                          <input
+                            type="checkbox"
+                            checked={taskTopThree}
+                            onChange={(e) => setTaskTopThree(e.target.checked)}
+                            className="accent-[var(--c-primary-btn)]"
+                          />
+                          <span>Top 3</span>
+                        </label>
+                      </div>
+                    </PhoneFold>
                   </form>
 
                   {todayTasks.length > 0 && (
@@ -921,7 +933,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             onClick={() => setCategoryFilter(c)}
                             aria-pressed={categoryFilter === c}
                             className={cn(
-                              'min-h-8 px-3 py-1 rounded-full text-[12px] font-extrabold border cursor-pointer transition-colors',
+                              'min-h-8 pointer-coarse:min-h-11 px-3 py-1 rounded-full text-[12px] font-extrabold border cursor-pointer transition-colors',
                               categoryFilter === c
                                 ? 'bg-[var(--c-tertiary)] text-[var(--c-card-pure)] border-[var(--c-tertiary)]'
                                 : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
@@ -936,7 +948,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
                   {todayTasks.length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
-                      No tasks for {selectedDate} yet. Add one above and star up to 3.
+                      No tasks for {friendlyDate(selectedDate)} yet. Add one above and star up to 3.
                     </p>
                   ) : shownTasks.length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
@@ -950,7 +962,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       </button>
                     </p>
                   ) : (
-                    <ul className="space-y-2" aria-label={`Tasks for ${selectedDate}`}>
+                    <ul className="space-y-2" aria-label={`Tasks for ${friendlyDate(selectedDate)}`}>
                       {shownTasks.map((task) => (
                         <TaskRow
                           key={`${task.id}-${task.status}-${task.isTopThree}`}
@@ -969,7 +981,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <div className="flex items-center justify-between">
                         <h3
                           id="overdue-tasks-title"
-                          className="text-sm font-extrabold text-[var(--c-tertiary)]"
+                          className="font-display text-[17px] leading-snug text-[var(--c-tertiary)]"
                         >
                           Overdue
                         </h3>
@@ -998,7 +1010,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 </StitchCard>
 
                 {/* Custom Color-Coded Time Blocks */}
-                <StitchCard className="space-y-4">
+                <StitchCard className="max-lg:order-2 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-[var(--c-primary-ink)]" />
@@ -1031,75 +1043,77 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     </div>
                   </div>
 
-                  <form onSubmit={handleAddBlock} className="space-y-2.5">
-                    <input
-                      type="text"
-                      value={blockTitle}
-                      onChange={(e) => setBlockTitle(e.target.value)}
-                      placeholder="e.g., Study Accounting Chapter 3"
-                      aria-label="Time block title"
-                      className="w-full chest-input px-3.5 py-2.5 text-xs"
-                    />
-                    <CategoryPicker
-                      label="Time block category"
-                      value={blockCategory}
-                      onChange={setBlockCategory}
-                      categories={categories}
-                      onCreated={reloadCategories}
-                      allowNone
-                    />
-                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-                      <label className="sm:col-span-4 space-y-1 min-w-0">
-                        <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                          Start
-                        </span>
-                        <input
-                          type="time"
-                          value={blockStart}
-                          onChange={(e) => setBlockStart(e.target.value)}
-                          aria-label="Start time"
-                          className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
-                        />
-                      </label>
-                      <label className="sm:col-span-4 space-y-1 min-w-0">
-                        <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                          End
-                        </span>
-                        <input
-                          type="time"
-                          value={blockEnd}
-                          onChange={(e) => setBlockEnd(e.target.value)}
-                          aria-label="End time"
-                          className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
-                        />
-                      </label>
-                      <label className="sm:col-span-2 space-y-1 min-w-0">
-                        <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                          Priority
-                        </span>
-                        <select
-                          value={blockPriority}
-                          onChange={(e) => setBlockPriority(e.target.value as TaskPriority)}
-                          aria-label="Block priority"
-                          className="w-full chest-input px-2 py-2 text-xs"
+                  <PhoneFold label="Add a time block">
+                    <form onSubmit={handleAddBlock} className="space-y-2.5">
+                      <input
+                        type="text"
+                        value={blockTitle}
+                        onChange={(e) => setBlockTitle(e.target.value)}
+                        placeholder="e.g., Study Accounting Chapter 3"
+                        aria-label="Time block title"
+                        className="w-full chest-input px-3.5 py-2.5 text-xs"
+                      />
+                      <CategoryPicker
+                        label="Time block category"
+                        value={blockCategory}
+                        onChange={setBlockCategory}
+                        categories={categories}
+                        onCreated={reloadCategories}
+                        allowNone
+                      />
+                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                        <label className="sm:col-span-4 space-y-1 min-w-0">
+                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                            Start
+                          </span>
+                          <input
+                            type="time"
+                            value={blockStart}
+                            onChange={(e) => setBlockStart(e.target.value)}
+                            aria-label="Start time"
+                            className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                          />
+                        </label>
+                        <label className="sm:col-span-4 space-y-1 min-w-0">
+                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                            End
+                          </span>
+                          <input
+                            type="time"
+                            value={blockEnd}
+                            onChange={(e) => setBlockEnd(e.target.value)}
+                            aria-label="End time"
+                            className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                          />
+                        </label>
+                        <label className="sm:col-span-2 space-y-1 min-w-0">
+                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                            Priority
+                          </span>
+                          <select
+                            value={blockPriority}
+                            onChange={(e) => setBlockPriority(e.target.value as TaskPriority)}
+                            aria-label="Block priority"
+                            className="w-full chest-input px-2 py-2 text-xs"
+                          >
+                            <option value="very_high">Urgent</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                          </select>
+                        </label>
+                        <StitchButton
+                          type="submit"
+                          size="sm"
+                          disabled={addingBlock || !blockTitle.trim()}
+                          className="sm:col-span-2 w-full"
                         >
-                          <option value="very_high">Urgent</option>
-                          <option value="high">High</option>
-                          <option value="medium">Medium</option>
-                          <option value="low">Low</option>
-                        </select>
-                      </label>
-                      <StitchButton
-                        type="submit"
-                        size="sm"
-                        disabled={addingBlock || !blockTitle.trim()}
-                        className="sm:col-span-2 w-full"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Add</span>
-                      </StitchButton>
-                    </div>
-                  </form>
+                          <Plus className="w-4 h-4" />
+                          <span>Add</span>
+                        </StitchButton>
+                      </div>
+                    </form>
+                  </PhoneFold>
 
                   {blockView === 'list' && googleEvents.some((e) => e.date === selectedDate) && (
                     <div className="space-y-1.5">
@@ -1169,7 +1183,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     />
                   ) : (data?.todayBlocks ?? []).length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-2 text-center">
-                      No blocks scheduled yet for {selectedDate}.
+                      No blocks yet for {friendlyDate(selectedDate)}.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -1295,7 +1309,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 }
                                 aria-label="Toggle time block complete"
                                 title="Toggle complete"
-                                className="p-1.5 rounded-[8px] text-[var(--c-secondary-ink)] hover:bg-[var(--c-secondary-soft)] cursor-pointer"
+                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-secondary-ink)] hover:bg-[var(--c-secondary-soft)] cursor-pointer"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
                               </button>
@@ -1304,7 +1318,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 onClick={() => startEditBlock(block)}
                                 aria-label="Edit time block"
                                 title="Edit time block"
-                                className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -1325,7 +1339,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </div>
 
               {/* Right 5 Cols: Bible Verse of the Day + Hydration + Focus Timer + End-of-Day Reflection */}
-              <div className="lg:col-span-5 space-y-5">
+              <div className="max-lg:order-5 lg:col-span-5 space-y-5">
                 {/* Bible Verse of the Day & Hydration Cups */}
                 <StitchCard className="space-y-4">
                   <BibleVerseCard
@@ -1367,67 +1381,71 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     </h2>
                   </div>
 
-                  <label className="block space-y-1">
-                    <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                      Scratchpad notes
-                    </span>
-                    <textarea
-                      rows={2}
-                      value={dailyNotes}
-                      onChange={(e) => setDailyNotes(e.target.value)}
-                      placeholder="Quick reminders or study notes..."
-                      className="w-full chest-input px-3 py-2 text-xs resize-none"
-                    />
-                  </label>
+                  <PhoneFold label="Write in today’s notes" kind="more">
+                    <div className="space-y-3">
+                      <label className="block space-y-1">
+                        <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                          Scratchpad notes
+                        </span>
+                        <textarea
+                          rows={2}
+                          value={dailyNotes}
+                          onChange={(e) => setDailyNotes(e.target.value)}
+                          placeholder="Quick reminders or study notes..."
+                          className="w-full chest-input px-3 py-2 text-xs resize-none"
+                        />
+                      </label>
 
-                  <label className="block space-y-1">
-                    <span className="text-[12px] font-bold text-[var(--c-muted)]">Today’s Win</span>
-                    <input
-                      type="text"
-                      value={eodWin}
-                      onChange={(e) => setEodWin(e.target.value)}
-                      placeholder="One thing you’re glad you finished"
-                      className="w-full chest-input px-3 py-2 text-xs"
-                    />
-                  </label>
+                      <label className="block space-y-1">
+                        <span className="text-[12px] font-bold text-[var(--c-muted)]">Today’s Win</span>
+                        <input
+                          type="text"
+                          value={eodWin}
+                          onChange={(e) => setEodWin(e.target.value)}
+                          placeholder="One thing you’re glad you finished"
+                          className="w-full chest-input px-3 py-2 text-xs"
+                        />
+                      </label>
 
-                  <label className="block space-y-1">
-                    <span className="text-[12px] font-bold text-[var(--c-muted)]">Gratitude</span>
-                    <input
-                      type="text"
-                      value={eodGratitude}
-                      onChange={(e) => setEodGratitude(e.target.value)}
-                      placeholder="A small moment you appreciated today"
-                      className="w-full chest-input px-3 py-2 text-xs"
-                    />
-                  </label>
+                      <label className="block space-y-1">
+                        <span className="text-[12px] font-bold text-[var(--c-muted)]">Gratitude</span>
+                        <input
+                          type="text"
+                          value={eodGratitude}
+                          onChange={(e) => setEodGratitude(e.target.value)}
+                          placeholder="A small moment you appreciated today"
+                          className="w-full chest-input px-3 py-2 text-xs"
+                        />
+                      </label>
 
-                  <label className="block space-y-1">
-                    <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                      Tomorrow’s #1 Plan
-                    </span>
-                    <input
-                      type="text"
-                      value={eodTomorrowPlan}
-                      onChange={(e) => setEodTomorrowPlan(e.target.value)}
-                      placeholder="First thing to start tomorrow calmly"
-                      className="w-full chest-input px-3 py-2 text-xs"
-                    />
-                  </label>
+                      <label className="block space-y-1">
+                        <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                          Tomorrow’s #1 Plan
+                        </span>
+                        <input
+                          type="text"
+                          value={eodTomorrowPlan}
+                          onChange={(e) => setEodTomorrowPlan(e.target.value)}
+                          placeholder="First thing to start tomorrow calmly"
+                          className="w-full chest-input px-3 py-2 text-xs"
+                        />
+                      </label>
 
-                  <StitchButton
-                    size="sm"
-                    disabled={savingDailyPlan}
-                    onClick={() => void handleSaveReflection()}
-                  >
-                    {savingDailyPlan ? 'Saving...' : 'Save Daily Reflection'}
-                  </StitchButton>
+                      <StitchButton
+                        size="sm"
+                        disabled={savingDailyPlan}
+                        onClick={() => void handleSaveReflection()}
+                      >
+                        {savingDailyPlan ? 'Saving...' : 'Save Daily Reflection'}
+                      </StitchButton>
+                    </div>
+                  </PhoneFold>
                 </StitchCard>
               </div>
             </div>
 
             {/* Chesty: progress on the day's tasks (ADR-046) */}
-            <StitchCard className="space-y-3">
+            <StitchCard className="max-lg:order-6 space-y-3">
               <div className="flex items-center justify-between gap-3 border-b border-[var(--c-border)] pb-2.5">
                 <div>
                   <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
@@ -1607,7 +1625,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               {ev.title}
                             </p>
                             <p className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
-                              {ev.planDate} · {formatMinuteOfDay(ev.startMinute)}–
+                              {friendlyDate(ev.planDate, 'short')} · {formatMinuteOfDay(ev.startMinute)}–
                               {formatMinuteOfDay(ev.endMinute)}
                             </p>
                           </div>
@@ -1619,7 +1637,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </StitchCard>
             )}
 
-            {/* Week / month navigation */}
+            {/* Tear-off header with week / month navigation (ADR-077) */}
             {(() => {
               const today = getManilaDateString();
               const isWeek = calendarMode === 'week';
@@ -1637,7 +1655,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 ? weekDates.includes(today)
                 : selectedDate.slice(0, 7) === today.slice(0, 7);
               return (
-                <div className="flex items-center justify-between gap-2">
+                <div className="sk-calendar-head flex items-center justify-between gap-2 px-4 pb-4 pt-5 sm:px-5">
+                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 left-5" />
+                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 right-5" />
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1656,7 +1676,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     </button>
                     <h2
-                      className="ml-1.5 font-display text-[21px] text-[var(--c-tertiary)]"
+                      className="ml-1.5 font-display text-[21px] sm:text-[24px]"
                       aria-live="polite"
                     >
                       {label}
@@ -1774,10 +1794,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             ) : (
               <StitchCard className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Month View</h2>
-                  <span className="text-xs font-bold text-[var(--c-muted)]">
-                    Click any day to open it in Today
-                  </span>
+                  <p className="text-xs font-bold text-[var(--c-muted)]">
+                    Pick a day to open it in Today.
+                  </p>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5 text-center text-[12px] font-extrabold text-[var(--c-muted)]">
                   {WEEKDAY_NAMES.map((w) => (
@@ -2030,62 +2049,64 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 </div>
               </div>
 
-              <form onSubmit={handleAddProject} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input
-                  type="text"
-                  value={projectTitle}
-                  onChange={(e) => setProjectTitle(e.target.value)}
-                  placeholder="New project name (e.g., Thesis Chapter 2)"
-                  aria-label="New project name"
-                  className="sm:col-span-4 chest-input px-3.5 py-2 text-xs"
-                />
-                <select
-                  value={projectGoalId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setProjectGoalId(id);
-                    const goal = goalOptions.find((g) => g.id === id);
-                    if (goal) setProjectArea(goal.lifeArea);
-                  }}
-                  aria-label="Goal this project serves"
-                  className="sm:col-span-3 chest-input px-3 py-2 text-xs"
-                >
-                  <option value="">No goal</option>
-                  {goalOptions.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.title}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={projectArea}
-                  onChange={(e) => setProjectArea(e.target.value as LifeArea)}
-                  aria-label="Project life area"
-                  className="sm:col-span-1 chest-input px-2 py-2 text-xs"
-                >
-                  {Object.entries(LIFE_AREA_META).map(([key, meta]) => (
-                    <option key={key} value={key}>
-                      {meta.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="date"
-                  value={projectTargetDate}
-                  onChange={(e) => setProjectTargetDate(e.target.value)}
-                  aria-label="Target date"
-                  className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-                />
-                <StitchButton
-                  type="submit"
-                  size="sm"
-                  disabled={addingProject || !projectTitle.trim()}
-                  className="sm:col-span-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Project</span>
-                </StitchButton>
-              </form>
+              <PhoneFold label="Add a project">
+                <form onSubmit={handleAddProject} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    value={projectTitle}
+                    onChange={(e) => setProjectTitle(e.target.value)}
+                    placeholder="New project name (e.g., Thesis Chapter 2)"
+                    aria-label="New project name"
+                    className="sm:col-span-4 chest-input px-3.5 py-2 text-xs"
+                  />
+                  <select
+                    value={projectGoalId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setProjectGoalId(id);
+                      const goal = goalOptions.find((g) => g.id === id);
+                      if (goal) setProjectArea(goal.lifeArea);
+                    }}
+                    aria-label="Goal this project serves"
+                    className="sm:col-span-3 chest-input px-3 py-2 text-xs"
+                  >
+                    <option value="">No goal</option>
+                    {goalOptions.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.title}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={projectArea}
+                    onChange={(e) => setProjectArea(e.target.value as LifeArea)}
+                    aria-label="Project life area"
+                    className="sm:col-span-1 chest-input px-2 py-2 text-xs"
+                  >
+                    {Object.entries(LIFE_AREA_META).map(([key, meta]) => (
+                      <option key={key} value={key}>
+                        {meta.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="date"
+                    value={projectTargetDate}
+                    onChange={(e) => setProjectTargetDate(e.target.value)}
+                    aria-label="Target date"
+                    className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+                  />
+                  <StitchButton
+                    type="submit"
+                    size="sm"
+                    disabled={addingProject || !projectTitle.trim()}
+                    className="sm:col-span-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Project</span>
+                  </StitchButton>
+                </form>
+              </PhoneFold>
 
               {(data?.projects ?? []).length === 0 ? (
                 <p className="text-xs font-semibold text-[var(--c-muted)] text-center py-2">
