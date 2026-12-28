@@ -1682,6 +1682,7 @@ export function createHonoPlannerRouter(options: {
             if (item.disposition === 'moved_next_week') {
               await store.updateTask(userId, item.taskId, {
                 scheduledDate: snapshot.nextWeekStart,
+                dueDate: snapshot.nextWeekStart,
                 deferredFromWeek: snapshot.weekStart,
                 isTopThree: false,
               });
@@ -1689,6 +1690,7 @@ export function createHonoPlannerRouter(options: {
             } else if (item.disposition === 'inbox') {
               await store.updateTask(userId, item.taskId, {
                 scheduledDate: null,
+                dueDate: null,
                 deferredFromWeek: snapshot.weekStart,
                 isTopThree: false,
               });

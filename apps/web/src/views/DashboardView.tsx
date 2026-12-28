@@ -9,6 +9,8 @@ import {
   LifeNote,
   SavingsGoal,
 } from '@chestlist/domain/types';
+import { expensesInWeek } from '@chestlist/domain/budget';
+import { getManilaDateString } from '@chestlist/domain/dates';
 import { CountUpNumber } from '../components/CountUpNumber';
 import { DonutChart } from '../components/DonutChart';
 import {
@@ -90,7 +92,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     string,
     { label: string; icon: string; color: string; amountCentavos: number }
   >();
-  expenses.forEach((e) => {
+  expensesInWeek(expenses, getManilaDateString()).forEach((e) => {
     const matched =
       categories.find(
         (c) =>

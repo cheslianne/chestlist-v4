@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ## [Unreleased]
 
+### Fixed
+- **Weekly budget resets on Monday:** the allowance, category limits, receipt, donut and Sunday Reset total added up every expense ever logged. They now count only the current Monday to Sunday week (Manila time).
+- **Past weeks shows real weeks:** the list held made-up sample figures. It now totals your own expenses per week, and opening a week lets you see, edit or delete what is in it. Backdated expenses sort under their own day.
+- **Balances past 1,000 transactions:** Chestlist read only the newest 1,000 transactions, so older ones dropped out of account balances. It now reads all of them, and all savings deposits and debt payments.
+- **App left open past midnight:** Planner, the expense date, the budget week, Habits and Goals move to the new day, week, month and year without a reload.
+- **Sunday Reset:** a task sent to Inbox came back as overdue because it kept its due date, and tasks finished before 8 AM on Monday counted toward the week before.
+- **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
+
 ### Changed
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
 - **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
