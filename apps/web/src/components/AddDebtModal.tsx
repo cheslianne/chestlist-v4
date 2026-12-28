@@ -156,7 +156,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
               )}
             </div>
             <div>
-              <h3 id="add-debt-title" className="text-base font-bold text-[var(--color-text)]">
+              <h3 id="add-debt-title" className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 {isEdit ? 'Edit Debt' : 'Add Debt or Installment'}
               </h3>
               <p className="text-xs text-[var(--color-muted)]">
@@ -356,7 +356,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
                 onChange={(e) => setRemindersEnabled(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
+              <div className="w-9 h-5 bg-[var(--c-border-strong)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
             </label>
           </div>
 

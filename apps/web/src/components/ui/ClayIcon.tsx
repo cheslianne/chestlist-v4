@@ -13,7 +13,7 @@ type Fill =
 type Part =
   | { t: 'rect'; x: number; y: number; w: number; h: number; r?: number; f: Fill; rot?: number }
   | { t: 'circle'; cx: number; cy: number; r: number; f: Fill }
-  | { t: 'path'; d: string; f: Fill }
+  | { t: 'path'; d: string; f: Fill; rot?: number }
   | { t: 'line'; d: string; f: Fill; w?: number };
 
 export type ClayTone = 'primary' | 'secondary' | 'water' | 'butter' | 'rose' | 'leaf';
@@ -270,6 +270,88 @@ export const CLAY_ICONS = {
     { t: 'path', d: 'M9 39l2-9 6 6z', f: 'cream' },
     { t: 'path', d: 'M29 12l6 6 3-3a4 4 0 0 0-6-6z', f: 'rose' },
   ],
+  paw: [
+    { t: 'circle', cx: 11, cy: 22, r: 4.5, f: 'main' },
+    { t: 'circle', cx: 19, cy: 12, r: 5, f: 'main' },
+    { t: 'circle', cx: 30, cy: 12, r: 5, f: 'main' },
+    { t: 'circle', cx: 38, cy: 22, r: 4.5, f: 'main' },
+    {
+      t: 'path',
+      d: 'M24.5 21c6 0 12 8 12 14 0 5-4 7-7 6-2-.6-3-1-5-1s-3 .4-5 1c-3 1-7-1-7-6 0-6 6-14 12-14z',
+      f: 'deep',
+    },
+  ],
+  party: [
+    { t: 'path', d: 'M6 42L16 17l15 15z', f: 'main' },
+    { t: 'path', d: 'M10.5 31L13 24.5l10.5 10.5-6 2.5z', f: 'butter' },
+    { t: 'line', d: 'M25 21c4-3 2-8 6-11M29 26c4-1 7 1 11-2', f: 'rose', w: 3 },
+    { t: 'circle', cx: 21, cy: 9, r: 2.5, f: 'water' },
+    { t: 'circle', cx: 40, cy: 13, r: 3, f: 'butter' },
+    { t: 'circle', cx: 40, cy: 34, r: 2.5, f: 'leaf' },
+  ],
+  film: [
+    { t: 'rect', x: 6, y: 18, w: 36, h: 24, r: 5, f: 'main' },
+    { t: 'path', d: 'M6 16L38 5a3 3 0 0 1 4 2l1 4L8 22z', f: 'deep' },
+    { t: 'path', d: 'M14 13.3l6-2-1 6.9-6 2zM27 8.8l6-2-1 6.9-6 2z', f: 'cream' },
+    { t: 'path', d: 'M21 25l9 5-9 5z', f: 'cream' },
+  ],
+  lipstick: [
+    { t: 'path', d: 'M18 22V11c0-3 6-7 12-7v18z', f: 'rose' },
+    { t: 'rect', x: 16, y: 19, w: 16, h: 8, r: 2, f: 'butter' },
+    { t: 'rect', x: 13, y: 25, w: 22, h: 18, r: 4, f: 'main' },
+  ],
+  pill: [
+    { t: 'rect', x: 5, y: 15, w: 38, h: 18, r: 9, f: 'cream', rot: -40 },
+    { t: 'path', d: 'M24 33H14a9 9 0 0 1 0-18h10z', f: 'rose', rot: -40 },
+  ],
+  bulb: [
+    {
+      t: 'path',
+      d: 'M24 4a14 14 0 0 1 8 25.5c-1.5 1.2-2 2.5-2 4.5H18c0-2-.5-3.3-2-4.5A14 14 0 0 1 24 4z',
+      f: 'butter',
+    },
+    { t: 'rect', x: 18, y: 33, w: 12, h: 5, r: 2, f: 'main' },
+    { t: 'rect', x: 20, y: 38, w: 8, h: 4, r: 2, f: 'ink' },
+  ],
+  box: [
+    { t: 'rect', x: 7, y: 17, w: 34, h: 25, r: 4, f: 'main' },
+    { t: 'path', d: 'M7 19l5-10a3 3 0 0 1 3-2h18a3 3 0 0 1 3 2l5 10z', f: 'light' },
+    { t: 'rect', x: 20, y: 7, w: 8, h: 18, r: 1.5, f: 'butter' },
+  ],
+  bag: [
+    { t: 'line', d: 'M17 18v-4a7 7 0 0 1 14 0v4', f: 'deep', w: 3.5 },
+    { t: 'path', d: 'M10 16h28l3 23a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z', f: 'main' },
+    { t: 'circle', cx: 17, cy: 22, r: 1.8, f: 'cream' },
+    { t: 'circle', cx: 31, cy: 22, r: 1.8, f: 'cream' },
+  ],
+  gamepad: [
+    {
+      t: 'path',
+      d: 'M14 13h20c7 0 10 9 11 18 .5 6-5 8-8 4l-4-5H15l-4 5c-3 4-8.5 2-8-4 1-9 4-18 11-18z',
+      f: 'main',
+    },
+    { t: 'rect', x: 11, y: 20, w: 10, h: 3.5, r: 1.5, f: 'cream' },
+    { t: 'rect', x: 14.2, y: 16.8, w: 3.5, h: 10, r: 1.5, f: 'cream' },
+    { t: 'circle', cx: 31, cy: 23, r: 2.4, f: 'butter' },
+    { t: 'circle', cx: 36, cy: 19, r: 2.4, f: 'rose' },
+  ],
+  plane: [
+    {
+      t: 'path',
+      d: 'M43 6c2 2 0 6-3 9l-6 6 4 18-4 3-8-14-8 7 1 6-3 2-4-8-8-4 2-3 6 1 7-8L5 13l3-4 18 4 6-6c3-3 9-3 11-1z',
+      f: 'water',
+    },
+  ],
+  music: [
+    { t: 'path', d: 'M17 10l22-5v7l-22 5z', f: 'main' },
+    { t: 'line', d: 'M18.5 12v23M37.5 8v22', f: 'main', w: 3.5 },
+    { t: 'circle', cx: 13.5, cy: 36, r: 6, f: 'deep' },
+    { t: 'circle', cx: 32.5, cy: 31, r: 6, f: 'deep' },
+  ],
+  tag: [
+    { t: 'path', d: 'M6 9a3 3 0 0 1 3-3h14l19 19a4 4 0 0 1 0 5L30 42a4 4 0 0 1-5 0L6 23z', f: 'main' },
+    { t: 'circle', cx: 15, cy: 15, r: 3.5, f: 'cream' },
+  ],
 } satisfies Record<string, Part[]>;
 
 export type ClayIconName = keyof typeof CLAY_ICONS;
@@ -353,7 +435,15 @@ export const ClayIcon: React.FC<ClayIconProps> = ({
           case 'circle':
             return <circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill={fill} {...edge} />;
           case 'path':
-            return <path key={i} d={p.d} fill={fill} {...edge} />;
+            return (
+              <path
+                key={i}
+                d={p.d}
+                fill={fill}
+                transform={p.rot ? `rotate(${p.rot} 24 24)` : undefined}
+                {...edge}
+              />
+            );
           case 'line':
             return (
               <path

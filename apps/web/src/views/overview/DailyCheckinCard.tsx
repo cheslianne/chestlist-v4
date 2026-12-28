@@ -596,7 +596,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         showToast?.("Saved on this phone. It will sync when you're back online.");
       } else if (res.starsAwarded) {
         showToast?.(
-          `Night check-in done! Chesty earned +${res.starsAwarded} ★ · ${res.streak.current}-day streak 🔥`
+          `Night check-in done! Chesty earned +${res.starsAwarded} ★ · ${res.streak.current}-day streak.`
         );
         onStarsAwarded?.();
       } else {
@@ -800,7 +800,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                     ))}
                   </div>
                   <ul className="text-sm font-semibold text-[var(--c-tertiary)] space-y-1">
-                    {checkin.positive && <li className="break-words">✨ {checkin.positive}</li>}
+                    {checkin.positive && <li className="break-words">{checkin.positive}</li>}
                     {checkin.criedCount != null && (
                       <li>
                         {checkin.criedCount === 0

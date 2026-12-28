@@ -167,7 +167,7 @@ export const SpotifyConnectBox: React.FC<SpotifyConnectBoxProps> = ({
               onClick={() => void handleCopyUri()}
               className="px-2 py-1 rounded-[8px] border border-[var(--c-border-strong)] text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
-              {copiedUri ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedUri ? <Check className="w-3 h-3 text-[var(--c-secondary-ink)]" /> : <Copy className="w-3 h-3" />}
               <span>{copiedUri ? 'Copied' : 'Copy'}</span>
             </button>
           </div>

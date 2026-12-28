@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ClayIcon } from '../components/ui/ClayIcon';
 import { AccountWallet, ContainerSkin, SavingsGoal } from '@chestlist/domain/types';
 import {
   formatPHP,
@@ -194,11 +195,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         {/* Left Column (7 cols): Goal Title, Summary Lines, Suggested Deposit, Deposit Form, Deposit History */}
         <div className="lg:col-span-7 space-y-6">
           {/* Header Card: Title + Summary lines */}
-          <div className="chest-card p-6 bg-white space-y-4">
+          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">{goal.emoji || '✨'}</span>
+                  {goal.emoji && goal.emoji !== '✨' ? (
+                    <span className="text-2xl">{goal.emoji}</span>
+                  ) : (
+                    <ClayIcon name="jar" size={32} />
+                  )}
                   <h1 className="font-display text-[28px] text-[var(--color-text)]">
                     {goal.title}
                   </h1>
@@ -209,7 +214,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       setEditDeadline(goal.deadline);
                       setIsEditModalOpen(true);
                     }}
-                    className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-slate-100 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
                     aria-label="Edit goal details"
                     title="Edit goal"
                   >
@@ -225,9 +230,9 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               <span
                 className={`px-3 py-1 rounded-full text-xs font-bold border ${
                   goal.isCompleted
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] border-[var(--c-secondary)]/30'
                     : goal.isOffPace
-                      ? 'bg-amber-50 text-amber-900 border-amber-300'
+                      ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)] border-[var(--c-sticky-border)]'
                       : 'bg-[var(--color-container)] text-[var(--c-primary-ink)] border-[var(--color-border)]'
                 }`}
               >
@@ -291,8 +296,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
 
           {/* Deposit Form */}
-          <div className="chest-card p-6 bg-white space-y-4">
-            <h3 className="text-base font-bold text-[var(--color-text)] flex items-center gap-2">
+          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-4">
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)] flex items-center gap-2">
               <Coins className="w-4 h-4 text-[var(--c-primary-ink)]" />
               <span>Add to this Goal</span>
             </h3>
@@ -389,7 +394,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     {exceedsTransferAccountBalance && selectedTransferAccount && (
                       <p
                         role="status"
-                        className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
+                        className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
                       >
                         <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
                         <span>
@@ -410,10 +415,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               {depositError && (
                 <div
                   role="alert"
-                  className="p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-2"
+                  className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-[var(--c-alert)] shrink-0" />
                     <span>{depositError}</span>
                   </div>
                   {depositError === GENERIC_USER_ERROR && (
@@ -444,11 +449,11 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <WithdrawFromGoal goal={goal} accounts={accounts} onWithdraw={onWithdraw} />
 
           {/* Deposit History List (date, amount) */}
-          <div className="chest-card p-6 bg-white space-y-3">
+          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-1.5">
                 <History className="w-4 h-4 text-[var(--color-muted)]" strokeWidth={1.75} />
-                <h3 className="text-sm font-bold text-[var(--color-text)]">History</h3>
+                <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">History</h3>
               </div>
               <span className="text-xs text-[var(--color-muted)]">
                 {goal.deposits.length} {goal.deposits.length === 1 ? 'record' : 'records'}
@@ -505,7 +510,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
         {/* Right Column (5 cols): Large Jar Illustration (~360px) + Coin Slot + Side Ticks + Skin Switcher */}
         <div className="lg:col-span-5 flex flex-col items-center sticky top-24">
-          <div className="chest-card p-6 w-full flex flex-col items-center bg-white">
+          <div className="chest-card p-6 w-full flex flex-col items-center bg-[var(--c-card-pure)]">
             {/* Title & Saved Label: "₱3,200 saved (64%)" */}
             <div className="text-center mb-2">
               <span className="text-xs text-[var(--color-muted)] font-semibold">
@@ -576,12 +581,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
       {/* Quick Edit Goal Modal */}
       {isEditModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
+          <div className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-              <h3 className="text-base font-bold text-[var(--color-text)]">Edit Goal</h3>
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Edit Goal</h3>
               <button
                 onClick={() => setIsEditModalOpen(false)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-slate-100"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -632,7 +637,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               {editError && (
                 <div
                   role="alert"
-                  className="p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+                  className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />

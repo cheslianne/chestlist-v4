@@ -42,6 +42,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { CategoryIcon, categoryIconName } from './ui/CategoryIcon';
 
 interface ManageCategoriesModalProps {
   isOpen: boolean;
@@ -409,7 +410,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
           <div>
             <h2
               id="manage-categories-title"
-              className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
               Settings · Categories
             </h2>
@@ -466,7 +467,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
             aria-label="Toggle Subcategories"
             onClick={handleToggleSubcategories}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-              useSubcategories ? 'bg-[var(--color-primary)]' : 'bg-slate-300'
+              useSubcategories ? 'bg-[var(--color-primary)]' : 'bg-[var(--c-border-strong)]'
             }`}
           >
             <span
@@ -482,7 +483,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center gap-2"
+              className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center gap-2"
             >
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span className="font-medium">{errorMsg}</span>
@@ -537,18 +538,20 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {EMOJI_PRESETS.slice(0, 12).map((em) => (
+                {EMOJI_PRESETS.map((em) => (
                   <button
                     key={em}
                     type="button"
                     onClick={() => setNewCatEmoji(em)}
+                    aria-label={`Use the ${categoryIconName(em)} icon`}
+                    aria-pressed={newCatEmoji === em}
                     className={`w-7 h-7 rounded-[8px] text-sm flex items-center justify-center cursor-pointer transition-transform ${
                       newCatEmoji === em
                         ? 'bg-[var(--color-container)] ring-2 ring-[var(--color-primary)] scale-105'
                         : 'bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:scale-105'
                     }`}
                   >
-                    {em}
+                    <CategoryIcon icon={em} size={20} />
                   </button>
                 ))}
               </div>
@@ -573,10 +576,11 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                     />
                   ))}
                   <span
-                    className="ml-auto px-3 py-1 rounded-full text-xs font-semibold border border-black/10"
+                    className="ml-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-black/10"
                     style={{ backgroundColor: newCatColor, color: '#3A2E33' }}
                   >
-                    {newCatEmoji || '🏷️'} {newCatName.trim() || 'Preview'}
+                    <CategoryIcon icon={newCatEmoji || '🏷️'} />
+                    {newCatName.trim() || 'Preview'}
                   </span>
                 </div>
               </div>
@@ -598,7 +602,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
             <div className="p-4 rounded-[18px] bg-[var(--color-surface)] border-2 border-[var(--color-primary)]/40 space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
                 <span className="text-xs font-bold text-[var(--color-text)]">
-                  Editing: {editingCategory.icon} {editingCategory.label}
+                  Editing: {editingCategory.label}
                 </span>
                 <button
                   type="button"
@@ -777,7 +781,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                             className={
                               sub.userId === null
                                 ? 'inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] text-[12px] font-semibold cursor-pointer'
-                                : 'p-1 rounded hover:bg-rose-50 text-[var(--c-alert)] cursor-pointer'
+                                : 'p-1 rounded hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] cursor-pointer'
                             }
                             aria-label={sub.userId === null ? `Hide ${sub.label}` : `Delete ${sub.label}`}
                             title={sub.userId === null ? 'Hide default subcategory' : 'Delete subcategory'}
@@ -853,7 +857,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                             className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-black/10"
                             style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                           >
-                            <span>{cat.icon}</span>
+                            <CategoryIcon icon={cat.icon} />
                             <span>{cat.label}</span>
                           </span>
                           <span className="text-xs font-semibold text-[var(--color-muted)] tabular-numbers">
@@ -890,7 +894,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                           className={
                             cat.userId === null
                               ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] bg-[var(--c-soft)] hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] text-xs font-semibold transition-colors cursor-pointer'
-                              : 'inline-flex items-center justify-center p-1.5 rounded-[10px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer'
+                              : 'inline-flex items-center justify-center p-1.5 rounded-[10px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] transition-colors cursor-pointer'
                           }
                           aria-label={cat.userId === null ? `Hide ${cat.label}` : `Delete ${cat.label}`}
                           title={cat.userId === null ? 'Hide default category' : 'Delete category'}
@@ -922,14 +926,14 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                 {archivedDefaults.map((cat) => (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] border border-[var(--color-border)] bg-slate-50/70 text-xs"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--c-soft)] text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-black/10"
                         style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                       >
-                        <span>{cat.icon}</span>
+                        <CategoryIcon icon={cat.icon} />
                         <span>{cat.label}</span>
                       </span>
                       <span className="text-[12px] text-[var(--color-muted)]">Category</span>
@@ -953,10 +957,10 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                 {archivedDefaultSubcategories.map(({ category, sub }) => (
                   <div
                     key={sub.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] border border-[var(--color-border)] bg-slate-50/70 text-xs"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--c-soft)] text-xs"
                   >
                     <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                      <span className="text-xs">{category.icon}</span>
+                      <CategoryIcon icon={category.icon} />
                       <span className="font-medium text-[var(--color-muted)]">
                         {category.label} ›
                       </span>
@@ -1020,7 +1024,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold border border-black/10"
                             style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                           >
-                            <span>{cat.icon}</span>
+                            <CategoryIcon icon={cat.icon} />
                             <span>{cat.label}</span>
                             {sub && <span>› {sub.label}</span>}
                           </span>
@@ -1032,7 +1036,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleDeleteRule(rule.id)}
-                        className="inline-flex items-center justify-center p-1.5 rounded-[8px] hover:bg-rose-50 text-[var(--c-alert)] cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center p-1.5 rounded-[8px] hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] cursor-pointer shrink-0"
                         aria-label={`Remove rule for ${rule.keyword}`}
                         title="Remove rule"
                       >

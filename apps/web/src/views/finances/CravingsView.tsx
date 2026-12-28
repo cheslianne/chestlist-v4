@@ -145,7 +145,7 @@ export const CravingsView: React.FC<{
     try {
       await decideCraving(c.id, status);
       setReloadKey((k) => k + 1);
-      if (status === 'resisted') showToast?.(`Nice! You kept ${peso(c.price)} 💪`);
+      if (status === 'resisted') showToast?.(`Nice! You kept ${peso(c.price)}.`);
       if (status === 'bought') {
         setLoggingId(null);
         showToast?.('Marked as bought.');
@@ -287,7 +287,7 @@ export const CravingsView: React.FC<{
       ) : (
         <>
           <StitchCard className="space-y-3">
-            <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+            <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
               Still deciding ({waiting.length})
             </h3>
             {waiting.length === 0 ? (
@@ -353,7 +353,7 @@ export const CravingsView: React.FC<{
                       {loggingId === c.id && (
                         <div className="basis-full rounded-[12px] bg-[var(--c-soft)] p-3 space-y-2">
                           <p className="text-xs font-bold text-[var(--c-tertiary)]">
-                            Log {peso(c.price)} as an expense under 🍽️ Food › Cravings?
+                            Log {peso(c.price)} as an expense under Food › Cravings?
                           </p>
                           <div className="flex flex-wrap items-end gap-2">
                             {activeAccounts.length > 0 && (
@@ -409,12 +409,12 @@ export const CravingsView: React.FC<{
 
           {(decided.length > 0 || expenseOnly.length > 0) && (
             <StitchCard className="space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">Decided this year</h3>
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">Decided this year</h3>
               <ul className="divide-y divide-[var(--c-border)]">
                 {expenseOnly.map((e) => (
                   <li key={`exp-${e.id}`} className="py-2 flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]">
-                      🛍️ Bought
+                      Bought
                     </span>
                     <span className="min-w-0 flex-1 text-sm font-bold text-[var(--c-tertiary)] break-words">
                       {e.title}{' '}
@@ -436,7 +436,7 @@ export const CravingsView: React.FC<{
                           : 'rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]'
                       }
                     >
-                      {c.status === 'resisted' ? '💪 Resisted' : '🛍️ Bought'}
+                      {c.status === 'resisted' ? 'Resisted' : 'Bought'}
                     </span>
                     <span className="min-w-0 flex-1 text-sm font-bold text-[var(--c-tertiary)] break-words">
                       {c.item} <span className="text-[var(--c-muted)]">· {peso(c.price)}</span>

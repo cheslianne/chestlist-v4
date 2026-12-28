@@ -381,7 +381,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
     setMode(null);
     setReloadKey((k) => k + 1);
     showToast?.(
-      editing ? 'Achievement updated.' : `🏅 "${draft.title.trim()}" added to your shelf!`
+      editing ? 'Achievement updated.' : `"${draft.title.trim()}" added to your shelf!`
     );
   };
 
@@ -470,7 +470,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
       ) : (
         byYear.map(([year, items]) => (
           <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
-            <h3 id={`ach-year-${year}`} className="text-sm font-extrabold text-[var(--c-tertiary)]">
+            <h3 id={`ach-year-${year}`} className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
               {year} · {items.length} achievement{items.length === 1 ? '' : 's'}
             </h3>
             <StitchCard className="!pb-4">

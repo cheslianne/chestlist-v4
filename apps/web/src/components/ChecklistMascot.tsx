@@ -572,7 +572,7 @@ export const ChecklistMascot: React.FC<ChecklistMascotProps> = ({
 
       {/* Mascot Text Caption (ALWAYS paired with mascot) */}
       <p
-        className="mt-3 text-sm font-semibold text-[var(--color-text)] transition-colors duration-300 font-['Plus_Jakarta_Sans'] px-3"
+        className="mt-3 text-sm font-semibold text-[var(--color-text)] transition-colors duration-300 px-3"
         aria-live="polite"
       >
         {progress.mascotCaption}
@@ -583,7 +583,7 @@ export const ChecklistMascot: React.FC<ChecklistMascotProps> = ({
         <div className="w-full mt-4 space-y-2">
           {/* Progress bar pill */}
           <div
-            className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-[var(--color-border)]"
+            className="w-full h-3 bg-[var(--c-soft)] rounded-full overflow-hidden p-0.5 border border-[var(--color-border)]"
             role="progressbar"
             aria-valuenow={progress.percentage}
             aria-valuemin={0}

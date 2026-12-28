@@ -395,7 +395,7 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
           </AnimatePresence>
         </motion.div>
 
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--c-tertiary)] tracking-tight">
+        <h2 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
           {headerSubtitle}
         </h2>
         <p id="diary-pin-hint" className="text-[13px] font-semibold text-[var(--c-muted)] mt-1 max-w-[280px]">

@@ -74,7 +74,7 @@ export const UpdateBalanceModal: React.FC<UpdateBalanceModalProps> = ({
               <RefreshCw className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="update-balance-title" className="text-base font-bold text-[var(--color-text)]">
+              <h3 id="update-balance-title" className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 Update Balance
               </h3>
               <p className="text-[12px] text-[var(--color-muted)]">{account.name}</p>
@@ -142,7 +142,7 @@ export const UpdateBalanceModal: React.FC<UpdateBalanceModalProps> = ({
 
           {/* Real-time difference explanation */}
           {isValidNum && (
-            <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-slate-200 text-xs space-y-1">
+            <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-[var(--c-border-strong)] text-xs space-y-1">
               <div className="flex items-center justify-between font-semibold">
                 <span className="text-[var(--c-muted)]">Adjustment entry:</span>
                 <span

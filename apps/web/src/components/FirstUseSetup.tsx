@@ -401,7 +401,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
               id="setup-title"
               ref={headingRef}
               tabIndex={-1}
-              className="text-xl font-extrabold text-[var(--c-tertiary)] outline-none"
+              className="font-display text-[24px] leading-snug text-[var(--c-tertiary)] outline-none"
             >
               {stepTitle(step, planYear)}
             </h2>

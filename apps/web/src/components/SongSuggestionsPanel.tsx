@@ -466,7 +466,7 @@ const SongSuggestionsPanelContent: React.FC<SongSuggestionsPanelProps> = ({
               </div>
               <h3
                 id="song-panel-title"
-                className="text-lg font-extrabold text-[var(--c-tertiary)] mt-0.5"
+                className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] mt-0.5"
               >
                 {activeTab === 'trending' ? 'Trending this week' : 'Songs that fit this entry'}
               </h3>
@@ -705,7 +705,7 @@ const SongSuggestionsPanelContent: React.FC<SongSuggestionsPanelProps> = ({
                         {/* 48px rounded album cover or colored fallback */}
                         <div
                           style={{ backgroundColor: song.coverColor }}
-                          className="w-12 h-12 rounded-[12px] flex items-center justify-center shrink-0 border border-black/5 shadow-xs text-slate-700 overflow-hidden relative"
+                          className="w-12 h-12 rounded-[12px] flex items-center justify-center shrink-0 border border-black/5 shadow-xs text-[var(--c-tertiary)] overflow-hidden relative"
                         >
                           {showArtwork ? (
                             <img

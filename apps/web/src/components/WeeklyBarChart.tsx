@@ -64,7 +64,7 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
     <div className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 className="text-sm font-bold text-[var(--color-text)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
             Daily spending (Mon–Sun)
           </h3>
           <p className="text-[12px] text-[var(--color-muted)]">
@@ -96,7 +96,7 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
               bottom: `calc(34px + (100% - 58px) * ${targetLinePercent / 100})`,
             }}
           >
-            <span className="absolute right-0 -top-4 text-[12px] font-medium text-[var(--color-muted)] bg-white/90 px-1 rounded">
+            <span className="absolute right-0 -top-4 text-[12px] font-medium text-[var(--color-muted)] bg-[var(--c-card-pure)]/90 px-1 rounded">
               ~{formatPHP(dailyTargetCentavos)}/day
             </span>
           </div>

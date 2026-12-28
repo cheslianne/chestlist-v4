@@ -232,7 +232,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                     Unfinished Tasks ({preview.unaccomplishedTasks.length})
                   </h3>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">

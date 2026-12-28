@@ -12,6 +12,7 @@ import {
 import { AccountWallet, Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { X, Check, Trash2, AlertCircle, Plus } from 'lucide-react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { CategoryIcon } from './ui/CategoryIcon';
 
 interface EditExpenseModalProps {
   expense: Expense;
@@ -174,7 +175,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-          <h3 className="text-lg font-bold text-[var(--color-text)]">Edit Expense</h3>
+          <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Edit Expense</h3>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
@@ -274,7 +275,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                     color: '#3A2E33',
                   }}
                 >
-                  <span>{cat.icon}</span>
+                  <CategoryIcon icon={cat.icon} />
                   <span>{cat.label}</span>
                 </button>
               ))}
@@ -422,7 +423,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
           {submitError && (
             <div
               role="alert"
-              className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+              className="p-3 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -469,7 +470,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                 type="button"
                 onClick={() => setIsConfirmingDelete(true)}
                 disabled={isSubmitting}
-                className="px-3.5 py-2 rounded-[12px] text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-[12px] text-xs font-medium text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>

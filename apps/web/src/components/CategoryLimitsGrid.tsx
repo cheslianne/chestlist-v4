@@ -11,6 +11,7 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react';
+import { CategoryIcon } from './ui/CategoryIcon';
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -107,7 +108,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
         <div>
           <h2
             id="weekly-category-limits-heading"
-            className="text-base font-bold text-[var(--color-text)]"
+            className="font-display text-[19px] leading-snug text-[var(--color-text)]"
           >
             Weekly category limits
           </h2>
@@ -131,7 +132,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
       {removeError && (
         <div
           role="alert"
-          className="mb-3.5 p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-[var(--color-danger)] text-xs font-medium flex items-center justify-between gap-2"
+          className="mb-3.5 p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--color-danger)] text-xs font-medium flex items-center justify-between gap-2"
         >
           <span>{removeError}</span>
           <button
@@ -147,7 +148,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
       {isAdding && onSetLimit && (
         <form
           onSubmit={handleSaveLimit}
-          className="mb-4 p-4 rounded-[18px] bg-white border border-[var(--color-border)] shadow-xs space-y-3 animate-in fade-in"
+          className="mb-4 p-4 rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--color-border)] shadow-xs space-y-3 animate-in fade-in"
         >
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-5">
@@ -176,7 +177,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
               >
                 {categories.map((c) => (
                   <option key={c.key || c.id || c.name} value={c.key || c.id || c.name}>
-                    {c.icon ? `${c.icon} ` : ''}{c.name}
+                    {c.name}
                     {c.limitCentavos > 0 ? ` (${formatPHP(c.limitCentavos)})` : ''}
                   </option>
                 ))}
@@ -281,10 +282,10 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                 key={catKey}
                 className={`p-4 rounded-[18px] border transition-[border-color,background-color,box-shadow] duration-200 relative overflow-hidden flex flex-col justify-between ${
                   isOver
-                    ? 'bg-rose-50/75 border-rose-300 shadow-xs ring-1 ring-rose-400/25'
+                    ? 'bg-[var(--c-alert-soft)] border-[var(--c-alert)]/30 shadow-xs ring-1 ring-[var(--c-alert)]/25'
                     : isAtLimit || isWarning
-                    ? 'bg-amber-50/70 border-amber-300 shadow-xs ring-1 ring-amber-400/25'
-                    : 'bg-white border-[var(--color-border)] hover:border-[var(--color-primary)]/40'
+                    ? 'bg-[var(--c-warning-soft)] border-[var(--c-sticky-border)] shadow-xs ring-1 ring-[var(--c-sticky-border)]/25'
+                    : 'bg-[var(--c-card-pure)] border-[var(--color-border)] hover:border-[var(--color-primary)]/40'
                 }`}
               >
                 <div>
@@ -297,7 +298,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                         color: '#2B1C20',
                       }}
                     >
-                      {cat.icon && <span aria-hidden="true">{cat.icon}</span>}
+                      <CategoryIcon icon={cat.icon} />
                       <span className="truncate">{cat.name}</span>
                     </div>
 
@@ -320,7 +321,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                             setRemoveError(null);
                             setConfirmRemoveKey(isConfirmingRemove ? null : catKey);
                           }}
-                          className="p-2 min-h-[34px] pointer-coarse:min-h-11 min-w-[34px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[8px] hover:bg-rose-100 text-[var(--color-danger)] cursor-pointer transition-colors"
+                          className="p-2 min-h-[34px] pointer-coarse:min-h-11 min-w-[34px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[8px] hover:bg-[var(--c-alert-soft)] text-[var(--color-danger)] cursor-pointer transition-colors"
                           aria-label={`Remove limit for ${cat.name}`}
                           aria-expanded={isConfirmingRemove}
                           title={`Remove limit for ${cat.name}`}
@@ -336,7 +337,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                     <div
                       role="region"
                       aria-label={`Confirm removing ${cat.name} limit`}
-                      className="mb-2.5 p-2.5 rounded-[12px] bg-white/95 border border-rose-200 flex items-center justify-between gap-2"
+                      className="mb-2.5 p-2.5 rounded-[12px] bg-[var(--c-card-pure)]/95 border border-[var(--c-alert)]/30 flex items-center justify-between gap-2"
                     >
                       <span className="text-[12px] font-semibold text-[var(--color-text)]">
                         Remove limit?
@@ -408,7 +409,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                     aria-valuenow={Math.min(cat.percent, 100)}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    className="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden"
+                    className="w-full bg-[var(--c-soft)] rounded-full h-2 mt-2 overflow-hidden"
                   >
                     <div
                       className={`h-full rounded-full transition-[width,background-color] duration-300 ${

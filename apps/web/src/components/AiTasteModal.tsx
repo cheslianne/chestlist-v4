@@ -161,7 +161,7 @@ const AiTasteModalContent: React.FC<AiTasteModalProps> = ({ onClose, onSaved }) 
             </div>
             <h2
               id="ai-taste-modal-title"
-              className="text-lg sm:text-xl font-extrabold text-[var(--c-tertiary)] mt-0.5"
+              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] mt-0.5"
             >
               Teach Chestlist AI Your Taste
             </h2>

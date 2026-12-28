@@ -73,7 +73,7 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
       setConfirming(false);
       setDraft('');
       setReloadKey((k) => k + 1);
-      showToast?.(`Letter sealed 💌 It opens on ${longDate(`${year}-12-01`)}.`);
+      showToast?.(`Letter sealed. It opens on ${longDate(`${year}-12-01`)}.`);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Could not seal your letter.');
     } finally {

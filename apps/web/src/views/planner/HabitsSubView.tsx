@@ -599,7 +599,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
     <StitchCard className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             Weekly Habits ({activeWeeklyHabits.length})
           </h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -671,7 +671,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
     <StitchCard className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             Monthly Habits ({activeMonthlyHabits.length}/16)
           </h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -742,7 +742,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
   const renderYearlyHabitsCard = () => (
     <StitchCard className="space-y-4">
       <div>
-        <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+        <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
           Yearly Habits ({activeYearlyHabits.length}/15)
         </h3>
         <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -956,7 +956,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             <StitchCard className="lg:col-span-7 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Habit Momentum &amp; Progress Rings ({MONTH_LABELS_SHORT[month - 1]} {year})
                 </h3>
                 <span className="text-xs font-extrabold tabular-numbers text-[var(--c-muted)]">
@@ -1036,7 +1036,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 return (
                   <>
                     <div className="mb-2 flex items-center justify-between gap-3">
-                      <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                      <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                         Your habits
                       </h3>
                       <div className="hidden gap-1.5 pr-1 sm:flex pointer-coarse:sm:gap-1" aria-hidden="true">
@@ -1160,7 +1160,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 <h3
                   id="daily-habit-grid-title"
                   tabIndex={-1}
-                  className="text-base font-extrabold text-[var(--c-tertiary)] outline-none"
+                  className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] outline-none"
                 >
                   {MONTH_LABELS_SHORT[month - 1]} {year} Daily Habit Grid (
                   {activeDailyHabits.length}/15)
@@ -1341,7 +1341,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
             <div ref={nonDailySectionRef} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                     Weekly · Monthly · Yearly Habits
                   </h3>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1386,7 +1386,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
           <StitchCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Daily Progress Chart &amp; Daily Forest
                 </h3>
                 <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1445,7 +1445,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Weekly Progress Bars + Best Week */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Weekly Progress</span>
               </h3>
@@ -1479,7 +1479,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             {/* Top Habits Ranked Automatically */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <Trophy className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                 <span>Top Habits</span>
               </h3>
@@ -1513,7 +1513,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
             {/* Monthly Learning, Mini Reminders & Habit Reflection */}
             <StitchCard className="lg:col-span-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>{MONTH_LABELS_SHORT[month - 1]} Learnings &amp; Reflection</span>
               </h3>
@@ -1676,7 +1676,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
               {/* Monthly habit completion as a line (ADR-055) */}
               <StitchCard className="space-y-2">
-                <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+                <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                   Habit completion by month
                 </h3>
                 <AnimatedLineChart
@@ -1693,7 +1693,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               {/* Year At A Glance — All 12 Months + Monthly Trees */}
               <StitchCard className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-extrabold text-[var(--c-tertiary)] flex items-center gap-2">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[var(--c-primary-ink)]" />
                     <span>{year} Forest at a Glance</span>
                   </h3>
@@ -1759,7 +1759,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         <StitchCard className="space-y-4">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[var(--c-primary-ink)]" />
-            <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">Archived Habits</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">Archived Habits</h3>
           </div>
           {archivedHabits.length === 0 ? (
             <p className="text-xs font-semibold text-[var(--c-muted)] py-4 text-center">

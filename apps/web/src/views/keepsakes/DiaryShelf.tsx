@@ -62,7 +62,7 @@ export const DiaryShelf: React.FC<DiaryShelfProps> = ({
         <div className="min-w-0">
           <h2
             id="diary-shelf-heading"
-            className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5"
+            className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] flex items-center gap-1.5"
           >
             <BookOpen className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
             Your {year} diary
@@ -184,7 +184,7 @@ export const DiaryMonthHeader: React.FC<DiaryMonthHeaderProps> = ({
           <span>Shelf</span>
         </StitchButton>
         <div className="text-right min-w-0">
-          <h2 id="diary-month-heading" className="text-sm font-extrabold text-[var(--c-tertiary)]">
+          <h2 id="diary-month-heading" className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             {name} {year}
           </h2>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">

@@ -39,7 +39,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <Sparkles className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[var(--color-text)]">Weekly Recap & Past Weeks</h3>
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Weekly Recap & Past Weeks</h3>
               <div className="flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
                 <Calendar className="w-3.5 h-3.5" />
                 <span>{weekRangeLabel}</span>
@@ -87,7 +87,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           </div>
 
           {/* Prompt specified note */}
-          <div className="p-4 rounded-[18px] bg-amber-50/70 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
+          <div className="p-4 rounded-[18px] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)] text-xs leading-relaxed">
             <span className="font-bold block mb-1">Gentle Reminder:</span>
             A new week means a fresh start. Leftover budget does not carry over.
           </div>
@@ -103,14 +103,14 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   <span className="font-semibold text-[var(--color-text)]">Mon Nov 2 – Sun Nov 8, 2026</span>
                   <p className="text-[12px] text-[var(--color-muted)]">Spent ₱4,120 · Leftover ₱880</p>
                 </div>
-                <span className="font-semibold text-emerald-700">Under budget</span>
+                <span className="font-semibold text-[var(--c-secondary-ink)]">Under budget</span>
               </div>
               <div className="p-2.5 rounded-[12px] border border-[var(--color-border)] flex items-center justify-between bg-[var(--c-card-pure)]">
                 <div>
                   <span className="font-semibold text-[var(--color-text)]">Mon Oct 26 – Sun Nov 1, 2026</span>
                   <p className="text-[12px] text-[var(--color-muted)]">Spent ₱4,940 · Leftover ₱60</p>
                 </div>
-                <span className="font-semibold text-emerald-700">On target</span>
+                <span className="font-semibold text-[var(--c-secondary-ink)]">On target</span>
               </div>
             </div>
           </div>

@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ### Changed
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
 - **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
+- **One consistent look (`ADR-076`):** Category emoji became clay icons, fixed white and status colours became theme tokens, and every card and dialog title uses Fraunces.
 
 ### Added
 - `PhoneFold`, a section that folds on phones and stays open on larger screens.

@@ -971,7 +971,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                   <span className="text-[12px] font-bold text-[var(--c-primary-ink)]">
                     Day memory
                   </span>
-                  <h3 className="text-base font-extrabold text-[var(--c-tertiary)] tabular-numbers whitespace-nowrap">
+                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] tabular-numbers whitespace-nowrap">
                     {effectiveSelectedDate}
                   </h3>
                 </div>

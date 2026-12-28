@@ -1135,7 +1135,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
                           Current estimate
                         </span>
-                        <h3 className="text-xl font-extrabold text-[var(--c-tertiary)]">
+                        <h3 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
                           {cycleStatus?.phase
                             ? discreteMode
                               ? cycleStatus.discreteLabel

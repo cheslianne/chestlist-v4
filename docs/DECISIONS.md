@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-075)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-076)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -671,3 +671,12 @@ This log is the permanent record of every product and technical decision. Do not
   3. **Planner Today:** the four counts share one row, then tasks, time blocks, routines, affirmation and the rest. Time blocks open as a list on phones; Grid is one tap away.
   4. **Budget:** Add expense follows the summary. Recent expenses show the latest two days, and limits show those at 80% or more, each with a button for the rest. A search or filter always shows every match.
   5. Habits, goals, reflections and projects fold their add forms the same way.
+
+### ADR-076 — One Consistent Look: Clay Category Icons, Theme Tokens Only, Fraunces Titles
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-049`, `ADR-072`)
+- **Context:** Category emoji looked different on every phone, Finance and Diary still used fixed white, rose, amber and green Tailwind colours, and card titles mixed Poppins and Fraunces.
+- **Decision:**
+  1. `CategoryIcon` draws a category's saved emoji as a clay icon. The emoji stays in the database as the key, so no data changes. An emoji the person typed themselves shows as typed. Menus list the category name alone, because a native `<option>` cannot hold a drawing.
+  2. Status and surface colours use tokens: `--c-card-pure`, `--c-soft`, `--c-alert(-soft)`, `--c-warning-soft`, `--c-sticky-*` and `--c-secondary(-soft|-ink)`. Fixed colours stay only for modal backdrops, switch knobs, chart and category pastels, and brand marks.
+  3. Page, card and dialog titles use `font-display` (Fraunces). Row titles, labels and numbers stay in Poppins.

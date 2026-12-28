@@ -286,7 +286,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
       {actionError && (
         <div
           role="alert"
-          className="p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
+          className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -312,7 +312,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Add Task Form */}
           <div className="chest-card p-5 md:p-6 shadow-xs border border-[var(--color-border)]">
-            <h3 className="text-sm font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans'] mb-4 flex items-center gap-2">
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)] mb-4 flex items-center gap-2">
               <Plus className="w-4 h-4 text-[var(--c-primary-ink)]" />
               <span>Add New Task</span>
             </h3>
@@ -358,7 +358,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                     Category
                   </span>
                   <div
-                    className="grid grid-cols-2 p-1 rounded-full bg-slate-100 border border-[var(--color-border)] text-xs font-semibold"
+                    className="grid grid-cols-2 p-1 rounded-full bg-[var(--c-soft)] border border-[var(--color-border)] text-xs font-semibold"
                     role="radiogroup"
                     aria-label="Task Category"
                   >
@@ -369,7 +369,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       onClick={() => setNewCategory('General')}
                       className={`min-h-[36px] pointer-coarse:min-h-11 py-1.5 px-2 rounded-full transition-all cursor-pointer text-center ${
                         newCategory === 'General'
-                          ? 'bg-white text-[var(--color-text)] shadow-xs font-bold'
+                          ? 'bg-[var(--c-card-pure)] text-[var(--color-text)] shadow-xs font-bold'
                           : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
                       }`}
                     >
@@ -447,7 +447,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                         ? cat === 'School Activity'
                           ? 'bg-[#C9B8EA] border-[#B7A3DE] text-[#3A2E33] shadow-xs'
                           : 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white shadow-xs'
-                        : 'bg-white border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-slate-300'
+                        : 'bg-[var(--c-card-pure)] border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-[var(--c-border-strong)]'
                     }`}
                   >
                     <span>{cat}</span>
@@ -469,11 +469,11 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
           <div className="space-y-3">
             {filteredItems.length === 0 ? (
               /* Empty State */
-              <div className="chest-card p-10 text-center space-y-3 border border-dashed border-[var(--color-border)] bg-slate-50/50">
-                <div className="w-12 h-12 rounded-full bg-white border border-[var(--color-border)] flex items-center justify-center text-[var(--color-muted)] mx-auto shadow-xs">
+              <div className="chest-card p-10 text-center space-y-3 border border-dashed border-[var(--color-border)] bg-[var(--c-soft)]">
+                <div className="w-12 h-12 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-muted)] mx-auto shadow-xs">
                   <ClipboardList className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+                <h4 className="text-sm font-bold text-[var(--color-text)]">
                   Nothing here yet. Let's get started.
                 </h4>
                 <p className="text-xs text-[var(--color-muted)] max-w-xs mx-auto">
@@ -493,8 +493,8 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                     key={item.id}
                     className={`chest-card p-4 transition-all duration-200 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 group ${
                       isDone
-                        ? 'bg-slate-50/70 border-slate-200/80'
-                        : 'bg-white border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:shadow-xs'
+                        ? 'bg-[var(--c-soft)] border-slate-200/80'
+                        : 'bg-[var(--c-card-pure)] border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:shadow-xs'
                     }`}
                   >
                     {/* Checkbox and Task Details */}
@@ -514,7 +514,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                           {isDone ? (
                             <Check className="w-4 h-4 text-white stroke-[2.8]" />
                           ) : (
-                            <div className="w-2.5 h-2.5 rounded-xs bg-transparent group-hover:bg-slate-200 transition-colors" />
+                            <div className="w-2.5 h-2.5 rounded-xs bg-transparent group-hover:bg-[var(--c-soft)] transition-colors" />
                           )}
                         </div>
                       </button>
@@ -578,7 +578,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       >
                         {item.status === 'Done' && <CheckCircle2 className="w-3.5 h-3.5 text-[#166534]" />}
                         {item.status === 'In progress' && <Clock className="w-3.5 h-3.5 text-[#92400E]" />}
-                        {item.status === 'Not started' && <Circle className="w-3.5 h-3.5 text-slate-500" />}
+                        {item.status === 'Not started' && <Circle className="w-3.5 h-3.5 text-[var(--c-muted)]" />}
                         <span>{item.status}</span>
                       </button>
 
@@ -592,7 +592,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                           setEditDueDate(item.dueDate || '');
                           setEditError(null);
                         }}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
                         aria-label={`Edit task ${item.title}`}
                         title="Edit task"
                       >
@@ -603,7 +603,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       <button
                         type="button"
                         onClick={() => setDeletingItem(item)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-rose-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#A84255]"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#A84255]"
                         aria-label={`Delete task ${item.title}`}
                         title="Delete task"
                       >
@@ -628,7 +628,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                   Progress Mascot
                 </span>
               </div>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-[var(--color-text)] tabular-numbers">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--color-text)] tabular-numbers">
                 State {progress.mascotState} of 5
               </span>
             </div>
@@ -647,13 +647,13 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
           aria-modal="true"
           aria-labelledby="edit-modal-title"
         >
-          <div className="relative w-full max-w-md rounded-[24px] bg-white border border-[var(--color-border)] p-6 shadow-xl animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-md rounded-[24px] bg-[var(--c-card-pure)] border border-[var(--color-border)] p-6 shadow-xl animate-in zoom-in-95 duration-200">
             <button
               onClick={() => {
                 setEditingItem(null);
                 setEditError(null);
               }}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
               aria-label="Close edit modal"
             >
               <X className="w-4 h-4" />
@@ -661,7 +661,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
 
             <h3
               id="edit-modal-title"
-              className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans'] mb-4"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)] mb-4"
             >
               Edit Task
             </h3>
@@ -710,7 +710,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                     className={`py-2 px-3 rounded-[12px] text-xs font-semibold border cursor-pointer ${
                       editCategory === 'General'
                         ? 'bg-[var(--color-container)] border-[var(--color-primary)] text-[var(--color-text)] font-bold'
-                        : 'bg-white border-[var(--color-border)] text-[var(--color-muted)]'
+                        : 'bg-[var(--c-card-pure)] border-[var(--color-border)] text-[var(--color-muted)]'
                     }`}
                   >
                     General
@@ -721,7 +721,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                     className={`py-2 px-3 rounded-[12px] text-xs font-semibold border cursor-pointer ${
                       editCategory === 'School Activity'
                         ? 'bg-[#C9B8EA] border-[#B7A3DE] text-[#3A2E33] font-bold'
-                        : 'bg-white border-[var(--color-border)] text-[var(--color-muted)]'
+                        : 'bg-[var(--c-card-pure)] border-[var(--color-border)] text-[var(--color-muted)]'
                     }`}
                   >
                     School Activity
@@ -772,14 +772,14 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
           aria-modal="true"
           aria-labelledby="delete-modal-title"
         >
-          <div className="relative w-full max-w-sm rounded-[24px] bg-white border border-[var(--color-border)] p-6 shadow-xl text-center space-y-4 animate-in zoom-in-95 duration-200">
-            <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-[var(--c-alert)] mx-auto">
+          <div className="relative w-full max-w-sm rounded-[24px] bg-[var(--c-card-pure)] border border-[var(--color-border)] p-6 shadow-xl text-center space-y-4 animate-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-full bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 flex items-center justify-center text-[var(--c-alert)] mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
 
             <h3
               id="delete-modal-title"
-              className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
               Delete Task?
             </h3>

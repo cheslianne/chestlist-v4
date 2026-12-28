@@ -42,7 +42,7 @@ export const SpotifyCallbackView: React.FC = () => {
           {status === 'loading' ? (
             <Loader2 className="w-7 h-7 animate-spin" />
           ) : status === 'success' ? (
-            <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+            <CheckCircle2 className="w-7 h-7 text-[var(--c-secondary-ink)]" />
           ) : (
             <AlertCircle className="w-7 h-7 text-[var(--c-alert)]" />
           )}
@@ -53,7 +53,7 @@ export const SpotifyCallbackView: React.FC = () => {
             <Music2 className="w-3.5 h-3.5" />
             <span>Spotify Full-Song Player</span>
           </div>
-          <h1 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h1 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             {status === 'loading'
               ? 'Connecting Spotify…'
               : status === 'success'

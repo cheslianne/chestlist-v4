@@ -1135,7 +1135,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                                   e.stopPropagation();
                                   setDeletingEntryId(entry.id);
                                 }}
-                                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer"
                                 aria-label="Delete entry"
                                 title="Delete entry"
                               >
@@ -1185,7 +1185,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <span className="drop-shadow-sm">{sticker.key}</span>
 
                   {/* Hover controls for rotate & delete */}
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-xs rounded-full px-1.5 py-0.5 shadow-sm border border-[var(--color-border)] flex items-center gap-1 text-[12px]">
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--c-card-pure)]/90 backdrop-blur-xs rounded-full px-1.5 py-0.5 shadow-sm border border-[var(--color-border)] flex items-center gap-1 text-[12px]">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -1203,7 +1203,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         e.stopPropagation();
                         removeSticker(sticker.id);
                       }}
-                      className="p-0.5 hover:text-rose-600 cursor-pointer"
+                      className="p-0.5 hover:text-[var(--c-alert)] cursor-pointer"
                       title="Remove sticker"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1236,7 +1236,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     {detectedLanguage &&
                       moodSource === 'ai' &&
                       readingEntryId !== currentEditorEntryId && (
-                        <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-white border border-[var(--color-border)] text-[var(--color-muted)] flex items-center gap-1 shadow-xs">
+                        <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[var(--c-card-pure)] border border-[var(--color-border)] text-[var(--color-muted)] flex items-center gap-1 shadow-xs">
                           <Languages className="w-3 h-3 text-[var(--c-primary-ink)]" />
                           <span>{detectedLanguage}</span>
                         </span>
@@ -1286,7 +1286,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                     {/* Mood Picker Dropdown */}
                     {isMoodPickerOpen && (
-                      <div className="absolute right-0 top-9 z-30 p-2 bg-white rounded-[16px] shadow-xl border border-[var(--color-border)] w-48 space-y-1 animate-in zoom-in-95 duration-100">
+                      <div className="absolute right-0 top-9 z-30 p-2 bg-[var(--c-card-pure)] rounded-[16px] shadow-xl border border-[var(--color-border)] w-48 space-y-1 animate-in zoom-in-95 duration-100">
                         <span className="text-[12px] font-bold text-[var(--color-muted)] px-2">
                           Select Mood
                         </span>
@@ -1301,7 +1301,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                                 setMoodSource('user');
                                 setIsMoodPickerOpen(false);
                               }}
-                              className="w-full px-2 py-1.5 rounded-[8px] text-xs font-medium flex items-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer text-left"
+                              className="w-full px-2 py-1.5 rounded-[8px] text-xs font-medium flex items-center gap-2 hover:bg-[var(--c-soft)] transition-colors cursor-pointer text-left"
                             >
                               <span>{cfg.emoji}</span>
                               <span className="text-[var(--color-text)]">
@@ -1318,7 +1318,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                               setAnalyzedHash(undefined);
                               setIsMoodPickerOpen(false);
                             }}
-                            className="w-full mt-1 pt-1.5 border-t border-[var(--color-border)]/60 px-2 py-1.5 rounded-[8px] text-[12px] font-semibold text-[var(--c-primary-ink)] hover:bg-slate-50 transition-colors cursor-pointer text-left"
+                            className="w-full mt-1 pt-1.5 border-t border-[var(--color-border)]/60 px-2 py-1.5 rounded-[8px] text-[12px] font-semibold text-[var(--c-primary-ink)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer text-left"
                           >
                             Switch back to AI reading
                           </button>
@@ -1330,7 +1330,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                 {/* One-line AI summary & Reading Notice (limit or fallback) */}
                 {aiSummary && moodSource === 'ai' && (
-                  <p className="text-xs italic text-[var(--color-muted)] bg-white/75 border border-[var(--color-border)]/70 rounded-[12px] px-3 py-2 leading-relaxed">
+                  <p className="text-xs italic text-[var(--color-muted)] bg-[var(--c-card-pure)]/75 border border-[var(--color-border)]/70 rounded-[12px] px-3 py-2 leading-relaxed">
                     “{aiSummary}”
                   </p>
                 )}
@@ -1340,8 +1340,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     role="status"
                     className={`p-2.5 px-3 rounded-[12px] text-xs flex items-center justify-between gap-2 border ${
                       readingNotice.type === 'limit'
-                        ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-rose-50 border-rose-200 text-[var(--c-alert)]'
+                        ? 'bg-[var(--c-warning-soft)] border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)]'
+                        : 'bg-[var(--c-alert-soft)] border-[var(--c-alert)]/30 text-[var(--c-alert)]'
                     }`}
                   >
                     <span className="font-medium">{readingNotice.message}</span>
@@ -1379,7 +1379,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   </label>
 
                   {isPlaceLabelEnabled && (
-                    <div className="flex items-center gap-1.5 bg-white border border-[var(--color-border)] rounded-full px-2.5 py-1 shadow-xs animate-in fade-in duration-150">
+                    <div className="flex items-center gap-1.5 bg-[var(--c-card-pure)] border border-[var(--color-border)] rounded-full px-2.5 py-1 shadow-xs animate-in fade-in duration-150">
                       <MapPin className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0" />
                       <input
                         type="text"
@@ -1479,20 +1479,20 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEmojiPickerOpen((prev) => !prev)}
-                      className="px-2.5 py-1.5 rounded-full bg-white border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <span>😊</span>
                       <span className="hidden sm:inline">Emoji</span>
                     </button>
 
                     {isEmojiPickerOpen && (
-                      <div className="absolute left-0 bottom-10 z-30 p-2.5 bg-white rounded-[16px] shadow-xl border border-[var(--color-border)] w-56 grid grid-cols-6 gap-1 animate-in zoom-in-95 duration-100">
+                      <div className="absolute left-0 bottom-10 z-30 p-2.5 bg-[var(--c-card-pure)] rounded-[16px] shadow-xl border border-[var(--color-border)] w-56 grid grid-cols-6 gap-1 animate-in zoom-in-95 duration-100">
                         {EMOJI_PALETTE.map((emoji) => (
                           <button
                             key={emoji}
                             type="button"
                             onClick={() => insertEmoji(emoji)}
-                            className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center text-base cursor-pointer"
+                            className="w-8 h-8 rounded hover:bg-[var(--c-soft)] flex items-center justify-center text-base cursor-pointer"
                           >
                             {emoji}
                           </button>
@@ -1506,14 +1506,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsStickerPickerOpen((prev) => !prev)}
-                      className="px-2.5 py-1.5 rounded-full bg-white border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--c-sticky-muted)]" />
                       <span className="hidden sm:inline">Sticker</span>
                     </button>
 
                     {isStickerPickerOpen && (
-                      <div className="absolute left-0 bottom-10 z-30 p-3 bg-white rounded-[16px] shadow-xl border border-[var(--color-border)] w-60 animate-in zoom-in-95 duration-100">
+                      <div className="absolute left-0 bottom-10 z-30 p-3 bg-[var(--c-card-pure)] rounded-[16px] shadow-xl border border-[var(--color-border)] w-60 animate-in zoom-in-95 duration-100">
                         <span className="text-[12px] font-bold text-[var(--color-muted)] block mb-1.5">
                           Drop a Sticker on Paper
                         </span>
@@ -1523,7 +1523,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                               key={st}
                               type="button"
                               onClick={() => addSticker(st)}
-                              className="h-10 rounded-[10px] bg-slate-50 hover:bg-[var(--color-container)]/40 flex items-center justify-center text-xl cursor-pointer transition-transform hover:scale-110"
+                              className="h-10 rounded-[10px] bg-[var(--c-soft)] hover:bg-[var(--color-container)]/40 flex items-center justify-center text-xl cursor-pointer transition-transform hover:scale-110"
                             >
                               {st}
                             </button>
@@ -1545,7 +1545,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeletingEntryId(selectedEntryId)}
-                      className="inline-flex items-center justify-center p-2 rounded-full text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center p-2 rounded-full text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer"
                       aria-label="Delete entry"
                       title="Delete entry"
                     >
@@ -1586,15 +1586,15 @@ export const NotesView: React.FC<NotesViewProps> = ({
           }}
         >
           <div
-            className="bg-white rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 text-center space-y-3"
+            className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 text-center space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 text-[var(--c-alert)] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
             <h3
               id="delete-diary-modal-title"
-              className="text-base font-bold text-[var(--color-text)]"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
               Delete this entry?
             </h3>

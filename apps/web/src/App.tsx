@@ -513,7 +513,7 @@ function ChestlistApp() {
     celebratedRewardsRef.current = key;
     const top = rewards[rewards.length - 1];
     const stars = rewards.reduce((sum, r) => sum + r.stars, 0);
-    showToast(`🔥 ${top.days}-day walking streak! Chesty earned ${stars} ★`);
+    showToast(`${top.days}-day walking streak! Chesty earned ${stars} ★`);
     void reloadCompanion();
   }, [energyData, showToast, reloadCompanion]);
 
@@ -1523,7 +1523,7 @@ function ChestlistApp() {
 
             <h3
               id="reset-sample-data-title"
-              className="text-lg font-extrabold text-[var(--c-tertiary)]"
+              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
             >
               Replace all your data with sample data?
             </h3>

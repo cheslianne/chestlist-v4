@@ -980,7 +980,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <div className="flex items-center justify-between">
                         <h3
                           id="overdue-tasks-title"
-                          className="text-sm font-extrabold text-[var(--c-tertiary)]"
+                          className="font-display text-[17px] leading-snug text-[var(--c-tertiary)]"
                         >
                           Overdue
                         </h3>

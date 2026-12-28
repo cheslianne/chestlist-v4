@@ -224,7 +224,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
               <span className="text-xs font-bold text-[var(--color-muted)] block">
                 All accounts total
               </span>
-              <div className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers font-['Plus_Jakarta_Sans'] mt-1">
+              <div className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers mt-1">
                 {formatPHP(allAccountsTotalCentavos)}
               </div>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -292,7 +292,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
           <div className="chest-card p-12 text-center max-w-md mx-auto space-y-4 my-8 lg:col-span-2 lg:row-start-3">
             <Icon3D name="purse" size={80} className="mx-auto" />
             <div>
-              <h3 className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                 No accounts yet. Add your first one.
               </h3>
               <p className="text-xs text-[var(--color-muted)] mt-1 max-w-xs mx-auto leading-relaxed">
@@ -456,7 +456,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                     {/* Balance Display: Large tabular numerals */}
                     <div className="mt-3 flex items-baseline justify-between border-t border-current/10 pt-3">
                       <span className="text-xs font-semibold opacity-75">Balance</span>
-                      <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-numbers font-['Plus_Jakarta_Sans']">
+                      <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-numbers">
                         {formatPHP(acc.balanceCentavos)}
                       </span>
                     </div>

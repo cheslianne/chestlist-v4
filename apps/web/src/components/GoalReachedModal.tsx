@@ -45,7 +45,7 @@ export const GoalReachedModal: React.FC<GoalReachedModalProps> = ({
             Milestone Unlocked!
           </span>
 
-          <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] mt-1 font-['Plus_Jakarta_Sans']">
+          <h3 className="font-display text-[24px] leading-snug text-[var(--color-text)] mt-1">
             You reached your {goal.title} goal. Congratulations!
           </h3>
 

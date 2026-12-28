@@ -238,7 +238,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
               <StitchMedallion tone="primary" size="sm">
                 <Sparkles className="w-4 h-4" />
               </StitchMedallion>
-              <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                 Word of {year} &amp; Yearly Focus
               </h3>
             </div>
@@ -281,7 +281,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
         <StitchCard className="lg:col-span-5 flex flex-col justify-center gap-5">
           <div className="flex items-center gap-2">
             <Target className="w-4 h-4 text-[var(--c-secondary-ink)]" />
-            <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+            <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
               Year at a Glance ({donut.total} goals)
             </h3>
           </div>
@@ -355,7 +355,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
       {/* Row 2: 6 Areas of Life Progress Bars */}
       <StitchCard className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
             6 Areas of Life Progress
           </h3>
           <div className="flex flex-wrap gap-1">
@@ -422,7 +422,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
 
       {/* Row 3: Goal & Sub-Goal Tracker */}
       <StitchCard className="space-y-4">
-        <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+        <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
           Goals &amp; Sub-Goals
         </h3>
 
@@ -648,7 +648,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
               <Compass className="w-4 h-4" />
             </StitchMedallion>
             <div>
-              <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
+              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
                 6 Areas of Life Compass
               </h3>
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">

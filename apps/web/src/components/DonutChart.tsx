@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { formatPHP } from '../api';
 import { CategoryName } from '@chestlist/domain/types';
+import { CategoryIcon } from './ui/CategoryIcon';
 
 export interface DonutSlice {
   category: CategoryName;
@@ -230,7 +231,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
         >
           <span className="text-xs text-[var(--color-muted)] font-semibold truncate max-w-full">
             {focusedSlice
-              ? `${focusedSlice.icon ? `${focusedSlice.icon} ` : ''}${focusedSlice.category}`
+              ? focusedSlice.category
               : 'Total spent'}
           </span>
           <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)] tabular-numbers mt-0.5">
@@ -264,7 +265,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 }}
                 className={`px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer ${
                   viewMode === 'category'
-                    ? 'bg-white text-[var(--c-primary-ink)] shadow-xs'
+                    ? 'bg-[var(--c-card-pure)] text-[var(--c-primary-ink)] shadow-xs'
                     : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
                 }`}
               >
@@ -279,7 +280,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 }}
                 className={`px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer ${
                   viewMode === 'subcategory'
-                    ? 'bg-white text-[var(--c-primary-ink)] shadow-xs'
+                    ? 'bg-[var(--c-card-pure)] text-[var(--c-primary-ink)] shadow-xs'
                     : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
                 }`}
               >
@@ -302,7 +303,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 >
                   {breakdownCategories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.icon} {c.label}
+                      {c.label}
                     </option>
                   ))}
                 </select>
@@ -350,9 +351,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                       aria-hidden="true"
                     />
                     {slice.icon && (
-                      <span className="shrink-0" aria-hidden="true">
-                        {slice.icon}
-                      </span>
+                      <CategoryIcon icon={slice.icon} size={18} className="shrink-0" />
                     )}
                     <span className="truncate text-[var(--color-text)] font-medium">
                       {slice.category}

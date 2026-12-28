@@ -39,6 +39,7 @@ import {
   Trash2,
   EyeOff,
 } from 'lucide-react';
+import { CategoryIcon } from './ui/CategoryIcon';
 
 interface AddExpenseFormProps {
   categories?: ExpenseCategory[];
@@ -732,7 +733,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
     <div className="chest-card p-5 sm:p-6 w-full">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)]">Add expense</h2>
+          <h2 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Add expense</h2>
           <p className="text-xs text-[var(--color-muted)]">
             Log daily spending with automatic category matching
           </p>
@@ -885,7 +886,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
             {categorizeStatus === 'loading' && !isCategoryOverridden ? (
               <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/80 animate-pulse"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--c-soft)] animate-pulse"
                 role="status"
                 aria-label="Suggesting category"
               >
@@ -902,9 +903,10 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                 }}
               >
                 {!isCategoryOverridden && <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                <CategoryIcon icon={selectedCategory.icon} />
                 <span>
                   {isCategoryOverridden ? '' : 'Suggested: '}
-                  {selectedCategory.icon} {selectedCategory.label}
+                  {selectedCategory.label}
                   {useSubcategories && selectedSubcategory
                     ? ` › ${selectedSubcategory.label}`
                     : ''}
@@ -988,7 +990,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                     className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 min-h-[30px] pointer-coarse:min-h-11 rounded-[8px] border transition-colors cursor-pointer ${
                       isPickerEditMode
                         ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                        : 'bg-white text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
+                        : 'bg-[var(--c-card-pure)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
                     }`}
                   >
                     <Pencil className="w-3 h-3" aria-hidden="true" />
@@ -1033,7 +1035,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                           isPickerEditMode && canRemoveOrHide ? 'pl-2.5 pr-1.5' : 'px-3'
                         }`}
                       >
-                        <span aria-hidden="true">{cat.icon}</span>
+                        <CategoryIcon icon={cat.icon} />
                         <span>{cat.label}</span>
                       </button>
                       {isPickerEditMode && canRemoveOrHide && (
@@ -1093,7 +1095,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                             className={`rounded-full text-xs font-medium transition-colors border inline-flex items-center ${
                               isSubSelected
                                 ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs'
-                                : 'bg-white text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
+                                : 'bg-[var(--c-card-pure)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
                             }`}
                           >
                             <button
@@ -1118,7 +1120,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                                 className={`pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full transition-colors cursor-pointer inline-flex items-center ${
                                   isSubSelected
                                     ? 'text-white/90 hover:bg-white/20'
-                                    : 'text-[var(--color-danger)] hover:bg-rose-50'
+                                    : 'text-[var(--color-danger)] hover:bg-[var(--c-alert-soft)]'
                                 }`}
                               >
                                 {isSystemSub ? (
@@ -1139,7 +1141,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                           setIsAddingSub(true);
                           setSubCreateError(null);
                         }}
-                        className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] text-[var(--c-primary-ink)] bg-white hover:bg-[var(--color-container)]/30 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] text-[var(--c-primary-ink)] bg-[var(--c-card-pure)] hover:bg-[var(--color-container)]/30 transition-colors inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add subcategory</span>
@@ -1335,8 +1337,8 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             aria-live={hasError ? 'assertive' : 'polite'}
             className={`p-3 rounded-[12px] text-xs flex items-center justify-between gap-2 transition-colors ${
               hasError
-                ? 'bg-rose-50 border border-rose-200 text-rose-900'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
+                : 'bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 text-[var(--c-secondary-ink)]'
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">

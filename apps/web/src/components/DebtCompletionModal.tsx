@@ -57,7 +57,7 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
     >
       <div className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200 text-center relative overflow-hidden">
         {/* Soft celebratory background shimmer */}
-        <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-100/60 blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[var(--c-secondary-soft)] blur-2xl pointer-events-none" />
         <div className="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-[var(--color-container)]/50 blur-2xl pointer-events-none" />
 
         <button
@@ -97,8 +97,8 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
           </div>
 
           {showSparkles && (
-            <div className="absolute -top-1 -right-1 text-amber-500 animate-bounce">
-              <Sparkles className="w-5 h-5 fill-amber-300 text-amber-500" />
+            <div className="absolute -top-1 -right-1 text-[var(--c-sticky-muted)] animate-bounce">
+              <Sparkles className="w-5 h-5 fill-amber-300 text-[var(--c-sticky-muted)]" />
             </div>
           )}
         </div>
@@ -108,7 +108,7 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
           <span>Milestone Reached</span>
         </div>
 
-        <h3 id="completion-modal-title" className="text-xl font-extrabold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+        <h3 id="completion-modal-title" className="font-display text-[24px] leading-snug text-[var(--color-text)]">
           Debt fully paid. Well done!
         </h3>
 
@@ -120,7 +120,7 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
         {archiveError && (
           <div
             role="alert"
-            className="mt-4 p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2 text-left"
+            className="mt-4 p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2 text-left"
           >
             <div className="flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />

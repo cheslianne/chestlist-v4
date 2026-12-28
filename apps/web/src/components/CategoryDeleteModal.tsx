@@ -152,7 +152,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
       }}
     >
       <div
-        className="bg-white rounded-[24px] max-w-md w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 space-y-4"
+        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 space-y-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="category-delete-modal-title"
@@ -160,7 +160,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-[var(--c-alert)] shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 flex items-center justify-center text-[var(--c-alert)] shrink-0">
               {isSystemDefault ? (
                 <EyeOff className="w-4 h-4" />
               ) : (
@@ -169,7 +169,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
             </div>
             <h3
               id="category-delete-modal-title"
-              className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']"
+              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
               {isSystemDefault ? `Hide '${itemName}'?` : `Delete '${itemName}'?`}
             </h3>
@@ -179,7 +179,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer disabled:opacity-50"
             aria-label="Close confirmation modal"
           >
             <X className="w-4 h-4" />
@@ -209,13 +209,13 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
                 {pending.kind === 'category' ? (
                   otherCategories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.icon} {c.label}
+                      {c.label}
                     </option>
                   ))
                 ) : (
                   <>
                     <option value="">
-                      {pending.parentCategory.icon} {pending.parentCategory.label} (no subcategory)
+                      {pending.parentCategory.label} (no subcategory)
                     </option>
                     {siblingSubcategories.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -329,7 +329,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
         {errorMsg && (
           <div
             role="alert"
-            className="p-2.5 rounded-[12px] bg-rose-50 border border-rose-200 text-[var(--c-alert)] text-xs flex items-center gap-2"
+            className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center gap-2"
           >
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span className="font-medium">{errorMsg}</span>

@@ -396,7 +396,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-extrabold text-[var(--color-text)]">
+                <h2 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
                   Set your weekly allowance
                 </h2>
                 <p className="text-xs text-[var(--color-muted)]">
@@ -566,7 +566,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
               <div>
                 <h2
                   id="recent-expenses-heading"
-                  className="text-base font-bold text-[var(--color-text)]"
+                  className="font-display text-[19px] leading-snug text-[var(--color-text)]"
                 >
                   Recent expenses
                 </h2>
@@ -610,7 +610,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 />
                 <h2
                   id="spending-breakdown-heading"
-                  className="text-sm font-bold text-[var(--color-text)]"
+                  className="font-display text-[19px] leading-snug text-[var(--color-text)]"
                 >
                   {effectiveChartMode === 'subcategory'
                     ? 'Spending by subcategory'
