@@ -316,4 +316,101 @@ void main() {
     expect(data['totalSavedFormatted'], equals('₱9,000'));
     expect(data['totalWaterGlasses'], equals(8));
   });
+
+  test('POST /v1/finance/pacing & /v1/finance/categorize return centavo pacing and PH category', () async {
+    final pacingRes = await handler(
+      Request(
+        'POST',
+        Uri.parse('http://localhost/v1/finance/pacing'),
+        headers: const <String, String>{
+          'x-internal-token': secret,
+          'content-type': 'application/json',
+        },
+        body: jsonEncode(<String, Object?>{
+          'allowanceCentavos': 500000,
+          'spentCentavos': 265000,
+          'daysLeft': 5,
+          'categoryCaps': <Object?>[
+            <String, Object?>{
+              'name': 'Food',
+              'limitCentavos': 120000,
+              'spentCentavos': 120000,
+            },
+          ],
+        }),
+      ),
+    );
+    expect(pacingRes.statusCode, equals(200));
+    final pacing = (jsonDecode(await pacingRes.readAsString()) as Map<String, dynamic>)['data']
+        as Map<String, dynamic>;
+    expect(pacing['remainingFormatted'], equals('₱2,350'));
+    expect(pacing['safeDailyFormatted'], equals('₱470'));
+    expect((pacing['alerts'] as List<dynamic>), hasLength(1));
+
+    final catRes = await handler(
+      Request(
+        'POST',
+        Uri.parse('http://localhost/v1/finance/categorize'),
+        headers: const <String, String>{
+          'x-internal-token': secret,
+          'content-type': 'application/json',
+        },
+        body: jsonEncode(<String, Object?>{'description': 'Jollibee chickenjoy dinner'}),
+      ),
+    );
+    expect(catRes.statusCode, equals(200));
+    final cat = (jsonDecode(await catRes.readAsString()) as Map<String, dynamic>)['data']
+        as Map<String, dynamic>;
+    expect(cat['category'], equals('Food'));
+  });
+
+  test('POST /v1/finance/debt-plan & /v1/wellness/rhythm compute debt strategy and cycle rhythm', () async {
+    final debtRes = await handler(
+      Request(
+        'POST',
+        Uri.parse('http://localhost/v1/finance/debt-plan'),
+        headers: const <String, String>{
+          'x-internal-token': secret,
+          'content-type': 'application/json',
+        },
+        body: jsonEncode(<String, Object?>{
+          'monthlyBudgetCentavos': 300000,
+          'debts': <Object?>[
+            <String, Object?>{
+              'id': 'a',
+              'name': 'GCash PayLater',
+              'balanceCentavos': 500000,
+              'aprPercent': 24,
+              'minPaymentCentavos': 100000,
+            },
+          ],
+        }),
+      ),
+    );
+    expect(debtRes.statusCode, equals(200));
+    final debt = (jsonDecode(await debtRes.readAsString()) as Map<String, dynamic>)['data']
+        as Map<String, dynamic>;
+    expect((debt['avalanche'] as Map<String, dynamic>)['monthsToDebtFree'], equals(2));
+
+    final rhythmRes = await handler(
+      Request(
+        'POST',
+        Uri.parse('http://localhost/v1/wellness/rhythm'),
+        headers: const <String, String>{
+          'x-internal-token': secret,
+          'content-type': 'application/json',
+        },
+        body: jsonEncode(<String, Object?>{
+          'daysSinceLastPeriodStart': 14,
+          'energyLevel': 5,
+          'sleepHours': 7.5,
+        }),
+      ),
+    );
+    expect(rhythmRes.statusCode, equals(200));
+    final rhythm = (jsonDecode(await rhythmRes.readAsString()) as Map<String, dynamic>)['data']
+        as Map<String, dynamic>;
+    expect(rhythm['phase'], equals('Ovulatory'));
+    expect(rhythm['discreteLabel'], equals('Peak rhythm'));
+  });
 }
