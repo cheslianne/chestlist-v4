@@ -10,6 +10,7 @@
     "./themes.css": "./layers/themes.css",
     "./materials.css": "./layers/materials.css",
     "./surfaces-v4.css": "./layers/surfaces-v4.css",
+    "./workspace-v4.css": "./layers/workspace-v4.css",
     "./motion.css": "./layers/motion.css",
     "./components.css": "./layers/components.css",
     "./motion": {

@@ -1,0 +1,306 @@
+/* ==========================================================================
+ * Chestlist v4 — Working Surfaces (ADR-079)
+ * Three card tiers, a sliding segmented control, the ledger table, flat clay
+ * chart marks and dialogs that become a sheet on phones. Theme tokens only.
+ * ========================================================================== */
+
+@layer components {
+  /* Tier 1: the one lead panel on a page. Tier 2 is .chest-card. Tier 3, below, has no box. */
+  .chest-panel-lead {
+    border-radius: 28px;
+    border: 1px solid color-mix(in oklab, var(--c-border-strong) 82%, transparent);
+    background-color: var(--c-card-pure);
+    background-image: radial-gradient(
+      42rem 20rem at 0% 0%,
+      color-mix(in oklab, var(--c-primary-soft) 82%, transparent),
+      transparent 70%
+    );
+    box-shadow: var(--chest-v4-shadow-lift);
+  }
+
+  .chest-section-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--c-tertiary);
+    text-wrap: balance;
+  }
+
+  /* Segmented control: same well and raised pill as the page tabs, one size smaller */
+  .chest-segmented {
+    display: inline-flex;
+    max-inline-size: 100%;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 14px;
+    background-color: var(--c-soft);
+    box-shadow: var(--sk-well-shadow);
+  }
+
+  .chest-segmented__item {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 34px;
+    padding-inline: 0.875rem;
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: color 150ms ease;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      color: var(--c-tertiary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .chest-segmented__item {
+      min-block-size: 44px;
+    }
+  }
+
+  .chest-segmented__pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 10px;
+    border: 1px solid var(--c-border);
+    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-btn-shadow);
+  }
+
+  /* Quiet row action: no fill until pointed at or focused */
+  .chest-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 10px;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+
+    &:hover {
+      color: var(--c-tertiary);
+      background-color: var(--c-soft);
+    }
+
+    &[data-tone="danger"]:hover {
+      color: var(--c-alert);
+      background-color: var(--c-alert-soft);
+    }
+  }
+
+  /* Ledger: one aligned table, days as row groups */
+  .chest-ledger {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    & thead th {
+      padding: 0 0.75rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: start;
+      color: var(--c-muted);
+    }
+
+    & .chest-ledger__day > :is(th, td) {
+      padding: 0.5rem 0.75rem;
+      background-color: color-mix(in oklab, var(--c-soft) 62%, transparent);
+      font-size: 0.8125rem;
+      color: var(--c-tertiary);
+
+      &:first-child {
+        border-start-start-radius: 12px;
+        border-end-start-radius: 12px;
+      }
+
+      &:last-child {
+        border-start-end-radius: 12px;
+        border-end-end-radius: 12px;
+      }
+    }
+
+    & .chest-ledger__row > td {
+      padding: 0.6875rem 0.75rem;
+      vertical-align: middle;
+      border-block-end: 1px solid var(--c-border);
+      transition: background-color 150ms ease;
+    }
+
+    & tbody > .chest-ledger__row:last-child > td {
+      border-block-end-color: transparent;
+    }
+
+    & .chest-ledger__num {
+      text-align: end;
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      & .chest-ledger__row:hover > td {
+        background-color: color-mix(in oklab, var(--c-primary-soft) 38%, transparent);
+      }
+    }
+  }
+
+  /* Category tile: a pastel square with the clay icon; the name is always written beside it */
+  .chest-cat-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 13px;
+    background-color: color-mix(in oklab, var(--cat, var(--c-soft)) 78%, var(--c-card-pure));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, #ffffff 46%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--c-tertiary) 10%, transparent);
+  }
+
+  /* Meter: recessed track, flat fill */
+  .chest-meter {
+    position: relative;
+    block-size: 10px;
+    border-radius: 9999px;
+    background-color: var(--c-soft);
+    box-shadow: var(--sk-well-shadow);
+    overflow: hidden;
+  }
+
+  .chest-meter__fill {
+    block-size: 100%;
+    border-radius: inherit;
+    transform-origin: left center;
+  }
+
+  /* Dialog: centred card from 640px, a sheet from the bottom edge below it */
+  .chest-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: color-mix(in oklab, #1d1412 48%, transparent);
+  }
+
+  .chest-dialog-panel {
+    border: 1px solid var(--c-border-strong);
+    background-color: var(--c-card-pure);
+    color: var(--c-tertiary);
+    box-shadow: var(--chest-v4-shadow-lift);
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 639.98px) {
+    .chest-dialog-panel {
+      padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@layer motion {
+  @keyframes chest-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes chest-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.975);
+    }
+  }
+
+  @keyframes chest-dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+
+  @keyframes chest-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes chest-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes chest-fill-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes chest-bar-in {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  .chest-overlay[data-state="open"] {
+    animation: chest-fade 200ms ease-out;
+  }
+
+  .chest-overlay[data-state="closed"] {
+    animation: chest-fade 150ms ease-in reverse forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chest-dialog-panel[data-state="open"] {
+      animation: chest-fade 120ms ease-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chest-dialog-panel[data-state="open"] {
+      animation: chest-dialog-in 240ms var(--ease-soft);
+    }
+
+    .chest-dialog-panel[data-state="closed"] {
+      animation: chest-dialog-out 150ms ease-in forwards;
+    }
+
+    @media (max-width: 639.98px) {
+      .chest-dialog-panel[data-state="open"] {
+        animation: chest-sheet-in 320ms var(--ease-soft);
+      }
+
+      .chest-dialog-panel[data-state="closed"] {
+        animation: chest-sheet-out 200ms ease-in forwards;
+      }
+    }
+
+    .chest-fill-in {
+      transform-origin: left center;
+      animation: chest-fill-in 700ms var(--ease-soft) backwards;
+      animation-delay: calc(var(--i, 0) * 45ms);
+    }
+
+    .chest-bar-in {
+      transform-origin: center bottom;
+      animation: chest-bar-in 520ms var(--ease-soft) backwards;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+  }
+}

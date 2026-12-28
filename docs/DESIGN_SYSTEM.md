@@ -177,6 +177,13 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Primitive & Motion Stack (`ADR-025`):**
   - **`shadcn/ui`** (Radix UI accessible primitives: Dialog, Tabs, Select, Switch, Tooltip, Popover) styled strictly with Chestlist's `--c-*` Stitch tokens.
   - **`Animate UI`** (`animate-ui.com`, open-source copy-paste animated React primitives & Lucide icons powered by our existing `motion` `^12.23.24` dependency — smooth gliding active tab/sidebar pills, tactile checkboxes, animated number counters, subtle spring popovers).
+- **Workspace parts (`ADR-079`, `packages/design-system/layers/workspace-v4.css`):**
+  - `.chest-panel-lead`: the one leading panel on a page. Never two.
+  - `SpaceHeader`: space title and its tabs. `.chest-section-title`: every section heading.
+  - `WeekStrip`: picks a day, with dots for open tasks.
+  - `StitchSegmented`: switches how one section is shown.
+  - `.chest-ledger`: table rows grouped by day. `.chest-meter`: thin share or progress bar. `.chest-icon-action`: quiet row button.
+  - `ConfirmDialog`: asks once before a delete, and names what is deleted.
 - **Empty lists (`ADR-077`):** Use `EmptyState`, with one button at most. Never leave a page or list blank.
 - **Category icons (`ADR-076`):** `CategoryIcon` draws a category's saved emoji as a clay icon. Never print the emoji itself in the interface.
 - **Stitch Circular Icon Medallions (`32–44px`):** Solid circular icon badges in 4 semantic tones (`Primary`, `Secondary`, `Tertiary`, `Alert`) anchoring card headers and key callouts.

@@ -7,28 +7,23 @@ import {
   Plus,
   CheckCircle2,
   Circle,
-  Clock,
   Droplets,
-  Sparkles,
-  FolderKanban,
   Target,
-  Wallet,
   Upload,
   X,
   Pencil,
   Check,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import {
-  Icon3D,
-  type Icon3DName,
+  SpaceHeader,
   StitchAnimatedTabs,
   StitchButton,
   StitchCard,
-  StitchMedallion,
   StitchProgressTrack,
+  StitchSegmented,
   StitchTabPanel,
   TactilePushpin,
+  WeekStrip,
 } from '../../components/ui';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { BibleVerseCard } from '../../components/BibleVerseCard';
@@ -46,7 +41,12 @@ import {
 } from '@chestlist/domain/taskList';
 import type { AccountWallet, Expense, PlannerTask } from '@chestlist/domain/types';
 import { CompactFocusTimer } from '../../components/CompactFocusTimer';
-import { friendlyDate, addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
+import {
+  friendlyDate,
+  addCalendarDays,
+  getManilaDateString,
+  getManilaWeekBounds,
+} from '@chestlist/domain/dates';
 import { formatPHP } from '@chestlist/domain/money';
 import { MAX_ICS_BYTES } from '@chestlist/domain/ics';
 import type { YearlyHabitDashboard } from '@chestlist/domain/habits';
@@ -243,6 +243,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
   // Inline Edit Time Block state
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [blockFormOpen, setBlockFormOpen] = useState(false);
   const [blockView, setBlockView] = useState<'grid' | 'list'>(() =>
     window.matchMedia?.(PHONE_QUERY).matches ? 'list' : 'grid'
   );
@@ -673,21 +674,16 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
   const queueTasks = data?.queues?.[activeQueue] ?? [];
 
-  return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Space Header + Horizontal Sub-Tabs (Today · Calendar · Habits · Goals) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]">
-        <div className="flex items-center gap-3.5">
-          <StitchMedallion className="hidden sm:inline-flex" tone="primary" size="md">
-            <CalendarDays className="w-5 h-5" strokeWidth={2.2} />
-          </StitchMedallion>
-          <div>
-            <h1 className="font-display text-[26px] leading-tight sm:text-[34px] text-[var(--c-tertiary)]">
-              Planner
-            </h1>
-          </div>
-        </div>
+  const doneCount = todayTasks.filter((t) => t.status === 'done').length;
+  const topThree = todayTasks.filter((t) => t.isTopThree);
+  const plannedMinutes = (data?.todayBlocks ?? []).reduce(
+    (sum, b) => sum + (b.endMinute - b.startMinute),
+    0
+  );
 
+  return (
+    <div className="space-y-5 animate-in fade-in duration-200 sm:space-y-6">
+      <SpaceHeader title="Planner" icon={<CalendarDays className="h-5 w-5" strokeWidth={2.2} />}>
         <StitchAnimatedTabs
           value={activeSubTab}
           onValueChange={(v) => onSubTabChange(v as PlannerSubTab)}
@@ -702,154 +698,145 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             { value: 'meals', label: 'Meals' },
           ]}
         />
-      </div>
+      </SpaceHeader>
 
       <StitchTabPanel panelId={PLANNER_PANEL_ID} activeValue={activeSubTab} className="space-y-6">
         {/* SUB-TAB 1: TODAY */}
         {activeSubTab === 'today' && (
           <div className="flex flex-col gap-6">
-            {/* Date Picker Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="planner-date-picker"
-                  className="text-xs font-extrabold text-[var(--c-muted)]"
+            {/* The day on show, and the week around it (ADR-079) */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <h2
+                  className="font-display text-[22px] leading-tight text-[var(--c-tertiary)] sm:text-[26px]"
+                  aria-live="polite"
                 >
-                  Planning date:
-                </label>
-                <input
-                  id="planner-date-picker"
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => onSelectDate(e.target.value)}
-                  className="chest-input px-3 py-1.5 text-xs tabular-numbers"
-                />
-              </div>
-            </div>
-
-            {/* At a glance: big-count tiles (ADR-055) */}
-            {(() => {
-              const done = todayTasks.filter((t) => t.status === 'done').length;
-              const top = todayTasks.filter((t) => t.isTopThree);
-              const blockMin = (data?.todayBlocks ?? []).reduce(
-                (m, b) => m + (b.endMinute - b.startMinute),
-                0
-              );
-              const tiles: Array<{ icon: Icon3DName; label: string; value: string; tone: string }> =
-                [
-                  {
-                    icon: 'check-mark-button',
-                    label: 'Tasks done',
-                    value: `${done}/${todayTasks.length}`,
-                    tone: 'var(--c-secondary)',
-                  },
-                  {
-                    icon: 'glowing-star',
-                    label: 'Top 3 done',
-                    value: `${top.filter((t) => t.status === 'done').length}/${top.length}`,
-                    tone: 'var(--c-sticky-border)',
-                  },
-                  {
-                    icon: 'alarm-clock',
-                    label: 'Planned time',
-                    value: blockMin
-                      ? `${Math.floor(blockMin / 60)}h ${blockMin % 60 ? `${blockMin % 60}m` : ''}`.trim()
-                      : '0h',
-                    tone: 'var(--c-primary)',
-                  },
-                  {
-                    icon: 'droplet',
-                    label: 'Water',
-                    value: `${hydrationCups}/${hydrationTarget}`,
-                    tone: 'var(--c-water)',
-                  },
-                ];
-              return (
-                <ul
-                  className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4"
-                  aria-label="Today at a glance"
-                >
-                  {tiles.map((t, i) => (
-                    <motion.li
-                      key={t.label}
-                      initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 260,
-                        damping: 26,
-                        delay: 0.05 + i * 0.06,
-                      }}
-                      className="sk-card relative flex flex-col items-center justify-between gap-1 overflow-hidden rounded-[18px] border px-1 py-2.5 text-center sm:min-h-[104px] sm:items-stretch sm:rounded-[22px] sm:p-4 sm:text-left"
-                      style={{
-                        backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${t.tone} 26%, var(--c-card-pure)), color-mix(in srgb, ${t.tone} 10%, var(--c-card)))`,
-                      }}
-                    >
-                      <span className="flex flex-col items-center gap-1 sm:flex-row sm:items-start sm:justify-between">
-                        <Icon3D name={t.icon} size={34} className="shrink-0 max-sm:h-6 max-sm:w-6" />
-                        <span className="whitespace-nowrap text-[17px] sm:text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
-                          {t.value}
-                        </span>
-                      </span>
-                      <span className="text-[12px] leading-tight sm:text-[14px] font-extrabold text-[var(--c-tertiary)]">
-                        {t.label}
-                      </span>
-                    </motion.li>
-                  ))}
-                </ul>
-              );
-            })()}
-
-            {/* Morning, night and her own routines (ADR-056) */}
-            <div className="max-lg:order-3">
-              <RoutinesCard date={selectedDate} showToast={showToast} />
-            </div>
-
-            {/* Phones: tasks, then time blocks, routines and the rest (ADR-075). Laptops: two columns. */}
-            <div className="max-lg:contents lg:grid lg:grid-cols-12 lg:gap-5">
-              {/* Left 7 Cols: Pinned Daily Affirmation Sticky Note + Top 3 Priorities + Custom Time Blocks */}
-              <div className="max-lg:contents lg:col-span-7 lg:space-y-5">
-                <div className="max-lg:order-4">
-                  <AffirmationStickyNote
-                    key={selectedDate}
-                    selectedDate={selectedDate}
-                    affirmation={data?.dailyPlan?.affirmation ?? ''}
-                    onSaved={onRefreshPlanner}
-                    showToast={showToast}
+                  {friendlyDate(selectedDate)}
+                </h2>
+                <div className="flex items-center gap-1.5 max-sm:w-full">
+                  {selectedDate !== realToday && (
+                    <StitchButton size="sm" variant="ghost" onClick={() => onSelectDate(realToday)}>
+                      Today
+                    </StitchButton>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Previous week"
+                    onClick={() => onSelectDate(addCalendarDays(selectedDate, -7))}
+                    className="chest-icon-action sk-raised"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <label htmlFor="planner-date-picker" className="sr-only">
+                    Planning date
+                  </label>
+                  <input
+                    id="planner-date-picker"
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => e.target.value && onSelectDate(e.target.value)}
+                    className="chest-input min-h-[38px] pointer-coarse:min-h-11 px-3 py-1.5 text-[13px] tabular max-sm:min-w-0 max-sm:flex-1"
                   />
+                  <button
+                    type="button"
+                    aria-label="Next week"
+                    onClick={() => onSelectDate(addCalendarDays(selectedDate, 7))}
+                    className="chest-icon-action sk-raised"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </div>
+              </div>
+              <WeekStrip
+                selectedDate={selectedDate}
+                todayDate={realToday}
+                onSelectDate={onSelectDate}
+                openCount={(date) =>
+                  (data?.tasks ?? []).filter((t) => t.scheduledDate === date && t.status !== 'done')
+                    .length
+                }
+              />
+            </div>
 
-                {/* Top 3 Priorities & Daily Tasks */}
-                <StitchCard className="max-lg:order-1 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Today&rsquo;s tasks
-                    </h2>
-                    <span
-                      className="text-[12px] font-bold text-[var(--c-primary-ink)] tabular-numbers"
-                      title="Star up to 3 tasks as your Top 3"
-                    >
-                      ★ Top 3: {todayTasks.filter((t) => t.isTopThree).length} of 3
-                    </span>
+            {/* Phones: tasks, time plan, routines, then the rest (ADR-075). Laptops: tasks beside the day. */}
+            <div className="max-lg:contents lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+              <div className="max-lg:contents min-w-0 lg:col-span-7 lg:space-y-6">
+                <section
+                  aria-labelledby="day-tasks-heading"
+                  className="chest-panel-lead max-lg:order-1 space-y-4 p-4 sm:p-6"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <h3 id="day-tasks-heading" className="chest-section-title">
+                        Tasks
+                      </h3>
+                      <p className="mt-2 text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular sm:text-[40px]">
+                        {doneCount} of {todayTasks.length}
+                        <span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--c-muted)]">
+                          done
+                        </span>
+                      </p>
+                      <div
+                        role="progressbar"
+                        aria-label="Tasks done"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={dayProgress.percentage}
+                        className="chest-meter mt-4 max-w-[340px]"
+                      >
+                        <div
+                          className="chest-meter__fill bg-[var(--c-secondary)] transition-[width] duration-500"
+                          style={{ width: `${dayProgress.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                    {/* Chesty reacts to the day's tasks (ADR-046), beside the number it is about */}
+                    <ChecklistMascot
+                      progress={dayProgress}
+                      size="sm"
+                      showProgressBar={false}
+                      className="-mt-2 w-[112px] shrink-0 sm:w-[168px]"
+                    />
                   </div>
 
+                  <dl className="flex flex-wrap gap-x-7 gap-y-2 text-[13px] font-medium text-[var(--c-muted)]">
+                    <div>
+                      <dt>Top 3</dt>
+                      <dd className="text-[15px] font-bold text-[var(--c-tertiary)] tabular">
+                        {topThree.filter((t) => t.status === 'done').length} of {topThree.length}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Planned</dt>
+                      <dd className="text-[15px] font-bold text-[var(--c-tertiary)] tabular">
+                        {plannedMinutes >= 60 && `${Math.floor(plannedMinutes / 60)}h `}
+                        {(plannedMinutes % 60 > 0 || plannedMinutes === 0) &&
+                          `${plannedMinutes % 60}m`}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Water</dt>
+                      <dd className="text-[15px] font-bold text-[var(--c-tertiary)] tabular">
+                        {hydrationCups} of {hydrationTarget} cups
+                      </dd>
+                    </div>
+                  </dl>
+
                   <form onSubmit={handleAddTask} className="space-y-2.5">
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex gap-2">
                       <input
                         type="text"
                         value={taskTitle}
                         onChange={(e) => setTaskTitle(e.target.value)}
-                        placeholder="What do you need to do?"
+                        placeholder="Add a task"
                         aria-label="New task title"
-                        className="min-w-0 flex-1 chest-input px-3.5 py-2.5 text-xs"
+                        className="chest-input min-h-11 min-w-0 flex-1 px-4 py-2.5 text-[15px]"
                       />
-                      <StitchButton
-                        type="submit"
-                        size="sm"
-                        disabled={addingTask || !taskTitle.trim()}
-                      >
+                      <StitchButton type="submit" disabled={addingTask || !taskTitle.trim()}>
                         <Plus className="w-4 h-4" />
-                        <span>Add Task</span>
+                        <span>
+                          Add<span className="max-sm:sr-only"> task</span>
+                        </span>
                       </StitchButton>
                     </div>
                     <PhoneFold label="Task details" kind="more">
@@ -858,12 +845,12 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           aria-label="Task priority"
                           value={taskPriority}
                           onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                          className="chest-input px-2.5 py-1.5 text-xs"
+                          className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-1.5 text-[13px]"
                         >
-                          <option value="very_high">Very High</option>
-                          <option value="high">High Priority</option>
+                          <option value="very_high">Urgent</option>
+                          <option value="high">High</option>
                           <option value="medium">Medium</option>
-                          <option value="low">Low / Anytime</option>
+                          <option value="low">Low</option>
                         </select>
                         <CategoryPicker
                           label="Task category"
@@ -872,8 +859,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           categories={categories}
                           onCreated={reloadCategories}
                         />
-                        <label className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
-                          <span>Est. time</span>
+                        <label className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--c-muted)]">
+                          <span>Takes</span>
                           <input
                             type="number"
                             min={5}
@@ -881,7 +868,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             value={taskEstimate}
                             onChange={(e) => setTaskEstimate(e.target.value)}
                             placeholder="optional"
-                            className="w-24 chest-input px-2.5 py-1.5 text-xs tabular-numbers"
+                            className="chest-input min-h-[42px] pointer-coarse:min-h-11 w-[104px] px-3 py-1.5 text-[13px] tabular"
                           />
                           <span>min</span>
                         </label>
@@ -891,7 +878,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             aria-label="Link project"
                             value={taskProjectId}
                             onChange={(e) => setTaskProjectId(e.target.value)}
-                            className="chest-input px-2.5 py-1.5 text-xs"
+                            className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-1.5 text-[13px]"
                           >
                             <option value="">No project</option>
                             {(data?.projects ?? []).map((p) => (
@@ -902,7 +889,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           </select>
                         )}
 
-                        <label className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--c-tertiary)] cursor-pointer ml-auto">
+                        <label className="inline-flex items-center gap-1.5 min-h-[42px] pointer-coarse:min-h-11 text-[13px] font-semibold text-[var(--c-tertiary)] cursor-pointer sm:ml-auto">
                           <input
                             type="checkbox"
                             checked={taskTopThree}
@@ -915,7 +902,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     </PhoneFold>
                   </form>
 
-                  {todayTasks.length > 0 && (
+                  {categoryOptions.length > 2 && (
                     <div
                       className="flex flex-wrap items-center gap-1.5"
                       role="group"
@@ -933,13 +920,13 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             onClick={() => setCategoryFilter(c)}
                             aria-pressed={categoryFilter === c}
                             className={cn(
-                              'min-h-8 pointer-coarse:min-h-11 px-3 py-1 rounded-full text-[12px] font-extrabold border cursor-pointer transition-colors',
+                              'min-h-9 pointer-coarse:min-h-11 px-3.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors',
                               categoryFilter === c
-                                ? 'bg-[var(--c-tertiary)] text-[var(--c-card-pure)] border-[var(--c-tertiary)]'
-                                : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
+                                ? 'bg-[var(--c-primary-btn)] text-white'
+                                : 'bg-[var(--c-soft)] text-[var(--c-tertiary)] hover:bg-[var(--c-primary-soft)]'
                             )}
                           >
-                            {c} ({count})
+                            {c} <span className="tabular opacity-75">{count}</span>
                           </button>
                         );
                       })}
@@ -947,11 +934,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   )}
 
                   {todayTasks.length === 0 ? (
-                    <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
+                    <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
                       No tasks for {friendlyDate(selectedDate)} yet. Add one above and star up to 3.
                     </p>
                   ) : shownTasks.length === 0 ? (
-                    <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
+                    <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
                       No {categoryFilter} tasks on this day.{' '}
                       <button
                         type="button"
@@ -962,7 +949,10 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       </button>
                     </p>
                   ) : (
-                    <ul className="space-y-2" aria-label={`Tasks for ${friendlyDate(selectedDate)}`}>
+                    <ul
+                      className="divide-y divide-[var(--c-border)]"
+                      aria-label={`Tasks for ${friendlyDate(selectedDate)}`}
+                    >
                       {shownTasks.map((task) => (
                         <TaskRow
                           key={`${task.id}-${task.status}-${task.isTopThree}`}
@@ -976,20 +966,20 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   {overdueTasks.length > 0 && (
                     <section
                       aria-labelledby="overdue-tasks-title"
-                      className="pt-3 border-t border-[var(--c-border)] space-y-2"
+                      className="rounded-[18px] bg-[var(--c-soft)] px-3 pt-3 sm:px-4"
                     >
                       <div className="flex items-center justify-between">
-                        <h3
+                        <h4
                           id="overdue-tasks-title"
-                          className="font-display text-[17px] leading-snug text-[var(--c-tertiary)]"
+                          className="text-[14px] font-bold text-[var(--c-tertiary)]"
                         >
                           Overdue
-                        </h3>
-                        <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
+                        </h4>
+                        <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                           {overdueTasks.length} not done yet
                         </span>
                       </div>
-                      <ul className="space-y-2">
+                      <ul className="divide-y divide-[var(--c-border)]">
                         {overdueTasks.map((task) => (
                           <TaskRow
                             key={`${task.id}-${task.status}-${task.isTopThree}`}
@@ -1007,63 +997,71 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       </ul>
                     </section>
                   )}
-                </StitchCard>
+                </section>
 
-                {/* Custom Color-Coded Time Blocks */}
+                <div className="max-lg:order-3">
+                  <RoutinesCard date={selectedDate} showToast={showToast} />
+                </div>
+
+                <div className="max-lg:order-4">
+                  <AffirmationStickyNote
+                    key={selectedDate}
+                    selectedDate={selectedDate}
+                    affirmation={data?.dailyPlan?.affirmation ?? ''}
+                    onSaved={onRefreshPlanner}
+                    showToast={showToast}
+                  />
+                </div>
+              </div>
+
+              <div className="max-lg:contents min-w-0 lg:col-span-5">
                 <StitchCard className="max-lg:order-2 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-[var(--c-primary-ink)]" />
-                      <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                        Time Blocks
-                      </h2>
-                    </div>
+                    <h3 className="chest-section-title">Time plan</h3>
                     {/* Grid (like a real day planner) or list with edit controls (ADR-055) */}
-                    <div
-                      role="group"
-                      aria-label="Show time blocks as"
-                      className="sk-well inline-flex rounded-[12px] p-1"
-                    >
-                      {(['grid', 'list'] as const).map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          aria-pressed={blockView === v}
-                          onClick={() => setBlockView(v)}
-                          className={cn(
-                            'rounded-[9px] px-3 py-1 text-[12px] font-extrabold cursor-pointer',
-                            blockView === v
-                              ? 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] sk-elevated'
-                              : 'text-[var(--c-muted)]'
-                          )}
-                        >
-                          {v === 'grid' ? 'Grid' : 'List'}
-                        </button>
-                      ))}
-                    </div>
+                    <StitchSegmented<'grid' | 'list'>
+                      ariaLabel="Show time blocks as"
+                      value={blockView}
+                      onValueChange={setBlockView}
+                      options={[
+                        { value: 'grid', label: 'Grid' },
+                        { value: 'list', label: 'List' },
+                      ]}
+                    />
                   </div>
 
-                  <PhoneFold label="Add a time block">
-                    <form onSubmit={handleAddBlock} className="space-y-2.5">
+                  <div>
+                    <StitchButton
+                      variant="outlined"
+                      className="w-full"
+                      aria-expanded={blockFormOpen}
+                      aria-controls="add-time-block"
+                      onClick={() => setBlockFormOpen((open) => !open)}
+                    >
+                      {blockFormOpen ? (
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      {blockFormOpen ? 'Close' : 'Add a time block'}
+                    </StitchButton>
+                    <form
+                      id="add-time-block"
+                      hidden={!blockFormOpen}
+                      onSubmit={handleAddBlock}
+                      className="mt-3 space-y-3 rounded-[18px] bg-[var(--c-soft)] p-3.5"
+                    >
                       <input
                         type="text"
                         value={blockTitle}
                         onChange={(e) => setBlockTitle(e.target.value)}
-                        placeholder="e.g., Study Accounting Chapter 3"
+                        placeholder="What is this time for?"
                         aria-label="Time block title"
-                        className="w-full chest-input px-3.5 py-2.5 text-xs"
+                        className="chest-input min-h-11 w-full px-3.5 py-2.5 text-[14px]"
                       />
-                      <CategoryPicker
-                        label="Time block category"
-                        value={blockCategory}
-                        onChange={setBlockCategory}
-                        categories={categories}
-                        onCreated={reloadCategories}
-                        allowNone
-                      />
-                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-                        <label className="sm:col-span-4 space-y-1 min-w-0">
-                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <label className="min-w-0 space-y-1">
+                          <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
                             Start
                           </span>
                           <input
@@ -1071,11 +1069,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             value={blockStart}
                             onChange={(e) => setBlockStart(e.target.value)}
                             aria-label="Start time"
-                            className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                            className="chest-input min-h-11 w-full px-3 py-2 text-[14px] tabular"
                           />
                         </label>
-                        <label className="sm:col-span-4 space-y-1 min-w-0">
-                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                        <label className="min-w-0 space-y-1">
+                          <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
                             End
                           </span>
                           <input
@@ -1083,41 +1081,44 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             value={blockEnd}
                             onChange={(e) => setBlockEnd(e.target.value)}
                             aria-label="End time"
-                            className="w-full min-w-[116px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                            className="chest-input min-h-11 w-full px-3 py-2 text-[14px] tabular"
                           />
                         </label>
-                        <label className="sm:col-span-2 space-y-1 min-w-0">
-                          <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                            Priority
-                          </span>
-                          <select
-                            value={blockPriority}
-                            onChange={(e) => setBlockPriority(e.target.value as TaskPriority)}
-                            aria-label="Block priority"
-                            className="w-full chest-input px-2 py-2 text-xs"
-                          >
-                            <option value="very_high">Urgent</option>
-                            <option value="high">High</option>
-                            <option value="medium">Medium</option>
-                            <option value="low">Low</option>
-                          </select>
-                        </label>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <select
+                          value={blockPriority}
+                          onChange={(e) => setBlockPriority(e.target.value as TaskPriority)}
+                          aria-label="Block priority"
+                          className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-1.5 text-[13px]"
+                        >
+                          <option value="very_high">Urgent</option>
+                          <option value="high">High</option>
+                          <option value="medium">Medium</option>
+                          <option value="low">Low</option>
+                        </select>
+                        <CategoryPicker
+                          label="Time block category"
+                          value={blockCategory}
+                          onChange={setBlockCategory}
+                          categories={categories}
+                          onCreated={reloadCategories}
+                          allowNone
+                        />
                         <StitchButton
                           type="submit"
-                          size="sm"
                           disabled={addingBlock || !blockTitle.trim()}
-                          className="sm:col-span-2 w-full"
+                          className="ml-auto max-sm:w-full"
                         >
-                          <Plus className="w-4 h-4" />
-                          <span>Add</span>
+                          Add block
                         </StitchButton>
                       </div>
                     </form>
-                  </PhoneFold>
+                  </div>
 
                   {blockView === 'list' && googleEvents.some((e) => e.date === selectedDate) && (
                     <div className="space-y-1.5">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)] flex items-center gap-1">
+                      <p className="text-[13px] font-semibold text-[var(--c-muted)] flex items-center gap-1">
                         <CalendarDays className="w-3 h-3 text-[var(--c-secondary-ink)]" />
                         From Google Calendar
                       </p>
@@ -1172,9 +1173,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           try {
                             await updateTimeBlock(b.id, { startMinute, endMinute });
                             await onRefreshPlanner();
-                            showToast?.(
-                              `Moved ${b.title} to ${formatMinuteOfDay(startMinute)}.`
-                            );
+                            showToast?.(`Moved ${b.title} to ${formatMinuteOfDay(startMinute)}.`);
                           } catch {
                             showToast?.('Could not move that block. Try again.');
                           }
@@ -1182,7 +1181,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       }}
                     />
                   ) : (data?.todayBlocks ?? []).length === 0 ? (
-                    <p className="text-xs font-semibold text-[var(--c-muted)] py-2 text-center">
+                    <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
                       No blocks yet for {friendlyDate(selectedDate)}.
                     </p>
                   ) : (
@@ -1269,9 +1268,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         return (
                           <div
                             key={block.id}
-                            className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3.5 py-2.5 flex items-center justify-between gap-3"
+                            className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-3"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex min-w-[min(100%,190px)] flex-1 items-center gap-3">
                               <span
                                 className="w-2.5 h-9 rounded-full shrink-0"
                                 style={{ backgroundColor: block.color }}
@@ -1279,7 +1278,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               <div className="min-w-0">
                                 <p
                                   className={cn(
-                                    'text-xs font-extrabold truncate',
+                                    'text-[14px] font-semibold [overflow-wrap:anywhere]',
                                     block.isCompleted
                                       ? 'line-through text-[var(--c-muted)]'
                                       : 'text-[var(--c-tertiary)]'
@@ -1287,7 +1286,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 >
                                   {block.title}
                                 </p>
-                                <p className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
+                                <p className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                                   {formatMinuteOfDay(block.startMinute)} –{' '}
                                   {formatMinuteOfDay(block.endMinute)}
                                   {block.source === 'ai_plan' ? ' · Energy Coach' : ''}
@@ -1299,7 +1298,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 )}
                               </div>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0">
+                            <div className="ml-auto flex shrink-0 items-center">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1309,20 +1308,19 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                     .then(onRefreshPlanner)
                                     .catch(() => showToast?.('Could not update time block.'))
                                 }
-                                aria-label="Toggle time block complete"
-                                title="Toggle complete"
-                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-secondary-ink)] hover:bg-[var(--c-secondary-soft)] cursor-pointer"
+                                aria-label={`${block.isCompleted ? 'Mark not done' : 'Mark done'}: ${block.title}`}
+                                aria-pressed={block.isCompleted}
+                                className="chest-icon-action !text-[var(--c-secondary-ink)]"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => startEditBlock(block)}
-                                aria-label="Edit time block"
-                                title="Edit time block"
-                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+                                aria-label={`Edit time block: ${block.title}`}
+                                className="chest-icon-action"
                               >
-                                <Pencil className="w-3.5 h-3.5" />
+                                <Pencil className="w-4 h-4" />
                               </button>
                               <ConfirmDeleteButton
                                 itemLabel={`time block: ${block.title}`}
@@ -1341,130 +1339,106 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   )}
                 </StitchCard>
               </div>
+            </div>
 
-              {/* Right 5 Cols: Bible Verse of the Day + Hydration + Focus Timer + End-of-Day Reflection */}
-              <div className="max-lg:order-5 lg:col-span-5 space-y-5">
-                {/* Bible Verse of the Day & Hydration Cups */}
-                <StitchCard className="space-y-4">
-                  <BibleVerseCard
-                    key={selectedDate}
-                    selectedDate={selectedDate}
-                    showToast={showToast}
-                  />
-
-                  <div className="space-y-2.5 pt-2 border-t border-[var(--c-border)]">
-                    <span className="text-xs font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
-                      <Droplets className="w-4 h-4 text-[var(--c-water-btn)]" aria-hidden="true" />
-                      <span>Water</span>
-                    </span>
-                    <HydrationGlass
-                      cups={hydrationCups}
-                      target={hydrationTarget}
-                      onChange={handleSetHydration}
-                    />
-                  </div>
-                </StitchCard>
-
-                {/* Compact Optional Focus Timer + Planned vs. Actual (ADR-015, ADR-025 — Today only) */}
-                <CompactFocusTimer
+            <div className="grid items-start gap-6 max-lg:order-5 md:grid-cols-2 xl:grid-cols-3">
+              <StitchCard className="space-y-4">
+                <BibleVerseCard
+                  key={selectedDate}
                   selectedDate={selectedDate}
-                  todayBlocks={data?.todayBlocks ?? []}
-                  todayTasks={todayTasks}
-                  sessions={data?.focusSessions ?? []}
-                  plannedVsActual={data?.plannedVsActual ?? null}
-                  onRefreshPlanner={onRefreshPlanner}
                   showToast={showToast}
                 />
 
-                {/* Daily Notes & End-of-Day Reflection */}
-                <StitchCard className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[var(--c-primary-ink)]" />
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Daily Notes &amp; End of Day
-                    </h2>
-                  </div>
-
-                  <PhoneFold label="Write in today’s notes" kind="more">
-                    <div className="space-y-3">
-                      <label className="block space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                          Scratchpad notes
-                        </span>
-                        <textarea
-                          rows={2}
-                          value={dailyNotes}
-                          onChange={(e) => setDailyNotes(e.target.value)}
-                          placeholder="Quick reminders or study notes..."
-                          className="w-full chest-input px-3 py-2 text-xs resize-none"
-                        />
-                      </label>
-
-                      <label className="block space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">Today’s Win</span>
-                        <input
-                          type="text"
-                          value={eodWin}
-                          onChange={(e) => setEodWin(e.target.value)}
-                          placeholder="One thing you’re glad you finished"
-                          className="w-full chest-input px-3 py-2 text-xs"
-                        />
-                      </label>
-
-                      <label className="block space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">Gratitude</span>
-                        <input
-                          type="text"
-                          value={eodGratitude}
-                          onChange={(e) => setEodGratitude(e.target.value)}
-                          placeholder="A small moment you appreciated today"
-                          className="w-full chest-input px-3 py-2 text-xs"
-                        />
-                      </label>
-
-                      <label className="block space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                          Tomorrow’s #1 Plan
-                        </span>
-                        <input
-                          type="text"
-                          value={eodTomorrowPlan}
-                          onChange={(e) => setEodTomorrowPlan(e.target.value)}
-                          placeholder="First thing to start tomorrow calmly"
-                          className="w-full chest-input px-3 py-2 text-xs"
-                        />
-                      </label>
-
-                      <StitchButton
-                        size="sm"
-                        disabled={savingDailyPlan}
-                        onClick={() => void handleSaveReflection()}
-                      >
-                        {savingDailyPlan ? 'Saving...' : 'Save Daily Reflection'}
-                      </StitchButton>
-                    </div>
-                  </PhoneFold>
-                </StitchCard>
-              </div>
-            </div>
-
-            {/* Chesty: progress on the day's tasks (ADR-046) */}
-            <StitchCard className="max-lg:order-6 space-y-3">
-              <div className="flex items-center justify-between gap-3 border-b border-[var(--c-border)] pb-2.5">
-                <div>
-                  <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                    Daily Companion
-                  </h2>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Chesty cheers you on as you finish the day&rsquo;s tasks
-                  </p>
+                <div className="space-y-2.5 pt-2 border-t border-[var(--c-border)]">
+                  <span className="text-[14px] font-bold text-[var(--c-tertiary)] flex items-center gap-1.5">
+                    <Droplets className="w-4 h-4 text-[var(--c-water-btn)]" aria-hidden="true" />
+                    <span>Water</span>
+                  </span>
+                  <HydrationGlass
+                    cups={hydrationCups}
+                    target={hydrationTarget}
+                    onChange={handleSetHydration}
+                  />
                 </div>
-                <span className="shrink-0 whitespace-nowrap text-[12px] font-extrabold text-[var(--c-muted)] tabular-numbers">
-                  State {dayProgress.mascotState} of 5
-                </span>
-              </div>
-              <ChecklistMascot progress={dayProgress} size="lg" showProgressBar={true} />
-            </StitchCard>
+              </StitchCard>
+
+              <CompactFocusTimer
+                selectedDate={selectedDate}
+                todayBlocks={data?.todayBlocks ?? []}
+                todayTasks={todayTasks}
+                sessions={data?.focusSessions ?? []}
+                plannedVsActual={data?.plannedVsActual ?? null}
+                onRefreshPlanner={onRefreshPlanner}
+                showToast={showToast}
+              />
+
+              <StitchCard className="space-y-3">
+                <h3 className="chest-section-title">Notes and end of day</h3>
+
+                <PhoneFold label="Write in today’s notes" kind="more">
+                  <div className="space-y-3">
+                    <label className="block space-y-1">
+                      <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+                        Notes
+                      </span>
+                      <textarea
+                        rows={2}
+                        value={dailyNotes}
+                        onChange={(e) => setDailyNotes(e.target.value)}
+                        placeholder="Quick reminders or study notes..."
+                        className="w-full chest-input min-h-[42px] pointer-coarse:min-h-11 px-3.5 py-2 text-[14px] resize-none"
+                      />
+                    </label>
+
+                    <label className="block space-y-1">
+                      <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+                        Today’s win
+                      </span>
+                      <input
+                        type="text"
+                        value={eodWin}
+                        onChange={(e) => setEodWin(e.target.value)}
+                        placeholder="One thing you’re glad you finished"
+                        className="w-full chest-input min-h-[42px] pointer-coarse:min-h-11 px-3.5 py-2 text-[14px]"
+                      />
+                    </label>
+
+                    <label className="block space-y-1">
+                      <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+                        Gratitude
+                      </span>
+                      <input
+                        type="text"
+                        value={eodGratitude}
+                        onChange={(e) => setEodGratitude(e.target.value)}
+                        placeholder="A small moment you appreciated today"
+                        className="w-full chest-input min-h-[42px] pointer-coarse:min-h-11 px-3.5 py-2 text-[14px]"
+                      />
+                    </label>
+
+                    <label className="block space-y-1">
+                      <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+                        First thing tomorrow
+                      </span>
+                      <input
+                        type="text"
+                        value={eodTomorrowPlan}
+                        onChange={(e) => setEodTomorrowPlan(e.target.value)}
+                        placeholder="Start with this"
+                        className="w-full chest-input min-h-[42px] pointer-coarse:min-h-11 px-3.5 py-2 text-[14px]"
+                      />
+                    </label>
+
+                    <StitchButton
+                      disabled={savingDailyPlan}
+                      onClick={() => void handleSaveReflection()}
+                    >
+                      {savingDailyPlan ? 'Saving…' : 'Save notes'}
+                    </StitchButton>
+                  </div>
+                </PhoneFold>
+              </StitchCard>
+            </div>
           </div>
         )}
 
@@ -1473,55 +1447,42 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
           <div className="space-y-6">
             {/* Calendar Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1 rounded-[12px] bg-[var(--c-card)] border border-[var(--c-border)] p-1">
-                <button
-                  type="button"
-                  onClick={() => setCalendarMode('week')}
-                  className={cn(
-                    'px-3.5 py-1.5 rounded-[9px] text-xs font-extrabold cursor-pointer',
-                    calendarMode === 'week'
-                      ? 'bg-[var(--c-primary-btn)] text-white'
-                      : 'text-[var(--c-muted)]'
-                  )}
-                >
-                  Week Grid
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCalendarMode('month')}
-                  className={cn(
-                    'px-3.5 py-1.5 rounded-[9px] text-xs font-extrabold cursor-pointer',
-                    calendarMode === 'month'
-                      ? 'bg-[var(--c-primary-btn)] text-white'
-                      : 'text-[var(--c-muted)]'
-                  )}
-                >
-                  Month Calendar
-                </button>
-              </div>
+              <StitchSegmented<'week' | 'month'>
+                ariaLabel="Calendar view"
+                value={calendarMode}
+                onValueChange={setCalendarMode}
+                options={[
+                  { value: 'week', label: 'Week' },
+                  { value: 'month', label: 'Month' },
+                ]}
+              />
 
               {/* Quiet Cross-Space Finance Markers Toggle (ADR-022) + Lightweight .ics Timetable Import */}
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-2 rounded-[12px] bg-[var(--c-card)] border border-[var(--c-border)] px-3 py-2 text-xs font-bold text-[var(--c-tertiary)] cursor-pointer">
+              <div className="flex flex-wrap items-center gap-2 max-sm:contents">
+                <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
                   <input
                     type="checkbox"
                     checked={showFinanceOnCalendar}
                     onChange={(e) => onToggleFinanceOnCalendar(e.target.checked)}
                     className="accent-[var(--c-secondary)]"
                   />
-                  <Wallet className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]" />
-                  <span>Show Debt &amp; Savings deadlines</span>
+                  <span>Debt and savings dates</span>
                 </label>
 
                 <StitchButton
                   type="button"
                   size="sm"
-                  variant={googleConnected ? 'outlined' : 'secondary'}
+                  variant="outlined"
                   aria-expanded={googlePanelOpen}
                   onClick={() => setGooglePanelOpen((open) => !open)}
                 >
                   <CalendarDays className="w-3.5 h-3.5" />
-                  <span>{googleConnected ? 'Google Calendar ✓' : 'Connect Google Calendar'}</span>
+                  <span>
+                    <span className={'max-sm:sr-only'}>
+                      {googleConnected ? 'Synced: ' : 'Connect '}
+                    </span>
+                    Google Calendar
+                  </span>
                 </StitchButton>
 
                 <input
@@ -1535,12 +1496,20 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 <StitchButton
                   type="button"
                   size="sm"
-                  variant="secondary"
+                  variant="outlined"
                   disabled={icsBusy}
                   onClick={() => icsInputRef.current?.click()}
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{icsBusy ? 'Reading .ics...' : 'Import .ics Timetable'}</span>
+                  <span>
+                    {icsBusy ? (
+                      'Reading file…'
+                    ) : (
+                      <>
+                        Import <span className="max-sm:sr-only">timetable </span>(.ics)
+                      </>
+                    )}
+                  </span>
                 </StitchButton>
               </div>
             </div>
@@ -1629,8 +1598,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               {ev.title}
                             </p>
                             <p className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
-                              {friendlyDate(ev.planDate, 'short')} · {formatMinuteOfDay(ev.startMinute)}–
-                              {formatMinuteOfDay(ev.endMinute)}
+                              {friendlyDate(ev.planDate, 'short')} ·{' '}
+                              {formatMinuteOfDay(ev.startMinute)}–{formatMinuteOfDay(ev.endMinute)}
                             </p>
                           </div>
                         </label>
@@ -1660,8 +1629,14 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 : selectedDate.slice(0, 7) === today.slice(0, 7);
               return (
                 <div className="sk-calendar-head flex items-center justify-between gap-2 px-4 pb-4 pt-5 sm:px-5">
-                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 left-5" />
-                  <TactilePushpin tone="var(--c-sticky-border)" className="absolute -top-2 right-5" />
+                  <TactilePushpin
+                    tone="var(--c-sticky-border)"
+                    className="absolute -top-2 left-5"
+                  />
+                  <TactilePushpin
+                    tone="var(--c-sticky-border)"
+                    className="absolute -top-2 right-5"
+                  />
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1680,7 +1655,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     </button>
                     <h2
-                      className="ml-1.5 font-display text-[21px] sm:text-[24px]"
+                      className="ml-1 font-display text-[18px] leading-tight sm:ml-1.5 sm:text-[24px]"
                       aria-live="polite"
                     >
                       {label}
@@ -1697,7 +1672,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
             {/* Weekly or Monthly Calendar View */}
             {calendarMode === 'week' ? (
-              <div className="grid grid-cols-1 md:grid-cols-7 gap-2.5">
+              <div className="chest-card -mt-6 grid grid-cols-1 overflow-hidden !rounded-t-none max-md:divide-y md:min-h-[260px] md:grid-cols-7 md:divide-x divide-[var(--c-border)]">
                 {weekDates.map((d, idx) => {
                   const isSunday = idx === 6;
                   const dayBlocks = (data?.weekBlocks ?? []).filter((b) => b.planDate === d);
@@ -1707,113 +1682,132 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   const dayMarkers = financeMarkers.filter((m) => m.date === d);
                   const dayGoogle = googleEvents.filter((e) => e.date === d);
                   const isSelected = d === selectedDate;
+                  const isEmpty =
+                    dayBlocks.length + dayTasks.length + dayMarkers.length + dayGoogle.length === 0;
 
                   return (
-                    <StitchCard
+                    <section
                       key={d}
-                      tone={isSunday ? 'primarySoft' : 'default'}
+                      aria-label={friendlyDate(d)}
                       className={cn(
-                        'p-3 space-y-2 cursor-pointer',
-                        isSelected ? 'ring-2 ring-[var(--c-primary-btn)]' : ''
+                        'min-w-0 p-2.5 max-md:flex max-md:gap-3',
+                        isSunday && 'bg-[var(--c-primary-soft)]/45'
                       )}
-                      onClick={() => onSelectDate(d)}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectDate(d)}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          'flex cursor-pointer flex-col items-center self-start rounded-[14px] px-2 py-1.5 transition-colors max-md:w-14 max-md:shrink-0 md:w-full',
+                          isSelected
+                            ? 'bg-[var(--c-primary-btn)] text-white sk-btn'
+                            : 'text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+                        )}
+                      >
+                        <span className="sr-only">
+                          {friendlyDate(d)}
+                          {isSunday && ', reset day'}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'text-[12px] font-bold',
+                            !isSelected && 'text-[var(--c-muted)]'
+                          )}
+                        >
                           {WEEKDAY_NAMES[idx]}
                         </span>
-                        <span className="text-sm font-extrabold tabular-numbers text-[var(--c-tertiary)]">
+                        <span
+                          aria-hidden="true"
+                          className="text-[17px] font-extrabold leading-tight tabular"
+                        >
                           {Number(d.slice(8, 10))}
                         </span>
-                      </div>
-                      {isSunday && (
-                        <span className="inline-block text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-primary-btn)] text-white">
-                          Reset Day
-                        </span>
-                      )}
+                      </button>
 
-                      <div className="space-y-1.5">
+                      <ul className="min-w-0 flex-1 space-y-1.5 self-center text-[13px] font-semibold leading-snug text-[var(--c-tertiary)] md:mt-2.5">
                         {dayBlocks.map((b) => (
-                          <div
+                          <li
                             key={b.id}
-                            className="rounded-[9px] px-2 py-1 text-[12px] font-bold bg-[var(--c-card-pure)] border-l-4 truncate"
-                            style={{ borderLeftColor: b.color }}
-                          >
-                            {formatMinuteOfDay(b.startMinute)} · {b.title}
-                          </div>
-                        ))}
-
-                        {dayTasks.map((t) => (
-                          <div
-                            key={t.id}
-                            className="rounded-[9px] px-2 py-1 text-[12px] font-bold bg-[var(--c-card-pure)] border border-[var(--c-border)] truncate text-[var(--c-tertiary)]"
-                          >
-                            • {t.title}
-                          </div>
-                        ))}
-
-                        {dayMarkers.map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onJumpToFinances(
-                                m.targetSubTab === 'savings' ? 'savings' : 'debt-wallet'
-                              );
+                            className="rounded-[10px] px-2 py-1.5 [overflow-wrap:anywhere]"
+                            style={{
+                              backgroundColor: `color-mix(in oklab, ${b.color} 18%, var(--c-card-pure))`,
                             }}
-                            className="w-full text-left rounded-[9px] px-2 py-1 text-[12px] font-extrabold bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] hover:opacity-90 cursor-pointer truncate"
                           >
-                            ₱ {m.title} ({formatPHP(m.amountCentavos, { discrete: discreteMode })})
-                          </button>
-                        ))}
-
-                        {dayGoogle.map((e) => (
-                          <div
-                            key={e.id}
-                            title={`${e.title}${e.location ? ` · ${e.location}` : ''} (${e.calendarName ?? 'Google Calendar'})`}
-                            className="rounded-[9px] px-2 py-1 text-[12px] font-bold bg-[var(--c-card-pure)] border border-dashed border-[var(--c-secondary)]/60 text-[var(--c-tertiary)] truncate"
-                            style={{ borderLeft: `3px solid ${googleColor(e)}` }}
-                          >
-                            <span className="mr-1">
-                              <GoogleEventMark event={e} />
+                            <span className="block text-[12px] font-medium text-[var(--c-tertiary)] tabular">
+                              {formatMinuteOfDay(b.startMinute)}
                             </span>
-                            {e.allDay ? e.title : `${googleEventTime(e)} · ${e.title}`}
-                          </div>
+                            {b.title}
+                          </li>
                         ))}
-
-                        {dayBlocks.length === 0 &&
-                          dayTasks.length === 0 &&
-                          dayMarkers.length === 0 &&
-                          dayGoogle.length === 0 && (
-                            <p className="text-[12px] font-semibold text-[var(--c-muted)] italic">
-                              Open day
-                            </p>
-                          )}
-                      </div>
-                    </StitchCard>
+                        {dayGoogle.map((e) => (
+                          <li
+                            key={e.id}
+                            title={e.calendarName ?? 'Google Calendar'}
+                            className="rounded-[10px] border border-dashed border-[var(--c-border-strong)] px-2 py-1.5 [overflow-wrap:anywhere]"
+                          >
+                            <span className="flex items-center gap-1 text-[12px] font-medium text-[var(--c-muted)] tabular">
+                              <GoogleEventMark event={e} />
+                              {e.allDay ? 'All day' : googleEventTime(e)}
+                            </span>
+                            {e.title}
+                          </li>
+                        ))}
+                        {dayTasks.map((t) => (
+                          <li key={t.id} className="flex gap-1.5 px-1 py-0.5">
+                            <Circle
+                              className="mt-[3px] h-3 w-3 shrink-0 text-[var(--c-muted)]"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{t.title}</span>
+                          </li>
+                        ))}
+                        {dayMarkers.map((m) => (
+                          <li key={m.id}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onJumpToFinances(
+                                  m.targetSubTab === 'savings' ? 'savings' : 'debt-wallet'
+                                )
+                              }
+                              className="w-full cursor-pointer rounded-[10px] bg-[var(--c-secondary-soft)] px-2 py-1.5 text-left text-[var(--c-secondary-ink)] [overflow-wrap:anywhere] hover:underline"
+                            >
+                              <span className="block text-[12px] font-medium tabular">
+                                {formatPHP(m.amountCentavos, { discrete: discreteMode })}
+                              </span>
+                              {m.title}
+                            </button>
+                          </li>
+                        ))}
+                        {isEmpty && (
+                          <li className="px-1 font-medium text-[var(--c-muted)] md:text-center">
+                            {isSunday ? 'Reset day' : 'Open'}
+                          </li>
+                        )}
+                      </ul>
+                    </section>
                   );
                 })}
               </div>
             ) : (
-              <StitchCard className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-[var(--c-muted)]">
-                    Pick a day to open it in Today.
-                  </p>
-                </div>
-                <div className="grid grid-cols-7 gap-1.5 text-center text-[12px] font-extrabold text-[var(--c-muted)]">
+              <StitchCard className="-mt-6 space-y-3 !rounded-t-none max-sm:!p-3">
+                <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                  Pick a day to open it in Today.
+                </p>
+                <div className="grid grid-cols-7 gap-1 text-center sm:gap-1.5 text-[12px] font-extrabold text-[var(--c-muted)]">
                   {WEEKDAY_NAMES.map((w) => (
                     <div key={w}>{w}</div>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-1.5">
+                <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                   {monthGrid.cells.map((cell, idx) => {
                     if (!cell.date) {
                       return (
                         <div
                           key={`empty-${idx}`}
-                          className="min-h-[70px] rounded-[12px] bg-[var(--c-soft)]/40"
+                          className="min-h-[56px] rounded-[12px] bg-[var(--c-soft)]/40 sm:min-h-[92px]"
                         />
                       );
                     }
@@ -1832,7 +1826,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     const monthItems = [
                       ...dayBlocksInMonth.map((b) => ({
                         key: `b-${b.id}`,
-                        title: `${formatMinuteOfDay(b.startMinute)} · ${b.title}`,
+                        title: `${formatMinuteOfDay(b.startMinute)} ${b.title}`,
                         tooltip: `${formatMinuteOfDay(b.startMinute)}–${formatMinuteOfDay(b.endMinute)} · ${b.title}`,
                         block: b,
                         event: null as (typeof dayGoogle)[number] | null,
@@ -1857,7 +1851,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           onSubTabChange('today');
                         }}
                         className={cn(
-                          'min-h-[72px] rounded-[12px] p-2 text-left border transition-colors cursor-pointer flex flex-col justify-between',
+                          'min-h-[56px] min-w-0 rounded-[12px] p-1.5 text-left border transition-colors cursor-pointer flex flex-col gap-1 pointer-coarse:min-w-0 sm:min-h-[92px] sm:p-2',
                           date === selectedDate
                             ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)]'
                             : cell.isSunday
@@ -1865,53 +1859,84 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               : 'bg-[var(--c-card-pure)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
                         )}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-extrabold tabular-numbers text-[var(--c-tertiary)]">
-                            {cell.dayNum}
-                          </span>
-                          {cell.isSunday && (
-                            <span className="text-[8px] font-extrabold text-[var(--c-primary-ink)]">
-                              Reset
+                        <span className="sr-only">
+                          {[
+                            friendlyDate(date),
+                            cell.isSunday && 'reset day',
+                            countTasks > 0 &&
+                              `${countTasks} open task${countTasks === 1 ? '' : 's'}`,
+                            ...monthItems.map((item) => item.title),
+                            ...dayMarkers.map((m) => m.title),
+                          ]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </span>
+                        <span className="contents" aria-hidden="true">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-extrabold tabular-numbers text-[var(--c-tertiary)]">
+                              {cell.dayNum}
                             </span>
-                          )}
-                        </div>
-                        <div className="space-y-0.5">
-                          {countTasks > 0 && (
-                            <span className="block text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                              {countTasks} task{countTasks === 1 ? '' : 's'}
-                            </span>
-                          )}
-                          {shownItems.map((item) => (
-                            <span
-                              key={item.key}
-                              title={item.tooltip}
-                              className="flex items-center gap-1 text-[12px] font-bold text-[var(--c-tertiary)] min-w-0"
-                            >
-                              {item.event ? (
-                                <GoogleEventMark event={item.event} />
-                              ) : (
+                            {cell.isSunday && (
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full bg-[var(--c-secondary)]"
+                              />
+                            )}
+                          </div>
+                          <span className="flex flex-wrap gap-0.5 sm:hidden" aria-hidden="true">
+                            {Array.from(
+                              {
+                                length: Math.min(
+                                  4,
+                                  countTasks + monthItems.length + dayMarkers.length
+                                ),
+                              },
+                              (_, k) => (
                                 <span
-                                  aria-hidden="true"
-                                  className="w-0.5 h-3 rounded-full shrink-0"
-                                  style={{
-                                    backgroundColor: item.block?.color ?? 'var(--c-primary)',
-                                  }}
+                                  key={k}
+                                  className="h-1.5 w-1.5 rounded-full bg-[var(--c-primary)]"
                                 />
-                              )}
-                              <span className="truncate">{item.title}</span>
-                            </span>
-                          ))}
-                          {hiddenCount > 0 && (
-                            <span className="block text-[12px] font-extrabold text-[var(--c-muted)]">
-                              +{hiddenCount} more
-                            </span>
-                          )}
-                          {dayMarkers.length > 0 && (
-                            <span className="block text-[12px] font-extrabold text-[var(--c-secondary-ink)] truncate">
-                              ₱ {dayMarkers[0].title}
-                            </span>
-                          )}
-                        </div>
+                              )
+                            )}
+                          </span>
+                          <div className="space-y-0.5 max-sm:hidden">
+                            {countTasks > 0 && (
+                              <span className="block text-[12px] font-extrabold text-[var(--c-primary-ink)]">
+                                {countTasks} task{countTasks === 1 ? '' : 's'}
+                              </span>
+                            )}
+                            {shownItems.map((item) => (
+                              <span
+                                key={item.key}
+                                title={item.tooltip}
+                                className="flex items-center gap-1 text-[12px] font-bold text-[var(--c-tertiary)] min-w-0"
+                              >
+                                {item.event ? (
+                                  <GoogleEventMark event={item.event} />
+                                ) : (
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-0.5 h-3 rounded-full shrink-0"
+                                    style={{
+                                      backgroundColor: item.block?.color ?? 'var(--c-primary)',
+                                    }}
+                                  />
+                                )}
+                                <span className="truncate">{item.title}</span>
+                              </span>
+                            ))}
+                            {hiddenCount > 0 && (
+                              <span className="block text-[12px] font-extrabold text-[var(--c-muted)]">
+                                +{hiddenCount} more
+                              </span>
+                            )}
+                            {dayMarkers.length > 0 && (
+                              <span className="block text-[12px] font-extrabold text-[var(--c-secondary-ink)] truncate">
+                                ₱ {dayMarkers[0].title}
+                              </span>
+                            )}
+                          </div>
+                        </span>
                       </button>
                     );
                   })}
@@ -1923,52 +1948,47 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Smart Queues */}
               <StitchCard className="lg:col-span-5 space-y-4">
-                <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                  Smart Task Queues
-                </h2>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(
+                <h2 className="chest-section-title">Open tasks</h2>
+                <StitchSegmented<'today' | 'yesterday' | 'overdue' | 'inbox'>
+                  ariaLabel="Which open tasks"
+                  className="grid w-full grid-cols-2 sm:grid-cols-4"
+                  value={activeQueue}
+                  onValueChange={setActiveQueue}
+                  options={(
                     [
                       ['today', 'Today'],
                       ['yesterday', 'Yesterday'],
                       ['overdue', 'Overdue'],
-                      ['inbox', 'Inbox'],
+                      ['inbox', 'No date'],
                     ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setActiveQueue(key)}
-                      className={cn(
-                        'px-2.5 py-2 rounded-[10px] text-[12px] font-extrabold border cursor-pointer whitespace-nowrap text-center transition-colors',
-                        activeQueue === key
-                          ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
-                          : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)] hover:text-[var(--c-tertiary)]'
-                      )}
-                    >
-                      {label} ({data?.queues?.[key]?.length ?? 0})
-                    </button>
-                  ))}
-                </div>
+                  ).map(([value, label]) => ({
+                    value,
+                    label: `${label} ${data?.queues?.[value]?.length ?? 0}`,
+                  }))}
+                />
 
                 {queueTasks.length === 0 ? (
                   <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
-                    Nothing waiting in {activeQueue}.
+                    Nothing here.
                   </p>
                 ) : (
-                  <ul className="space-y-2 max-h-64 overflow-y-auto">
+                  <ul className="max-h-72 divide-y divide-[var(--c-border)] overflow-y-auto">
                     {queueTasks.map((task) => (
                       <li
                         key={task.id}
-                        className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                        className="flex items-center justify-between gap-3 py-2.5 text-[14px]"
                       >
                         <button
                           type="button"
                           onClick={() => void handleToggleTask(task.id, task.status)}
                           className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
                         >
-                          <Circle className="w-3.5 h-3.5 text-[var(--c-muted)] shrink-0" />
-                          <span className="font-bold text-[var(--c-tertiary)] truncate">
+                          <Circle
+                            className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">Mark done: </span>
+                          <span className="font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                             {task.title}
                           </span>
                         </button>
@@ -1980,9 +2000,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 scheduledDate: selectedDate,
                               }).then(onRefreshPlanner)
                             }
-                            className="text-[12px] font-extrabold text-[var(--c-primary-ink)] hover:underline shrink-0 cursor-pointer"
+                            className="shrink-0 cursor-pointer text-[13px] font-bold text-[var(--c-primary-ink)] hover:underline"
                           >
-                            Move to Today
+                            Move here
                           </button>
                         )}
                       </li>
@@ -1993,24 +2013,19 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
               {/* 4 Color-Coded Priority Levels */}
               <StitchCard className="lg:col-span-7 space-y-4">
-                <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                  4 Priority Levels
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <h2 className="chest-section-title">By priority</h2>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                   {PRIORITY_ORDER.map((priority) => {
                     const meta = PRIORITY_META[priority];
                     const items = data?.priorityBuckets?.[priority] ?? [];
                     return (
-                      <div
-                        key={priority}
-                        className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 space-y-2"
-                      >
+                      <div key={priority} className="min-w-0 space-y-2">
                         <div className="flex items-center justify-between">
                           <span
                             className="text-[12px] font-extrabold px-2.5 py-0.5 rounded-full"
                             style={{ backgroundColor: meta.softBg, color: meta.inkColor }}
                           >
-                            {meta.label}
+                            {meta.shortLabel}
                           </span>
                           <span className="text-xs font-extrabold tabular-numbers text-[var(--c-muted)]">
                             {items.length}
@@ -2023,9 +2038,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             {items.slice(0, 4).map((t) => (
                               <li
                                 key={t.id}
-                                className="text-xs font-bold text-[var(--c-tertiary)] truncate"
+                                className="text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]"
                               >
-                                • {t.title}
+                                {t.title}
                               </li>
                             ))}
                           </ul>
@@ -2039,29 +2054,25 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
             {/* Projects: short pushes with tasks and a deadline, each serving a goal (ADR-063) */}
             <StitchCard className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <StitchMedallion tone="secondary" size="sm">
-                  <FolderKanban className="w-4 h-4" />
-                </StitchMedallion>
-                <div>
-                  <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                    Projects
-                  </h2>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Short pushes with tasks and a deadline. Pick the goal each one serves.
-                  </p>
-                </div>
+              <div>
+                <h2 className="chest-section-title">Projects</h2>
+                <p className="mt-0.5 text-[14px] font-medium text-[var(--c-muted)]">
+                  Short pushes with tasks and a deadline. Pick the goal each one serves.
+                </p>
               </div>
 
               <PhoneFold label="Add a project">
-                <form onSubmit={handleAddProject} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <form
+                  onSubmit={handleAddProject}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2"
+                >
                   <input
                     type="text"
                     value={projectTitle}
                     onChange={(e) => setProjectTitle(e.target.value)}
-                    placeholder="New project name (e.g., Thesis Chapter 2)"
+                    placeholder="Project name"
                     aria-label="New project name"
-                    className="sm:col-span-4 chest-input px-3.5 py-2 text-xs"
+                    className="sm:col-span-3 chest-input px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[13px]"
                   />
                   <select
                     value={projectGoalId}
@@ -2072,7 +2083,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       if (goal) setProjectArea(goal.lifeArea);
                     }}
                     aria-label="Goal this project serves"
-                    className="sm:col-span-3 chest-input px-3 py-2 text-xs"
+                    className="sm:col-span-3 chest-input px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[13px]"
                   >
                     <option value="">No goal</option>
                     {goalOptions.map((g) => (
@@ -2085,7 +2096,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     value={projectArea}
                     onChange={(e) => setProjectArea(e.target.value as LifeArea)}
                     aria-label="Project life area"
-                    className="sm:col-span-1 chest-input px-2 py-2 text-xs"
+                    className="sm:col-span-2 chest-input px-2 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[13px]"
                   >
                     {Object.entries(LIFE_AREA_META).map(([key, meta]) => (
                       <option key={key} value={key}>
@@ -2098,16 +2109,15 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     value={projectTargetDate}
                     onChange={(e) => setProjectTargetDate(e.target.value)}
                     aria-label="Target date"
-                    className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+                    className="sm:col-span-2 chest-input px-2.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[13px]"
                   />
                   <StitchButton
                     type="submit"
-                    size="sm"
                     disabled={addingProject || !projectTitle.trim()}
                     className="sm:col-span-2"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Add Project</span>
+                    <span>Add project</span>
                   </StitchButton>
                 </form>
               </PhoneFold>
@@ -2131,13 +2141,15 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           >
                             {LIFE_AREA_META[proj.lifeArea]?.label || proj.lifeArea}
                           </span>
-                          <h3 className="text-sm font-extrabold text-[var(--c-tertiary)] mt-1.5">
+                          <h3 className="mt-2 text-[16px] font-bold leading-snug text-[var(--c-tertiary)]">
                             {proj.title}
                           </h3>
                         </div>
                         <ConfirmDeleteButton
                           itemLabel={`project: ${proj.title}`}
-                          onConfirm={() => void deletePlannerProject(proj.id).then(onRefreshPlanner)}
+                          onConfirm={() =>
+                            void deletePlannerProject(proj.id).then(onRefreshPlanner)
+                          }
                         />
                       </div>
 

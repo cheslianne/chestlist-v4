@@ -9,12 +9,12 @@ export const CATEGORY_OVER_THRESHOLD_PERCENT = 100;
 export const MAX_WEEKLY_ALLOWANCE_CENTAVOS = 10_000_000_000; // ₱100,000,000 safety ceiling
 
 export const WEEKLY_ALLOWANCE_PRESETS_CENTAVOS = [
-  50000,   // ₱500
-  100000,  // ₱1,000
-  150000,  // ₱1,500
-  200000,  // ₱2,000
-  300000,  // ₱3,000
-  500000,  // ₱5,000
+  50000, // ₱500
+  100000, // ₱1,000
+  150000, // ₱1,500
+  200000, // ₱2,000
+  300000, // ₱3,000
+  500000, // ₱5,000
 ] as const;
 
 export function sanitizeWeeklyAllowanceCentavos(amountCentavos: number): number {
@@ -115,3 +115,40 @@ export function summarizeOtherWeeks(
   }
   return [...weeks.values()].sort((a, b) => b.weekStart.localeCompare(a.weekStart));
 }
+
+/**
+ * How much of a Monday–Sunday allowance an even week would have used by the end of day
+ * `dayNumber` (1 = Monday, 7 = Sunday). Integer centavos (R-1).
+ */
+export function evenPaceCentavos(weeklyBudgetCentavos: number, dayNumber: number): number {
+  const budget = Math.max(0, Math.trunc(weeklyBudgetCentavos));
+  const day = Math.min(7, Math.max(1, Math.trunc(dayNumber)));
+  return Math.floor((budget * day) / 7);
+}
+
+export type BudgetPace = 'none' | 'on-pace' | 'fast' | 'tight' | 'over';
+
+/** The one status every weekly budget badge shows: over, 80% used, faster than an even week, or on pace. */
+export function budgetPace(
+  weeklyBudgetCentavos: number,
+  spentCentavos: number,
+  dayNumber: number
+): BudgetPace {
+  const {
+    weeklyBudgetCentavos: budget,
+    spentCentavos: spent,
+    percentUsed,
+    isOverBudget,
+  } = computeWeeklyBudgetSummary(weeklyBudgetCentavos, spentCentavos);
+  if (budget <= 0) return 'none';
+  if (isOverBudget) return 'over';
+  if (percentUsed >= CATEGORY_WARNING_THRESHOLD_PERCENT) return 'tight';
+  return spent > evenPaceCentavos(budget, dayNumber) ? 'fast' : 'on-pace';
+}
+
+export const BUDGET_PACE_LABEL: Record<Exclude<BudgetPace, 'none'>, string> = {
+  'on-pace': 'On pace',
+  fast: 'Spending fast',
+  tight: 'Getting tight',
+  over: 'Over budget',
+};

@@ -700,3 +700,17 @@ This log is the permanent record of every product and technical decision. Do not
   3. `layout/spaces.tsx` loads each space, and each signed-out page, as its own file. The space in the address bar starts loading at once, and the rest follow in the background three seconds later.
   4. The background step also passes every loaded file through the service worker, so all spaces still open offline (`ADR-037`).
   5. `SpaceBoundary` shows a Reload button when a page file cannot load, for example after an update.
+
+### ADR-079 — Planner and Budget Workspace: One Lead Panel, One Week, One Budget Status
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-046`, `ADR-050`, `ADR-051`, `ADR-072`; amends the Planner Today counts in `ADR-075`)
+- **Context:** Every Budget and Planner block was the same white card, so nothing led. Planner opened on four coloured count tiles, the same week looked different on three pages, and Overview and Budget could name the same week's spending differently.
+- **Decision:**
+  1. Each page has one `.chest-panel-lead`: what is left this week on Budget, the day's tasks on Planner Today. Everything else sits quieter.
+  2. `WeekStrip` is the one way to pick a day. Overview and Planner share it, and Budget draws its daily bars on the same seven days.
+  3. `budgetPace()` in `@chestlist/domain/budget` gives one status everywhere: over budget, getting tight (80%), spending fast (above an even week), or on pace. Budget marks the even pace on its allowance bar.
+  4. Lists are rows with dividers, not cards inside cards. Expenses are a real table on laptops, grouped by day.
+  5. `StitchSegmented` switches how a section is shown (Grid or List, Week or Month). `StitchAnimatedTabs` stays for page sections.
+  6. Short forms and delete questions open in `StitchDialog` and `ConfirmDialog`: a bottom sheet on phones, focus starts on Cancel for a delete, and closing gives focus back to the button that opened it.
+  7. Motion answers an action or shows an amount: bars grow once, the pill slides, sheets rise. `prefers-reduced-motion` turns all of it off.
+  8. New styles live in `packages/design-system/layers/workspace-v4.css` and use `--c-*` tokens only.
