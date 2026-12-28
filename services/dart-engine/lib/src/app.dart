@@ -202,6 +202,72 @@ Handler createDartEngineHandler({
         totalSavedCentavos: (body['totalSavedCentavos'] as num?)?.toInt() ?? 0,
       );
       return okJson(summary.toJson());
+    })
+    // Finance: Weekly allowance pacing & category cap alerts (integer centavos)
+    ..post('/v1/finance/pacing', (Request request) async {
+      final body = await _readJsonBody(request);
+      if (body == null) {
+        return errorJson(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+      }
+      final caps = ((body['categoryCaps'] as List<dynamic>?) ?? const <dynamic>[])
+          .whereType<Map<String, dynamic>>()
+          .map(CategoryCapInput.fromJson)
+          .toList();
+      final report = evaluateWeeklyBudgetPacing(
+        allowanceCentavos: (body['allowanceCentavos'] as num?)?.toInt() ?? 0,
+        spentCentavos: (body['spentCentavos'] as num?)?.toInt() ?? 0,
+        daysLeft: (body['daysLeft'] as num?)?.toInt() ?? 7,
+        categoryCaps: caps,
+      );
+      return okJson(report.toJson());
+    })
+    // Finance: Snowball vs. Avalanche debt payoff comparison + Alkansya projection
+    ..post('/v1/finance/debt-plan', (Request request) async {
+      final body = await _readJsonBody(request);
+      if (body == null) {
+        return errorJson(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+      }
+      final debts = ((body['debts'] as List<dynamic>?) ?? const <dynamic>[])
+          .whereType<Map<String, dynamic>>()
+          .map(DebtAccountInput.fromJson)
+          .toList();
+      final monthlyBudget = (body['monthlyBudgetCentavos'] as num?)?.toInt() ?? 0;
+      if (monthlyBudget <= 0 && debts.isNotEmpty) {
+        return errorJson(
+          400,
+          'INVALID_BUDGET',
+          'monthlyBudgetCentavos must be positive when debts are provided.',
+        );
+      }
+      final plan = compareDebtPayoffStrategies(
+        debts: debts,
+        monthlyBudgetCentavos: monthlyBudget,
+      );
+      return okJson(plan.toJson());
+    })
+    // Finance: Instant Filipino-context expense categorizer
+    ..post('/v1/finance/categorize', (Request request) async {
+      final body = await _readJsonBody(request);
+      if (body == null) {
+        return errorJson(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+      }
+      final description = (body['description'] as String?) ?? '';
+      return okJson(classifyExpenseFilipino(description).toJson());
+    })
+    // Wellness: Energy & Cycle phase rhythm + gentle focus-block capacity
+    ..post('/v1/wellness/rhythm', (Request request) async {
+      final body = await _readJsonBody(request);
+      if (body == null) {
+        return errorJson(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+      }
+      final report = evaluateEnergyCycleRhythm(
+        daysSinceLastPeriodStart:
+            (body['daysSinceLastPeriodStart'] as num?)?.toInt() ?? 0,
+        energyLevel: (body['energyLevel'] as num?)?.toInt() ?? 3,
+        averageCycleLength: (body['averageCycleLength'] as num?)?.toInt() ?? 28,
+        sleepHours: (body['sleepHours'] as num?)?.toDouble(),
+      );
+      return okJson(report.toJson());
     });
 
   return const Pipeline()

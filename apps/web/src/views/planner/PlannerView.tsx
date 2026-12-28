@@ -1305,7 +1305,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 onClick={() =>
                                   void updateTimeBlock(block.id, {
                                     isCompleted: !block.isCompleted,
-                                  }).then(onRefreshPlanner)
+                                  })
+                                    .then(onRefreshPlanner)
+                                    .catch(() => showToast?.('Could not update time block.'))
                                 }
                                 aria-label="Toggle time block complete"
                                 title="Toggle complete"
@@ -1326,7 +1328,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 itemLabel={`time block: ${block.title}`}
                                 onConfirm={() => {
                                   if (editingBlockId === block.id) setEditingBlockId(null);
-                                  void deleteTimeBlock(block.id).then(onRefreshPlanner);
+                                  void deleteTimeBlock(block.id)
+                                    .then(onRefreshPlanner)
+                                    .catch(() => showToast?.('Could not remove time block.'));
                                 }}
                               />
                             </div>

@@ -83,6 +83,17 @@ describe('domain/planner (R-38, R-39, ADR-014, ADR-022)', () => {
     expect(completedInWeek.map((t) => t.id)).toEqual(['t-done']);
     expect(unaccomplishedInWeek.map((t) => t.id)).toEqual(['t-today', 't-yesterday']);
 
+    // Finished Monday 7 AM in Manila, which is still Sunday in UTC.
+    const earlyMonday: DomainTask = {
+      ...SAMPLE_TASKS[3],
+      scheduledDate: null,
+      completedAt: '2026-12-13T23:00:00Z',
+    };
+    const weekOf = (start: string, end: string) =>
+      detectUnaccomplishedWeekTasks([earlyMonday], start, end).completedInWeek;
+    expect(weekOf('2026-12-07', '2026-12-13')).toHaveLength(0);
+    expect(weekOf('2026-12-14', '2026-12-20')).toHaveLength(1);
+
     const snapshot = buildWeeklyReviewSnapshot({
       referenceDate: '2026-12-13',
       completedCount: completedInWeek.length,

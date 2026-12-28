@@ -70,3 +70,19 @@ test('dark mode is a row in the phone settings menu', async ({ page }, testInfo)
   await expect(row).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
 });
+
+for (const width of [360, 390]) {
+  test(`signed-out pages fit a ${width}px phone`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Phone only');
+    await page.setViewportSize({ width, height: 844 });
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await pageWidth()).toBe(width);
+
+    await page.getByRole('button', { name: 'Log in' }).first().click();
+    await expect(page.getByLabel('Email').first()).toBeVisible();
+    expect(await pageWidth()).toBe(width);
+  });
+}

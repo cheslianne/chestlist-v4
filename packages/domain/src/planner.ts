@@ -4,7 +4,12 @@
  * Zero network, zero storage, zero browser APIs.
  */
 
-import { addCalendarDays, diffCalendarDays, getManilaWeekBounds } from './dates';
+import {
+  addCalendarDays,
+  diffCalendarDays,
+  getManilaDateString,
+  getManilaWeekBounds,
+} from './dates';
 
 export type TaskPriority = 'very_high' | 'high' | 'medium' | 'low';
 export type TaskStatus = 'not_started' | 'in_progress' | 'done';
@@ -214,7 +219,9 @@ export function detectUnaccomplishedWeekTasks<T extends DomainTask>(
 
   for (const task of tasks) {
     const anchor = task.scheduledDate || task.dueDate;
-    const completedDate = task.completedAt ? task.completedAt.slice(0, 10) : null;
+    const completedDate = task.completedAt
+      ? getManilaDateString(new Date(task.completedAt))
+      : null;
 
     if (task.status === 'done') {
       const doneInWeek =

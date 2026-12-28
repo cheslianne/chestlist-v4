@@ -35,6 +35,7 @@ import { SetPasswordDialog } from './components/SetPasswordDialog';
 import { disconnectSpotify } from './services/spotify';
 import { DEFAULT_THEME, normalizeThemeName } from './lib/themes';
 import { getManilaDateString } from '@chestlist/domain/dates';
+import { expensesInWeek } from '@chestlist/domain/budget';
 import { PRIORITY_META } from '@chestlist/domain/planner';
 import type { DayPlanProposal } from '@chestlist/domain/energy';
 import type { YearlyHabitDashboard } from '@chestlist/domain/habits';
@@ -74,6 +75,7 @@ import {
 import { requestNightCheckin } from './services/checkins';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { LoadingScreen } from './components/LoadingScreen';
+import { useManilaToday } from './hooks/useManilaToday';
 import { useSpaceRoute } from './hooks/useSpaceRoute';
 import { parseSpaceRoute } from './lib/spaceRoutes';
 import { QuickActionsButton } from './components/QuickActionsButton';
@@ -281,19 +283,38 @@ function ChestlistApp() {
     return p;
   }, []);
 
+  const selectedDateRef = useRef(selectedDate);
+  useEffect(() => {
+    selectedDateRef.current = selectedDate;
+  }, [selectedDate]);
+
   // Load Phase B Planner & Energy/Cycle data for the selected Manila calendar date
   const reloadLifeData = useCallback((targetDate: string) => once(`life:${targetDate}`, async () => {
     try {
       const [plannerPayload, energyPayload] = await Promise.all([
-        fetchPlannerDashboard(targetDate).catch(() => null),
+        fetchPlannerDashboard(targetDate).catch((err) => {
+          console.error('[Chestlist][reloadLifeData.planner]', err);
+          return null;
+        }),
         fetchEnergyCycleDashboard(targetDate).catch(() => null),
       ]);
+      // A slower answer for a day that is no longer open must not replace the open day.
+      if (targetDate !== selectedDateRef.current) return;
+      if (!plannerPayload) {
+        // Without this an unreachable server looks like a day with no tasks.
+        setActionError({
+          message: 'Could not load your Planner. Please try again.',
+          retry: () => void reloadLifeDataRef.current(targetDate),
+        });
+      }
       if (plannerPayload) setPlannerData(plannerPayload);
       if (energyPayload) setEnergyData(energyPayload);
     } catch (err) {
       console.error('[Chestlist][reloadLifeData]', err);
     }
   }), [once]);
+
+  const reloadLifeDataRef = useRef(reloadLifeData);
 
   // Load Phase C Habits & Compass data
   const reloadHabits = useCallback((year: number, month: number) => once(`habits:${year}-${month}`, async () => {
@@ -416,6 +437,25 @@ function ChestlistApp() {
     queryClient,
   ]);
 
+  // Left open past midnight (common for the installed app): move on to the new day, and on
+  // Monday to the new budget week. A day, month or year the user picked themselves stays.
+  const today = useManilaToday();
+  const loadedDayRef = useRef(today);
+  useEffect(() => {
+    const previous = loadedDayRef.current;
+    if (previous === today) return;
+    loadedDayRef.current = today;
+    const [year, month] = today.split('-').map(Number);
+    const [prevYear, prevMonth] = previous.split('-').map(Number);
+    setSelectedDate((d) => (d === previous ? today : d));
+    if (habitsYear === prevYear && habitsMonth === prevMonth) {
+      setHabitsYear(year);
+      setHabitsMonth(month);
+    }
+    setGoalsYear((y) => (y === prevYear ? year : y));
+    if (isAuthenticated) void reloadData();
+  }, [today, habitsYear, habitsMonth, isAuthenticated, reloadData]);
+
   // Home-screen shortcuts and the "+" button (ADR-037, ADR-038)
   const runQuickAction = useCallback((target: string) => {
     const focusWhenReady = (id: string, tries = 40, click = false) => {
@@ -533,10 +573,6 @@ function ChestlistApp() {
 
   // Automatic watch sync (Intervals.icu, then Huawei Health): on sign-in and whenever Chestlist comes back into view.
   // The server skips each if a sync ran in the last 15 minutes, so this stays cheap.
-  const selectedDateRef = useRef(selectedDate);
-  useEffect(() => {
-    selectedDateRef.current = selectedDate;
-  }, [selectedDate]);
   useEffect(() => {
     if (!isAuthenticated) return;
     let running = false;
@@ -772,7 +808,10 @@ function ChestlistApp() {
   const handleAddExpense = async (expenseData: Parameters<typeof api.addExpense>[0]) => {
     await api.addExpense(expenseData);
     await reloadData();
-    showToast('Expense added.');
+    const isThisWeek = expensesInWeek([expenseData], getManilaDateString()).length > 0;
+    showToast(
+      isThisWeek ? 'Expense added.' : 'Expense added to its own week. Open Past weeks to see it.'
+    );
   };
 
   const handleUpdateExpense = async (id: string, updates: Partial<Expense>) => {
@@ -1080,13 +1119,15 @@ function ChestlistApp() {
     }
 
     return (
-      <div className="min-h-screen bg-[var(--c-canvas)] text-[var(--c-tertiary)] flex flex-col">
+      <div className="chest-app-canvas min-h-screen text-[var(--c-tertiary)] flex flex-col">
         <SpaceBoundary>
         <Suspense fallback={<LoadingScreen variant="page" />}>
         {authView === 'landing' && (
           <LandingView
             currentTheme={currentTheme}
             onThemeChange={setCurrentTheme}
+            colorMode={colorMode}
+            onToggleColorMode={toggleColorMode}
             onGoToLogin={() => setAuthView('login')}
             onGoToSignUp={SIGNUPS_OPEN ? () => setAuthView('signup') : undefined}
           />
@@ -1106,6 +1147,9 @@ function ChestlistApp() {
         {authView === 'login' && (
           <LoginView
             currentTheme={currentTheme}
+            onThemeChange={setCurrentTheme}
+            colorMode={colorMode}
+            onToggleColorMode={toggleColorMode}
             onSuccess={handleAuthSuccess}
             onGoToSignUp={SIGNUPS_OPEN ? () => setAuthView('signup') : undefined}
             onBackToLanding={() => setAuthView('landing')}

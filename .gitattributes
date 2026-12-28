@@ -1,11 +1,9 @@
-* text=auto eol=lf
-*.sh text eol=lf
-
-# Keep GitHub's language statistics accurate to real authored code
+# Ensure GitHub Linguist measures authored source code accurately across the polyglot stack
 package-lock.json linguist-generated=true
 pubspec.lock linguist-generated=true
-*.min.js linguist-generated=true
-*.min.css linguist-generated=true
+apps/web/public/privacy.html linguist-documentation=true
+apps/web/public/terms.html linguist-documentation=true
+apps/web/public/offline.html linguist-documentation=true
+apps/web/public/icons3d/LICENSE.txt linguist-vendored=true
 docs/** linguist-documentation=true
 *.md linguist-documentation=true
-tests/fixtures/** linguist-vendored=true
