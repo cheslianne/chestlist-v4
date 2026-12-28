@@ -32,6 +32,7 @@ jobs:
           dart pub get
           dart analyze --fatal-infos
           dart test
+          mkdir -p build
           dart compile exe bin/server.dart -o build/dart-engine
 
   design-system-audit:
