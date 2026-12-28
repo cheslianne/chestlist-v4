@@ -5,7 +5,7 @@ import { taskDay } from '@chestlist/domain/taskList';
 import type { ActivityCategory } from '@chestlist/domain/categories';
 import { CategoryChip, CategoryPicker } from './CategoryPicker';
 import type { PlannerTask, TaskPriority } from '@chestlist/domain/types';
-import { StitchButton } from './ui';
+import { StitchButton, TactileCheckButton } from './ui';
 import { cn } from '../lib/cn';
 import { ConfirmDeleteButton } from './ui/ConfirmDeleteButton';
 
@@ -83,7 +83,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
   if (editing) {
     return (
-      <li className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-primary-btn)] p-3">
+      <li className="my-2 rounded-[18px] bg-[var(--c-soft)] p-3.5">
         <form onSubmit={(e) => void save(e)} className="space-y-2">
           <input
             type="text"
@@ -92,19 +92,19 @@ export const TaskRow: React.FC<TaskRowProps> = ({
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Edit task title"
             maxLength={220}
-            className="w-full chest-input px-3 py-2 text-xs font-bold"
+            className="w-full chest-input min-h-11 px-3.5 py-2 text-[15px] font-semibold"
           />
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Edit task priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="chest-input px-2.5 py-1.5 text-xs"
+              className="chest-input px-2.5 min-h-[42px] pointer-coarse:min-h-11 py-1.5 text-[13px]"
             >
-              <option value="very_high">Very High</option>
-              <option value="high">High Priority</option>
+              <option value="very_high">Urgent</option>
+              <option value="high">High</option>
               <option value="medium">Medium</option>
-              <option value="low">Low / Anytime</option>
+              <option value="low">Low</option>
             </select>
             <CategoryPicker
               label="Edit task category"
@@ -121,14 +121,14 @@ export const TaskRow: React.FC<TaskRowProps> = ({
               onChange={(e) => setEstimate(e.target.value)}
               aria-label="Edit estimated minutes"
               placeholder="min"
-              className="w-20 chest-input px-2.5 py-1.5 text-xs tabular-numbers"
+              className="w-20 chest-input px-2.5 min-h-[42px] pointer-coarse:min-h-11 py-1.5 text-[13px] tabular-numbers"
             />
             <input
               type="date"
               value={day}
               onChange={(e) => setDay(e.target.value)}
               aria-label="Edit task date"
-              className="chest-input px-2.5 py-1.5 text-xs tabular-numbers"
+              className="chest-input px-2.5 min-h-[42px] pointer-coarse:min-h-11 py-1.5 text-[13px] tabular-numbers"
             />
             <div className="flex items-center gap-1.5 ml-auto">
               <button
@@ -140,7 +140,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
               </button>
               <StitchButton type="submit" size="sm" disabled={saving || !title.trim()}>
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{saving ? 'Saving...' : 'Save'}</span>
+                <span>{saving ? 'Saving…' : 'Save'}</span>
               </StitchButton>
             </div>
           </div>
@@ -150,27 +150,25 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   }
 
   return (
-    <li className="rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2.5 flex flex-wrap items-center justify-between gap-x-2.5 pointer-coarse:pb-1 sm:flex-nowrap">
-      <div className="flex w-full items-center gap-2.5 min-w-0 pointer-coarse:gap-1 sm:w-auto">
-        <label className="shrink-0 inline-flex items-center justify-center w-7 h-7 -m-1 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={done}
-            onChange={() => onToggleDone(task)}
-            aria-label={`${done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
-            className="w-[18px] h-[18px] rounded-[5px] accent-[var(--c-primary-btn)] cursor-pointer"
-          />
-        </label>
+    <li className="flex flex-wrap items-center justify-between gap-x-3 py-2.5 sm:flex-nowrap">
+      <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
+        <TactileCheckButton
+          size="sm"
+          checked={done}
+          onCheckedChange={() => onToggleDone(task)}
+          label={`${done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
+          className="!rounded-[11px]"
+        />
         <div className="min-w-0">
           <p
             className={cn(
-              'text-xs font-extrabold break-words [overflow-wrap:anywhere]',
+              'text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]',
               done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
             )}
           >
             {task.title}
           </p>
-          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
             <span
               className="text-[12px] font-extrabold px-2 py-0.5 rounded-full"
               style={{ backgroundColor: pMeta.softBg, color: pMeta.inkColor }}
@@ -179,12 +177,12 @@ export const TaskRow: React.FC<TaskRowProps> = ({
             </span>
             {task.category && <CategoryChip name={task.category} categories={categories} />}
             {task.estimatedMinutes ? (
-              <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
-                {task.estimatedMinutes}m
+              <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
+                {task.estimatedMinutes} min
               </span>
             ) : null}
             {overdueText && (
-              <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
+              <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                 {overdueText}
               </span>
             )}
@@ -192,16 +190,16 @@ export const TaskRow: React.FC<TaskRowProps> = ({
         </div>
       </div>
 
-      <div className="ml-auto flex items-center gap-1 shrink-0">
+      <div className="ml-auto flex items-center shrink-0">
         {onMoveToToday && !done && (
           <button
             type="button"
             onClick={() => onMoveToToday(task)}
             aria-label={`Move to today: ${task.title}`}
             title="Move to today"
-            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+            className="chest-icon-action"
           >
-            <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
+            <CalendarClock className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
         <button
@@ -210,15 +208,10 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           aria-label={`${task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}: ${task.title}`}
           aria-pressed={task.isTopThree}
           title={task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}
-          className={cn(
-            'inline-flex items-center justify-center p-1.5 rounded-[8px] cursor-pointer transition-colors',
-            task.isTopThree
-              ? 'text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)]'
-              : 'text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
-          )}
+          className={cn('chest-icon-action', task.isTopThree && '!text-[var(--c-primary-ink)]')}
         >
           <Star
-            className="w-3.5 h-3.5"
+            className="w-4 h-4"
             fill={task.isTopThree ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
@@ -228,9 +221,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           onClick={startEdit}
           aria-label={`Edit task: ${task.title}`}
           title="Edit task"
-          className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+          className="chest-icon-action"
         >
-          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+          <Pencil className="w-4 h-4" aria-hidden="true" />
         </button>
         <ConfirmDeleteButton itemLabel={`task: ${task.title}`} onConfirm={() => onDelete(task)} />
       </div>

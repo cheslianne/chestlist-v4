@@ -16,6 +16,7 @@ export {
   StitchDialogContent,
   StitchDialogTitle,
   StitchDialogDescription,
+  ConfirmDialog,
 } from './Dialog';
 export {
   TactilePaper,
@@ -51,3 +52,7 @@ export { Icon3D, type Icon3DName, type Icon3DProps } from './Icon3D';
 export { AnimatedLineChart, type AnimatedLineChartProps, type LinePoint } from './LineChart';
 export { SavedToast } from './SavedToast';
 export { ConfirmDeleteButton } from './ConfirmDeleteButton';
+export { StitchSegmented, type StitchSegmentedProps } from './Segmented';
+export { SpaceHeader } from './SpaceHeader';
+export { WeekStrip, WEEKDAY_SHORT, type WeekStripProps } from './WeekStrip';
+export { PhoneFold } from './PhoneFold';

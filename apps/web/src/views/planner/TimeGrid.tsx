@@ -94,7 +94,7 @@ export const TimeGrid: React.FC<{
   const hours = Array.from({ length: endHour - startHour + 1 }, (_, i) => startHour + i);
 
   return (
-    <div className="relative rounded-[18px] sk-well p-3" aria-label="Day grid">
+    <div className="relative py-2" aria-label="Day grid">
       <div className="relative" style={{ height }}>
         {hours.map((h) => (
           <div
@@ -103,7 +103,7 @@ export const TimeGrid: React.FC<{
             style={{ top: top(h * 60) }}
             aria-hidden="true"
           >
-            <span className="w-12 -translate-y-1/2 text-right text-[11px] font-bold text-[var(--c-muted)] tabular">
+            <span className="w-12 -translate-y-1/2 text-right text-[12px] font-medium text-[var(--c-muted)] tabular">
               {formatMinuteOfDay(h * 60).replace(':00', '')}
             </span>
             <span className="mt-0 h-px flex-1 bg-[var(--c-border)]" />
@@ -130,7 +130,7 @@ export const TimeGrid: React.FC<{
                     {!short && <ClayIcon name={iconForActivity(it.title)} size={18} />}
                     <span
                       className={cn(
-                        'truncate text-[13px] font-extrabold',
+                        'truncate text-[14px] font-semibold',
                         it.done && 'line-through opacity-70'
                       )}
                     >
@@ -138,7 +138,7 @@ export const TimeGrid: React.FC<{
                     </span>
                   </span>{' '}
                   {!short && (
-                    <span className="block truncate text-[11px] font-semibold opacity-80 tabular">
+                    <span className="block truncate text-[12px] font-medium text-[var(--c-tertiary)] tabular">
                       {formatMinuteOfDay(shownStart)} – {formatMinuteOfDay(shownEnd)}
                     </span>
                   )}
@@ -149,9 +149,9 @@ export const TimeGrid: React.FC<{
                 height: h,
                 left: `calc(${(p.lane / p.lanes) * 100}% + ${p.lane ? 3 : 0}px)`,
                 width: `calc(${100 / p.lanes}% - ${p.lanes > 1 ? 3 : 0}px)`,
-                backgroundColor: `color-mix(in srgb, ${it.color} 22%, var(--c-card-pure))`,
+                backgroundColor: `color-mix(in oklab, ${it.color} 24%, var(--c-card-pure))`,
                 color: 'var(--c-tertiary)',
-                borderLeft: `4px ${it.google ? 'dashed' : 'solid'} ${it.color}`,
+                border: it.google ? '1px dashed var(--c-border-strong)' : undefined,
               };
               return (
                 <motion.li
@@ -221,11 +221,11 @@ export const TimeGrid: React.FC<{
                       aria-label={`Edit ${label}`}
                       aria-keyshortcuts={onMoveBlock ? 'ArrowUp ArrowDown' : undefined}
                       title={onMoveBlock ? 'Drag, or press ↑ ↓, to move by 15 minutes' : undefined}
-                      className="sk-press touch-pan-y flex h-full w-full flex-col justify-start overflow-hidden rounded-[10px] px-2.5 py-1.5 text-left shadow-[var(--sk-card-shadow)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+                      className="sk-press touch-pan-y flex h-full w-full flex-col justify-start overflow-hidden rounded-[12px] px-2.5 py-1.5 text-left shadow-[var(--sk-card-shadow)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
                       style={{
                         backgroundColor: style.backgroundColor,
                         color: style.color,
-                        borderLeft: style.borderLeft,
+                        border: style.border,
                       }}
                     >
                       {body}
@@ -233,11 +233,11 @@ export const TimeGrid: React.FC<{
                   ) : (
                     <div
                       aria-label={label}
-                      className="flex h-full w-full flex-col overflow-hidden rounded-[10px] border border-dashed border-[var(--c-secondary)]/60 px-2.5 py-1.5"
+                      className="flex h-full w-full flex-col overflow-hidden rounded-[12px] border border-dashed border-[var(--c-secondary)]/60 px-2.5 py-1.5"
                       style={{
                         backgroundColor: style.backgroundColor,
                         color: style.color,
-                        borderLeft: style.borderLeft,
+                        border: style.border,
                       }}
                     >
                       {body}

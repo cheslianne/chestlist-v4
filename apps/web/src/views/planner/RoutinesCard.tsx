@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import { Icon3D, StitchButton, TactileCheckButton, type Icon3DName } from '../../components/ui';
+import { Check, ChevronDown, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import {
+  ConfirmDialog,
+  Icon3D,
+  StitchButton,
+  TactileCheckButton,
+  type Icon3DName,
+} from '../../components/ui';
 import {
   addRoutineItem,
   createRoutine,
@@ -32,15 +38,9 @@ const ICONS: Record<string, Icon3DName> = {
   leaf: 'herb',
   cup: 'hot-beverage',
 };
-const TINTS = [
-  'var(--c-primary)',
-  'var(--c-secondary)',
-  'var(--c-water)',
-  'var(--c-sticky-border)',
-];
 
 /**
- * Planner › Routines (ADR-056): tiles with a big count, like a lists app. Tap a tile to tick
+ * Planner › Routines (ADR-056): one row each with its progress. Open one to tick
  * its steps for the day, add or remove steps, or rename it.
  */
 export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => void }> = ({
@@ -144,9 +144,15 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
 
   return (
     <section aria-labelledby="routines-heading" className="space-y-3">
-      <h2 id="routines-heading" className="font-display text-[19px] text-[var(--c-tertiary)]">
-        Routines
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h3 id="routines-heading" className="chest-section-title">
+          Routines
+        </h3>
+        <StitchButton size="sm" variant="outlined" onClick={() => setAdding(true)}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          New routine
+        </StitchButton>
+      </div>
 
       {q.isLoading && (
         <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">
@@ -166,12 +172,11 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
         </p>
       )}
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {routines.map((r, i) => {
           const done = r.items.filter((x) => x.done).length;
           const total = r.items.length;
           const complete = total > 0 && done === total;
-          const tint = TINTS[i % TINTS.length];
           return (
             <motion.li
               key={r.id}
@@ -184,59 +189,51 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                 type="button"
                 onClick={() => setOpenId((cur) => (cur === r.id ? null : r.id))}
                 aria-expanded={openId === r.id}
-                aria-label={total ? `${done}/${total} ${r.name}, steps done` : `0 ${r.name}, no steps yet`}
                 className={cn(
-                  'sk-card sk-press relative flex h-[112px] w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                  'chest-card sk-press flex min-h-[72px] w-full cursor-pointer items-center gap-3.5 !rounded-[20px] px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                   openId === r.id && 'ring-2 ring-[var(--c-primary)]/50'
                 )}
-                style={{
-                  backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${tint} 30%, var(--c-card-pure)), color-mix(in srgb, ${tint} 12%, var(--c-card)))`,
-                }}
               >
-                <span className="flex items-start justify-between">
-                  <Icon3D name={ICONS[r.icon] ?? 'glowing-star'} size={36} />
-                  <span className="text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
-                    {total ? `${done}/${total}` : '0'}
+                <Icon3D name={ICONS[r.icon] ?? 'glowing-star'} size={36} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                    {r.name}
                   </span>
-                </span>{' '}
-                <span className="flex items-center gap-1.5 pr-9 text-[15px] font-extrabold leading-tight text-[var(--c-tertiary)] sm:pr-16">
-                  <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{r.name}</span>
-                  {complete && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--c-secondary)] text-[var(--c-on-secondary)]"
-                      aria-hidden="true"
-                    >
-                      <Check className="h-3 w-3" strokeWidth={3} />
-                    </motion.span>
+                  <span className="mt-0.5 block text-[13px] font-medium text-[var(--c-muted)] tabular">
+                    {total ? `${done} of ${total} steps` : 'Add your first step'}
+                  </span>
+                  {total > 0 && (
+                    <span className="chest-meter mt-1.5 block !h-1.5" aria-hidden="true">
+                      <span
+                        className="chest-meter__fill block bg-[var(--c-secondary)] transition-[width] duration-500"
+                        style={{ width: `${(done / total) * 100}%` }}
+                      />
+                    </span>
                   )}
                 </span>
-              </button>
-              {/* A visible way in to change the steps (Dec 22); the card itself also opens. */}
-              <button
-                type="button"
-                onClick={() => setOpenId(r.id)}
-                aria-label={`Edit ${r.name}`}
-                className="absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center gap-1 rounded-full border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[12px] sm:w-auto sm:px-3 font-extrabold text-[var(--c-tertiary)] cursor-pointer hover:bg-[var(--c-soft)] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Edit</span>
+                {complete ? (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--c-secondary)] text-[var(--c-on-secondary)]"
+                    aria-hidden="true"
+                  >
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </motion.span>
+                ) : (
+                  <ChevronDown
+                    className={cn(
+                      'h-5 w-5 shrink-0 text-[var(--c-muted)] transition-transform',
+                      openId === r.id && 'rotate-180'
+                    )}
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             </motion.li>
           );
         })}
-        <li>
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="sk-press flex h-[112px] w-full flex-col items-center justify-center gap-1 rounded-[22px] border-2 border-dashed border-[var(--c-border-strong)] text-[14px] font-extrabold text-[var(--c-muted)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
-          >
-            <Plus className="h-5 w-5" aria-hidden="true" />
-            New routine
-          </button>
-        </li>
       </ul>
 
       <AnimatePresence initial={false}>
@@ -352,27 +349,15 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
               </div>
             </div>
 
-            {confirmDelete === open.id && (
-              <div
-                role="alertdialog"
-                aria-label="Delete routine"
-                className="mb-3 flex flex-wrap items-center gap-2 rounded-[14px] bg-[var(--c-alert-soft)] p-3"
-              >
-                <p className="flex-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
-                  Delete {open.name} and its steps? Its past ticks go too.
-                </p>
-                <StitchButton
-                  size="sm"
-                  onClick={() => remove.mutate(open.id)}
-                  className="bg-[var(--c-alert)]"
-                >
-                  Delete
-                </StitchButton>
-                <StitchButton size="sm" variant="outlined" onClick={() => setConfirmDelete(null)}>
-                  Keep it
-                </StitchButton>
-              </div>
-            )}
+            <ConfirmDialog
+              open={confirmDelete === open.id}
+              onOpenChange={(next) => !next && setConfirmDelete(null)}
+              title={`Delete ${open.name}?`}
+              description="Its steps and past ticks go too."
+              confirmLabel="Delete routine"
+              busy={remove.isPending}
+              onConfirm={() => remove.mutate(open.id)}
+            />
 
             {(() => {
               const kind = routineKindOf(open);

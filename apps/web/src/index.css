@@ -6,6 +6,7 @@
 @import "@chestlist/design-system/layers/surfaces-v4.css";
 @import "@chestlist/design-system/layers/motion.css";
 @import "@chestlist/design-system/layers/components.css";
+@import "@chestlist/design-system/layers/workspace-v4.css";
 
 @layer base {
   /* =========================================================================

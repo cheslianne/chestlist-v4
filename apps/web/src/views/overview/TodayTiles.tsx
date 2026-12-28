@@ -9,6 +9,8 @@ import {
   type Icon3DName,
   type RingSegment,
 } from '../../components/ui';
+import { BUDGET_PACE_LABEL, budgetPace } from '@chestlist/domain/budget';
+import { getManilaDateString, manilaDayNumber } from '@chestlist/domain/dates';
 import { formatPHP } from '@chestlist/domain/money';
 import { ENERGY_PRESETS, formatSleepDuration } from '@chestlist/domain/energy';
 import type { EnergyLevel, FinancialHealthOverview, PrimarySpace } from '@chestlist/domain/types';
@@ -89,11 +91,16 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
     fh.weeklyBudgetCentavos > 0
       ? Math.round((fh.budgetSpentCentavos / fh.weeklyBudgetCentavos) * 100)
       : 0;
-  const status = usedPct >= 100 ? 'Over budget' : usedPct >= 80 ? 'Getting tight' : 'On pace';
+  const pace = budgetPace(
+    fh.weeklyBudgetCentavos,
+    fh.budgetSpentCentavos,
+    manilaDayNumber(getManilaDateString())
+  );
+  const status = pace === 'none' ? 'No allowance set' : BUDGET_PACE_LABEL[pace];
   const statusTone =
-    usedPct >= 100
+    pace === 'over'
       ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-      : usedPct >= 80
+      : pace === 'tight' || pace === 'fast'
         ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
         : 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]';
   const reminder = fh.activeReminders[0];
@@ -200,7 +207,9 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
           index={0}
           icon="seedling"
           label="Habits"
-          spokenHint={habits && habits.total > 0 ? 'done today. Open Planner habits' : 'Open Planner habits'}
+          spokenHint={
+            habits && habits.total > 0 ? 'done today. Open Planner habits' : 'Open Planner habits'
+          }
           onClick={() => onOpenSpace('planner', 'habits')}
         >
           {habits && habits.total > 0 ? (

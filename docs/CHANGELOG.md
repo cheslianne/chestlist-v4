@@ -16,6 +16,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Planner and Budget redesign (`ADR-079`):** Budget opens on what is left this week, with an allowance bar in category colours, the even pace for today and a bar for each day. Expenses are a table grouped by day, limits show the amount left, and allowance, limit and expense forms open in dialogs. Planner Today opens on the day's tasks beside the time plan, with the same week strip as Overview. The calendar shows full titles instead of cutting them off.
+- **Keyboard focus after a dialog closes** goes back to the button that opened it.
 - **Studio ceramic design joined with the phone work (`ADR-072`, `ADR-074`–`ADR-078`):** The new landing, login, sidebar and Overview glance row now sit on top of the phone, icon and wording changes. On phones the landing page shows the theme colours under its main buttons, so it no longer runs wider than the screen.
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
 - **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
