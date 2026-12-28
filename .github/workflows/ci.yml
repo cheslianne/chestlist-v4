@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  dart-engine:
+    name: Dart 3 Engine & Shared Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Analyze & test packages/chestlist_dart
+        working-directory: packages/chestlist_dart
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+      - name: Analyze, test & AOT compile services/dart-engine
+        working-directory: services/dart-engine
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+          dart compile exe bin/server.dart -o build/dart-engine
+
+  design-system-audit:
+    name: CSS Design System & Public Sanitization Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify zero secrets or hardcoded credentials
+        run: |
+          ! grep -rnE "BEGIN PRIVATE KEY|sk-[A-Za-z0-9]{20,}|sbp_[A-Za-z0-9]{20,}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}" . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.dart_tool --exclude-dir=.github
+          test -f packages/design-system/index.css
+
+  node-monorepo:
+    name: TypeScript Monorepo (Domain, API & Web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Node workspace checks when present
+        run: |
+          if [ -f package.json ] && [ -d apps/api ]; then
+            npm ci
+            npm run typecheck
+            npm run typecheck:strict
+            npm run lint
+            npm run test
+            npm run test:integration
+            npm run build
+          else
+            echo "Node workspaces pending v3 port — skipping until apps/ lands."
+          fi
