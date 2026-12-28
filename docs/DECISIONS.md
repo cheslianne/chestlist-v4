@@ -714,3 +714,15 @@ This log is the permanent record of every product and technical decision. Do not
   6. Short forms and delete questions open in `StitchDialog` and `ConfirmDialog`: a bottom sheet on phones, focus starts on Cancel for a delete, and closing gives focus back to the button that opened it.
   7. Motion answers an action or shows an amount: bars grow once, the pill slides, sheets rise. `prefers-reduced-motion` turns all of it off.
   8. New styles live in `packages/design-system/layers/workspace-v4.css` and use `--c-*` tokens only.
+
+### ADR-080 — Habits, Goals, Meals, Savings, Debt & Wallet and Cravings Join the Workspace Style
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-079`; replaces the Weekly · Monthly · Yearly habits tab and the Goals area filter chips)
+- **Context:** The six remaining Planner and Finances pages still opened on forms and rows of equal cards, and most forms sat open on the page.
+- **Decision:**
+  1. Each page opens on one `.chest-panel-lead`: today's habits, the word of the year with goals reached, this week's meals, total saved, what is still owed, and money kept by resisting cravings.
+  2. Add and edit forms open in `FormDialog`, with `FormDialogActions` and `ErrorNote`. Deleting always asks through `ConfirmDialog` or `ConfirmDeleteButton`. The one-line craving, grocery and goal step fields stay on the page.
+  3. Weekly, monthly and yearly habits are one card under the daily check-in. The year view is a line chart with a card for each month.
+  4. The six life areas show their progress and filter the goals. Pressing the same area again shows every goal.
+  5. History lists use `.chest-ledger`. On phones the hidden columns move under the row name, so nothing is lost.
+  6. `--color-on-danger` is the text colour on a filled red button, because the dark-mode red is too pale for white text.

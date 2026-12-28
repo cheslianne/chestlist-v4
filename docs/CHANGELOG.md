@@ -13,10 +13,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Balances past 1,000 transactions:** Chestlist read only the newest 1,000 transactions, so older ones dropped out of account balances. It now reads all of them, and all savings deposits and debt payments.
 - **App left open past midnight:** Planner, the expense date, the budget week, Habits and Goals move to the new day, week, month and year without a reload.
 - **Sunday Reset:** a task sent to Inbox came back as overdue because it kept its due date, and tasks finished before 8 AM on Monday counted toward the week before.
+- **Delete buttons in dark mode** use dark text on the pale red, and the debt reminder checkbox has a label for screen readers.
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
 - **Planner and Budget redesign (`ADR-079`):** Budget opens on what is left this week, with an allowance bar in category colours, the even pace for today and a bar for each day. Expenses are a table grouped by day, limits show the amount left, and allowance, limit and expense forms open in dialogs. Planner Today opens on the day's tasks beside the time plan, with the same week strip as Overview. The calendar shows full titles instead of cutting them off.
+- **Habits, Goals, Meals, Savings, Debt & Wallet and Cravings redesign (`ADR-080`):** Each page opens on its main answer, forms open in dialogs, and history is a table that also reads well on phones. Weekly, monthly and yearly habits share one card, and life areas filter the goals.
 - **Keyboard focus after a dialog closes** goes back to the button that opened it.
 - **Studio ceramic design joined with the phone work (`ADR-072`, `ADR-074`–`ADR-078`):** The new landing, login, sidebar and Overview glance row now sit on top of the phone, icon and wording changes. On phones the landing page shows the theme colours under its main buttons, so it no longer runs wider than the screen.
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.

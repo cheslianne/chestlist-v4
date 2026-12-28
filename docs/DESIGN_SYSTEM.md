@@ -184,6 +184,8 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
   - `StitchSegmented`: switches how one section is shown.
   - `.chest-ledger`: table rows grouped by day. `.chest-meter`: thin share or progress bar. `.chest-icon-action`: quiet row button.
   - `ConfirmDialog`: asks once before a delete, and names what is deleted.
+  - `FormDialog`, `FormDialogActions`, `ErrorNote` (`ADR-080`): one add or edit form, its buttons, and what went wrong.
+  - `--color-on-danger`: text on a filled red button, in light and dark.
 - **Empty lists (`ADR-077`):** Use `EmptyState`, with one button at most. Never leave a page or list blank.
 - **Category icons (`ADR-076`):** `CategoryIcon` draws a category's saved emoji as a clay icon. Never print the emoji itself in the interface.
 - **Stitch Circular Icon Medallions (`32–44px`):** Solid circular icon badges in 4 semantic tones (`Primary`, `Secondary`, `Tertiary`, `Alert`) anchoring card headers and key callouts.

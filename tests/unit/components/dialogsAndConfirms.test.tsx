@@ -4,6 +4,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useDialogA11y, linkFieldLabels } from '@/hooks/useDialogA11y';
 import { ConfirmDeleteButton } from '@/components/ui/ConfirmDeleteButton';
+import { ErrorNote, FormDialog, FormDialogActions } from '@/components/ui/FormDialog';
 import { SavedToast } from '@/components/ui/SavedToast';
 
 function Demo({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -73,5 +74,46 @@ describe('SavedToast', () => {
     expect(region.getAttribute('aria-live')).toBe('polite');
     rerender(<SavedToast message="Expense added." />);
     expect(screen.getByRole('status').textContent).toContain('Expense added.');
+  });
+});
+
+describe('FormDialog', () => {
+  const renderForm = (busy = false) => {
+    const onClose = vi.fn();
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <FormDialog open onClose={onClose} title="New goal" description="Add steps later.">
+        <form onSubmit={onSubmit}>
+          <div>
+            <label>Goal</label>
+            <input type="text" />
+          </div>
+          <ErrorNote message="Could not add goal." />
+          <FormDialogActions onCancel={onClose} submitLabel="Add goal" busy={busy} />
+        </form>
+      </FormDialog>
+    );
+    return { onClose, onSubmit };
+  };
+
+  it('is named by its title, labels its fields and announces errors', () => {
+    renderForm();
+    expect(screen.getByRole('dialog', { name: 'New goal' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Goal' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Could not add goal.');
+  });
+
+  it('submits once from the main button, and closes on Cancel and Esc', () => {
+    const { onClose, onSubmit } = renderForm();
+    fireEvent.click(screen.getByRole('button', { name: 'Add goal' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('cannot be submitted twice while saving', () => {
+    renderForm(true);
+    expect(screen.getByRole('button', { name: 'Saving…' })).toHaveProperty('disabled', true);
   });
 });

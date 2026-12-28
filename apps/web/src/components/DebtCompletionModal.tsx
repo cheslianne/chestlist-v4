@@ -1,8 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { DebtItem } from '@chestlist/domain/types';
 import { formatPHP, getUserSafeErrorMessage } from '../api';
-import { Sparkles, CheckCircle2, Archive, X, AlertCircle } from 'lucide-react';
-import { useDialogA11y } from '../hooks/useDialogA11y';
+import { Archive } from 'lucide-react';
+import {
+  ErrorNote,
+  Icon3D,
+  StitchButton,
+  StitchDialog,
+  StitchDialogContent,
+  StitchDialogDescription,
+  StitchDialogTitle,
+} from './ui';
+import { PaidStamp } from './finance/DebtCups';
 
 interface DebtCompletionModalProps {
   debt: DebtItem | null;
@@ -17,20 +26,8 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
   onClose,
   onArchive,
 }) => {
-  const dialogRef = useDialogA11y(isOpen && !!debt, onClose);
   const [isArchiving, setIsArchiving] = useState(false);
   const [archiveError, setArchiveError] = useState<string | null>(null);
-  const [showSparkles, setShowSparkles] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setShowSparkles(true);
-      const timer = setTimeout(() => {
-        setShowSparkles(false);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
 
   if (!isOpen || !debt) return null;
 
@@ -49,113 +46,39 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="completion-modal-title"
-    >
-      <div className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200 text-center relative overflow-hidden">
-        {/* Soft celebratory background shimmer */}
-        <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[var(--c-secondary-soft)] blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-[var(--color-container)]/50 blur-2xl pointer-events-none" />
-
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
-          aria-label="Close modal"
-        >
-          <X className="w-4 h-4" strokeWidth={1.75} />
-        </button>
-
-        {/* Celebration Donut / Badge */}
-        <div className="mx-auto w-24 h-24 relative flex items-center justify-center mt-2 mb-4">
-          <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100" role="img" aria-label="100% paid progress">
-            <circle
-              cx="50"
-              cy="50"
-              r="40"
-              fill="transparent"
-              stroke="#E5E7EB"
-              strokeWidth="8"
-            />
-            <circle
-              cx="50"
-              cy="50"
-              r="40"
-              fill="transparent"
-              stroke="#3D7950"
-              strokeWidth="8"
-              strokeDasharray="251.2"
-              strokeDashoffset="0"
-              strokeLinecap="round"
-              className="transition-all duration-1000 ease-out"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <CheckCircle2 className="w-8 h-8 text-[var(--c-secondary-ink)]" strokeWidth={2} />
-          </div>
-
-          {showSparkles && (
-            <div className="absolute -top-1 -right-1 text-[var(--c-sticky-muted)] animate-bounce">
-              <Sparkles className="w-5 h-5 fill-amber-300 text-[var(--c-sticky-muted)]" />
-            </div>
-          )}
+    <StitchDialog open onOpenChange={(open) => !open && onClose()}>
+      <StitchDialogContent className="w-[min(92vw,400px)] text-center">
+        <div className="relative mx-auto mb-5 mt-2 flex h-28 w-full items-center justify-center">
+          <Icon3D name="trophy" size={88} />
+          <PaidStamp />
         </div>
-
-        <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[var(--c-secondary-ink)] mb-1">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Milestone Reached</span>
-        </div>
-
-        <h3 id="completion-modal-title" className="font-display text-[24px] leading-snug text-[var(--color-text)]">
-          Debt fully paid. Well done!
-        </h3>
-
-        <p className="text-xs text-[var(--color-muted)] mt-2 leading-relaxed">
-          You have completely settled <strong className="text-[var(--color-text)]">{debt.title}</strong>{' '}
-          ({formatPHP(debt.totalCentavos)}). One step closer to financial peace of mind.
-        </p>
+        <StitchDialogTitle className="font-display text-[26px] leading-tight text-[var(--c-tertiary)] text-balance">
+          {debt.title} is fully paid
+        </StitchDialogTitle>
+        <StitchDialogDescription className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--c-muted)]">
+          You paid back all {formatPHP(debt.totalCentavos)}. Archive it to keep the record out of
+          your list.
+        </StitchDialogDescription>
 
         {archiveError && (
-          <div
-            role="alert"
-            className="mt-4 p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2 text-left"
-          >
-            <div className="flex items-center gap-1.5">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-medium">{archiveError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleArchive}
-              disabled={isArchiving}
-              className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0"
-            >
-              Retry
-            </button>
-          </div>
+          <ErrorNote
+            className="mt-4 text-left"
+            message={archiveError}
+            busy={isArchiving}
+            onRetry={() => void handleArchive()}
+          />
         )}
 
-        {/* Action Buttons */}
-        <div className="mt-6 space-y-2">
-          <button
-            onClick={handleArchive}
-            disabled={isArchiving}
-            className="w-full py-2.5 px-4 rounded-[12px] bg-[var(--color-primary)] text-white text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <Archive className="w-4 h-4" strokeWidth={1.75} />
-            <span>{isArchiving ? 'Archiving...' : 'Archive this debt'}</span>
-          </button>
-
-          <button
-            onClick={onClose}
-            className="w-full py-2.5 px-4 rounded-[12px] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-semibold hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
-          >
-            Close
-          </button>
+        <div className="mt-6 flex flex-col gap-2">
+          <StitchButton onClick={() => void handleArchive()} disabled={isArchiving}>
+            <Archive className="h-4 w-4" aria-hidden="true" />
+            {isArchiving ? 'Archiving…' : 'Archive this debt'}
+          </StitchButton>
+          <StitchButton variant="outlined" onClick={onClose}>
+            Keep it in the list
+          </StitchButton>
         </div>
-      </div>
-    </div>
+      </StitchDialogContent>
+    </StitchDialog>
   );
 };
