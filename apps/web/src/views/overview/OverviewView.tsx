@@ -13,6 +13,7 @@ import {
   getManilaWeekBounds,
 } from '@chestlist/domain/dates';
 import { isEveningHour } from '@chestlist/domain/checkins';
+import { formatPHP } from '@chestlist/domain/money';
 import { splitTaskList } from '@chestlist/domain/taskList';
 import { formatSleepDuration } from '@chestlist/domain/energy';
 import type { EnergyCycleDashboardPayload } from '../../services/energyCycle';
@@ -221,38 +222,113 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Her corkboard photo sits above everything (ADR-051) */}
       <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />
 
-      <header className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] font-bold text-[var(--c-primary-ink)]">
-            {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
-            {isSunday ? ' · Reset day' : ''}
-          </p>
-          <h1 className="font-display mt-0.5 text-[26px] leading-tight sm:text-[36px] text-[var(--c-tertiary)]">
-            {greeting}
-            {userName ? `, ${userName.split(' ')[0]}` : ''}
-          </h1>
+      <header className="space-y-3.5">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13px] font-bold text-[var(--c-primary-ink)]">
+              {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+              })}
+              {isSunday ? ' · Reset day' : ''}
+            </p>
+            <h1 className="font-display chest-hero-display mt-0.5 text-[var(--c-tertiary)]">
+              {greeting}
+              {userName ? `, ${userName.split(' ')[0]}` : ''}
+            </h1>
+          </div>
+          <StitchButton
+            id="sunday-reset-button"
+            variant={isSunday && !plannerData?.sundayResetCompleted ? 'primary' : 'outlined'}
+            size="sm"
+            onClick={() => setIsSundayModalOpen(true)}
+            className="shrink-0"
+          >
+            <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
+            <span>{plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}</span>
+          </StitchButton>
         </div>
-        <StitchButton
-          id="sunday-reset-button"
-          variant={isSunday && !plannerData?.sundayResetCompleted ? 'primary' : 'outlined'}
-          size="sm"
-          onClick={() => setIsSundayModalOpen(true)}
-          className="shrink-0"
+
+        {/* Chestlist v4 Live Rhythm Glance Ribbon (scroll-fade affordance, 1-click space jump) */}
+        <div
+          className="chest-scroll-fade-x flex items-center gap-2.5 pb-1"
+          aria-label="Daily rhythm at a glance"
         >
-          <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
-          <span>{plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}</span>
-        </StitchButton>
+          <button
+            type="button"
+            onClick={() => onOpenSpace('finances', 'budget')}
+            className="chest-rhythm-pill shrink-0"
+          >
+            <Icon3D name="purse" size={22} />
+            <span className="text-left leading-tight">
+              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+                Left this week
+              </span>
+              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+                {discreteMode ? '₱••••' : formatPHP(financialHealth.budgetLeftCentavos)}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenSpace('planner', 'today')}
+            className="chest-rhythm-pill shrink-0"
+          >
+            <Icon3D name="spiral-calendar" size={22} />
+            <span className="text-left leading-tight">
+              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+                Today&apos;s plan
+              </span>
+              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+                {taskSplit.day.filter((t) => t.status === 'done').length}/{taskSplit.day.length}{' '}
+                done
+              </span>
+            </span>
+          </button>
+
+          {habitsTile && (
+            <button
+              type="button"
+              onClick={() => onOpenSpace('planner', 'habits')}
+              className="chest-rhythm-pill shrink-0"
+            >
+              <Icon3D name="seedling" size={22} />
+              <span className="text-left leading-tight">
+                <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+                  Daily habits
+                </span>
+                <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+                  {habitsTile.done}/{habitsTile.total} ticked
+                </span>
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
+            className="chest-rhythm-pill shrink-0"
+          >
+            <Icon3D name="high-voltage" size={22} />
+            <span className="text-left leading-tight">
+              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+                Energy &amp; rhythm
+              </span>
+              <span className="block text-[13px] font-extrabold text-[var(--c-tertiary)] max-w-[160px] truncate">
+                {activeEnergy ? `Energy ${activeEnergy}%` : cycleBadgeText}
+              </span>
+            </span>
+          </button>
+        </div>
       </header>
 
       {/* Today / year switch (ADR-054) */}
       <div
         role="tablist"
         aria-label="Overview view"
-        className="sk-well inline-flex rounded-[16px] p-1.5"
+        className="sk-well relative isolate inline-flex rounded-[16px] p-1.5"
       >
         {(
           [

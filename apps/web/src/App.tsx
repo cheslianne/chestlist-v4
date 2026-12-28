@@ -1066,11 +1066,13 @@ function ChestlistApp() {
     }
 
     return (
-      <div className="min-h-screen bg-[var(--c-canvas)] text-[var(--c-tertiary)] flex flex-col">
+      <div className="chest-app-canvas min-h-screen text-[var(--c-tertiary)] flex flex-col">
         {authView === 'landing' && (
           <LandingView
             currentTheme={currentTheme}
             onThemeChange={setCurrentTheme}
+            colorMode={colorMode}
+            onToggleColorMode={toggleColorMode}
             onGoToLogin={() => setAuthView('login')}
             onGoToSignUp={SIGNUPS_OPEN ? () => setAuthView('signup') : undefined}
           />
@@ -1090,6 +1092,9 @@ function ChestlistApp() {
         {authView === 'login' && (
           <LoginView
             currentTheme={currentTheme}
+            onThemeChange={setCurrentTheme}
+            colorMode={colorMode}
+            onToggleColorMode={toggleColorMode}
             onSuccess={handleAuthSuccess}
             onGoToSignUp={SIGNUPS_OPEN ? () => setAuthView('signup') : undefined}
             onBackToLanding={() => setAuthView('landing')}

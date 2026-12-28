@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
 
 const stitchCardVariants = cva(
-  'sk-card rounded-[24px] border p-5 transition-colors duration-200',
+  'sk-card chest-v4-card rounded-[24px] border p-5 transition-all duration-200',
   {
     variants: {
       tone: {
@@ -12,9 +12,14 @@ const stitchCardVariants = cva(
         primarySoft: 'bg-[var(--c-primary-soft)] border-[var(--c-border-strong)]',
         secondarySoft: 'bg-[var(--c-secondary-soft)] border-[var(--c-border-strong)]',
       },
+      interactive: {
+        true: 'chest-v4-card--interactive cursor-pointer',
+        false: '',
+      },
     },
     defaultVariants: {
       tone: 'default',
+      interactive: false,
     },
   }
 );
@@ -24,8 +29,8 @@ export interface StitchCardProps
     VariantProps<typeof stitchCardVariants> {}
 
 export const StitchCard = React.forwardRef<HTMLDivElement, StitchCardProps>(
-  ({ className, tone, ...props }, ref) => (
-    <div ref={ref} className={cn(stitchCardVariants({ tone }), className)} {...props} />
+  ({ className, tone, interactive, ...props }, ref) => (
+    <div ref={ref} className={cn(stitchCardVariants({ tone, interactive }), className)} {...props} />
   )
 );
 StitchCard.displayName = 'StitchCard';

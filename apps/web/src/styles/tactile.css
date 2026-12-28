@@ -115,21 +115,21 @@
 }
 
 @layer components {
-/* Every card: soft and raised (ADR-050) */
+/* Every card: Chestlist v4 studio ceramic-paper elevation (ADR-050, ADR-072) */
 .sk-card {
   background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--sk-light) 42%, transparent) 0,
-    transparent 64px
+    180deg var(--in-oklab),
+    color-mix(in oklab, var(--sk-light) 48%, transparent) 0,
+    transparent 74px
   );
-  box-shadow: var(--sk-card-shadow);
-  border-color: color-mix(in srgb, var(--c-border-strong) 70%, transparent);
+  box-shadow: var(--chest-v4-shadow-ceramic, var(--sk-card-shadow));
+  border-color: color-mix(in oklab, var(--c-border-strong) 78%, transparent);
 }
 [data-mode='dark'] .sk-card {
   background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, #fff 4%, transparent) 0,
-    transparent 64px
+    180deg var(--in-oklab),
+    color-mix(in oklab, #fff 5.5%, transparent) 0,
+    transparent 74px
   );
 }
 
