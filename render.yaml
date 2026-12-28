@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: chestlist
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/ready
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: AI_DAILY_CALL_CAP
+        value: "100"
+      - key: APP_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: VITE_ENABLED_OAUTH_PROVIDERS
+        sync: false
+      - key: VITE_SPOTIFY_CLIENT_ID
+        sync: false
+      - key: VITE_SIGNUPS_OPEN
+        value: "false"
+      - key: DIARY_ENCRYPTION_KEY
+        sync: false
+      - key: HEALTH_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HARDCOVER_API_TOKEN
+        sync: false
+      - key: LASTFM_API_KEY
+        sync: false
+      - key: INTERVALS_API_KEY
+        sync: false
+      - key: INTERVALS_USER_EMAIL
+        sync: false
+      - key: GOOGLE_CALENDAR_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CALENDAR_CLIENT_SECRET
+        sync: false
+      - key: HUAWEI_CLIENT_ID
+        sync: false
+      - key: HUAWEI_CLIENT_SECRET
+        sync: false
+      - key: HUAWEI_REDIRECT_URI
+        sync: false

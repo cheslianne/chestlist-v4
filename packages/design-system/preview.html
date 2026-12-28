@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blush-espresso" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Chestlist v4 — Design System &amp; Motion Gallery</title>
+  <link rel="stylesheet" href="./index.css" />
+  <style>
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-block-end: var(--space-5);
+    }
+    .gallery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-block-start: var(--space-3);
+    }
+    .swatch {
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--c-border-strong);
+    }
+    .coin-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: 50%;
+      background: var(--c-warning-soft);
+      color: var(--c-warning);
+      border: 2px solid var(--c-warning);
+      font-weight: 800;
+      font-size: var(--text-xs);
+    }
+  </style>
+</head>
+<body class="fab-safe">
+  <main class="chest-workspace">
+    <header class="gallery-header">
+      <div>
+        <h1 class="font-display" style="font-size: var(--text-page);">Chestlist v4 Design System</h1>
+        <p style="color: var(--c-muted); font-size: var(--text-xs);">
+          Layered Modern CSS · 4 Warm Matte Themes · Light &amp; Warm Dark · View Transitions · @starting-style Popover
+        </p>
+      </div>
+
+      <div class="gallery-controls">
+        <!-- Phone Pass 2 Mobile Header Space Switcher Demo (ADR-073) -->
+        <button
+          type="button"
+          class="mobile-space-trigger sk-press"
+          popovertarget="space-switcher-popover"
+          aria-haspopup="menu"
+        >
+          <span id="active-space-label">Overview</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <button type="button" id="mode-toggle" class="stitch-btn stitch-btn--outlined sk-raised">
+          Warm Dark
+        </button>
+        <button type="button" id="discrete-toggle" class="stitch-btn stitch-btn--outlined sk-raised">
+          Discrete Mode
+        </button>
+      </div>
+    </header>
+
+    <!-- Top-layer Popover for 8-Space Switcher (Phone Pass 2) -->
+    <div id="space-switcher-popover" popover class="chest-popover mobile-space-popover">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:var(--space-2);">
+        <strong class="font-display" style="font-size: var(--text-md);">Switch space</strong>
+        <button type="button" id="close-switcher" class="stitch-btn stitch-btn--outlined" style="min-block-size:32px;padding-inline:10px;font-size:var(--text-xs);">Close</button>
+      </div>
+      <div class="mobile-space-grid" id="space-grid"></div>
+    </div>
+
+    <!-- Theme Switcher Well -->
+    <section class="sk-card" style="padding: var(--space-4); margin-block-end: var(--space-4);">
+      <div class="stitch-tab-well" role="tablist" aria-label="Chestlist Themes" id="theme-tabs">
+        <button type="button" role="tab" class="stitch-tab-btn" data-set-theme="blush-espresso" aria-selected="true">Blush &amp; Espresso</button>
+        <button type="button" role="tab" class="stitch-tab-btn" data-set-theme="pistachio-cream" aria-selected="false">Pistachio Cream</button>
+        <button type="button" role="tab" class="stitch-tab-btn" data-set-theme="honeybee-amber" aria-selected="false">Honeybee Amber</button>
+        <button type="button" role="tab" class="stitch-tab-btn" data-set-theme="sakura-blossom" aria-selected="false">Sakura Blossom</button>
+      </div>
+      <div class="swatch-row" aria-label="Active semantic swatches">
+        <span class="swatch" style="background:var(--c-canvas)" title="Canvas"></span>
+        <span class="swatch" style="background:var(--c-card)" title="Card"></span>
+        <span class="swatch" style="background:var(--c-primary)" title="Primary"></span>
+        <span class="swatch" style="background:var(--c-primary-btn)" title="Primary Button AA"></span>
+        <span class="swatch" style="background:var(--c-secondary)" title="Secondary"></span>
+        <span class="swatch" style="background:var(--c-tertiary)" title="Tertiary Ink"></span>
+        <span class="swatch" style="background:var(--c-alert)" title="Alert"></span>
+      </div>
+    </section>
+
+    <!-- Active Space View Transition Stage -->
+    <section class="chest-space-stage gallery-grid">
+      <!-- Money Pulse + Alkansya Coin Drop -->
+      <article class="sk-card chest-stagger chest-scroll-reveal" style="--stagger-index: 0; padding: var(--space-5);">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-block-end:var(--space-3);">
+          <span class="stitch-medallion" aria-hidden="true">₱</span>
+          <div>
+            <h2 class="font-display" style="font-size: var(--text-section);">Weekly Money Pulse</h2>
+            <p style="color: var(--c-muted); font-size: var(--text-xs);">Integer centavos · On pace</p>
+          </div>
+        </div>
+        <div class="tabular-numbers discrete-money" style="font-size: var(--text-hero); margin-block-end: var(--space-2);">₱1,420.50</div>
+        <div class="stitch-progress" style="margin-block-end: var(--space-4);">
+          <div class="stitch-progress__fill" style="transform: scaleX(0.64);"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;">
+          <button type="button" id="drop-coin" class="stitch-btn stitch-btn--primary sk-btn">Deposit ₱20 Coin</button>
+          <span id="coin-slot" aria-live="polite"></span>
+        </div>
+      </article>
+
+      <!-- Tactile Stationery Paper + Handwriting -->
+      <article class="sk-paper sk-paper--margin sk-lined chest-stagger chest-scroll-reveal" style="--stagger-index: 1; padding-block: var(--space-4); padding-inline-end: var(--space-4);">
+        <h2 class="font-display" style="font-size: var(--text-section); margin-block-end: var(--space-2);">Diary Paper Surface</h2>
+        <p class="font-hand" style="font-size: 1.15rem; line-height: 28px;">
+          Slow morning walk, warm coffee, and finishing my clean Chestlist v4 branch before January 1.
+        </p>
+        <div style="margin-block-start: var(--space-3); display:flex; gap:var(--space-2); flex-wrap:wrap;">
+          <span class="paper-tag" style="background: var(--c-tag-rose);">Filipiniana</span>
+          <span class="paper-tag" style="background: var(--c-tag-sage);">Self-Help</span>
+          <span class="paper-tag" style="background: var(--c-tag-butter);">Calm</span>
+        </div>
+      </article>
+
+      <!-- Torn Receipt Surface -->
+      <div class="sk-receipt-wrap chest-stagger chest-scroll-reveal" style="--stagger-index: 2;">
+        <article class="sk-receipt" style="padding: var(--space-4); border: 1px solid var(--c-border);">
+          <h2 class="font-display" style="font-size: var(--text-section); margin-block-end: var(--space-2);">This Week's Receipt</h2>
+          <div style="display:flex;justify-content:space-between;padding-block:6px;border-bottom:1px dashed var(--c-border);font-size:var(--text-xs);">
+            <span>Food · Merienda</span>
+            <span class="tabular-numbers discrete-money">₱145.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-block:6px;border-bottom:1px dashed var(--c-border);font-size:var(--text-xs);">
+            <span>Transport · Jeepney</span>
+            <span class="tabular-numbers discrete-money">₱30.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-block-start:10px;font-size:var(--text-md);">
+            <strong>Total</strong>
+            <span class="tabular-numbers discrete-money">₱175.00</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      navigateWithViewTransition,
+      closeTopLayer,
+      observeScrollRevealsFallback,
+    } from './motion.js';
+
+    const SPACES = [
+      'Overview',
+      'Planner',
+      'Energy & Cycle',
+      'Finances',
+      'Keepsakes',
+      'Library',
+      'Learning',
+      'Bucket list',
+    ];
+
+    let activeIndex = 0;
+    const html = document.documentElement;
+    const spaceLabel = document.getElementById('active-space-label');
+    const spaceGrid = document.getElementById('space-grid');
+    const popover = document.getElementById('space-switcher-popover');
+
+    function renderSpaces() {
+      spaceGrid.innerHTML = '';
+      SPACES.forEach((name, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mobile-space-option sk-press';
+        if (idx === activeIndex) btn.setAttribute('aria-current', 'page');
+        btn.textContent = name;
+        btn.addEventListener('click', async () => {
+          const dir = idx >= activeIndex ? 'forward' : 'backward';
+          activeIndex = idx;
+          await closeTopLayer(popover);
+          navigateWithViewTransition(() => {
+            spaceLabel.textContent = name;
+            renderSpaces();
+          }, dir);
+        });
+        spaceGrid.appendChild(btn);
+      });
+    }
+
+    document.getElementById('close-switcher').addEventListener('click', () => closeTopLayer(popover));
+
+    document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-set-theme');
+        navigateWithViewTransition(() => {
+          html.setAttribute('data-theme', theme);
+          document.querySelectorAll('[data-set-theme]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+        }, 'theme');
+      });
+    });
+
+    const modeBtn = document.getElementById('mode-toggle');
+    modeBtn.addEventListener('click', () => {
+      const next = html.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      navigateWithViewTransition(() => {
+        html.setAttribute('data-mode', next);
+        modeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Warm Dark';
+      }, 'theme');
+    });
+
+    const discBtn = document.getElementById('discrete-toggle');
+    discBtn.addEventListener('click', () => {
+      const on = html.getAttribute('data-discrete') !== 'true';
+      html.setAttribute('data-discrete', String(on));
+      discBtn.textContent = on ? 'Show Figures' : 'Discrete Mode';
+    });
+
+    const coinSlot = document.getElementById('coin-slot');
+    document.getElementById('drop-coin').addEventListener('click', () => {
+      coinSlot.innerHTML = '<span class="coin-badge chest-coin-drop">₱20</span>';
+    });
+
+    renderSpaces();
+    observeScrollRevealsFallback();
+  </script>
+</body>
+</html>

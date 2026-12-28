@@ -1,0 +1,291 @@
+/* ==========================================================================
+ * Chestlist v4 — 4 Warm Matte Themes × Light & Warm Dark (WCAG 2.1 AA)
+ * Default: blush-espresso (light). Retired sand-terracotta aliases to default.
+ * Never uses pure #000000 in dark mode. Sets color-scheme & scrollbar-color.
+ * ========================================================================== */
+
+@layer themes {
+  /* Default Light: Blush & Espresso (+ retired sand-terracotta alias) */
+  :root,
+  [data-theme="blush-espresso"],
+  [data-theme="sand-terracotta"] {
+    color-scheme: light;
+    --c-canvas: #f3eeed;
+    --c-card: #faf7f6;
+    --c-card-pure: #fdf7f6;
+    --c-soft: #eae1df;
+    --c-primary: #4a322d;
+    --c-primary-btn: #4a322d;
+    --c-primary-hover: #3b2622;
+    --c-primary-ink: #3b2622;
+    --c-primary-soft: #ece2e0;
+    --c-secondary: #9e6363;
+    --c-secondary-fill: #c48b8b;
+    --c-secondary-ink: #874f4f;
+    --c-secondary-soft: #f4e3e3;
+    --c-on-primary: #ffffff;
+    --c-on-secondary: #ffffff;
+    --c-on-tertiary: #ffffff;
+    --c-tertiary: #283c37;
+    --c-muted: #6b5b57;
+    --c-border: rgba(74, 50, 45, 0.1);
+    --c-border-strong: rgba(74, 50, 45, 0.22);
+    --c-shadow: rgba(74, 50, 45, 0.14);
+    --c-alert: #a93434;
+    --c-alert-soft: #fae6e6;
+    --c-warning: #9a4d06;
+    --c-warning-soft: #fcefd9;
+    --c-water: #4b8ec2;
+    --c-water-soft: #e0f0fb;
+    --ring-focus: var(--c-primary-btn);
+
+    /* Soft Non-Alarming Menstrual Cycle Phase Accents */
+    --phase-menstrual: #d98c9b;
+    --phase-menstrual-bg: #f8e5e9;
+    --phase-menstrual-ink: #7a2e3e;
+    --phase-follicular: #6ea37d;
+    --phase-follicular-bg: #e3f1e7;
+    --phase-follicular-ink: #245736;
+    --phase-ovulatory: #d99b52;
+    --phase-ovulatory-bg: #faeedc;
+    --phase-ovulatory-ink: #7a4c12;
+    --phase-luteal: #9b86d6;
+    --phase-luteal-bg: #eee9fa;
+    --phase-luteal-ink: #47337d;
+
+    /* Book Genre Paper-Tag Pastels (ADR-065) */
+    --c-tag-rose: #f6dfe6;
+    --c-tag-lilac: #ebe4f8;
+    --c-tag-sky: #e0eef9;
+    --c-tag-sage: #e2efe2;
+    --c-tag-butter: #f9efc9;
+    --c-tag-peach: #fae4d4;
+
+    /* Native Browser UI Accent & Scrollbar (never transition scrollbar-color) */
+    accent-color: var(--c-primary-btn);
+    scrollbar-color: color-mix(in srgb, var(--c-muted) 55%, transparent) var(--c-canvas);
+  }
+
+  /* Light: Pistachio Cream */
+  [data-theme="pistachio-cream"] {
+    color-scheme: light;
+    --c-canvas: #eef4e6;
+    --c-card: #f6fbee;
+    --c-card-pure: #fafef5;
+    --c-soft: #e5eedd;
+    --c-primary: #6d8c54;
+    --c-primary-btn: #526e3c;
+    --c-primary-hover: #425930;
+    --c-primary-ink: #425930;
+    --c-primary-soft: #e3eed8;
+    --c-secondary: #b1583d;
+    --c-secondary-fill: #c86d51;
+    --c-secondary-ink: #974830;
+    --c-secondary-soft: #f6e2db;
+    --c-tertiary: #2a3b1e;
+    --c-muted: #5b6b4f;
+    --c-border: #d6e2ca;
+    --c-border-strong: rgba(42, 59, 30, 0.24);
+    --c-shadow: rgba(42, 59, 30, 0.13);
+    --c-alert: #b13b2e;
+    --c-alert-soft: #f9e4e1;
+  }
+
+  /* Light: Honeybee Amber */
+  [data-theme="honeybee-amber"] {
+    color-scheme: light;
+    --c-canvas: #f5eeeb;
+    --c-card: #faf6f4;
+    --c-card-pure: #fff8f6;
+    --c-soft: #ede4df;
+    --c-primary: #c26d1f;
+    --c-primary-btn: #a15714;
+    --c-primary-hover: #85460e;
+    --c-primary-ink: #85460e;
+    --c-primary-soft: #f6e5d6;
+    --c-secondary: #2b3a67;
+    --c-secondary-fill: #2b3a67;
+    --c-secondary-ink: #2b3a67;
+    --c-secondary-soft: #e1e5f2;
+    --c-tertiary: #2c221b;
+    --c-muted: #6c5d52;
+    --c-border: rgba(44, 34, 27, 0.1);
+    --c-border-strong: rgba(44, 34, 27, 0.22);
+    --c-shadow: rgba(44, 34, 27, 0.14);
+    --c-alert: #b33329;
+    --c-alert-soft: #fbe6e4;
+  }
+
+  /* Light: Sakura Blossom */
+  [data-theme="sakura-blossom"] {
+    color-scheme: light;
+    --c-canvas: #f5ecef;
+    --c-card: #fbf8f9;
+    --c-card-pure: #fff8f8;
+    --c-soft: #f2e4e8;
+    --c-primary: #c45b76;
+    --c-primary-btn: #a8445e;
+    --c-primary-hover: #8c354c;
+    --c-primary-ink: #8c354c;
+    --c-primary-soft: #f4dfe5;
+    --c-secondary: #4a6b53;
+    --c-secondary-fill: #4a6b53;
+    --c-secondary-ink: #4a6b53;
+    --c-secondary-soft: #e3ede6;
+    --c-tertiary: #332229;
+    --c-muted: #6e5962;
+    --c-border: #e8dce0;
+    --c-border-strong: rgba(51, 34, 41, 0.22);
+    --c-shadow: rgba(51, 34, 41, 0.13);
+    --c-alert: #ae3544;
+    --c-alert-soft: #fce5e8;
+  }
+
+  /* ========================================================================
+   * Warm Dark Mode ([data-mode="dark"] — Never Pure #000000)
+   * ======================================================================== */
+  :root[data-mode="dark"],
+  [data-theme="blush-espresso"][data-mode="dark"],
+  [data-theme="sand-terracotta"][data-mode="dark"] {
+    color-scheme: dark;
+    --c-canvas: #1a1515;
+    --c-card: #241d1d;
+    --c-card-pure: #2e2525;
+    --c-soft: #392f2f;
+    --c-primary: #dfaba9;
+    --c-primary-btn: #8e524d;
+    --c-primary-hover: #a1605a;
+    --c-primary-ink: #dfaba9;
+    --c-primary-soft: #352727;
+    --c-secondary: #83b4a6;
+    --c-secondary-fill: #83b4a6;
+    --c-secondary-ink: #83b4a6;
+    --c-secondary-soft: #23332f;
+    --c-on-primary: #ffffff;
+    --c-on-secondary: #15221f;
+    --c-on-tertiary: #1a1515;
+    --c-tertiary: #f3ecea;
+    --c-muted: #bfb0ac;
+    --c-border: rgba(243, 236, 234, 0.11);
+    --c-border-strong: rgba(243, 236, 234, 0.24);
+    --c-shadow: rgba(0, 0, 0, 0.42);
+    --c-alert: #ee8080;
+    --c-alert-soft: #3b2022;
+    --c-warning: #f0b36a;
+    --c-warning-soft: #3a2a14;
+    --c-water: #78b8e8;
+    --c-water-soft: #1d3142;
+    --ring-focus: var(--c-primary);
+
+    --phase-menstrual: #e89fae;
+    --phase-menstrual-bg: #3b2229;
+    --phase-menstrual-ink: #f4bec9;
+    --phase-follicular: #8bc49c;
+    --phase-follicular-bg: #1e3226;
+    --phase-follicular-ink: #b2dfc0;
+    --phase-ovulatory: #ebaf68;
+    --phase-ovulatory-bg: #3a2b17;
+    --phase-ovulatory-ink: #f7cea0;
+    --phase-luteal: #b5a3ea;
+    --phase-luteal-bg: #2a233d;
+    --phase-luteal-ink: #d1c6f5;
+
+    --c-tag-rose: #422831;
+    --c-tag-lilac: #312842;
+    --c-tag-sky: #213444;
+    --c-tag-sage: #223526;
+    --c-tag-butter: #3d341c;
+    --c-tag-peach: #402b1e;
+
+    accent-color: var(--c-primary);
+    scrollbar-color: color-mix(in srgb, var(--c-muted) 45%, transparent) var(--c-canvas);
+  }
+
+  [data-theme="pistachio-cream"][data-mode="dark"] {
+    color-scheme: dark;
+    --c-canvas: #151b14;
+    --c-card: #1d251b;
+    --c-card-pure: #253023;
+    --c-soft: #2f3c2c;
+    --c-primary: #9cc27e;
+    --c-primary-btn: #55743e;
+    --c-primary-hover: #658a4b;
+    --c-primary-ink: #9cc27e;
+    --c-primary-soft: #253320;
+    --c-secondary: #e28a6d;
+    --c-secondary-fill: #e28a6d;
+    --c-secondary-ink: #e8967a;
+    --c-secondary-soft: #38251e;
+    --c-on-secondary: #22140f;
+    --c-tertiary: #eef5e8;
+    --c-muted: #b2c2a8;
+    --c-alert: #ee8477;
+    --c-alert-soft: #3a211f;
+  }
+
+  [data-theme="honeybee-amber"][data-mode="dark"] {
+    color-scheme: dark;
+    --c-canvas: #1b1612;
+    --c-card: #251e19;
+    --c-card-pure: #2f2721;
+    --c-soft: #3b3129;
+    --c-primary: #ea9f52;
+    --c-primary-btn: #a65914;
+    --c-primary-hover: #be6719;
+    --c-primary-ink: #ea9f52;
+    --c-primary-soft: #38291b;
+    --c-secondary: #90a5e0;
+    --c-secondary-fill: #90a5e0;
+    --c-secondary-ink: #90a5e0;
+    --c-secondary-soft: #22293d;
+    --c-on-secondary: #121726;
+    --c-tertiary: #f7efe8;
+    --c-muted: #c4b5a7;
+    --c-alert: #f08074;
+    --c-alert-soft: #3d211f;
+  }
+
+  [data-theme="sakura-blossom"][data-mode="dark"] {
+    color-scheme: dark;
+    --c-canvas: #1c1418;
+    --c-card: #261c21;
+    --c-card-pure: #31242b;
+    --c-soft: #3d2e36;
+    --c-primary: #ea8aa3;
+    --c-primary-btn: #ab445f;
+    --c-primary-hover: #c1506e;
+    --c-primary-ink: #ea8aa3;
+    --c-primary-soft: #3b242c;
+    --c-secondary: #87b995;
+    --c-secondary-fill: #87b995;
+    --c-secondary-ink: #87b995;
+    --c-secondary-soft: #213327;
+    --c-on-secondary: #122116;
+    --c-tertiary: #f7edf1;
+    --c-muted: #c4b0b9;
+    --c-alert: #f08290;
+    --c-alert-soft: #3e2027;
+  }
+
+  /* Legacy WebKit scrollbar fallback when scrollbar-color is unsupported */
+  @supports not (scrollbar-color: auto) {
+    :root {
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      inline-size: 10px;
+      block-size: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--c-canvas);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--c-muted) 45%, transparent);
+      border-radius: 9999px;
+      border: 2px solid var(--c-canvas);
+    }
+  }
+}
