@@ -1,0 +1,11 @@
+name: chestlist_dart
+description: Shared pure Dart 3 models, book ranking, watch-sync merge rules, and Year-in-Numbers / Wrapped analytics for Chestlist v4 (server AOT + 2027 Flutter ready).
+version: 4.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
