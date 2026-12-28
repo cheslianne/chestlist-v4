@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { centavosToPesos, formatPHP, getUserSafeErrorMessage, pesosToCentavos } from '../api';
 import { CategoryConfig } from '@chestlist/domain/types';
+import { StitchButton } from './ui/Button';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import {
   AlertTriangle,
   AlertOctagon,
@@ -28,6 +30,14 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
 }) => {
   const limitedCategories = categories.filter((c) => c.limitCentavos > 0);
   const unlimitedCategories = categories.filter((c) => c.limitCentavos <= 0);
+
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [showAllLimits, setShowAllLimits] = useState(false);
+  // Phones show the limits that need attention first (80% used or more), and the rest on request.
+  const nearLimit = limitedCategories.filter((c) => c.percent >= 80);
+  const shortList = nearLimit.length > 0 ? nearLimit : limitedCategories.slice(0, 2);
+  const shownLimits = isPhone && !showAllLimits ? shortList : limitedCategories;
+  const hiddenLimits = limitedCategories.length - shownLimits.length;
 
   const [isAdding, setIsAdding] = useState(false);
   const [selectedCatKey, setSelectedCatKey] = useState<string>('');
@@ -257,7 +267,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {limitedCategories.map((cat) => {
+          {shownLimits.map((cat) => {
             const catKey = cat.key || cat.id || cat.name;
             const isOver = cat.spentCentavos > cat.limitCentavos;
             const isAtLimit = !isOver && cat.spentCentavos === cat.limitCentavos && cat.limitCentavos > 0;
@@ -435,6 +445,11 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
               </div>
             );
           })}
+          {hiddenLimits > 0 && (
+            <StitchButton variant="outlined" onClick={() => setShowAllLimits(true)}>
+              Show {hiddenLimits} more {hiddenLimits === 1 ? 'limit' : 'limits'}
+            </StitchButton>
+          )}
         </div>
       )}
     </section>

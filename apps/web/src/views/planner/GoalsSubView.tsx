@@ -41,6 +41,7 @@ import type { CompassDimension, GoalStatus, LifeArea } from '@chestlist/domain/t
 import { cn } from '../../lib/cn';
 import { inkSafeFill } from '@chestlist/domain/colorContrast';
 import { ConfirmDeleteButton } from '../../components/ui/ConfirmDeleteButton';
+import { PhoneFold } from '../../components/ui/PhoneFold';
 
 interface GoalsSubViewProps {
   year: number;
@@ -425,51 +426,53 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
           Goals &amp; Sub-Goals
         </h3>
 
-        <form onSubmit={handleAddGoal} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input
-            type="text"
-            value={goalTitle}
-            onChange={(e) => setGoalTitle(e.target.value)}
-            placeholder="Add a monthly or yearly goal..."
-            aria-label="New goal title"
-            className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
-          />
-          <select
-            value={goalArea}
-            onChange={(e) => setGoalArea(e.target.value as LifeArea)}
-            aria-label="Goal life area"
-            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-          >
-            {LIFE_AREAS_ORDER.map((area) => (
-              <option key={area} value={area}>
-                {LIFE_AREA_META[area].label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={goalMonth}
-            onChange={(e) => setGoalMonth(e.target.value)}
-            aria-label="Goal timeframe"
-            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-          >
-            <option value="">Yearly ({year})</option>
-            {MONTH_LABELS_SHORT.map((m, idx) => (
-              <option key={m} value={idx + 1}>
-                {m} {year}
-              </option>
-            ))}
-          </select>
-          <input
-            type="date"
-            value={goalTargetDate}
-            onChange={(e) => setGoalTargetDate(e.target.value)}
-            aria-label="Goal target date"
-            className="sm:col-span-2 chest-input px-2 py-2 text-xs"
-          />
-          <StitchButton type="submit" size="sm" disabled={addingGoal || !goalTitle.trim()} className="sm:col-span-1 px-2" aria-label="Add goal">
-            <Plus className="w-4 h-4" />
-          </StitchButton>
-        </form>
+        <PhoneFold label="Add a goal">
+          <form onSubmit={handleAddGoal} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input
+              type="text"
+              value={goalTitle}
+              onChange={(e) => setGoalTitle(e.target.value)}
+              placeholder="Add a monthly or yearly goal..."
+              aria-label="New goal title"
+              className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
+            />
+            <select
+              value={goalArea}
+              onChange={(e) => setGoalArea(e.target.value as LifeArea)}
+              aria-label="Goal life area"
+              className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+            >
+              {LIFE_AREAS_ORDER.map((area) => (
+                <option key={area} value={area}>
+                  {LIFE_AREA_META[area].label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={goalMonth}
+              onChange={(e) => setGoalMonth(e.target.value)}
+              aria-label="Goal timeframe"
+              className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+            >
+              <option value="">Yearly ({year})</option>
+              {MONTH_LABELS_SHORT.map((m, idx) => (
+                <option key={m} value={idx + 1}>
+                  {m} {year}
+                </option>
+              ))}
+            </select>
+            <input
+              type="date"
+              value={goalTargetDate}
+              onChange={(e) => setGoalTargetDate(e.target.value)}
+              aria-label="Goal target date"
+              className="sm:col-span-2 chest-input px-2 py-2 text-xs"
+            />
+            <StitchButton type="submit" size="sm" disabled={addingGoal || !goalTitle.trim()} className="sm:col-span-1 px-2" aria-label="Add goal">
+              <Plus className="w-4 h-4" />
+            </StitchButton>
+          </form>
+        </PhoneFold>
 
         {filteredGoals.length === 0 ? (
           <p className="text-xs font-semibold text-[var(--c-muted)] py-4 text-center">
@@ -685,57 +688,59 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
         </div>
 
         {/* Add Compass Item Form */}
-        <form onSubmit={handleAddCompass} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <select
-            value={compassArea}
-            onChange={(e) => setCompassArea(e.target.value as LifeArea)}
-            aria-label="Compass life area"
-            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-          >
-            {LIFE_AREAS_ORDER.map((area) => (
-              <option key={area} value={area}>
-                {LIFE_AREA_META[area].label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={compassDim}
-            onChange={(e) => setCompassDim(e.target.value as CompassDimension)}
-            aria-label="Compass dimension"
-            className="sm:col-span-3 chest-input px-2.5 py-2 text-xs"
-          >
-            {COMPASS_DIMENSIONS.map((d) => (
-              <option key={d.key} value={d.key}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            value={compassTitle}
-            onChange={(e) => setCompassTitle(e.target.value)}
-            placeholder="Compass reflection title..."
-            aria-label="Compass item title"
-            className="sm:col-span-3 chest-input px-3 py-2 text-xs"
-          />
-          <input
-            type="text"
-            value={compassDesc}
-            onChange={(e) => setCompassDesc(e.target.value)}
-            placeholder="Short detail (optional)"
-            aria-label="Compass item description"
-            className="sm:col-span-3 chest-input px-3 py-2 text-xs"
-          />
-          <StitchButton
-            type="submit"
-            size="sm"
-            disabled={addingCompass || !compassTitle.trim()}
-            aria-label="Add to Life Compass"
-            className="sm:col-span-1 px-2"
-          >
-            <Plus className="w-4 h-4" />
-          </StitchButton>
-        </form>
+        <PhoneFold label="Add a reflection">
+          <form onSubmit={handleAddCompass} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select
+              value={compassArea}
+              onChange={(e) => setCompassArea(e.target.value as LifeArea)}
+              aria-label="Compass life area"
+              className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+            >
+              {LIFE_AREAS_ORDER.map((area) => (
+                <option key={area} value={area}>
+                  {LIFE_AREA_META[area].label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={compassDim}
+              onChange={(e) => setCompassDim(e.target.value as CompassDimension)}
+              aria-label="Compass dimension"
+              className="sm:col-span-3 chest-input px-2.5 py-2 text-xs"
+            >
+              {COMPASS_DIMENSIONS.map((d) => (
+                <option key={d.key} value={d.key}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={compassTitle}
+              onChange={(e) => setCompassTitle(e.target.value)}
+              placeholder="Compass reflection title..."
+              aria-label="Compass item title"
+              className="sm:col-span-3 chest-input px-3 py-2 text-xs"
+            />
+            <input
+              type="text"
+              value={compassDesc}
+              onChange={(e) => setCompassDesc(e.target.value)}
+              placeholder="Short detail (optional)"
+              aria-label="Compass item description"
+              className="sm:col-span-3 chest-input px-3 py-2 text-xs"
+            />
+            <StitchButton
+              type="submit"
+              size="sm"
+              disabled={addingCompass || !compassTitle.trim()}
+              aria-label="Add to Life Compass"
+              className="sm:col-span-1 px-2"
+            >
+              <Plus className="w-4 h-4" />
+            </StitchButton>
+          </form>
+        </PhoneFold>
 
         {compassLayout === 'board' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">

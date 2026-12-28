@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-074)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-075)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -660,3 +660,14 @@ This log is the permanent record of every product and technical decision. Do not
   4. `.chest-input` text is `16px` on touch screens, so phones do not zoom the page when a field is focused.
   5. The phone header's dark mode button moves into its settings menu as a "Dark mode" row, because five 44px buttons and the space switcher do not fit in 360px.
   6. `tests/e2e/touch-targets.spec.ts` checks all 19 routes for small controls, controls past the screen edge, and a cut-off selected tab.
+
+### ADR-075 — Phone Pages Put the Main Action First and Fold Long Forms
+- **Date:** 2026-12-29
+- **Status:** Accepted (Amends the phone order in `ADR-050` and `ADR-051`; laptop layouts are unchanged)
+- **Context:** On a 390px phone, Budget was 7 screens long and Planner Today almost 6, with tasks starting below the first screen.
+- **Decision:**
+  1. `PhoneFold` (`apps/web/src/components/ui/PhoneFold.tsx`) folds a form or a detail section behind one button below `640px` and always shows it above that. The content stays mounted, so a half-filled form survives closing.
+  2. **Overview:** greeting, check-in, week strip and Your day come first; the vision board sits further down.
+  3. **Planner Today:** the four counts share one row, then tasks, time blocks, routines, affirmation and the rest. Time blocks open as a list on phones; Grid is one tap away.
+  4. **Budget:** Add expense follows the summary. Recent expenses show the latest two days, and limits show those at 80% or more, each with a button for the rest. A search or filter always shows every match.
+  5. Habits, goals, reflections and projects fold their add forms the same way.

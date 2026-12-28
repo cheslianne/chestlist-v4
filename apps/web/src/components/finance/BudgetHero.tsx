@@ -7,6 +7,7 @@ import type { Expense } from '@chestlist/domain/types';
 import { useCountUp } from '../../hooks/useCountUp';
 import { springSoft } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { PhoneFold } from '../ui/PhoneFold';
 
 export interface BudgetHeroProps {
   weekRangeLabel: string;
@@ -55,7 +56,7 @@ export const BudgetHero: React.FC<BudgetHeroProps> = ({
       : 'var(--c-secondary)';
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid gap-5 max-sm:contents lg:grid-cols-[minmax(0,1fr)_340px]">
       <section
         aria-label="Weekly budget summary"
         className="sk-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-[var(--c-card)] p-6"
@@ -161,72 +162,74 @@ export const BudgetHero: React.FC<BudgetHeroProps> = ({
       </section>
 
       {/* Receipt printing out of a slot */}
-      <section aria-labelledby="receipt-heading" className="relative">
-        <div
-          aria-hidden="true"
-          className="relative z-10 mx-auto h-5 w-[92%] rounded-full bg-[var(--sk-slot)]"
-          style={{ boxShadow: 'var(--sk-btn-shadow)' }}
-        >
-          <span className="absolute inset-x-6 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--c-canvas)]/30" />
-        </div>
-        <div className="-mt-2.5 overflow-hidden px-[6%]">
-          <motion.div
-            initial={{ y: '-100%' }}
-            animate={{ y: 0 }}
-            transition={{ ...springSoft, stiffness: 90, damping: 20, delay: 0.25 }}
+      <PhoneFold label="This week’s receipt" kind="more" className="max-sm:order-1">
+        <section aria-labelledby="receipt-heading" className="relative">
+          <div
+            aria-hidden="true"
+            className="relative z-10 mx-auto h-5 w-[92%] rounded-full bg-[var(--sk-slot)]"
+            style={{ boxShadow: 'var(--sk-btn-shadow)' }}
           >
-            <TactileReceipt className="pt-6 font-mono text-[12px] text-[var(--c-tertiary)]">
-              <h2
-                id="receipt-heading"
-                className="text-center text-[13px] font-extrabold tracking-[0.12em]"
-              >
-                THIS WEEK
-              </h2>
-              <p className="text-center text-[11px] text-[var(--c-muted)]">{weekRangeLabel}</p>
-              <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
-              {latest.length === 0 ? (
-                <p className="py-4 text-center text-[var(--c-muted)]">
-                  No expenses yet. Nice and calm.
+            <span className="absolute inset-x-6 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--c-canvas)]/30" />
+          </div>
+          <div className="-mt-2.5 overflow-hidden px-[6%]">
+            <motion.div
+              initial={{ y: '-100%' }}
+              animate={{ y: 0 }}
+              transition={{ ...springSoft, stiffness: 90, damping: 20, delay: 0.25 }}
+            >
+              <TactileReceipt className="pt-6 font-mono text-[12px] text-[var(--c-tertiary)]">
+                <h2
+                  id="receipt-heading"
+                  className="text-center text-[13px] font-extrabold tracking-[0.12em]"
+                >
+                  THIS WEEK
+                </h2>
+                <p className="text-center text-[11px] text-[var(--c-muted)]">{weekRangeLabel}</p>
+                <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
+                {latest.length === 0 ? (
+                  <p className="py-4 text-center text-[var(--c-muted)]">
+                    No expenses yet. Nice and calm.
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {latest.map((e, i) => (
+                      <motion.li
+                        key={e.id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.6 + i * 0.08 }}
+                        className="flex items-baseline justify-between gap-3"
+                      >
+                        <span className="min-w-0 truncate">
+                          <span className="text-[var(--c-muted)]">{shortDay(e.date)} </span>
+                          {e.title}
+                        </span>
+                        <span className="shrink-0 tabular">{formatPHP(e.amountCentavos)}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                )}
+                {expenses.length > latest.length && (
+                  <p className="mt-1.5 text-[var(--c-muted)]">
+                    + {expenses.length - latest.length} more
+                  </p>
+                )}
+                <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
+                <p className="flex justify-between text-[14px] font-extrabold">
+                  <span>TOTAL</span>
+                  <span className="tabular">{formatPHP(spentCentavos)}</span>
                 </p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {latest.map((e, i) => (
-                    <motion.li
-                      key={e.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.6 + i * 0.08 }}
-                      className="flex items-baseline justify-between gap-3"
-                    >
-                      <span className="min-w-0 truncate">
-                        <span className="text-[var(--c-muted)]">{shortDay(e.date)} </span>
-                        {e.title}
-                      </span>
-                      <span className="shrink-0 tabular">{formatPHP(e.amountCentavos)}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-              )}
-              {expenses.length > latest.length && (
-                <p className="mt-1.5 text-[var(--c-muted)]">
-                  + {expenses.length - latest.length} more
-                </p>
-              )}
-              <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
-              <p className="flex justify-between text-[14px] font-extrabold">
-                <span>TOTAL</span>
-                <span className="tabular">{formatPHP(spentCentavos)}</span>
-              </p>
-              {hasBudget && (
-                <p className="flex justify-between text-[var(--c-muted)]">
-                  <span>{isOver ? 'OVER' : 'LEFT'}</span>
-                  <span className="tabular">{formatPHP(isOver ? overCentavos : leftCentavos)}</span>
-                </p>
-              )}
-            </TactileReceipt>
-          </motion.div>
-        </div>
-      </section>
+                {hasBudget && (
+                  <p className="flex justify-between text-[var(--c-muted)]">
+                    <span>{isOver ? 'OVER' : 'LEFT'}</span>
+                    <span className="tabular">{formatPHP(isOver ? overCentavos : leftCentavos)}</span>
+                  </p>
+                )}
+              </TactileReceipt>
+            </motion.div>
+          </div>
+        </section>
+      </PhoneFold>
     </div>
   );
 };

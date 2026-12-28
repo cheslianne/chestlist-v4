@@ -125,4 +125,6 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
   - **Calm Reset (`R-29`):** Creates downloadable snapshot first, archives active finance trackers while keeping Diary, Weekly History, Habits, Energy & Cycle, Bookshelf, and Settings.
   - **Delete Account (`R-31`):** Offers export first, requires password re-auth, triggers 30-day grace purge across Postgres and Supabase Storage.
 
+**Phone order (`ADR-075`):** the main action comes first and long add forms fold behind one button; see the ADR for each page's order.
+
 **Phone layout (ADR-061, Dec 19):** the quick-add + sits in the bottom bar on phones; the top and bottom bars hide while scrolling down; the locked Diary shows only the PIN keypad on phones.

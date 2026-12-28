@@ -52,6 +52,8 @@ import { cn } from '../../lib/cn';
 import { motion } from 'motion/react';
 import { springSoft, stagger } from '../../lib/motion';
 import { iconForActivity } from '../overview/DayTimeline';
+import { flushSync } from 'react-dom';
+import { PhoneFold } from '../../components/ui/PhoneFold';
 
 interface HabitsSubViewProps {
   year: number;
@@ -483,107 +485,114 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
   const analytics = monthlyData?.analytics;
   const addInputRef = useRef<HTMLInputElement | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const focusAddWithCadence = (cadence: HabitCadence) => {
-    setNewCadence(cadence);
+    // On phones the form is folded, so it has to be on screen before it can take focus.
+    flushSync(() => {
+      setNewCadence(cadence);
+      setIsAddOpen(true);
+    });
     addInputRef.current?.focus();
     addInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const renderAddHabitBar = () => (
-    <StitchCard className="p-4">
-      <form
-        onSubmit={handleAddHabit}
-        className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
-      >
-        <input
-          ref={addInputRef}
-          type="text"
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="Plant a new habit (e.g., 20m walk, Study flashcards, Hydrate)"
-          aria-label="New habit title"
-          className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
-        />
-        <select
-          value={newCadence}
-          onChange={(e) => setNewCadence(e.target.value as HabitCadence)}
-          aria-label="Habit cadence"
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+    <PhoneFold label="Add a habit" open={isAddOpen} onOpenChange={setIsAddOpen}>
+      <StitchCard className="p-4">
+        <form
+          onSubmit={handleAddHabit}
+          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
         >
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
-        {newCadence === 'daily' && newDays.length > 0 ? (
-          <div className="hidden sm:block sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
-            Only on picked days
-          </div>
-        ) : newCadence === 'daily' ? (
+          <input
+            ref={addInputRef}
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Plant a new habit (e.g., 20m walk, Study flashcards, Hydrate)"
+            aria-label="New habit title"
+            className="sm:col-span-5 chest-input px-3.5 py-2 text-xs"
+          />
           <select
-            value={newWeeklyGoal}
-            onChange={(e) => setNewWeeklyGoal(Number(e.target.value))}
-            aria-label="Weekly goal days"
+            value={newCadence}
+            onChange={(e) => setNewCadence(e.target.value as HabitCadence)}
+            aria-label="Habit cadence"
             className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
           >
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <option key={n} value={n}>
-                Goal: {n}d / week
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          {newCadence === 'daily' && newDays.length > 0 ? (
+            <div className="hidden sm:block sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
+              Only on picked days
+            </div>
+          ) : newCadence === 'daily' ? (
+            <select
+              value={newWeeklyGoal}
+              onChange={(e) => setNewWeeklyGoal(Number(e.target.value))}
+              aria-label="Weekly goal days"
+              className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+            >
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <option key={n} value={n}>
+                  Goal: {n}d / week
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
+              {CADENCE_HINT[newCadence]}
+            </div>
+          )}
+          {newCadence === 'daily' && (
+            <div className="sm:col-span-12 sm:max-w-sm sm:order-last">
+              <HabitDayPicker
+                value={newDays}
+                onChange={setNewDays}
+                label="Only on these days (optional)"
+                compact
+              />
+            </div>
+          )}
+          <CategoryPicker
+            label="Habit category"
+            value={newCategory}
+            onChange={(v) => {
+              setNewCategory(v);
+              const area = categories.find((c) => c.name === v)?.lifeArea;
+              if (area) setNewArea(area);
+            }}
+            categories={categories}
+            onCreated={reloadCategories}
+            allowNone
+            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+          />
+          <select
+            value={newArea}
+            onChange={(e) => setNewArea(e.target.value as LifeArea)}
+            aria-label="Life area"
+            className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
+          >
+            {Object.entries(LIFE_AREA_META).map(([k, m]) => (
+              <option key={k} value={k}>
+                {m.label}
               </option>
             ))}
           </select>
-        ) : (
-          <div className="sm:col-span-2 text-[12px] font-bold text-[var(--c-muted)] px-2">
-            {CADENCE_HINT[newCadence]}
-          </div>
-        )}
-        {newCadence === 'daily' && (
-          <div className="sm:col-span-12 sm:max-w-sm sm:order-last">
-            <HabitDayPicker
-              value={newDays}
-              onChange={setNewDays}
-              label="Only on these days (optional)"
-              compact
-            />
-          </div>
-        )}
-        <CategoryPicker
-          label="Habit category"
-          value={newCategory}
-          onChange={(v) => {
-            setNewCategory(v);
-            const area = categories.find((c) => c.name === v)?.lifeArea;
-            if (area) setNewArea(area);
-          }}
-          categories={categories}
-          onCreated={reloadCategories}
-          allowNone
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-        />
-        <select
-          value={newArea}
-          onChange={(e) => setNewArea(e.target.value as LifeArea)}
-          aria-label="Life area"
-          className="sm:col-span-2 chest-input px-2.5 py-2 text-xs"
-        >
-          {Object.entries(LIFE_AREA_META).map(([k, m]) => (
-            <option key={k} value={k}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-        <StitchButton
-          type="submit"
-          size="sm"
-          disabled={addingHabit || !newTitle.trim()}
-          aria-label="Add habit"
-          className="sm:col-span-1 px-2"
-        >
-          <Plus className="w-4 h-4" />
-        </StitchButton>
-      </form>
-    </StitchCard>
+          <StitchButton
+            type="submit"
+            size="sm"
+            disabled={addingHabit || !newTitle.trim()}
+            aria-label="Add habit"
+            className="sm:col-span-1 px-2"
+          >
+            <Plus className="w-4 h-4" />
+          </StitchButton>
+        </form>
+      </StitchCard>
+    </PhoneFold>
   );
 
   const renderWeeklyHabitsCard = () => (

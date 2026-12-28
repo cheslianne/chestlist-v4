@@ -25,6 +25,7 @@ import {
 import { WEEKLY_ALLOWANCE_PRESETS_CENTAVOS } from '@chestlist/domain/budget';
 import { parsePesoToCentavos } from '@chestlist/domain/money';
 import { Calendar, Check, History, Pencil, Sparkles, X } from 'lucide-react';
+import { PhoneFold } from '../components/ui/PhoneFold';
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -330,7 +331,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
   }, [allowanceInput]);
 
   return (
-    <div className="space-y-7 pb-20 md:pb-12 animate-in fade-in duration-300">
+    <div className="flex flex-col gap-5 pb-20 sm:gap-7 md:pb-12 animate-in fade-in duration-300">
       {/* 1. Header with Week Range, Editable Weekly Allowance & "Past weeks" button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
         <div className="min-w-0">
@@ -547,16 +548,18 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
         {/* Left Side (7 Cols on desktop): Add expense form + Recent expenses */}
         <div className="lg:col-span-7 space-y-7 min-w-0">
-          <AddExpenseForm
-            categories={categories}
-            useSubcategories={useSubcategories}
-            accounts={accounts}
-            onExpenseAdded={onAddExpense}
-            onSubcategoryCreated={onSubcategoryCreated}
-            onCategoriesChanged={onSubcategoryCreated}
-            onOpenManageCategories={onOpenManageCategories}
-            showToast={showToast}
-          />
+          <PhoneFold label="Add expense" variant="primary">
+            <AddExpenseForm
+              categories={categories}
+              useSubcategories={useSubcategories}
+              accounts={accounts}
+              onExpenseAdded={onAddExpense}
+              onSubcategoryCreated={onSubcategoryCreated}
+              onCategoriesChanged={onSubcategoryCreated}
+              onOpenManageCategories={onOpenManageCategories}
+              showToast={showToast}
+            />
+          </PhoneFold>
 
           <section aria-labelledby="recent-expenses-heading" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -639,8 +642,8 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
         </div>
       </div>
 
-      {/* 4. Category Limits Grid */}
-      <div className="pt-2">
+      {/* 4. Category Limits Grid. On phones the receipt sits just above it, so Add expense comes first (ADR-075). */}
+      <div className="pt-2 max-sm:order-2">
         <CategoryLimitsGrid
           categories={categoryLimits}
           onSetLimit={onSetCategoryLimit}

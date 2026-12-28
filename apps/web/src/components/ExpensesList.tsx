@@ -8,6 +8,8 @@ import {
 } from '../api';
 import { AccountWallet, Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { EditExpenseModal } from './EditExpenseModal';
+import { StitchButton } from './ui/Button';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { Pencil, Trash2, Calendar, Coffee, AlertCircle, Search, X } from 'lucide-react';
 
 interface ExpensesListProps {
@@ -38,6 +40,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<{ id: string; message: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [showAllDays, setShowAllDays] = useState(false);
 
   const cancelDeleteBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -151,6 +155,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   }, [filteredExpenses, todayStr, yesterdayStr]);
 
   const hasActiveFilters = Boolean(normalizedQuery || activeCategoryFilter);
+  // Phones show the latest two days first; a search or category filter always shows every match.
+  const shownGroups =
+    isPhone && !showAllDays && !hasActiveFilters ? groups.slice(0, 2) : groups;
+  const hiddenDays = groups.length - shownGroups.length;
 
   if (expenses.length === 0) {
     return (
@@ -267,7 +275,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           </button>
         </div>
       ) : (
-        groups.map((group) => {
+        <>
+          {shownGroups.map((group) => {
           const dayTotal = group.items.reduce((sum, item) => sum + item.amountCentavos, 0);
 
           return (
@@ -397,7 +406,13 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               </ul>
             </section>
           );
-        })
+        })}
+          {hiddenDays > 0 && (
+            <StitchButton variant="outlined" className="w-full" onClick={() => setShowAllDays(true)}>
+              Show {hiddenDays} earlier {hiddenDays === 1 ? 'day' : 'days'}
+            </StitchButton>
+          )}
+        </>
       )}
 
       {/* Edit Modal */}

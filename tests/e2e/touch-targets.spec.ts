@@ -15,6 +15,9 @@ for (const path of PATHS) {
   test(`touch targets on ${path}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'phone', 'Touch sizes apply to touch screens only.');
     await openDemoApp(page, path, 'blush-espresso', 'light');
+    // Open the folded phone sections (ADR-075), so their controls are measured too.
+    const folds = page.locator('main button.sm\\:hidden[aria-expanded="false"]');
+    while ((await folds.count()) > 0) await folds.first().tap();
 
     const result = await page.evaluate((min) => {
       const small: string[] = [];
