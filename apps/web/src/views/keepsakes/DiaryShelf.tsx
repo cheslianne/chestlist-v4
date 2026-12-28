@@ -226,7 +226,7 @@ export const DiaryMonthHeader: React.FC<DiaryMonthHeaderProps> = ({
                   aria-label={`${name} ${cell.day}: ${cell.moods.length === 1 ? '1 entry' : `${cell.moods.length} entries`}, ${cell.moods.map(moodLabel).join(', ')}`}
                   aria-pressed={selected}
                   className={cn(
-                    'w-full min-h-10 rounded-[10px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer',
+                    'w-full min-h-10 pointer-coarse:min-h-11 rounded-[10px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer',
                     'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--c-primary)]',
                     selected
                       ? 'border-[var(--c-primary)] bg-[var(--c-primary-soft)]'
@@ -239,7 +239,7 @@ export const DiaryMonthHeader: React.FC<DiaryMonthHeaderProps> = ({
                   {dots}
                 </button>
               ) : (
-                <span className="w-full min-h-10 rounded-[10px] flex flex-col items-center justify-center gap-0.5">
+                <span className="w-full min-h-10 pointer-coarse:min-h-11 rounded-[10px] flex flex-col items-center justify-center gap-0.5">
                   <span className="text-xs font-semibold text-[var(--c-muted)] tabular-nums">
                     {cell.day}
                   </span>

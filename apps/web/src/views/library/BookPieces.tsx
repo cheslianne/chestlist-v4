@@ -162,7 +162,7 @@ export const GenreButton: React.FC<{ genre: BookGenre | null; on: boolean; tinte
     aria-pressed={on}
     disabled={disabled}
     onClick={onClick}
-    className="min-h-9 cursor-pointer rounded-[8px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-not-allowed disabled:opacity-50"
+    className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-not-allowed disabled:opacity-50"
   >
     <PaperTag big genre={genre ?? undefined} plain={!tinted} ticked={on}>
       {genre ? BOOK_GENRE_LABEL[genre] : 'All genres'}
@@ -189,7 +189,7 @@ export const GenrePicker: React.FC<{ value: BookGenre[]; onChange: (g: BookGenre
           const on = value.includes(g);
           return <GenreButton key={g} genre={g} on={on} disabled={!on && full} onClick={() => onChange(toggleGenre(value, g))} />;
         })}
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-h-9 cursor-pointer rounded-[8px] px-2 text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] px-2 text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]">
           {open ? 'Done' : value.length ? 'Change genres' : 'Choose genres'}
         </button>
       </div>
@@ -315,7 +315,7 @@ const BookAbout: React.FC<{ bookId: string }> = ({ bookId }) => {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="min-h-9 cursor-pointer rounded-[8px] text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+            className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
             {open ? 'Show less' : 'Read more'}
           </button>

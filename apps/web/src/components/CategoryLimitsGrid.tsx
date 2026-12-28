@@ -110,7 +110,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
           <button
             type="button"
             onClick={openAddForm}
-            className="chest-button-secondary px-3.5 py-2 min-h-[38px] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="chest-button-secondary px-3.5 py-2 min-h-[38px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" aria-hidden="true" />
             <span>Add limit</span>
@@ -162,7 +162,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                     setLimitPesosStr('');
                   }
                 }}
-                className="chest-input w-full px-3 py-2 min-h-[40px] text-xs sm:text-sm"
+                className="chest-input w-full px-3 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs sm:text-sm"
               >
                 {categories.map((c) => (
                   <option key={c.key || c.id || c.name} value={c.key || c.id || c.name}>
@@ -201,7 +201,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                     setErrorMsg(null);
                   }}
                   placeholder="e.g. 1000"
-                  className="chest-input w-full pl-7 pr-3 py-2 min-h-[40px] text-xs sm:text-sm tabular-numbers"
+                  className="chest-input w-full pl-7 pr-3 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs sm:text-sm tabular-numbers"
                 />
               </div>
             </div>
@@ -210,14 +210,14 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="chest-button-primary flex-1 py-2 px-3 min-h-[40px] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="chest-button-primary flex-1 py-2 px-3 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save limit'}
               </button>
               <button
                 type="button"
                 onClick={() => setIsAdding(false)}
-                className="chest-button-secondary py-2 px-3 min-h-[40px] text-xs font-medium cursor-pointer"
+                className="chest-button-secondary py-2 px-3 min-h-[40px] pointer-coarse:min-h-11 text-xs font-medium cursor-pointer"
               >
                 Cancel
               </button>
@@ -248,7 +248,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
             <button
               type="button"
               onClick={openAddForm}
-              className="chest-button-secondary px-4 py-2 min-h-[38px] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="chest-button-secondary px-4 py-2 min-h-[38px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" aria-hidden="true" />
               <span>Set your first limit</span>
@@ -296,7 +296,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                         <button
                           type="button"
                           onClick={() => openEditForCategory(cat)}
-                          className="p-2 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[8px] hover:bg-black/5 text-[var(--color-muted)] hover:text-[var(--color-text)] cursor-pointer transition-colors"
+                          className="p-2 min-h-[34px] pointer-coarse:min-h-11 min-w-[34px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[8px] hover:bg-black/5 text-[var(--color-muted)] hover:text-[var(--color-text)] cursor-pointer transition-colors"
                           aria-label={`Edit limit for ${cat.name}`}
                           title={`Edit limit for ${cat.name}`}
                         >
@@ -310,7 +310,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                             setRemoveError(null);
                             setConfirmRemoveKey(isConfirmingRemove ? null : catKey);
                           }}
-                          className="p-2 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[8px] hover:bg-rose-100 text-[var(--color-danger)] cursor-pointer transition-colors"
+                          className="p-2 min-h-[34px] pointer-coarse:min-h-11 min-w-[34px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[8px] hover:bg-rose-100 text-[var(--color-danger)] cursor-pointer transition-colors"
                           aria-label={`Remove limit for ${cat.name}`}
                           aria-expanded={isConfirmingRemove}
                           title={`Remove limit for ${cat.name}`}

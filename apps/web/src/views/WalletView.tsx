@@ -280,7 +280,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   setBalanceModalAccount(activeAccounts[0]);
                 }
               }}
-              className="px-4 py-2 rounded-[12px] bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto min-h-[40px]"
+              className="px-4 py-2 rounded-[12px] bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto min-h-[40px] pointer-coarse:min-h-11"
             >
               Update now
             </button>
@@ -471,7 +471,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <button
                             onClick={() => setBalanceModalAccount(acc)}
-                            className="px-4 py-2 rounded-[12px] bg-black/10 hover:bg-black/15 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer min-h-[40px]"
+                            className="px-4 py-2 rounded-[12px] bg-black/10 hover:bg-black/15 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer min-h-[40px] pointer-coarse:min-h-11"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Update balance</span>
@@ -598,7 +598,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                                       performLinkGoal(selectedGoalToLink, acc.name);
                                     }
                                   }}
-                                  className="px-3 py-1.5 rounded-[10px] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] text-xs font-semibold disabled:opacity-40 cursor-pointer min-h-[36px]"
+                                  className="px-3 py-1.5 rounded-[10px] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] text-xs font-semibold disabled:opacity-40 cursor-pointer min-h-[36px] pointer-coarse:min-h-11"
                                 >
                                   {isLinkingGoal ? 'Linking...' : 'Link'}
                                 </button>

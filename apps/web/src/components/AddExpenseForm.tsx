@@ -819,7 +819,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   }
                 }
               }}
-              className={`chest-input w-full px-3.5 py-2.5 min-h-[42px] text-sm ${
+              className={`chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm ${
                 titleError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
               }`}
             />
@@ -877,7 +877,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
           {/* Category suggestion pill / skeleton with sparkle icon / Clear & Change link */}
           <div
-            className="flex flex-wrap items-center gap-2 mt-2.5 min-h-[32px]"
+            className="flex flex-wrap items-center gap-2 mt-2.5 min-h-[32px] pointer-coarse:min-h-11"
             aria-live="polite"
             aria-atomic="false"
           >
@@ -956,7 +956,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   type="button"
                   disabled={isCreatingSub}
                   onClick={() => void handleCreateSubcategory(suggestedNewSubcategory)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/65 text-[#2B1C20] transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/65 text-[#2B1C20] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" aria-hidden="true" />
                   <span>
@@ -985,7 +985,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                     type="button"
                     aria-pressed={isPickerEditMode}
                     onClick={() => setIsPickerEditMode(!isPickerEditMode)}
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 min-h-[30px] rounded-[8px] border transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 min-h-[30px] pointer-coarse:min-h-11 rounded-[8px] border transition-colors cursor-pointer ${
                       isPickerEditMode
                         ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
                         : 'bg-white text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
@@ -1029,7 +1029,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => handleSelectPrimaryCategory(cat)}
-                        className={`py-1.5 min-h-[34px] inline-flex items-center gap-1 cursor-pointer ${
+                        className={`py-1.5 min-h-[34px] pointer-coarse:min-h-11 inline-flex items-center gap-1 cursor-pointer ${
                           isPickerEditMode && canRemoveOrHide ? 'pl-2.5 pr-1.5' : 'px-3'
                         }`}
                       >
@@ -1045,7 +1045,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                           }}
                           aria-label={isSystemDefault ? `Hide ${cat.label}` : `Delete ${cat.label}`}
                           title={isSystemDefault ? `Hide ${cat.label}` : `Delete ${cat.label}`}
-                          className="pr-2.5 pl-1.5 py-1.5 min-h-[34px] rounded-r-full text-[var(--color-danger)] hover:bg-black/10 transition-colors cursor-pointer inline-flex items-center"
+                          className="pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full text-[var(--color-danger)] hover:bg-black/10 transition-colors cursor-pointer inline-flex items-center"
                         >
                           {isSystemDefault ? (
                             <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1100,7 +1100,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                               type="button"
                               aria-pressed={isSubSelected}
                               onClick={() => handleSelectSubcategory(sub.id)}
-                              className={`py-1.5 min-h-[34px] cursor-pointer ${
+                              className={`py-1.5 min-h-[34px] pointer-coarse:min-h-11 cursor-pointer ${
                                 isPickerEditMode ? 'pl-2.5 pr-1.5' : 'px-3'
                               }`}
                             >
@@ -1115,7 +1115,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                                 }}
                                 aria-label={isSystemSub ? `Hide ${sub.label}` : `Delete ${sub.label}`}
                                 title={isSystemSub ? `Hide ${sub.label}` : `Delete ${sub.label}`}
-                                className={`pr-2.5 pl-1.5 py-1.5 min-h-[34px] rounded-r-full transition-colors cursor-pointer inline-flex items-center ${
+                                className={`pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full transition-colors cursor-pointer inline-flex items-center ${
                                   isSubSelected
                                     ? 'text-white/90 hover:bg-white/20'
                                     : 'text-[var(--color-danger)] hover:bg-rose-50'
@@ -1139,7 +1139,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                           setIsAddingSub(true);
                           setSubCreateError(null);
                         }}
-                        className="px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] text-[var(--c-primary-ink)] bg-white hover:bg-[var(--color-container)]/30 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] text-[var(--c-primary-ink)] bg-white hover:bg-[var(--color-container)]/30 transition-colors inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add subcategory</span>
@@ -1168,14 +1168,14 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                         }}
                         maxLength={24}
                         placeholder="New subcategory (max 24 chars)..."
-                        className="chest-input flex-1 min-w-[160px] px-2.5 py-1.5 min-h-[36px] text-xs"
+                        className="chest-input flex-1 min-w-[160px] px-2.5 py-1.5 min-h-[36px] pointer-coarse:min-h-11 text-xs"
                         autoFocus
                       />
                       <button
                         type="button"
                         disabled={isCreatingSub || !newSubLabel.trim()}
                         onClick={() => void handleCreateSubcategory(newSubLabel)}
-                        className="px-3 py-1.5 min-h-[36px] rounded-[10px] bg-[var(--color-primary)] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 min-h-[36px] pointer-coarse:min-h-11 rounded-[10px] bg-[var(--color-primary)] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
                         {isCreatingSub ? 'Adding...' : 'Add'}
                       </button>
@@ -1239,7 +1239,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                     setAmountError(null);
                   }
                 }}
-                className={`chest-input w-full pl-8 pr-3.5 py-2.5 min-h-[42px] text-sm tabular-numbers font-medium ${
+                className={`chest-input w-full pl-8 pr-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm tabular-numbers font-medium ${
                   amountError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
                 }`}
               />
@@ -1269,7 +1269,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
-              className="chest-input w-full px-3.5 py-2.5 min-h-[42px] text-sm"
+              className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm"
             />
           </div>
         </div>
@@ -1286,7 +1286,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             id="expense-account"
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] text-sm cursor-pointer"
+            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm cursor-pointer"
           >
             {activeAccounts.length > 0 ? (
               activeAccounts.map((acc) => (
@@ -1352,7 +1352,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleSubmit()}
-                className="px-3 py-1.5 min-h-[34px] rounded-[8px] bg-[var(--color-danger)] text-white font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
+                className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-white font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
               >
                 Retry
               </button>

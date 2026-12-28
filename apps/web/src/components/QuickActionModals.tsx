@@ -566,7 +566,7 @@ export const LogPaymentModal: React.FC<{
                 autoFocus
                 disabled={isSubmitting}
                 onClick={() => setIsNoAccountConfirmOpen(false)}
-                className="min-h-[40px] chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Go back
               </button>
@@ -574,7 +574,7 @@ export const LogPaymentModal: React.FC<{
                 type="button"
                 disabled={isSubmitting}
                 onClick={performPayment}
-                className="min-h-[40px] chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 {isSubmitting ? 'Recording...' : 'Record payment'}
               </button>

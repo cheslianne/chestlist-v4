@@ -780,9 +780,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${t.tone} 26%, var(--c-card-pure)), color-mix(in srgb, ${t.tone} 10%, var(--c-card)))`,
                       }}
                     >
-                      <span className="flex items-start justify-between">
-                        <Icon3D name={t.icon} size={34} />
-                        <span className="text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+                      <span className="flex items-start justify-between gap-1">
+                        <Icon3D name={t.icon} size={34} className="shrink-0" />
+                        <span className="whitespace-nowrap text-[24px] sm:text-[30px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
                           {t.value}
                         </span>
                       </span>
@@ -831,7 +831,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         onChange={(e) => setTaskTitle(e.target.value)}
                         placeholder="What do you need to do?"
                         aria-label="New task title"
-                        className="flex-1 chest-input px-3.5 py-2.5 text-xs"
+                        className="min-w-0 flex-1 chest-input px-3.5 py-2.5 text-xs"
                       />
                       <StitchButton
                         type="submit"
@@ -921,7 +921,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             onClick={() => setCategoryFilter(c)}
                             aria-pressed={categoryFilter === c}
                             className={cn(
-                              'min-h-8 px-3 py-1 rounded-full text-[12px] font-extrabold border cursor-pointer transition-colors',
+                              'min-h-8 pointer-coarse:min-h-11 px-3 py-1 rounded-full text-[12px] font-extrabold border cursor-pointer transition-colors',
                               categoryFilter === c
                                 ? 'bg-[var(--c-tertiary)] text-[var(--c-card-pure)] border-[var(--c-tertiary)]'
                                 : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
@@ -1295,7 +1295,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 }
                                 aria-label="Toggle time block complete"
                                 title="Toggle complete"
-                                className="p-1.5 rounded-[8px] text-[var(--c-secondary-ink)] hover:bg-[var(--c-secondary-soft)] cursor-pointer"
+                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-secondary-ink)] hover:bg-[var(--c-secondary-soft)] cursor-pointer"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
                               </button>
@@ -1304,7 +1304,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 onClick={() => startEditBlock(block)}
                                 aria-label="Edit time block"
                                 title="Edit time block"
-                                className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
+                                className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--c-primary-soft)]/60 cursor-pointer transition-colors"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>

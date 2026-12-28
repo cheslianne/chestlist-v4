@@ -359,7 +359,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
                         aria-pressed={on}
                         onClick={() => toggleBillDay(o.days)}
                         className={cn(
-                          'min-h-10 px-3 rounded-full text-xs font-bold border cursor-pointer',
+                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold border cursor-pointer',
                           on
                             ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)]'

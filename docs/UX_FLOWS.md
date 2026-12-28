@@ -120,6 +120,7 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
 
 ### Flow 9 — Export, Calm Reset & Account Deletion
 - Opened from Profile/Settings in the sidebar footer (or mobile header):
+  - On phones, dark mode is a "Dark mode" row in this menu (`ADR-074`); laptops keep the sidebar button.
   - **Export:** JSON (full dataset; re-auth required before including Diary or Cycle SPI) and CSV (ledger/tasks/habits; excludes Diary/Cycle) delivered via 15-minute signed URLs (`R-30`).
   - **Calm Reset (`R-29`):** Creates downloadable snapshot first, archives active finance trackers while keeping Diary, Weekly History, Habits, Energy & Cycle, Bookshelf, and Settings.
   - **Delete Account (`R-31`):** Offers export first, requires password re-auth, triggers 30-day grace purge across Postgres and Supabase Storage.

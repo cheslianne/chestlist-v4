@@ -239,11 +239,14 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
   const activeMonthBtnRef = useRef<HTMLButtonElement | null>(null);
   const nonDailySectionRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    activeMonthBtnRef.current?.scrollIntoView({
-      inline: 'center',
-      block: 'nearest',
-      behavior: 'smooth',
-    });
+    const centre = () => {
+      const chip = activeMonthBtnRef.current;
+      const strip = chip?.parentElement;
+      if (chip && strip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+    };
+    centre();
+    // The web font makes the months wider once it loads, which would cut December off.
+    void document.fonts?.ready.then(centre);
   }, [month, innerView]);
 
   const handleSwitchInnerView = (next: typeof innerView) => {
@@ -313,7 +316,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Edit habit"
         aria-label={`Edit ${habit.title}`}
         onClick={() => openEditHabit(habit)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
       >
         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -322,7 +325,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Archive habit"
         aria-label={`Archive ${habit.title}`}
         onClick={() => void handleArchiveHabit(habit.id)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
       >
         <Archive className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -331,7 +334,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         title="Delete habit"
         aria-label={`Delete ${habit.title}`}
         onClick={() => setDeletingHabit(habit)}
-        className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
       >
         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -779,7 +782,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       title="Edit habit"
                       aria-label={`Edit ${h.title}`}
                       onClick={() => openEditHabit(h)}
-                      className="p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -788,7 +791,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       title="Archive habit"
                       aria-label={`Archive ${h.title}`}
                       onClick={() => void handleArchiveHabit(h.id)}
-                      className="p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-1 rounded-[7px] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                     >
                       <Archive className="w-3.5 h-3.5" />
                     </button>
@@ -894,7 +897,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
       {/* 12-Month Tabs Ribbon (for Monthly Grid & W/M/Y) */}
       {(innerView === 'monthly' || innerView === 'cadences') && (
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+        <div className="relative flex items-center gap-1 overflow-x-auto pb-1">
           {MONTH_LABELS_SHORT.map((mLabel, idx) => {
             const mNum = idx + 1;
             const active = mNum === month;
@@ -998,7 +1001,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   aria-pressed={habitView === v}
                   onClick={() => setHabitView(v)}
                   className={cn(
-                    'min-h-9 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                    'min-h-9 pointer-coarse:min-h-11 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                     habitView === v
                       ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]'
                       : 'text-[var(--c-tertiary)]'
@@ -1020,21 +1023,19 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   return `${ymPrefix}-${String(d).padStart(2, '0')}`;
                 });
                 const short = (d: string) =>
-                  new Date(`${d}T00:00:00`)
-                    .toLocaleDateString('en-US', { weekday: 'short' })
-                    .slice(0, 2);
+                  new Date(`${d}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
                 return (
                   <>
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <h3 className="text-base font-extrabold text-[var(--c-tertiary)]">
                         Your habits
                       </h3>
-                      <div className="flex gap-1.5 pr-1" aria-hidden="true">
+                      <div className="hidden gap-1.5 pr-1 sm:flex pointer-coarse:sm:gap-1" aria-hidden="true">
                         {recent.map((d) => (
                           <span
                             key={d}
                             className={cn(
-                              'w-7 text-center text-[12px] font-bold',
+                              'w-7 pointer-coarse:w-11 text-center text-[12px] font-bold',
                               d === todayStr
                                 ? 'rounded-[8px] bg-[var(--c-soft)] text-[var(--c-tertiary)]'
                                 : 'text-[var(--c-muted)]'
@@ -1054,7 +1055,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                             initial={{ opacity: 0, x: -8 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ ...springSoft, delay: stagger(i, 0.05) }}
-                            className="flex items-center gap-3 py-2.5"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap"
                           >
                             <span
                               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
@@ -1066,7 +1067,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                               <ClayIcon name={iconForActivity(habit.title)} size={26} />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[15px] font-bold text-[var(--c-tertiary)]">
+                              <p className="text-[15px] font-bold leading-snug text-[var(--c-tertiary)] sm:truncate">
                                 {habit.title}
                               </p>
                               {streak > 0 ? (
@@ -1082,7 +1083,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                 </p>
                               )}
                             </div>
-                            <div className="flex gap-1.5">
+                            {/* Phones: the days sit under the name, so the name shows in full. */}
+                            <div className="flex w-full justify-between pl-14 sm:w-auto sm:justify-start sm:gap-1.5 sm:pl-0 pointer-coarse:sm:gap-1">
                               {recent.map((d) => {
                                 const done = completedLogMap.has(`${habit.id}:${d}`);
                                 const due = isHabitDueOn(habit, d);
@@ -1093,29 +1095,41 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                     disabled={!due && !done}
                                     onClick={() => void handleToggleTick(habit.id, d)}
                                     aria-pressed={done}
-                                    aria-label={`${habit.title} on ${d}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-[8px] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-default"
+                                    aria-label={`${habit.title}, ${short(d)} ${d}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
+                                    className="flex h-7 w-7 flex-col items-center justify-center gap-1 rounded-[8px] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-default"
                                   >
-                                    <motion.span
-                                      initial={false}
-                                      animate={
-                                        done
-                                          ? { width: 22, height: 22, borderRadius: 7 }
-                                          : { width: 8, height: 8, borderRadius: 8 }
-                                      }
-                                      transition={{ type: 'spring', stiffness: 500, damping: 24 }}
-                                      className="block"
-                                      style={{
-                                        backgroundColor: done
-                                          ? habit.color
-                                          : due
-                                            ? `color-mix(in srgb, ${habit.color} 35%, var(--c-card-pure))`
-                                            : 'transparent',
-                                        boxShadow: done
-                                          ? 'inset 0 1px 0 var(--sk-highlight)'
-                                          : undefined,
-                                      }}
-                                    />
+                                    <span
+                                      className={cn(
+                                        'text-[12px] font-bold leading-none sm:hidden',
+                                        d === todayStr
+                                          ? 'text-[var(--c-tertiary)] underline underline-offset-2'
+                                          : 'text-[var(--c-muted)]'
+                                      )}
+                                    >
+                                      {short(d)}
+                                    </span>
+                                    <span className="flex h-[22px] w-[22px] items-center justify-center">
+                                      <motion.span
+                                        initial={false}
+                                        animate={
+                                          done
+                                            ? { width: 22, height: 22, borderRadius: 7 }
+                                            : { width: 8, height: 8, borderRadius: 8 }
+                                        }
+                                        transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+                                        className="block"
+                                        style={{
+                                          backgroundColor: done
+                                            ? habit.color
+                                            : due
+                                              ? `color-mix(in srgb, ${habit.color} 35%, var(--c-card-pure))`
+                                              : 'transparent',
+                                          boxShadow: done
+                                            ? 'inset 0 1px 0 var(--sk-highlight)'
+                                            : undefined,
+                                        }}
+                                      />
+                                    </span>
                                   </button>
                                 );
                               })}
@@ -1503,7 +1517,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     value={newLearningText}
                     onChange={(e) => setNewLearningText(e.target.value)}
                     placeholder="What I learned this month..."
-                    className="flex-1 chest-input px-2.5 py-1.5 text-xs"
+                    className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-xs"
                   />
                   <StitchButton
                     size="sm"
@@ -1527,8 +1541,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                           onClick={() =>
                             setLearningsList((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          aria-label="Remove learning"
-                          className="text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
+                          aria-label={`Remove learning: ${item}`}
+                          className="-my-1.5 pointer-coarse:-mr-2 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
                         >
                           ×
                         </button>
@@ -1546,7 +1560,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     value={newReminderText}
                     onChange={(e) => setNewReminderText(e.target.value)}
                     placeholder="Add a mini reminder..."
-                    className="flex-1 chest-input px-2.5 py-1.5 text-xs"
+                    className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-xs"
                   />
                   <StitchButton
                     size="sm"
@@ -1570,7 +1584,8 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                           onClick={() =>
                             setRemindersList((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="ml-0.5 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
+                          aria-label={`Remove reminder: ${rem}`}
+                          className="-my-2 ml-0.5 pointer-coarse:-mr-2.5 pointer-coarse:ml-0 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
                         >
                           ×
                         </button>
@@ -1774,7 +1789,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       type="button"
                       onClick={() => setDeletingHabit(h)}
                       aria-label={`Delete ${h.title}`}
-                      className="p-2 rounded-[10px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                      className="inline-flex items-center justify-center p-2 rounded-[10px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

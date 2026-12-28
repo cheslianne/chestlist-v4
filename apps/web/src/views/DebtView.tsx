@@ -599,9 +599,9 @@ export const DebtView: React.FC<DebtViewProps> = ({
                       } ${isOverdue ? 'border-l-4 border-l-[var(--c-alert)]' : ''}`}
                     >
                       {/* Top Row: Title, Creditor, Status Chip */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
+                      <div className="flex flex-col gap-x-3 gap-y-1 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <h4 className="text-base font-bold text-[var(--color-text)] tracking-tight">
                               {item.title}
                             </h4>
@@ -626,7 +626,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                             }}
                             title={`Edit ${item.title}`}
                             aria-label={`Edit ${item.title}`}
-                            className="p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -638,7 +638,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                             }}
                             title={`Archive ${item.title}`}
                             aria-label={`Archive ${item.title}`}
-                            className="p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer"
                           >
                             <Archive className="w-3.5 h-3.5" />
                           </button>
@@ -1137,7 +1137,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setDeletingPayment(pay)}
-                          className="p-1.5 rounded-[8px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
+                          className="inline-flex items-center justify-center p-1.5 rounded-[8px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
                           aria-label={`Delete payment of ${formatPHP(pay.amountCentavos)} for ${pay.debtTitle}`}
                           title="Delete payment"
                         >
@@ -1323,7 +1323,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                                   onClick={() =>
                                     setDeletingPayment({ ...pay, debtTitle: debt.title })
                                   }
-                                  className="p-1.5 rounded-[8px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
+                                  className="inline-flex items-center justify-center p-1.5 rounded-[8px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
                                   aria-label={`Delete payment of ${formatPHP(pay.amountCentavos)} for ${debt.title}`}
                                   title="Delete payment"
                                 >
@@ -1412,7 +1412,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 autoFocus
                 disabled={isDeletingPayment}
                 onClick={() => setDeletingPayment(null)}
-                className="min-h-[40px] chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Cancel
               </button>
@@ -1420,7 +1420,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 type="button"
                 disabled={isDeletingPayment}
                 onClick={() => performDeletePayment(deletingPayment.debtId, deletingPayment.id)}
-                className="min-h-[40px] rounded-[12px] bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 rounded-[12px] bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2"
               >
                 {isDeletingPayment ? 'Deleting...' : 'Delete payment'}
               </button>
@@ -1472,7 +1472,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 autoFocus
                 disabled={isSubmittingPay}
                 onClick={() => setIsNoAccountConfirmOpen(false)}
-                className="min-h-[40px] chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Go back
               </button>
@@ -1480,7 +1480,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 type="button"
                 disabled={isSubmittingPay}
                 onClick={performSavePayment}
-                className="min-h-[40px] chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 {isSubmittingPay ? 'Recording...' : 'Record payment'}
               </button>

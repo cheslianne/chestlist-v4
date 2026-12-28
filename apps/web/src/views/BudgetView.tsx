@@ -355,7 +355,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
               onClick={() =>
                 isEditingAllowance ? setIsEditingAllowance(false) : openAllowanceEditor()
               }
-              className="chest-button-secondary px-3.5 py-2 min-h-[40px] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="chest-button-secondary px-3.5 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Pencil
                 className="w-3.5 h-3.5 text-[var(--c-primary-ink)]"
@@ -368,7 +368,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           <button
             type="button"
             onClick={() => setIsRecapOpen(true)}
-            className="chest-button-secondary px-3.5 py-2 min-h-[40px] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+            className="chest-button-secondary px-3.5 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             <History
               className="w-4 h-4 text-[var(--c-primary-ink)]"
@@ -393,7 +393,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             }}
             className="mb-5 pb-5 border-b border-[var(--color-border)] space-y-3 animate-in fade-in duration-150"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-[var(--color-text)]">
                   Set your weekly allowance
@@ -406,7 +406,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 type="button"
                 onClick={() => setIsEditingAllowance(false)}
                 aria-label="Close allowance editor"
-                className="p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-container)]/50 cursor-pointer"
+                className="inline-flex items-center justify-center p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-container)]/50 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -441,7 +441,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 <button
                   type="submit"
                   disabled={isSavingAllowance}
-                  className="chest-button-primary px-4 py-2.5 min-h-[40px] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="chest-button-primary px-4 py-2.5 min-h-[40px] pointer-coarse:min-h-11 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{isSavingAllowance ? 'Saving...' : 'Save allowance'}</span>
@@ -450,7 +450,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                   type="button"
                   onClick={() => setIsEditingAllowance(false)}
                   disabled={isSavingAllowance}
-                  className="chest-button-secondary px-3.5 py-2.5 min-h-[40px] text-xs font-semibold cursor-pointer"
+                  className="chest-button-secondary px-3.5 py-2.5 min-h-[40px] pointer-coarse:min-h-11 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>

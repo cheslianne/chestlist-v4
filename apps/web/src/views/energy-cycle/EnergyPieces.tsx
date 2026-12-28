@@ -69,7 +69,7 @@ export const EnergyBattery: React.FC<{
           </button>
         ))}
       </div>
-      <p className="min-h-[36px] text-[13px] font-semibold text-[var(--c-muted)]" aria-live="polite">
+      <p className="min-h-[36px] pointer-coarse:min-h-11 text-[13px] font-semibold text-[var(--c-muted)]" aria-live="polite">
         {active ? (
           <>
             <span className="font-extrabold text-[var(--c-tertiary)]">{active.label}.</span> {active.description}

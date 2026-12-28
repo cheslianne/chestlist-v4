@@ -319,7 +319,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               : 'Turn on Discrete Mode for public or school screens'
           }
           className={cn(
-            'w-full flex items-center rounded-[12px] border transition-colors cursor-pointer min-h-[40px]',
+            'w-full flex items-center rounded-[12px] border transition-colors cursor-pointer min-h-[40px] pointer-coarse:min-h-11',
             collapsed ? 'justify-center p-2' : 'justify-between px-3 py-2',
             discreteMode
               ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)] text-[var(--c-secondary-ink)]'

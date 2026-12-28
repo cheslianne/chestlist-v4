@@ -111,7 +111,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
               type="button"
               onClick={() => void handleNewOne()}
               disabled={saving}
-              className="inline-flex items-center gap-1 min-h-8 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer disabled:opacity-50"
               aria-label={saving ? undefined : 'New one: another affirmation for today'}
             >
               <Shuffle className="w-3 h-3" aria-hidden="true" />
@@ -120,7 +120,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             <button
               type="button"
               onClick={openEditor}
-              className="inline-flex items-center gap-1 min-h-8 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer"
               aria-label="Edit daily affirmation"
             >
               <Pencil className="w-3 h-3" aria-hidden="true" />

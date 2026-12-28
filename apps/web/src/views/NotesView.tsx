@@ -841,7 +841,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setWeekOffset((prev) => prev - 1)}
-                    className="p-1 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors"
+                    className="inline-flex items-center justify-center p-1 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors"
                     title="Previous week"
                     aria-label="Previous week"
                   >
@@ -853,7 +853,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <button
                     onClick={() => setWeekOffset((prev) => Math.min(0, prev + 1))}
                     disabled={weekOffset >= 0}
-                    className="p-1 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors disabled:opacity-30"
+                    className="inline-flex items-center justify-center p-1 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors disabled:opacity-30"
                     title="Next week"
                     aria-label="Next week"
                   >
@@ -1545,7 +1545,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeletingEntryId(selectedEntryId)}
-                      className="p-2 rounded-full text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center p-2 rounded-full text-[var(--color-muted)] hover:text-[var(--c-alert)] hover:bg-rose-50 transition-colors cursor-pointer"
                       aria-label="Delete entry"
                       title="Delete entry"
                     >

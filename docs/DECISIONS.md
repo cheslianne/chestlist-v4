@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-073)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-074)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -648,3 +648,15 @@ This log is the permanent record of every product and technical decision. Do not
   1. **Mobile Header Space Switcher:** Keep the 5-icon floating capsule dock clean (zero "More" drawer). On mobile (`< 768px`), tapping the compact header space-title pill opens an accessible top-layer tactile popover (`[popover]` / `@starting-style`) listing all 8 spaces so `Library`, `Learning`, and `Bucket list` are 1 tap away from anywhere, complemented by quick cards on `Overview`.
   2. Standardize `AI_DAILY_CALL_CAP` default to **`100`** per account per `Asia/Manila` day everywhere (`ENVIRONMENT.md`, `.env.example`, `render.yaml`, `ADR-059`).
   3. Update `docs/UAT.md` to cover all 8 spaces, 4 themes + Warm Dark, Meals + receipt scan, savings withdrawal, Intervals.icu, Dart 3 Engine, and Phone Pass 2. Keep Fluent 3D + clay + bunny stickers for Jan 1; defer the Bookshelf photo analyzer to Jan 2027.
+
+### ADR-074 — 44px Touch Controls by Input Type, Not Screen Width
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-073`)
+- **Context:** The `44×44px` rule only held on the capsule dock and a few primary buttons. On a 390px phone, all 103 controls on Habits and 63 of 71 on Budget were smaller, and the selected last sub-tab (Meals, Cravings) was cut off.
+- **Decision:**
+  1. One base-layer rule under `@media (pointer: coarse)` in `apps/web/src/index.css` gives every button, select and text field a `44px` minimum height, and every button a `44px` minimum width. Laptops with a mouse keep the compact sizes.
+  2. Utilities still win, so a smaller `min-h-*` or `min-w-*` needs `pointer-coarse:min-h-11` or `pointer-coarse:min-w-11` beside it.
+  3. Exceptions: `data-dense` for grids that cannot fit (year in pixels, which has a date field instead, and chart bars, which are tall); switches keep their drawn size with an invisible taller tap area; the seven weekday buttons share one row at full height and at least `36px` wide.
+  4. `.chest-input` text is `16px` on touch screens, so phones do not zoom the page when a field is focused.
+  5. The phone header's dark mode button moves into its settings menu as a "Dark mode" row, because five 44px buttons and the space switcher do not fit in 360px.
+  6. `tests/e2e/touch-targets.spec.ts` checks all 19 routes for small controls, controls past the screen edge, and a cut-off selected tab.

@@ -1169,7 +1169,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     </span>
                   </span>
                   <textarea
-                    rows={2}
+                    rows={3}
                     value={dayCaption}
                     onChange={(e) => setDayCaption(e.target.value)}
                     maxLength={MAX_MEMORY_CAPTION_LENGTH}

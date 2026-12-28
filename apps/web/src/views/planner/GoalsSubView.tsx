@@ -265,7 +265,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                 Guiding Yearly Focus
               </span>
               <textarea
-                rows={2}
+                rows={3}
                 value={yearlyFocus}
                 onChange={(e) => setYearlyFocus(e.target.value)}
                 placeholder="One calm sentence to guide your decisions this year"
@@ -485,8 +485,8 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                   key={goal.id}
                   className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-4 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+                    <div className="w-full space-y-1 sm:w-auto">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className="text-[12px] font-extrabold px-2 py-0.5 rounded-full text-white"
@@ -596,7 +596,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                           type="button"
                           onClick={() => void deleteLifeSubgoal(sub.id).then(onRefresh)}
                           aria-label={`Remove sub-goal ${sub.title}`}
-                          className="text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
+                          className="-my-1.5 pointer-coarse:-mr-2 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer"
                         >
                           ×
                         </button>
@@ -619,7 +619,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                         }
                       }}
                       placeholder="Add a sub-goal step..."
-                      className="flex-1 chest-input px-2.5 py-1.5 text-xs"
+                      className="min-w-0 flex-1 chest-input px-2.5 py-1.5 text-xs"
                     />
                     <StitchButton
                       size="sm"
@@ -787,7 +787,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                                 type="button"
                                 onClick={() => void deleteCompassItem(item.id).then(onRefresh)}
                                 aria-label={`Delete compass item ${item.title}`}
-                                className="text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer text-xs leading-none"
+                                className="pointer-coarse:-mt-3 pointer-coarse:-mb-2 pointer-coarse:-mr-2.5 text-[var(--c-muted)] hover:text-[var(--c-alert)] cursor-pointer text-xs leading-none"
                               >
                                 ×
                               </button>

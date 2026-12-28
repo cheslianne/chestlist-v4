@@ -209,7 +209,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       setEditDeadline(goal.deadline);
                       setIsEditModalOpen(true);
                     }}
-                    className="p-1.5 rounded-full hover:bg-slate-100 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-slate-100 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
                     aria-label="Edit goal details"
                     title="Edit goal"
                   >

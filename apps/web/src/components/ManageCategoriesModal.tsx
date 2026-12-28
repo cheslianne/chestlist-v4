@@ -876,7 +876,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                       <button
                         type="button"
                         onClick={() => startEditingCategory(cat)}
-                        className="p-1.5 rounded-[10px] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/70 text-[var(--color-text)] transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center p-1.5 rounded-[10px] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/70 text-[var(--color-text)] transition-colors cursor-pointer"
                         aria-label={`Edit ${cat.label}`}
                         title="Edit category"
                       >
@@ -890,7 +890,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                           className={
                             cat.userId === null
                               ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] bg-[var(--c-soft)] hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] text-xs font-semibold transition-colors cursor-pointer'
-                              : 'p-1.5 rounded-[10px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer'
+                              : 'inline-flex items-center justify-center p-1.5 rounded-[10px] bg-rose-50/70 hover:bg-rose-100 text-[var(--c-alert)] transition-colors cursor-pointer'
                           }
                           aria-label={cat.userId === null ? `Hide ${cat.label}` : `Delete ${cat.label}`}
                           title={cat.userId === null ? 'Hide default category' : 'Delete category'}
@@ -1032,7 +1032,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleDeleteRule(rule.id)}
-                        className="p-1.5 rounded-[8px] hover:bg-rose-50 text-[var(--c-alert)] cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center p-1.5 rounded-[8px] hover:bg-rose-50 text-[var(--c-alert)] cursor-pointer shrink-0"
                         aria-label={`Remove rule for ${rule.keyword}`}
                         title="Remove rule"
                       >

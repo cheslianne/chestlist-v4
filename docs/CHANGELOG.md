@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
+
+### Added
+- `tests/e2e/touch-targets.spec.ts` checks touch sizes, sideways overflow and tab visibility on all 19 routes.
+
+---
+
 ## [4.0.0-rc.1] — 2026-12-28 (Chestlist v4 Polyglot Foundation)
 
 ### Added

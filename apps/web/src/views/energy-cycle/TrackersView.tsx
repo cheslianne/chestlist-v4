@@ -261,6 +261,7 @@ export const TrackersView: React.FC = () => {
                             <button
                               type="button"
                               tabIndex={-1}
+                              data-dense
                               disabled={future}
                               title={`${MONTH_NAMES[m]} ${d + 1}${label ? `: ${label}` : ''}`}
                               onClick={() => setSelected(date)}

@@ -1296,7 +1296,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                             type="button"
                             onClick={() => void handleDeleteCycleLog(log.id)}
                             aria-label={`Delete log ${log.periodStartDate}`}
-                            className="p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

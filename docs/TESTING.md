@@ -120,6 +120,8 @@ Each cell saves a full-page screenshot and runs axe with `wcag2a`, `wcag2aa`, `w
 - `test-results/theme-a11y/screenshots/<viewport>/<theme>--<mode>/<route>.png`
 - `test-results/hardcoded-colors.md` (from `audit:colors`)
 
+`tests/e2e/touch-targets.spec.ts` (phone project only) checks every route for controls under `44×44px`, controls past the screen edge and a cut-off selected tab (`ADR-074`).
+
 First run: `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_PATH` to an existing Chromium. Not yet a required CI gate: it becomes one once the matrix is green.
 
 ---

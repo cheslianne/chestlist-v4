@@ -35,7 +35,7 @@ export const HabitDayPicker: React.FC<HabitDayPickerProps> = ({
           {summary}
         </span>
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5 pointer-coarse:gap-0.5">
         {WEEKDAY_LETTER.map((letter, day) => {
           const on = value.includes(day);
           return (
@@ -47,8 +47,8 @@ export const HabitDayPicker: React.FC<HabitDayPickerProps> = ({
               title={WEEKDAY_NAME[day]}
               onClick={() => toggle(day)}
               className={cn(
-                'flex-1 rounded-full border text-xs font-extrabold cursor-pointer transition-colors',
-                compact ? 'h-8 min-w-8' : 'h-10 min-w-10',
+                'min-w-0 flex-1 rounded-full border text-xs font-extrabold cursor-pointer transition-colors',
+                compact ? 'h-8' : 'h-10',
                 on
                   ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
                   : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)] hover:bg-[var(--c-soft)]'

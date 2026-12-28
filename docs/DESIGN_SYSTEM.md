@@ -208,5 +208,5 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Accessibility (WCAG 2.1 AA Mandatory):**
   - `>= 4.5:1` text contrast across all **4 themes** and their Warm Dark variants, including status chips (§3.4).
   - Full keyboard navigation (`Tab`, `Escape`, `ArrowLeft`/`ArrowRight` on sub-tabs and Energy selector).
-  - Minimum `44×44px` touch targets on mobile capsule dock & primary controls.
+  - Minimum `44×44px` for every control on touch screens (`pointer: coarse`, `ADR-074`), with `16px` field text. Mouse screens keep compact sizes. Opt out only with `data-dense`, for grids that cannot fit.
   - Native `<dialog>` / Radix Dialog focus trapping, `aria-label` on all icon buttons, `role="status"` live toasts, and text + icon pairing (never color-only meaning).

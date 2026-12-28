@@ -79,7 +79,7 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
               aria-pressed={layout === v}
               onClick={() => setLayout(v)}
               className={cn(
-                'inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                 layout === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
               )}
             >
@@ -210,7 +210,7 @@ const CourseCard: React.FC<{
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+          className="ml-auto inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-full px-3 text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
         >
           Modules
           <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />

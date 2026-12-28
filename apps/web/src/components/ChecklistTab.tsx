@@ -367,7 +367,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       role="radio"
                       aria-checked={newCategory === 'General'}
                       onClick={() => setNewCategory('General')}
-                      className={`min-h-[36px] py-1.5 px-2 rounded-full transition-all cursor-pointer text-center ${
+                      className={`min-h-[36px] pointer-coarse:min-h-11 py-1.5 px-2 rounded-full transition-all cursor-pointer text-center ${
                         newCategory === 'General'
                           ? 'bg-white text-[var(--color-text)] shadow-xs font-bold'
                           : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
@@ -380,7 +380,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       role="radio"
                       aria-checked={newCategory === 'School Activity'}
                       onClick={() => setNewCategory('School Activity')}
-                      className={`min-h-[36px] py-1.5 px-2 rounded-full transition-all cursor-pointer text-center ${
+                      className={`min-h-[36px] pointer-coarse:min-h-11 py-1.5 px-2 rounded-full transition-all cursor-pointer text-center ${
                         newCategory === 'School Activity'
                           ? 'bg-[#C9B8EA] text-[#3A2E33] shadow-xs font-bold'
                           : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
@@ -405,7 +405,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       type="date"
                       value={newDueDate}
                       onChange={(e) => setNewDueDate(e.target.value)}
-                      className="chest-input w-full text-xs py-2 px-3 pl-8 min-h-[40px]"
+                      className="chest-input w-full text-xs py-2 px-3 pl-8 min-h-[40px] pointer-coarse:min-h-11"
                     />
                     <Calendar className="w-4 h-4 text-[var(--color-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -442,7 +442,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                     onClick={() => setFilterCategory(cat)}
                     role="tab"
                     aria-selected={isActive}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                    className={`min-h-[38px] pointer-coarse:min-h-11 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                       isActive
                         ? cat === 'School Activity'
                           ? 'bg-[#C9B8EA] border-[#B7A3DE] text-[#3A2E33] shadow-xs'
@@ -566,7 +566,7 @@ export const ChecklistTab: React.FC<ChecklistTabProps> = ({ items, onRefresh, sh
                       <button
                         type="button"
                         onClick={(e) => handleCycleStatus(item.id, e)}
-                        className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border ${
+                        className={`min-h-[32px] pointer-coarse:min-h-11 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border ${
                           item.status === 'Done'
                             ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] border-[var(--c-border)] hover:brightness-95'
                             : item.status === 'In progress'
