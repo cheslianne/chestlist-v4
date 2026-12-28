@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { Icon3D } from '../components/ui';
+import { EmptyState, ErrorNote, StitchButton, StitchSegmented } from '../components/ui';
+import { useCountUp } from '../hooks/useCountUp';
+import { cn } from '../lib/cn';
 import {
   AccountType,
   AccountWallet,
@@ -11,7 +13,6 @@ import {
 import {
   formatPHP,
   getToday,
-  formatPrettyDate,
   fromDbAccountType,
   formatTransactionTypeLabel,
   getUserSafeErrorMessage,
@@ -19,28 +20,13 @@ import {
 import { AddAccountModal } from '../components/AddAccountModal';
 import { UpdateBalanceModal } from '../components/UpdateBalanceModal';
 import { PasteImportModal } from '../components/PasteImportModal';
-import {
-  ArrowLeft,
-  Plus,
-  FileText,
-  Eye,
-  EyeOff,
-  RefreshCw,
-  AlertTriangle,
-  ArrowDownLeft,
-  ArrowUpRight,
-  PiggyBank,
-  Layers,
-  Sparkles,
-  AlertCircle,
-} from 'lucide-react';
+import { Plus, FileText, Eye, EyeOff, RefreshCw, AlertTriangle } from 'lucide-react';
 import { friendlyDate } from '@chestlist/domain/dates';
 
 interface WalletViewProps {
   accounts: AccountWallet[];
   savingsGoals: SavingsGoal[];
   categories?: ExpenseCategory[];
-  onBack?: () => void;
   onAddAccount: (data: {
     name: string;
     nickname?: string;
@@ -64,13 +50,10 @@ interface WalletViewProps {
   onLinkGoalBackingAccount: (goalId: string, accountName: string) => Promise<void>;
 }
 
-// Minimalist Empty Chest Illustration for Empty State
-
 export const WalletView: React.FC<WalletViewProps> = ({
   accounts,
   savingsGoals,
   categories,
-  onBack,
   onAddAccount,
   onUpdateBalance,
   onImportMessage,
@@ -81,13 +64,8 @@ export const WalletView: React.FC<WalletViewProps> = ({
   const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
   const [balanceModalAccount, setBalanceModalAccount] = useState<AccountWallet | null>(null);
 
-  // Expanded card in stack
-  const [expandedAccountId, setExpandedAccountId] = useState<string | null>(
-    accounts[0]?.id || null
-  );
-
-  // Stack vs Grid layout toggle
-  const [isSpreadView, setIsSpreadView] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [layout, setLayout] = useState<'stack' | 'spread'>('stack');
 
   // Eye reveal state for account numbers with 10-second auto-hide
   const [revealedAccountIds, setRevealedAccountIds] = useState<Record<string, boolean>>({});
@@ -131,11 +109,11 @@ export const WalletView: React.FC<WalletViewProps> = ({
 
   // Latest updated date among accounts
   const lastUpdatedDateLabel = useMemo(() => {
-    if (activeAccounts.length === 0) return 'Just now';
+    if (activeAccounts.length === 0) return '';
     const sorted = [...activeAccounts].sort((a, b) =>
       b.lastConfirmedDate.localeCompare(a.lastConfirmedDate)
     );
-    return formatPrettyDate(sorted[0].lastConfirmedDate);
+    return friendlyDate(sorted[0].lastConfirmedDate, 'short');
   }, [activeAccounts]);
 
   // Check if any account is stale (> 7 days without confirmation) or if today is Monday
@@ -171,472 +149,258 @@ export const WalletView: React.FC<WalletViewProps> = ({
     }
   };
 
+  const detailsRef = useRef<HTMLElement>(null);
+  // Below the laptop layout the details sit under the cards, so bring them into view.
+  const selectAccount = (id: string) => {
+    setSelectedAccountId(id);
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() =>
+      detailsRef.current?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
+    );
+  };
+  const shownTotal = useCountUp(allAccountsTotalCentavos);
+  const selected = activeAccounts.find((a) => a.id === selectedAccountId) ?? activeAccounts[0];
+  // Stacked: the card that is tapped slides to the front, above the rest (ADR-052).
+  const orderedAccounts =
+    layout === 'spread'
+      ? activeAccounts
+      : [...activeAccounts].sort(
+          (a, b) => Number(b.id === selected?.id) - Number(a.id === selected?.id)
+        );
+  const linkedGoals = savingsGoals.filter((g) => g.backingAccount === selected?.name);
+  const linkableGoals = savingsGoals.filter((g) => g.backingAccount !== selected?.name);
+
   return (
-    <div className="space-y-6 pb-20 md:pb-12 animate-in fade-in duration-300">
-      {/* 1. Top Header with Back Arrow and Title "Wallet" */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--color-border)]">
-        <div className="flex items-center gap-3">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="w-10 h-10 rounded-full flex items-center justify-center border border-[var(--color-border)] bg-[var(--c-card-pure)] hover:bg-[var(--color-container)]/40 transition-colors cursor-pointer text-[var(--color-text)]"
-              aria-label="Back to previous page"
-            >
-              <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
-            </button>
-          )}
-          <div>
-            <h1 className="font-display text-[28px] sm:text-[34px] text-[var(--color-text)]">
-              Wallet
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-0.5">
-              You add your accounts yourself, and Chestlist adds up your totals. We never ask for your bank login, OTP, or full card number.
-            </p>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <button
-            onClick={() => setIsPasteModalOpen(true)}
-            className="chest-button-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer min-h-[44px]"
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {activeAccounts.length === 0 ? (
+        <EmptyState
+          icon="purse"
+          title="No accounts yet"
+          action={
+            <StitchButton onClick={() => setIsAddModalOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add account
+            </StitchButton>
+          }
+          className="mt-6"
+        >
+          Add your bank, GCash, Maya or cash stash yourself. Chestlist never asks for a bank login
+          or OTP.
+        </EmptyState>
+      ) : (
+        <>
+          <section
+            aria-label="Wallet summary"
+            className="chest-panel-lead flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between"
           >
-            <FileText className="w-4 h-4 text-[var(--color-muted)]" strokeWidth={1.75} />
-            <span>Paste a message</span>
-          </button>
-
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="chest-button-primary px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer min-h-[44px]"
-          >
-            <Plus className="w-4 h-4" strokeWidth={2} />
-            <span>Add account</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Laptop: card stack on the left, totals and the weekly prompt on the right (ADR-053) */}
-      <div className="space-y-6 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:gap-y-5 lg:space-y-0">
-        {/* 2. Top Summary Card: "All accounts" total & "Last updated: [date]" */}
-        <div className="chest-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 lg:col-start-2 lg:row-start-1">
-          <div className="flex items-center gap-4">
-            <Icon3D name="credit-card" size={56} />
-            <div>
-              <span className="text-xs font-bold text-[var(--color-muted)] block">
-                All accounts total
-              </span>
-              <div className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers mt-1">
-                {formatPHP(allAccountsTotalCentavos)}
-              </div>
-              <p className="text-xs text-[var(--color-muted)] mt-1">
-                Last updated:{' '}
-                <span className="font-semibold text-[var(--color-text)]">
-                  {lastUpdatedDateLabel}
-                </span>{' '}
-                · {activeAccounts.length} active sources
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold text-[var(--c-muted)]">In all accounts</p>
+              <p className="mt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+                {formatPHP(Math.round(shownTotal))}
+              </p>
+              <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)]">
+                {activeAccounts.length} {activeAccounts.length === 1 ? 'account' : 'accounts'}, last
+                checked {lastUpdatedDateLabel}
               </p>
             </div>
-          </div>
+            <div className="flex gap-2 max-sm:flex-col">
+              <StitchButton variant="outlined" onClick={() => setIsPasteModalOpen(true)}>
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                Paste a message
+              </StitchButton>
+              <StitchButton onClick={() => setIsAddModalOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add account
+              </StitchButton>
+            </div>
+          </section>
 
-          {activeAccounts.length > 0 && (
-            <div className="flex items-center gap-2 self-start sm:self-auto">
-              <button
-                onClick={() => setIsSpreadView(!isSpreadView)}
-                className={`px-3 py-1.5 rounded-[12px] text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  isSpreadView
-                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                    : 'bg-[var(--c-card-pure)] text-[var(--color-muted)] border-[var(--color-border)] hover:text-[var(--color-text)]'
-                }`}
+          {/* On Mondays, or when a balance is more than a week old */}
+          {showWeeklyPrompt && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[var(--c-sticky-border)] bg-[var(--c-warning-soft)] px-4 py-3 text-[var(--c-tertiary)]">
+              <p className="min-w-0 text-[14px] font-semibold [overflow-wrap:anywhere]">
+                {staleAccounts.length > 0
+                  ? `Not checked for over a week: ${staleAccounts.map((a) => a.name).join(', ')}.`
+                  : 'New week. Check that your balances still match.'}
+              </p>
+              <StitchButton
+                size="sm"
+                variant="outlined"
+                className="pointer-coarse:h-11"
+                onClick={() => {
+                  const target = staleAccounts[0] ?? activeAccounts[0];
+                  setSelectedAccountId(target.id);
+                  setBalanceModalAccount(target);
+                }}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{isSpreadView ? 'Spread view' : 'Stack view'}</span>
-              </button>
+                Update {(staleAccounts[0] ?? activeAccounts[0]).name}
+              </StitchButton>
             </div>
           )}
-        </div>
 
-        {/* 3. Weekly Prompt: on Mondays or when any account is stale */}
-        {showWeeklyPrompt && (
-          <div className="lg:col-start-2 lg:row-start-2 p-4 rounded-[18px] bg-[var(--c-warning-soft)] border border-[var(--c-border-strong)] text-[var(--c-tertiary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-in fade-up duration-300">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-[var(--c-card-pure)] text-[var(--color-warning)] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" strokeWidth={2} />
+          <div className="grid items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-8">
+            <section aria-labelledby="cards-heading" className="min-w-0">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="cards-heading" className="chest-section-title">
+                  Accounts
+                </h2>
+                {activeAccounts.length > 1 && (
+                  <StitchSegmented<'stack' | 'spread'>
+                    ariaLabel="Card layout"
+                    value={layout}
+                    onValueChange={setLayout}
+                    options={[
+                      { value: 'stack', label: 'Stacked' },
+                      { value: 'spread', label: 'Spread out' },
+                    ]}
+                  />
+                )}
               </div>
-              <div>
-                <p className="text-sm font-bold">New week! Update your balances?</p>
-                <p className="text-xs text-[var(--c-muted)] mt-0.5">
-                  {staleAccounts.length > 0
-                    ? `${staleAccounts.map((a) => a.name).join(', ')} hasn't been confirmed in over 7 days.`
-                    : 'A quick 1-minute check-in keeps your Chestlist weekly budget accurate.'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                if (staleAccounts[0]) {
-                  setBalanceModalAccount(staleAccounts[0]);
-                  setExpandedAccountId(staleAccounts[0].id);
-                } else if (activeAccounts[0]) {
-                  setBalanceModalAccount(activeAccounts[0]);
-                }
-              }}
-              className="px-4 py-2 rounded-[12px] bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)] text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto min-h-[40px] pointer-coarse:min-h-11"
-            >
-              Update now
-            </button>
-          </div>
-        )}
-
-        {/* 4. Empty State if no accounts */}
-        {activeAccounts.length === 0 ? (
-          <div className="chest-card p-12 text-center max-w-md mx-auto space-y-4 my-8 lg:col-span-2 lg:row-start-3">
-            <Icon3D name="purse" size={80} className="mx-auto" />
-            <div>
-              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
-                No accounts yet. Add your first one.
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] mt-1 max-w-xs mx-auto leading-relaxed">
-                Track your bank savings, GCash, Maya, and physical cash stash in one calming place.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="chest-button-primary px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer min-h-[44px]"
-            >
-              <Plus className="w-4 h-4" strokeWidth={2} />
-              <span>Add an account</span>
-            </button>
-          </div>
-        ) : (
-          /* 5. Phone Wallet Card Stack (Centered Column, max 420px) */
-          <div className="max-w-[420px] w-full mx-auto py-2 lg:mx-0 lg:col-start-1 lg:row-start-1 lg:row-span-3">
-            <div className={isSpreadView ? 'space-y-4' : 'relative pb-10'}>
-              {(isSpreadView
-                ? activeAccounts
-                : // Stack view: the card she taps slides to the front (top) of the stack (ADR-052).
-                  [...activeAccounts].sort(
-                    (a, b) =>
-                      Number(b.id === expandedAccountId) - Number(a.id === expandedAccountId)
-                  )
-              ).map((acc, index, ordered) => {
-                const isExpanded = expandedAccountId === acc.id;
-                const isStale = acc.isStale;
-                const isRevealed = Boolean(revealedAccountIds[acc.id]);
-
-                // Masked display: •••• 4821 or full account number when revealed
-                const maskedNumber = isRevealed
-                  ? acc.accountNumber || `•••• ${acc.last4 || '0000'}`
-                  : acc.last4
-                    ? `•••• ${acc.last4}`
-                    : '••••';
-
-                // Text color paired with background for 4.5:1 contrast
-                const cardBg = acc.color || 'var(--c-soft)';
-                const cardText = acc.textColor || 'var(--c-tertiary)';
-
-                // Find backing savings goals for this account
-                const linkedGoals = savingsGoals.filter((g) => g.backingAccount === acc.name);
-
-                // Stack overlap: an open card gets space above it, and the card after an
-                // open card starts below it instead of tucking under it.
-                const followsExpanded = index > 0 && expandedAccountId === ordered[index - 1].id;
-                const stackStyle: React.CSSProperties = isSpreadView
-                  ? {}
-                  : {
-                      marginTop: index === 0 ? 0 : isExpanded || followsExpanded ? 16 : -72,
-                      zIndex: isExpanded ? 30 : index + 1,
-                    };
-
-                return (
-                  <motion.div
+              <ul className="mx-auto max-w-[420px] lg:mx-0">
+                {orderedAccounts.map((acc, index) => (
+                  <AccountCard
                     key={acc.id}
-                    layout
-                    transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-                    className={`rounded-[20px] p-5 border border-[var(--c-border)] shadow-[var(--sk-card-lift)] cursor-pointer relative overflow-hidden ${
-                      isExpanded ? '' : 'hover:-translate-y-1 transition-transform'
-                    }`}
+                    account={acc}
+                    selected={acc.id === selected?.id}
+                    revealed={Boolean(revealedAccountIds[acc.id])}
+                    onSelect={() => selectAccount(acc.id)}
+                    onToggleNumber={() => handleToggleRevealNumber(acc.id)}
                     style={{
-                      backgroundColor: cardBg,
-                      color: cardText,
-                      ...stackStyle,
+                      marginTop: index === 0 ? 0 : layout === 'spread' || index === 1 ? 14 : -100,
+                      zIndex: index + 1,
                     }}
-                    onClick={() => {
-                      if (!isExpanded) {
-                        setExpandedAccountId(acc.id);
-                      }
-                    }}
-                    role="region"
-                    aria-label={`${acc.name} card`}
-                  >
-                    {/* Card sheen and gold chip: a real card under one top light */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                      style={{
-                        background:
-                          'linear-gradient(115deg, color-mix(in srgb, var(--sk-light) 28%, transparent) 0%, transparent 38%, transparent 70%, color-mix(in srgb, var(--sk-light) 12%, transparent) 100%)',
-                      }}
-                    />
+                  />
+                ))}
+              </ul>
+            </section>
 
-                    {/* Top Row: Account Name & Nickname + Type Chip */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-base font-extrabold tracking-tight">
-                            {acc.name}
-                          </span>
-                          {acc.nickname && (
-                            <span className="text-xs opacity-75 font-medium">· {acc.nickname}</span>
-                          )}
-                        </div>
-                      </div>
+            {selected && (
+              <section
+                ref={detailsRef}
+                aria-labelledby="account-heading"
+                className="chest-card min-w-0 p-5 sm:p-6 lg:sticky lg:top-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 id="account-heading" className="chest-section-title">
+                      {selected.name}
+                    </h2>
+                    <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
+                      Checked {friendlyDate(selected.lastConfirmedDate, 'short')}
+                    </p>
+                  </div>
+                  <StitchButton variant="outlined" onClick={() => setBalanceModalAccount(selected)}>
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    Update balance
+                  </StitchButton>
+                </div>
 
-                      <div className="flex items-center gap-1.5">
-                        {isStale && (
-                          <span className="px-2 py-0.5 rounded-full text-[12px] font-bold bg-[var(--c-alert)] text-white flex items-center gap-1 shadow-xs">
-                            <AlertTriangle className="w-3 h-3" />
-                            <span>Needs update</span>
-                          </span>
-                        )}
-
-                        <span className="px-2.5 py-1 rounded-full text-[12px] font-bold border border-current/20 opacity-90">
-                          {fromDbAccountType(acc.type)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Mid Row: Account Number with Eye Toggle */}
-                    <div className="mt-4 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="h-6 w-8 shrink-0 rounded-[5px] opacity-90"
-                          style={{
-                            background:
-                              'linear-gradient(135deg, var(--coin-gold-hi), var(--coin-gold) 55%, var(--coin-gold-rim))',
-                            boxShadow:
-                              'inset 0 0 0 1px color-mix(in srgb, var(--coin-gold-rim) 60%, transparent)',
-                          }}
-                        />
-                        <span className="font-mono text-xs tracking-wider opacity-90 font-medium">
-                          {maskedNumber}
-                        </span>
-
-                        {acc.accountNumber && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleToggleRevealNumber(acc.id);
-                            }}
-                            className="w-6 h-6 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/10 transition-colors cursor-pointer"
-                            aria-label={
-                              isRevealed
-                                ? 'Hide account number'
-                                : 'Show account number for 10 seconds'
-                            }
-                            title={
-                              isRevealed ? 'Hide number' : 'Show number (auto-hides after 10s)'
-                            }
-                          >
-                            {isRevealed ? (
-                              <EyeOff className="w-3.5 h-3.5" />
-                            ) : (
-                              <Eye className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
-                      </div>
-
-                      <span className="text-[12px] opacity-70 tabular-numbers">
-                        Updated {formatPrettyDate(acc.lastConfirmedDate)}
-                      </span>
-                    </div>
-
-                    {/* Balance Display: Large tabular numerals */}
-                    <div className="mt-3 flex items-baseline justify-between border-t border-current/10 pt-3">
-                      <span className="text-xs font-semibold opacity-75">Balance</span>
-                      <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-numbers">
-                        {formatPHP(acc.balanceCentavos)}
-                      </span>
-                    </div>
-
-                    {/* EXPANDED SECTION (Revealed on card tap with spring ease) */}
-                    {isExpanded && (
-                      <div
-                        className="mt-5 pt-4 border-t border-current/15 space-y-4 animate-in fade-in duration-200"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {/* Action buttons: Update Balance */}
-                        <div className="flex items-center justify-between gap-2">
-                          <button
-                            onClick={() => setBalanceModalAccount(acc)}
-                            className="px-4 py-2 rounded-[12px] bg-black/10 hover:bg-black/15 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer min-h-[40px] pointer-coarse:min-h-11"
-                          >
-                            <RefreshCw className="w-3.5 h-3.5" />
-                            <span>Update balance</span>
-                          </button>
-
-                          <button
-                            onClick={() => setExpandedAccountId(null)}
-                            className="text-xs opacity-75 hover:opacity-100 underline cursor-pointer px-2 py-1"
-                          >
-                            Collapse card
-                          </button>
-                        </div>
-
-                        {/* Recent Transactions List */}
-                        <div className="space-y-2 pt-1">
-                          <span className="text-[12px] font-bold opacity-80 block">
-                            Recent Activity
-                          </span>
-
-                          {acc.transactions && acc.transactions.length > 0 ? (
-                            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                              {acc.transactions.slice(0, 4).map((tx) => {
-                                const isInflow = tx.direction === 'inflow';
-                                return (
-                                  <div
-                                    key={tx.id}
-                                    className="p-2.5 rounded-[12px] bg-black/5 flex items-center justify-between text-xs"
-                                  >
-                                    <div className="flex items-center gap-2">
-                                      <div className="w-6 h-6 rounded-full bg-white/60 flex items-center justify-center shrink-0">
-                                        {isInflow ? (
-                                          <ArrowDownLeft
-                                            className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]"
-                                            strokeWidth={2.5}
-                                          />
-                                        ) : (
-                                          <ArrowUpRight
-                                            className="w-3.5 h-3.5 text-[var(--c-alert)]"
-                                            strokeWidth={2.5}
-                                          />
-                                        )}
-                                      </div>
-                                      <div>
-                                        <p className="font-bold leading-tight truncate max-w-[170px]">
-                                          {tx.description}
-                                        </p>
-                                        <p className="text-[12px] opacity-70">
-                                          {friendlyDate(tx.date, 'short')} · {formatTransactionTypeLabel(tx.type)}
-                                        </p>
-                                      </div>
-                                    </div>
-
-                                    <span className="font-bold tabular-numbers text-xs">
-                                      {isInflow ? '+' : '-'}
-                                      {formatPHP(tx.amountCentavos)}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <p className="text-xs opacity-70 italic py-1">
-                              No recent transactions recorded for this account.
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Link to a Savings Goal Dropdown */}
-                        <div className="pt-2 border-t border-current/10 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[12px] font-bold opacity-80 flex items-center gap-1.5">
-                              <PiggyBank className="w-3.5 h-3.5" />
-                              <span>Backed Savings Goals ({linkedGoals.length})</span>
-                            </span>
-                          </div>
-
-                          {linkedGoals.length > 0 ? (
-                            <div className="space-y-1">
-                              {linkedGoals.map((g) => (
-                                <div
-                                  key={g.id}
-                                  className="px-2.5 py-1.5 rounded-[10px] bg-black/5 text-xs flex items-center justify-between font-medium"
-                                >
-                                  <span>
-                                    {g.emoji} {g.title}
-                                  </span>
-                                  <span className="tabular-numbers opacity-80 text-[12px]">
-                                    {formatPHP(g.savedCentavos)} saved
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <p className="text-xs opacity-70 italic">
-                              No savings goals are currently earmarked to this account.
-                            </p>
-                          )}
-
-                          {/* Link another goal */}
-                          {savingsGoals.length > 0 && (
-                            <div className="pt-1 space-y-2">
-                              <div className="flex items-center gap-2">
-                                <select
-                                  value={selectedGoalToLink}
-                                  onChange={(e) => {
-                                    setSelectedGoalToLink(e.target.value);
-                                    if (linkError) setLinkError(null);
-                                  }}
-                                  className="chest-input py-1.5 px-2.5 text-xs flex-1"
-                                  aria-label="Select savings goal to back"
-                                >
-                                  <option value="">Link a goal to this account...</option>
-                                  {savingsGoals.map((g) => (
-                                    <option key={g.id} value={g.id}>
-                                      {g.emoji} {g.title} (Currently: {g.backingAccount})
-                                    </option>
-                                  ))}
-                                </select>
-                                <button
-                                  type="button"
-                                  disabled={!selectedGoalToLink || isLinkingGoal}
-                                  onClick={() => {
-                                    if (selectedGoalToLink) {
-                                      performLinkGoal(selectedGoalToLink, acc.name);
-                                    }
-                                  }}
-                                  className="px-3 py-1.5 rounded-[10px] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] text-xs font-semibold disabled:opacity-40 cursor-pointer min-h-[36px] pointer-coarse:min-h-11"
-                                >
-                                  {isLinkingGoal ? 'Linking...' : 'Link'}
-                                </button>
-                              </div>
-                              {linkError && (
-                                <div
-                                  role="alert"
-                                  className="p-2.5 rounded-[10px] bg-[var(--c-alert-soft)] text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                                >
-                                  <div className="flex items-center gap-1.5">
-                                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                                    <span className="font-medium">{linkError.message}</span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      performLinkGoal(linkError.goalId, linkError.accountName)
-                                    }
-                                    disabled={isLinkingGoal}
-                                    className="px-2 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 cursor-pointer shrink-0"
-                                  >
-                                    Retry
-                                  </button>
-                                </div>
+                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
+                  Recent activity
+                </h3>
+                {selected.transactions?.length ? (
+                  <table className="chest-ledger">
+                    <caption className="sr-only">Recent activity in {selected.name}</caption>
+                    <thead className="sr-only">
+                      <tr>
+                        <th scope="col">What</th>
+                        <th scope="col">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selected.transactions.slice(0, 6).map((tx) => {
+                        const inflow = tx.direction === 'inflow';
+                        return (
+                          <tr key={tx.id} className="chest-ledger__row">
+                            <td className="!ps-0 text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                              {tx.description}
+                              <span className="mt-0.5 block text-[12px] font-semibold text-[var(--c-muted)]">
+                                {friendlyDate(tx.date, 'short')},{' '}
+                                {formatTransactionTypeLabel(tx.type).toLowerCase()}
+                              </span>
+                            </td>
+                            <td
+                              className={cn(
+                                'chest-ledger__num !pe-0 text-[14px] font-bold',
+                                inflow
+                                  ? 'text-[var(--c-secondary-ink)]'
+                                  : 'text-[var(--c-tertiary)]'
                               )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
+                            >
+                              {inflow ? '+' : '−'}
+                              {formatPHP(tx.amountCentavos)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="py-2 text-[14px] font-medium text-[var(--c-muted)]">
+                    Nothing yet. Expenses, deposits and payments from this account show here.
+                  </p>
+                )}
+
+                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
+                  Savings goals kept here
+                </h3>
+                {linkedGoals.length > 0 ? (
+                  <ul className="divide-y divide-[var(--c-border)]">
+                    {linkedGoals.map((g) => (
+                      <li
+                        key={g.id}
+                        className="flex items-center justify-between gap-3 py-2.5 text-[14px] font-bold text-[var(--c-tertiary)]"
+                      >
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{g.title}</span>
+                        <span className="shrink-0 tabular">{formatPHP(g.savedCentavos)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="py-2 text-[14px] font-medium text-[var(--c-muted)]">None yet.</p>
+                )}
+
+                {linkableGoals.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <select
+                      value={selectedGoalToLink}
+                      onChange={(e) => {
+                        setSelectedGoalToLink(e.target.value);
+                        if (linkError) setLinkError(null);
+                      }}
+                      className="chest-input min-h-[42px] min-w-0 flex-1 basis-48 cursor-pointer px-3 text-[14px] pointer-coarse:min-h-11"
+                      aria-label={`Goal to keep in ${selected.name}`}
+                    >
+                      <option value="">Move a goal here…</option>
+                      {linkableGoals.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.title} (now in {g.backingAccount})
+                        </option>
+                      ))}
+                    </select>
+                    <StitchButton
+                      variant="outlined"
+                      disabled={!selectedGoalToLink || isLinkingGoal}
+                      onClick={() => void performLinkGoal(selectedGoalToLink, selected.name)}
+                    >
+                      {isLinkingGoal ? 'Moving…' : 'Move goal'}
+                    </StitchButton>
+                  </div>
+                )}
+                {linkError && (
+                  <ErrorNote
+                    className="mt-3"
+                    message={linkError.message}
+                    busy={isLinkingGoal}
+                    onRetry={() => void performLinkGoal(linkError.goalId, linkError.accountName)}
+                  />
+                )}
+              </section>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       {/* Modals */}
       <AddAccountModal
@@ -660,5 +424,103 @@ export const WalletView: React.FC<WalletViewProps> = ({
         onConfirmImport={onImportMessage}
       />
     </div>
+  );
+};
+
+/** One account as a card. Name and balance sit on the top strip, so a stacked card still shows both. */
+const AccountCard: React.FC<{
+  account: AccountWallet;
+  selected: boolean;
+  revealed: boolean;
+  onSelect: () => void;
+  onToggleNumber: () => void;
+  style: React.CSSProperties;
+}> = ({ account, selected, revealed, onSelect, onToggleNumber, style }) => {
+  const masked = account.last4 ? `•••• ${account.last4}` : null;
+  const number = revealed ? (account.accountNumber ?? masked) : masked;
+  return (
+    <motion.li
+      layout
+      transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+      className="relative flex h-[168px] flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--c-border-strong)] p-5 pt-4 shadow-[var(--sk-card-lift)]"
+      style={{
+        backgroundColor: account.color || 'var(--c-soft)',
+        color: account.textColor || 'var(--c-tertiary)',
+        ...style,
+      }}
+    >
+      {/* Matte sheen from the one top light */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(115deg, color-mix(in srgb, var(--sk-light) 24%, transparent) 0%, transparent 38%)',
+        }}
+      />
+      <div className="flex items-start justify-between gap-3">
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={onSelect}
+          className="min-w-0 cursor-pointer text-left text-[16px] font-extrabold leading-6 tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:ring-[3px] focus-visible:after:ring-inset focus-visible:after:ring-current"
+        >
+          <span className="line-clamp-1">{account.name}</span>
+          {account.nickname && (
+            <span className="line-clamp-1 text-[12px] font-semibold leading-4">
+              {account.nickname}
+            </span>
+          )}
+        </button>
+        <span className="shrink-0 text-[20px] font-extrabold leading-6 tracking-[-0.02em] tabular">
+          {formatPHP(account.balanceCentavos)}
+        </span>
+      </div>
+      <div className="flex items-end justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-6 w-8 shrink-0 rounded-[5px]"
+            style={{
+              background: 'linear-gradient(135deg, var(--coin-gold-hi), var(--coin-gold) 60%)',
+              boxShadow:
+                'inset 0 0 0 1px color-mix(in srgb, var(--coin-gold-rim) 60%, transparent)',
+            }}
+          />
+          {number && (
+            <span className="truncate text-[14px] font-semibold tracking-wide tabular">
+              {number}
+            </span>
+          )}
+          {account.accountNumber && (
+            <button
+              type="button"
+              onClick={onToggleNumber}
+              aria-label={
+                revealed
+                  ? `Hide ${account.name} number`
+                  : `Show ${account.name} number for 10 seconds`
+              }
+              className="relative z-10 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-black/10 pointer-coarse:h-11 pointer-coarse:w-11"
+            >
+              {revealed ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </span>
+        <span className="shrink-0 text-right text-[12px] font-bold">
+          {account.isStale && (
+            <span className="mb-1 flex items-center justify-end gap-1">
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              Needs update
+            </span>
+          )}
+          {fromDbAccountType(account.type)}
+        </span>
+      </div>
+    </motion.li>
   );
 };

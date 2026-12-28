@@ -1,27 +1,25 @@
 import React, { useState } from 'react';
-import { ClayIcon } from '../components/ui/ClayIcon';
+import {
+  ErrorNote,
+  FormDialog,
+  FormDialogActions,
+  StitchButton,
+  StitchSegmented,
+  TactileShelf,
+} from '../components/ui';
+import { cn } from '../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 import { AccountWallet, ContainerSkin, SavingsGoal } from '@chestlist/domain/types';
 import {
   formatPHP,
   pesosToCentavos,
-  formatPrettyDate,
   fromDbAccountType,
   getUserSafeErrorMessage,
   GENERIC_USER_ERROR,
 } from '../api';
 import { AlkansyaJar } from '../components/finance/AlkansyaJar';
 import { CountUpNumber } from '../components/CountUpNumber';
-import {
-  ArrowLeft,
-  Pencil,
-  Plus,
-  Coins,
-  Sparkles,
-  AlertTriangle,
-  AlertCircle,
-  History,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, Pencil, AlertTriangle } from 'lucide-react';
 import { WithdrawFromGoal } from '../components/finance/WithdrawFromGoal';
 
 interface GoalDetailViewProps {
@@ -42,14 +40,10 @@ interface GoalDetailViewProps {
   onWithdraw: (goalId: string, amountCentavos: number, toAccount: string) => Promise<void>;
 }
 
-const CONTAINER_SKIN_OPTIONS: Array<{
-  id: ContainerSkin;
-  label: string;
-  emoji: string;
-}> = [
-  { id: 'glass jar', label: 'Glass jar', emoji: '' },
-  { id: 'bamboo', label: 'Bamboo', emoji: '' },
-  { id: 'piggy bank', label: 'Glass piggy', emoji: '' },
+const CONTAINER_SKIN_OPTIONS: Array<{ value: ContainerSkin; label: string }> = [
+  { value: 'glass jar', label: 'Jar' },
+  { value: 'bamboo', label: 'Bamboo' },
+  { value: 'piggy bank', label: 'Piggy' },
 ];
 
 export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
@@ -61,6 +55,8 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   onUpdateGoal,
   onWithdraw,
 }) => {
+  const [direction, setDirection] = useState<'in' | 'out'>('in');
+
   // Form states
   const [depositAmountStr, setDepositAmountStr] = useState('');
   const [depositDate, setDepositDate] = useState(() => new Date().toISOString().split('T')[0]);
@@ -172,143 +168,194 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     await performEditGoal();
   };
 
+  const pct = Math.min(100, goal.percentage);
+
   return (
-    <div className="space-y-6 pb-20 md:pb-12 animate-in fade-in duration-300">
-      {/* Top Back Navigation */}
-      <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-        <button
-          onClick={onBack}
-          className="text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] flex items-center gap-1.5 transition-colors cursor-pointer group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back to savings</span>
-        </button>
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <StitchButton variant="ghost" onClick={onBack} className="-ml-3">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        All savings goals
+      </StitchButton>
 
-        <span className="text-xs text-[var(--color-muted)]">
-          Backing account:{' '}
-          <strong className="text-[var(--color-text)]">{goal.backingAccount}</strong>
-        </span>
-      </div>
-
-      {/* Main 2-Column Split: Left (Details & Form) and Right (Large Container Illustration) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column (7 cols): Goal Title, Summary Lines, Suggested Deposit, Deposit Form, Deposit History */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Header Card: Title + Summary lines */}
-          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  {goal.emoji && goal.emoji !== '✨' ? (
-                    <span className="text-2xl">{goal.emoji}</span>
-                  ) : (
-                    <ClayIcon name="jar" size={32} />
-                  )}
-                  <h1 className="font-display text-[28px] text-[var(--color-text)]">
-                    {goal.title}
-                  </h1>
-                  <button
-                    onClick={() => {
-                      setEditTitle(goal.title);
-                      setEditTargetStr((goal.targetCentavos / 100).toString());
-                      setEditDeadline(goal.deadline);
-                      setIsEditModalOpen(true);
-                    }}
-                    className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
-                    aria-label="Edit goal details"
-                    title="Edit goal"
-                  >
-                    <Pencil className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                </div>
-
-                {goal.note && (
-                  <p className="text-xs text-[var(--color-muted)] mt-1 italic">"{goal.note}"</p>
-                )}
-              </div>
-
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                  goal.isCompleted
-                    ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] border-[var(--c-secondary)]/30'
-                    : goal.isOffPace
-                      ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)] border-[var(--c-sticky-border)]'
-                      : 'bg-[var(--color-container)] text-[var(--c-primary-ink)] border-[var(--color-border)]'
-                }`}
-              >
-                {goal.isCompleted ? 'Target Reached' : `${goal.percentage}% saved`}
-              </span>
-            </div>
-
-            {/* Summary Lines: Target, Saved, Remaining, Deadline */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--color-border)]/60 text-xs">
-              <div>
-                <span className="text-[12px] text-[var(--color-muted)] block">
-                  Target
-                </span>
-                <span className="font-extrabold text-sm text-[var(--color-text)] tabular-numbers">
-                  {formatPHP(goal.targetCentavos)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[12px] text-[var(--color-muted)] block">Saved</span>
-                <span className="font-extrabold text-sm text-[var(--c-secondary-ink)] tabular-numbers">
-                  {formatPHP(goal.savedCentavos)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[12px] text-[var(--color-muted)] block">
-                  Remaining
-                </span>
-                <span className="font-extrabold text-sm text-[var(--c-alert)] tabular-numbers">
-                  {formatPHP(goal.remainingCentavos)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[12px] text-[var(--color-muted)] block">
-                  Deadline
-                </span>
-                <span className="font-semibold text-xs text-[var(--color-text)] block truncate">
-                  {formatPrettyDate(goal.deadline)}
-                </span>
-                <span className="text-[12px] text-[var(--color-muted)]">
-                  {goal.daysLeft} days left
-                </span>
-              </div>
-            </div>
+      <section
+        aria-labelledby="goal-heading"
+        className="chest-panel-lead grid gap-6 overflow-hidden p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
+      >
+        <div className="flex min-w-0 flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <h2
+              id="goal-heading"
+              className="font-display text-[28px] leading-tight text-[var(--c-tertiary)] [overflow-wrap:anywhere]"
+            >
+              {goal.title}
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                setEditTitle(goal.title);
+                setEditTargetStr((goal.targetCentavos / 100).toString());
+                setEditDeadline(goal.deadline);
+                setEditError(null);
+                setIsEditModalOpen(true);
+              }}
+              aria-label="Edit goal"
+              title="Edit goal"
+              className="chest-icon-action shrink-0"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
+          {goal.note && (
+            <p className="mt-1 font-hand text-[18px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              {goal.note}
+            </p>
+          )}
 
-          {/* Suggested Deposit Card */}
-          <div className="p-4 rounded-[18px] bg-[var(--color-container)]/30 border border-[var(--color-border)] flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-[var(--c-primary-ink)] shrink-0 mt-0.5" />
-            <div className="text-xs space-y-1">
-              <span className="font-bold text-[var(--color-text)] block">
-                Suggested deposit pace
-              </span>
-              <p className="text-[var(--color-muted)] leading-relaxed">
-                To reach your goal on time, deposit about{' '}
-                <strong className="text-[var(--color-text)] tabular-numbers">
+          <p className="mt-6 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[56px]">
+            <CountUpNumber centavos={goal.savedCentavos} />
+          </p>
+          <p className="mt-2 text-[14px] font-semibold text-[var(--c-muted)] tabular">
+            saved of {formatPHP(goal.targetCentavos)}
+          </p>
+          <div
+            role="progressbar"
+            aria-label={`${goal.title} saved`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            className="chest-meter mt-5 !h-4"
+          >
+            <div
+              className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+            <span>{goal.percentage}% there</span>
+            <span>{formatPHP(goal.remainingCentavos)} to go</span>
+          </p>
+
+          <p className="mt-5 border-t border-[var(--c-border)] pt-4 text-[14px] font-medium leading-relaxed text-[var(--c-tertiary)]">
+            {goal.isCompleted ? (
+              'You reached this goal.'
+            ) : goal.isDeadlinePassed ? (
+              <>
+                The deadline, {friendlyDate(goal.deadline, 'short')}, has passed. Edit the goal to
+                pick a new date.
+              </>
+            ) : (
+              <>
+                <strong className="font-extrabold tabular">
                   {formatPHP(goal.requiredPerDayCentavos)} a day
                 </strong>{' '}
-                ({formatPHP(goal.requiredPerWeekCentavos)} a week).
-              </p>
-            </div>
-          </div>
+                ({formatPHP(goal.requiredPerWeekCentavos)} a week) gets you there by{' '}
+                {friendlyDate(goal.deadline, 'short')}, {goal.daysLeft}{' '}
+                {goal.daysLeft === 1 ? 'day' : 'days'} from now.
+              </>
+            )}{' '}
+            The money is kept in {goal.backingAccount}.
+          </p>
+        </div>
 
-          {/* Deposit Form */}
-          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-4">
-            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)] flex items-center gap-2">
-              <Coins className="w-4 h-4 text-[var(--c-primary-ink)]" />
-              <span>Add to this Goal</span>
-            </h3>
+        <div className="flex flex-col items-center justify-end max-lg:order-first">
+          <AlkansyaJar
+            skin={goal.containerSkin}
+            percentage={goal.percentage}
+            size={230}
+            className="max-lg:h-auto max-lg:w-[150px]"
+          />
+          <TactileShelf className="-mt-3 w-full max-w-[300px]" />
+          <StitchSegmented<ContainerSkin>
+            ariaLabel="Alkansya style"
+            className="mt-4"
+            value={goal.containerSkin}
+            onValueChange={(skin) => void performSkinUpdate(skin)}
+            options={CONTAINER_SKIN_OPTIONS}
+          />
+          {skinError && (
+            <ErrorNote
+              className="mt-3 w-full"
+              message={skinError.message}
+              onRetry={() => void performSkinUpdate(skinError.skin)}
+            />
+          )}
+        </div>
+      </section>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <section
+          aria-labelledby="goal-history-heading"
+          className="chest-card p-4 max-lg:order-1 sm:p-6"
+        >
+          <h3 id="goal-history-heading" className="chest-section-title mb-3">
+            History
+          </h3>
+          {goal.deposits.length === 0 ? (
+            <p className="py-2 text-[14px] font-medium text-[var(--c-muted)]">
+              No deposits yet. Your first one drops the first coins in.
+            </p>
+          ) : (
+            <table className="chest-ledger">
+              <caption className="sr-only">Money in and out of {goal.title}</caption>
+              <thead className="max-sm:sr-only">
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">What</th>
+                  <th scope="col" className="chest-ledger__num">
+                    <span className="block text-end">Amount</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {goal.deposits.map((dep) => {
+                  const out = dep.kind === 'withdrawal' || dep.amountCentavos < 0;
+                  return (
+                    <tr key={dep.id} className="chest-ledger__row text-[var(--c-tertiary)]">
+                      <td className="text-[13px] font-medium">{friendlyDate(dep.date, 'short')}</td>
+                      <td className="text-[14px] font-bold [overflow-wrap:anywhere]">
+                        {out ? 'Taken out' : 'Deposit'}
+                        {dep.fromAccount && `${out ? ' to' : ' from'} ${dep.fromAccount}`}
+                      </td>
+                      <td
+                        className={cn(
+                          'chest-ledger__num text-[14px] font-bold',
+                          out && 'text-[var(--c-muted)]'
+                        )}
+                      >
+                        {out ? '−' : '+'}
+                        {formatPHP(Math.abs(dep.amountCentavos))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section aria-label="Move money" className="chest-card space-y-5 p-5 sm:p-6">
+          {goal.savedCentavos > 0 && (
+            <StitchSegmented<'in' | 'out'>
+              ariaLabel="Move money"
+              className="w-full"
+              value={direction}
+              onValueChange={setDirection}
+              options={[
+                { value: 'in', label: 'Put money in' },
+                { value: 'out', label: 'Take money out' },
+              ]}
+            />
+          )}
+          {direction === 'out' && goal.savedCentavos > 0 ? (
+            <WithdrawFromGoal goal={goal} accounts={accounts} onWithdraw={onWithdraw} />
+          ) : (
             <form onSubmit={handleDepositSubmit} noValidate className="space-y-4">
               <div>
                 <label
                   htmlFor="deposit-amount-field"
-                  className="block text-xs font-semibold text-[var(--color-text)] mb-1"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
                 >
-                  How much are you adding? (PHP)
+                  Amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
@@ -330,28 +377,29 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                         setDepositError(null);
                       }
                     }}
-                    className={`chest-input w-full pl-8 pr-3.5 py-2.5 text-sm tabular-numbers font-medium ${
-                      depositError ? 'border-[#A84255] focus:border-[#A84255]' : ''
+                    className={`chest-input w-full pl-8 pr-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers font-medium ${
+                      depositError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
                     }`}
                   />
                 </div>
                 {depositError && (
-                  <p
-                    className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center gap-1 font-medium animate-in fade-in"
-                    role="alert"
-                  >
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{depositError}</span>
-                  </p>
+                  <ErrorNote
+                    className="mt-2"
+                    message={depositError}
+                    busy={isSubmittingDeposit}
+                    onRetry={
+                      depositError === GENERIC_USER_ERROR ? () => void performDeposit() : undefined
+                    }
+                  />
                 )}
               </div>
 
               <div>
                 <label
                   htmlFor="deposit-date-field"
-                  className="block text-xs font-semibold text-[var(--color-text)] mb-1"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
                 >
-                  Deposit Date
+                  Date
                 </label>
                 <input
                   id="deposit-date-field"
@@ -359,31 +407,31 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                   value={depositDate}
                   onChange={(e) => setDepositDate(e.target.value)}
                   required
-                  className="chest-input w-full px-3.5 py-2.5 text-sm"
+                  className="chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
                 />
               </div>
 
               {/* Optional "Also record a transfer from [account]" checkbox */}
               <div className="pt-1">
-                <label className="flex items-center gap-2 text-xs text-[var(--color-text)] font-medium cursor-pointer">
+                <label className="flex items-center gap-2 min-h-11 text-[14px] text-[var(--c-tertiary)] font-medium cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isTransferChecked}
                     onChange={(e) => setIsTransferChecked(e.target.checked)}
                     className="w-4 h-4 rounded text-[var(--c-primary-ink)] focus:ring-[var(--color-primary)]"
                   />
-                  <span>Also record a transfer from an account</span>
+                  <span>Take it from one of my accounts</span>
                 </label>
 
                 {isTransferChecked && (
                   <div className="mt-2.5 pl-6 animate-in fade-in duration-150">
-                    <label className="block text-[12px] font-semibold text-[var(--color-muted)] mb-1">
-                      Transfer source account
+                    <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+                      Account
                     </label>
                     <select
                       value={transferFromAccount}
                       onChange={(e) => setTransferFromAccount(e.target.value)}
-                      className="chest-input w-full px-3 py-2 text-xs cursor-pointer"
+                      className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] cursor-pointer"
                     >
                       {accounts.map((a) => (
                         <option key={a.id} value={a.name}>
@@ -411,271 +459,81 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 )}
               </div>
 
-              {/* Error microcopy */}
-              {depositError && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[var(--c-alert)] shrink-0" />
-                    <span>{depositError}</span>
-                  </div>
-                  {depositError === GENERIC_USER_ERROR && (
-                    <button
-                      type="button"
-                      onClick={performDeposit}
-                      disabled={isSubmittingDeposit}
-                      className="px-2.5 py-1 rounded-[8px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                    >
-                      Retry
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Submit button (disabled while saving to avoid double-submit) */}
-              <button
+              <StitchButton
                 type="submit"
+                className="w-full"
                 disabled={isSubmittingDeposit || !depositAmountStr}
-                className="chest-button-primary w-full py-3 px-4 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Plus className="w-4 h-4" strokeWidth={2} />
-                <span>{isSubmittingDeposit ? 'Adding deposit...' : 'Add to savings'}</span>
-              </button>
+                {isSubmittingDeposit ? 'Adding…' : 'Add to savings'}
+              </StitchButton>
             </form>
-          </div>
-
-          <WithdrawFromGoal goal={goal} accounts={accounts} onWithdraw={onWithdraw} />
-
-          {/* Deposit History List (date, amount) */}
-          <div className="chest-card p-6 bg-[var(--c-card-pure)] space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-              <div className="flex items-center gap-1.5">
-                <History className="w-4 h-4 text-[var(--color-muted)]" strokeWidth={1.75} />
-                <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">History</h3>
-              </div>
-              <span className="text-xs text-[var(--color-muted)]">
-                {goal.deposits.length} {goal.deposits.length === 1 ? 'record' : 'records'}
-              </span>
-            </div>
-
-            {goal.deposits.length === 0 ? (
-              <p className="text-xs text-[var(--color-muted)] py-4 text-center">
-                No deposits logged for this goal yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-[var(--color-border)]/50">
-                {goal.deposits.map((dep) => {
-                  const out = dep.kind === 'withdrawal' || dep.amountCentavos < 0;
-                  return (
-                    <div key={dep.id} className="py-2.5 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          aria-hidden="true"
-                          className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[12px] ${
-                            out
-                              ? 'bg-[var(--c-soft)] text-[var(--c-tertiary)]'
-                              : 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
-                          }`}
-                        >
-                          {out ? '−' : '+'}
-                        </div>
-                        <div>
-                          <span className="font-semibold text-[var(--color-text)]">
-                            {out ? `Withdrawal from ${goal.title}` : `Deposit to ${goal.title}`}
-                          </span>
-                          <p className="text-[12px] text-[var(--color-muted)]">
-                            {formatPrettyDate(dep.date)}{' '}
-                            {dep.fromAccount && `${out ? 'to' : 'via'} ${dep.fromAccount}`}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`font-bold tabular-numbers text-sm ${
-                          out ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-secondary-ink)]'
-                        }`}
-                      >
-                        {out ? '−' : '+'}
-                        {formatPHP(Math.abs(dep.amountCentavos))}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column (5 cols): Large Jar Illustration (~360px) + Coin Slot + Side Ticks + Skin Switcher */}
-        <div className="lg:col-span-5 flex flex-col items-center sticky top-24">
-          <div className="chest-card p-6 w-full flex flex-col items-center bg-[var(--c-card-pure)]">
-            {/* Title & Saved Label: "₱3,200 saved (64%)" */}
-            <div className="text-center mb-2">
-              <span className="text-xs text-[var(--color-muted)] font-semibold">
-                Goal Progress
-              </span>
-              <div className="text-2xl font-extrabold text-[var(--color-text)] tabular-numbers mt-0.5">
-                <CountUpNumber centavos={goal.savedCentavos} />{' '}
-                <span className="text-sm font-normal text-[var(--color-muted)]">
-                  saved ({goal.percentage}%)
-                </span>
-              </div>
-            </div>
-
-            {/* Large Jar Illustration (~360px tall) with coin slot on top and side ticks at 25, 50, 75, 100% */}
-            <div className="my-2 flex items-center justify-center">
-              {/* New coins drop in through the slot when a deposit lands (ADR-052) */}
-              <AlkansyaJar skin={goal.containerSkin} percentage={goal.percentage} size={230} />
-            </div>
-
-            {/* Small Skin Switcher under the jar (circular thumbnails) */}
-            <div className="mt-4 pt-3 border-t border-[var(--color-border)]/60 w-full flex flex-col items-center">
-              <span className="text-[12px] font-semibold text-[var(--color-muted)] mb-2">
-                Alkansya style
-              </span>
-              <div className="flex items-center gap-2">
-                {CONTAINER_SKIN_OPTIONS.map((skinOpt) => {
-                  const isSelected = goal.containerSkin === skinOpt.id;
-                  return (
-                    <button
-                      key={skinOpt.id}
-                      onClick={() => performSkinUpdate(skinOpt.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border ${
-                        isSelected
-                          ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs scale-105'
-                          : 'sk-raised text-[var(--color-muted)] hover:text-[var(--color-text)]'
-                      }`}
-                      title={`Switch skin to ${skinOpt.label}`}
-                    >
-                      <AlkansyaJar skin={skinOpt.id} percentage={50} size={18} />
-                      <span>{skinOpt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {skinError && (
-                <div
-                  role="alert"
-                  className="mt-3 w-full p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-medium">{skinError.message}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => performSkinUpdate(skinError.skin)}
-                    className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+          )}
+        </section>
       </div>
 
-      {/* Quick Edit Goal Modal */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-              <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Edit Goal</h3>
-              <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleEditSubmit} noValidate className="mt-4 space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-                  Goal Name
-                </label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  required
-                  className="chest-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-                  Target (PHP)
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="1"
-                  value={editTargetStr}
-                  onChange={(e) => setEditTargetStr(e.target.value)}
-                  required
-                  className="chest-input w-full px-3 py-2 text-sm tabular-numbers font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-                  Deadline
-                </label>
-                <input
-                  type="date"
-                  value={editDeadline}
-                  onChange={(e) => setEditDeadline(e.target.value)}
-                  required
-                  className="chest-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              {editError && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-medium">{editError}</span>
-                  </div>
-                  {editError === GENERIC_USER_ERROR && (
-                    <button
-                      type="button"
-                      onClick={performEditGoal}
-                      disabled={isSubmittingEdit}
-                      className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0"
-                    >
-                      Retry
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmittingEdit}
-                  className="chest-button-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
-                >
-                  {isSubmittingEdit ? 'Saving...' : 'Save Changes'}
-                </button>
-              </div>
-            </form>
+      <FormDialog
+        open={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title="Edit goal"
+        className="w-[min(92vw,420px)]"
+      >
+        <form onSubmit={handleEditSubmit} noValidate className="space-y-4">
+          <div>
+            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+              Name
+            </label>
+            <input
+              type="text"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              required
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+              Target
+            </label>
+            <input
+              type="number"
+              step="any"
+              min="1"
+              value={editTargetStr}
+              onChange={(e) => setEditTargetStr(e.target.value)}
+              required
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+              Deadline
+            </label>
+            <input
+              type="date"
+              value={editDeadline}
+              onChange={(e) => setEditDeadline(e.target.value)}
+              required
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+            />
+          </div>
+
+          {editError && (
+            <ErrorNote
+              message={editError}
+              busy={isSubmittingEdit}
+              onRetry={editError === GENERIC_USER_ERROR ? () => void performEditGoal() : undefined}
+            />
+          )}
+
+          <FormDialogActions
+            onCancel={() => setIsEditModalOpen(false)}
+            busy={isSubmittingEdit}
+            submitLabel="Save changes"
+          />
+        </form>
+      </FormDialog>
     </div>
   );
 };

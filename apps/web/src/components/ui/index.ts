@@ -56,3 +56,4 @@ export { StitchSegmented, type StitchSegmentedProps } from './Segmented';
 export { SpaceHeader } from './SpaceHeader';
 export { WeekStrip, WEEKDAY_SHORT, type WeekStripProps } from './WeekStrip';
 export { PhoneFold } from './PhoneFold';
+export { FormDialog, FormDialogActions, ErrorNote } from './FormDialog';

@@ -1,5 +1,5 @@
 import { DebtCups, PaidStamp } from '../components/finance/DebtCups';
-import React, { useState, useId, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { AccountWallet, DebtItem, DebtPayment, DebtType } from '@chestlist/domain/types';
 import {
   formatPHP,
@@ -17,27 +17,28 @@ import {
 import { AddDebtModal } from '../components/AddDebtModal';
 import { DebtCompletionModal } from '../components/DebtCompletionModal';
 import {
-  CreditCard,
   AlertTriangle,
   AlertCircle,
-  CheckCircle2,
-  Clock,
-  Plus,
-  Calendar,
-  Wallet,
-  X,
-  Check,
-  Sparkles,
-  ChevronDown,
-  History,
   Archive,
-  ArrowRight,
-  TrendingUp,
-  Trash2,
-  RotateCcw,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
   Pencil,
+  Plus,
+  RotateCcw,
+  Trash2,
 } from 'lucide-react';
-import { SavedToast } from '../components/ui/SavedToast';
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorNote,
+  FormDialog,
+  FormDialogActions,
+  SavedToast,
+  StitchButton,
+} from '../components/ui';
+import { useCountUp } from '../hooks/useCountUp';
+import { cn } from '../lib/cn';
 import { friendlyDate, friendlyTime } from '@chestlist/domain/dates';
 
 interface DebtViewProps {
@@ -86,15 +87,12 @@ export const DebtView: React.FC<DebtViewProps> = ({
     () => debts.find((d) => !d.isArchived)?.id || ''
   );
 
-  // Scope filter for the right column Donut & History: 'all' or specific debt ID
-  const [donutScopeId, setDonutScopeId] = useState<string>('all');
+  // Which debt the payments table shows: 'all' or one debt's id
+  const [historyScopeId, setHistoryScopeId] = useState<string>('all');
 
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [completionDebt, setCompletionDebt] = useState<DebtItem | null>(null);
-
-  // Top banner dismiss state
-  const [isReminderDismissed, setIsReminderDismissed] = useState(false);
 
   // Success toast state
   const [showSuccessToast, setShowSuccessToast] = useState(false);
@@ -109,7 +107,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
   const [paidFromAccount, setPaidFromAccount] = useState<string>('');
   const [accountClearedNote, setAccountClearedNote] = useState<string | null>(null);
   const [isNoAccountConfirmOpen, setIsNoAccountConfirmOpen] = useState(false);
-  const goBackNoAccountBtnRef = useRef<HTMLButtonElement>(null);
+  const [isPayOpen, setIsPayOpen] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [isSubmittingPay, setIsSubmittingPay] = useState(false);
 
@@ -123,32 +121,6 @@ export const DebtView: React.FC<DebtViewProps> = ({
     paymentId: string;
     message: string;
   } | null>(null);
-  const cancelDeleteBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!deletingPayment) return;
-    cancelDeleteBtnRef.current?.focus();
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isDeletingPayment) {
-        setDeletingPayment(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [deletingPayment, isDeletingPayment]);
-
-  useEffect(() => {
-    if (!isNoAccountConfirmOpen) return;
-    goBackNoAccountBtnRef.current?.focus();
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmittingPay) {
-        setIsNoAccountConfirmOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isNoAccountConfirmOpen, isSubmittingPay]);
-
   // Archived debts section state
   const [isArchivedExpanded, setIsArchivedExpanded] = useState(false);
   const [editingDebt, setEditingDebt] = useState<DebtItem | null>(null);
@@ -184,46 +156,24 @@ export const DebtView: React.FC<DebtViewProps> = ({
     [accounts, payChannel]
   );
 
-  // Keep selectedDebt synchronized
-  useEffect(() => {
-    if (activeDebts.length > 0) {
-      const exists = activeDebts.some((d) => d.id === selectedDebtId);
-      if (!exists) {
-        setSelectedDebtId(activeDebts[0].id);
-      }
-    }
-  }, [activeDebts, selectedDebtId]);
+  const selectedDebt = useMemo(
+    () => activeDebts.find((d) => d.id === selectedDebtId) ?? null,
+    [activeDebts, selectedDebtId]
+  );
 
-  const selectedDebt = useMemo(() => {
-    return activeDebts.find((d) => d.id === selectedDebtId) || activeDebts[0] || null;
-  }, [activeDebts, selectedDebtId]);
+  // The unpaid debt that falls due first. It is tinted 3 days before and on the day itself.
+  const nextDue = useMemo(
+    () =>
+      activeDebts
+        .filter((d) => d.remainingCentavos > 0)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null,
+    [activeDebts]
+  );
+  const nextDueIsReminder = Boolean(
+    nextDue?.remindersEnabled && nextDue.daysLeft >= 0 && nextDue.daysLeft <= 3
+  );
 
-  // Active reminder banner logic: 3 days before (warning) or due today (danger). Overdue nudges OFF.
-  const activeReminder = useMemo(() => {
-    if (isReminderDismissed) return null;
-    // Find first debt due today or due in 3 days with remindersEnabled
-    for (const d of activeDebts) {
-      if (d.remindersEnabled && d.remainingCentavos > 0) {
-        if (d.daysLeft === 0) {
-          return {
-            debt: d,
-            type: 'due_today' as const,
-            message: `Due today: ${d.title}.`,
-          };
-        }
-        if (d.daysLeft === 3) {
-          return {
-            debt: d,
-            type: 'due_soon' as const,
-            message: `Reminder: ${d.title} (${formatPHP(d.remainingCentavos)}) is due in 3 days.`,
-          };
-        }
-      }
-    }
-    return null;
-  }, [activeDebts, isReminderDismissed]);
-
-  // Totals for 'All debts' scope
+  // Totals across debts
   const allDebtsTotalCentavos = useMemo(() => {
     return activeDebts.reduce((sum, d) => sum + d.totalCentavos, 0);
   }, [activeDebts]);
@@ -242,35 +192,6 @@ export const DebtView: React.FC<DebtViewProps> = ({
       : 100;
   }, [allDebtsTotalCentavos, allDebtsPaidCentavos]);
 
-  // Stats for the active donut view (All or Specific)
-  const donutData = useMemo(() => {
-    if (donutScopeId === 'all' || !selectedDebt) {
-      return {
-        title: 'All debts',
-        total: allDebtsTotalCentavos,
-        paid: allDebtsPaidCentavos,
-        remaining: allDebtsRemainingCentavos,
-        percent: allDebtsPercentage,
-      };
-    }
-    const current = activeDebts.find((d) => d.id === donutScopeId) || selectedDebt;
-    return {
-      title: current.title,
-      total: current.totalCentavos,
-      paid: current.paidCentavos,
-      remaining: current.remainingCentavos,
-      percent: current.percentagePaid,
-    };
-  }, [
-    donutScopeId,
-    selectedDebt,
-    activeDebts,
-    allDebtsTotalCentavos,
-    allDebtsPaidCentavos,
-    allDebtsRemainingCentavos,
-    allDebtsPercentage,
-  ]);
-
   // Target free date: latest due date among active debts
   const computedTargetFreeDate = useMemo(() => {
     if (targetFreeDateLabel) return targetFreeDateLabel;
@@ -278,7 +199,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
     if (unpaid.length === 0) return 'All settled';
     const sorted = [...unpaid].sort((a, b) => b.dueDate.localeCompare(a.dueDate));
     const latest = sorted[0].dueDate;
-    const [y, m, d] = latest.split('-').map(Number);
+    const [, m, d] = latest.split('-').map(Number);
     const months = [
       'Jan',
       'Feb',
@@ -296,21 +217,27 @@ export const DebtView: React.FC<DebtViewProps> = ({
     return `${months[m - 1]} ${d}`;
   }, [targetFreeDateLabel, activeDebts]);
 
-  // Payment history for right column (all or filtered by scope)
-  const paymentHistory = useMemo(() => {
-    if (donutScopeId === 'all') {
-      const allPayments: Array<DebtPayment & { debtTitle: string }> = [];
-      activeDebts.forEach((d) => {
-        (d.payments || []).forEach((p) => {
-          allPayments.push({ ...p, debtTitle: d.title });
-        });
-      });
-      return allPayments.sort((a, b) => b.createdAt - a.createdAt);
-    }
-    const target = activeDebts.find((d) => d.id === donutScopeId) || selectedDebt;
-    if (!target) return [];
-    return (target.payments || []).map((p) => ({ ...p, debtTitle: target.title }));
-  }, [donutScopeId, activeDebts, selectedDebt]);
+  const shownRemaining = useCountUp(allDebtsRemainingCentavos);
+
+  // A debt that was archived or deleted falls back to all debts.
+  const historyScope = activeDebts.some((d) => d.id === historyScopeId) ? historyScopeId : 'all';
+  const paymentHistory = useMemo(
+    () =>
+      activeDebts
+        .filter((d) => historyScope === 'all' || d.id === historyScope)
+        .flatMap((d) => (d.payments || []).map((p) => ({ ...p, debtTitle: d.title })))
+        .sort((a, b) => b.createdAt - a.createdAt),
+    [activeDebts, historyScope]
+  );
+
+  const deleteErrorIsArchived = archivedDebts.some((d) => d.id === deletePaymentError?.debtId);
+
+  const openPayment = (debt: DebtItem) => {
+    setSelectedDebtId(debt.id);
+    setPayAmountStr('');
+    setPayError(null);
+    setIsPayOpen(true);
+  };
 
   // Handle Pay Full button click: fills exact remaining centavos
   const handlePayFull = () => {
@@ -363,6 +290,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
 
       // Reset payment input
       setPayAmountStr('');
+      setIsPayOpen(false);
 
       // If debt reached remaining 0, open completion modal
       if (result.isNewlyCompleted) {
@@ -438,7 +366,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
         );
       case 'overdue':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--c-alert-soft)] text-[#842637] border border-[var(--c-alert)]/30">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--c-alert-soft)] text-[var(--c-alert)] border border-[var(--c-alert)]/30">
             <AlertCircle className="w-3.5 h-3.5 text-[var(--c-alert)]" strokeWidth={2} />
             <span>Overdue ({Math.abs(debt.daysLeft)}d ago)</span>
           </span>
@@ -461,897 +389,560 @@ export const DebtView: React.FC<DebtViewProps> = ({
     }
   };
 
-  // SVG Donut math for 800ms animated circle
-  const radius = 46;
-  const circumference = 2 * Math.PI * radius; // ~289.02
-  const strokeDashoffset = circumference - (donutData.percent / 100) * circumference;
-
   return (
-    <div className="space-y-6 pb-20 md:pb-12 animate-in fade-in duration-300">
-      {/* 1. Conditional Reminder Banner (Warning 3 days before; Danger on due date) */}
-      {activeReminder && (
-        <div
-          className={`p-4 rounded-[18px] flex items-center justify-between gap-3 shadow-xs animate-in fade-up duration-300 ${
-            activeReminder.type === 'due_today'
-              ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
-              : 'bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] text-[var(--c-sticky-muted)]'
-          }`}
-          role="region"
-          aria-label="Debt Reminder"
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                activeReminder.type === 'due_today'
-                  ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-                  : 'bg-[var(--c-warning-soft)] text-[var(--color-warning)]'
-              }`}
-            >
-              <AlertTriangle className="w-4 h-4" strokeWidth={2} />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold">{activeReminder.message}</p>
-              <p className="text-[12px] opacity-80 hidden sm:block">
-                {activeReminder.type === 'due_today'
-                  ? 'Payment is scheduled for today. Settle before 11:59 PM.'
-                  : 'Settle in advance to avoid late payment charges and preserve your score.'}
-              </p>
-            </div>
-          </div>
+    <div className="space-y-7 animate-in fade-in duration-300">
+      <SavedToast
+        message={showSuccessToast ? 'Payment saved.' : null}
+        className="bottom-20 sm:bottom-8"
+      />
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => {
-                setSelectedDebtId(activeReminder.debt.id);
-                setPayAmountStr((activeReminder.debt.remainingCentavos / 100).toString());
-              }}
-              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold text-white transition-all cursor-pointer ${
-                activeReminder.type === 'due_today'
-                  ? 'bg-[var(--c-alert)] hover:brightness-95'
-                  : 'bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)]'
-              }`}
-            >
-              Log payment
-            </button>
-            <button
-              onClick={() => setIsReminderDismissed(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 transition-colors cursor-pointer"
-              aria-label="Dismiss banner"
-            >
-              <X className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Top Header & Add Debt action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
-        <div>
-          <h1 className="font-display text-[28px] sm:text-[34px] text-[var(--color-text)]">
-            Debts
-          </h1>
-        </div>
-
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="chest-button-secondary px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={2} />
-          <span>Add debt</span>
-        </button>
-      </div>
-
-      {/* Success Toast Notification */}
-      <SavedToast message={showSuccessToast ? 'Payment saved.' : null} className="bottom-20 sm:bottom-8" />
-
-      {/* Empty State if no active debts */}
       {activeDebts.length === 0 ? (
-        <div className="chest-card p-12 text-center max-w-lg mx-auto space-y-4 my-8">
-          <div className="w-16 h-16 rounded-full bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 flex items-center justify-center mx-auto text-[var(--c-secondary-ink)]">
-            <CheckCircle2 className="w-8 h-8" strokeWidth={2} />
-          </div>
-          <div>
-            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
-              You have no debts. Great job!
-            </h3>
-            <p className="text-xs text-[var(--color-muted)] mt-1 max-w-sm mx-auto leading-relaxed">
-              All your student dues, PayLater installments, and borrowed amounts are completely
-              settled.
-            </p>
-          </div>
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="chest-button-primary px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" strokeWidth={2} />
-            <span>Add a debt obligation</span>
-          </button>
-        </div>
+        <EmptyState
+          icon="credit-card"
+          title="Nothing to pay back"
+          action={
+            <StitchButton onClick={() => setIsAddModalOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add a debt
+            </StitchButton>
+          }
+          className="mt-6"
+        >
+          Add a PayLater plan, a loan or money you borrowed, and log each payment here.
+        </EmptyState>
       ) : (
-        /* 3. Main 2-Column Split: Left (List + Log Payment Card) & Right (Donut + History + Free Date) */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          {/* ================= LEFT COLUMN (Cards list + Log payment card) ================= */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Debts List */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-[var(--color-muted)]">
-                  Your debts ({activeDebts.length})
-                </span>
-                <span className="text-xs text-[var(--color-muted)]">
-                  Tap a debt to log a payment
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                {activeDebts.map((item) => {
-                  const isSelected = selectedDebt?.id === item.id;
-                  const isOverdue = item.status === 'overdue';
-
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => {
-                        setSelectedDebtId(item.id);
-                        setDonutScopeId(item.id);
-                      }}
-                      className={`chest-card sk-press p-4 sm:p-5 cursor-pointer relative overflow-hidden ${
-                        isSelected ? 'ring-2 ring-[var(--color-primary)]/40' : ''
-                      } ${isOverdue ? 'border-l-4 border-l-[var(--c-alert)]' : ''}`}
-                    >
-                      {/* Top Row: Title, Creditor, Status Chip */}
-                      <div className="flex flex-col gap-x-3 gap-y-1 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <h4 className="text-base font-bold text-[var(--color-text)] tracking-tight">
-                              {item.title}
-                            </h4>
-                            <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--color-container)]/60 text-[var(--color-text)]">
-                              {item.type}
-                            </span>
-                          </div>
-                          {item.creditor && item.creditor !== item.title && (
-                            <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                              Creditor: {item.creditor}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {renderStatusChip(item)}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingDebt(item);
-                            }}
-                            title={`Edit ${item.title}`}
-                            aria-label={`Edit ${item.title}`}
-                            className="inline-flex items-center justify-center p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void onArchiveDebt(item.id);
-                            }}
-                            title={`Archive ${item.title}`}
-                            aria-label={`Archive ${item.title}`}
-                            className="inline-flex items-center justify-center p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--c-alert-soft)] transition-colors cursor-pointer"
-                          >
-                            <Archive className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Amounts Grid */}
-                      <div className="mt-3.5 grid grid-cols-3 gap-2 p-3 rounded-[14px] bg-[var(--color-surface)] border border-[var(--color-border)]">
-                        <div>
-                          <span className="text-[12px] font-semibold text-[var(--color-muted)] block">
-                            Total
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-[var(--color-text)] tabular-numbers">
-                            {formatPHP(item.totalCentavos)}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[12px] font-semibold text-[var(--color-muted)] block">
-                            Paid
-                          </span>
-                          <span className="text-xs sm:text-sm font-bold text-[var(--c-secondary-ink)] tabular-numbers">
-                            {formatPHP(item.paidCentavos)}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[12px] font-semibold text-[var(--color-muted)] block">
-                            Remaining
-                          </span>
-                          <span className="text-xs sm:text-sm font-extrabold text-[var(--c-alert)] tabular-numbers">
-                            {formatPHP(item.remainingCentavos)}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Installment cups + paid ring (ADR-052) */}
-                      <div className="mt-3.5 space-y-2">
-                        <DebtCups
-                          paymentsMade={item.payments.length}
-                          paidCentavos={item.paidCentavos}
-                          remainingCentavos={item.remainingCentavos}
-                          percentagePaid={item.percentagePaid}
-                          installmentCount={item.installmentCount}
-                        />
-                        <div className="flex items-center justify-between text-[12px] text-[var(--color-muted)]">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5" />
-                            <span>
-                              Due {friendlyDate(item.dueDate, 'short')}
-                              {item.dueTime ? ` at ${friendlyTime(item.dueTime)}` : ''}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {item.notes && (
-                        <p className="mt-2 text-[12px] text-[var(--color-muted)] italic truncate">
-                          Note: {item.notes}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
+        <>
+          {/* What is left, how far along, and the one payment that comes next */}
+          <section
+            aria-label="Debt summary"
+            className="chest-panel-lead grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
+          >
+            <div className="flex min-w-0 flex-col">
+              <p className="text-[14px] font-bold text-[var(--c-muted)]">Left to pay</p>
+              <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+                {formatPHP(Math.round(shownRemaining))}
+              </p>
+              <div className="mt-6 lg:mt-auto lg:pt-6">
+                <div
+                  role="progressbar"
+                  aria-label="Debts paid"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={allDebtsPercentage}
+                  className="chest-meter !h-4"
+                >
+                  <div
+                    className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
+                    style={{ width: `${allDebtsPercentage}%` }}
+                  />
+                </div>
+                <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                  <span>
+                    Paid {formatPHP(allDebtsPaidCentavos)} of {formatPHP(allDebtsTotalCentavos)} (
+                    {allDebtsPercentage}%)
+                  </span>
+                  <span>
+                    {computedTargetFreeDate === 'All settled'
+                      ? 'All settled'
+                      : `Debt-free by ${computedTargetFreeDate}`}
+                  </span>
+                </p>
               </div>
             </div>
 
-            {/* Log Payment Card for the Selected Debt */}
-            {selectedDebt && (
-              <div className="chest-card p-6 space-y-4 border-t-2 border-t-[var(--color-primary)]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--color-border)]">
-                  <div>
-                    <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)] flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[var(--c-primary-ink)]" />
-                      <span>Log Payment for {selectedDebt.title}</span>
-                    </h3>
-                    <p className="text-xs text-[var(--color-muted)]">
-                      Record a partial or full payment with optional account deduction
-                    </p>
-                  </div>
-
-                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--c-alert-soft)] text-[var(--c-alert)] tabular-numbers self-start sm:self-auto">
-                    {formatPHP(selectedDebt.remainingCentavos)} left
-                  </span>
+            {nextDue && (
+              <div
+                className={cn(
+                  'flex flex-col gap-3 rounded-[20px] border p-4 sm:p-5',
+                  nextDueIsReminder
+                    ? 'border-[var(--c-sticky-border)] bg-[var(--c-warning-soft)]'
+                    : 'border-[var(--c-border)] bg-[var(--c-card)]'
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[14px] font-bold text-[var(--c-tertiary)]">Next payment</h2>
+                  {renderStatusChip(nextDue)}
                 </div>
-
-                <form onSubmit={handleSavePayment} noValidate className="space-y-4">
-                  {/* Amount Input with Pay Full button */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label
-                        htmlFor="debt-pay-amount"
-                        className="block text-xs font-semibold text-[var(--color-text)]"
-                      >
-                        Amount Paid (PHP)
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handlePayFull}
-                        className="text-xs font-semibold text-[var(--c-primary-ink)] hover:underline cursor-pointer"
-                      >
-                        Pay full ({formatPHP(selectedDebt.remainingCentavos)})
-                      </button>
-                    </div>
-
-                    <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
-                        ₱
-                      </span>
-                      <input
-                        id="debt-pay-amount"
-                        type="number"
-                        step="any"
-                        min="1"
-                        placeholder="e.g. 1500"
-                        value={payAmountStr}
-                        aria-invalid={payError ? 'true' : 'false'}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setPayAmountStr(val);
-                          const num = parseFloat(val);
-                          if (
-                            !isNaN(num) &&
-                            num > 0 &&
-                            num <= selectedDebt.remainingCentavos / 100
-                          ) {
-                            setPayError(null);
-                          }
-                        }}
-                        className={`chest-input w-full pl-8 pr-3.5 py-2.5 text-sm tabular-numbers font-medium ${
-                          payError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
-                        }`}
-                      />
-                    </div>
-
-                    {payError && (
-                      <div
-                        className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in"
-                        role="alert"
-                      >
-                        <div className="flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{payError}</span>
-                        </div>
-                        {payError === GENERIC_USER_ERROR && (
-                          <button
-                            type="button"
-                            onClick={performSavePayment}
-                            disabled={isSubmittingPay}
-                            className="px-2.5 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                          >
-                            Retry
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Date & Time Pickers */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label
-                        htmlFor="debt-pay-date"
-                        className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-                      >
-                        Payment Date
-                      </label>
-                      <input
-                        id="debt-pay-date"
-                        type="date"
-                        value={payDate}
-                        onChange={(e) => setPayDate(e.target.value)}
-                        className="chest-input w-full px-3.5 py-2 text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="debt-pay-time"
-                        className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-                      >
-                        Time
-                      </label>
-                      <input
-                        id="debt-pay-time"
-                        type="time"
-                        value={payTime}
-                        onChange={(e) => setPayTime(e.target.value)}
-                        className="chest-input w-full px-3.5 py-2 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Channel & Account Dropdown */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label
-                        htmlFor="debt-pay-channel"
-                        className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-                      >
-                        Payment Channel
-                      </label>
-                      <select
-                        id="debt-pay-channel"
-                        value={payChannel}
-                        aria-invalid={channelMismatchError ? 'true' : 'false'}
-                        onChange={(e) => {
-                          const nextChannel = e.target.value as DebtPayment['channel'];
-                          setPayChannel(nextChannel);
-                          if (paidFromAccount) {
-                            const currentAcc = accounts.find((acc) => acc.name === paidFromAccount);
-                            if (!currentAcc || !doesAccountMatchChannel(currentAcc, nextChannel)) {
-                              setPaidFromAccount('');
-                              setAccountClearedNote(
-                                `Account cleared because it doesn't match ${getChannelDisplayLabel(nextChannel)}.`
-                              );
-                            } else {
-                              setAccountClearedNote(null);
-                            }
-                          } else {
-                            setAccountClearedNote(null);
-                          }
-                        }}
-                        className={`chest-input w-full px-3.5 py-2 text-sm cursor-pointer ${
-                          channelMismatchError
-                            ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]'
-                            : ''
-                        }`}
-                      >
-                        <option value="GCash">GCash</option>
-                        <option value="Maya">Maya</option>
-                        <option value="Bank">Bank Transfer</option>
-                        <option value="Cash">Cash on Hand</option>
-                        <option value="Other">Other</option>
-                      </select>
-                      {channelMismatchError && (
-                        <div
-                          className="mt-1.5 text-xs text-[var(--c-alert)] flex items-start gap-1 font-medium animate-in fade-in"
-                          role="alert"
-                        >
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                          <span>{channelMismatchError}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="debt-pay-from-account"
-                        className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-                      >
-                        Paid from Account (Optional)
-                      </label>
-                      <select
-                        id="debt-pay-from-account"
-                        value={paidFromAccount}
-                        onChange={(e) => {
-                          const nextAccount = e.target.value;
-                          setPaidFromAccount(nextAccount);
-                          setAccountClearedNote(null);
-                          if (nextAccount) {
-                            const matchedAcc = accounts.find((acc) => acc.name === nextAccount);
-                            if (matchedAcc) {
-                              setPayChannel(getMatchingChannelForAccount(matchedAcc));
-                            }
-                          }
-                        }}
-                        className="chest-input w-full px-3.5 py-2 text-sm cursor-pointer"
-                      >
-                        <option value="">None / External wallet</option>
-                        {filteredAccounts.map((acc) => (
-                          <option key={acc.id} value={acc.name}>
-                            {acc.name} ({formatPHP(acc.balanceCentavos)})
-                          </option>
-                        ))}
-                      </select>
-                      {accountClearedNote && (
-                        <p className="mt-1.5 text-xs text-[var(--color-muted)]" role="status">
-                          {accountClearedNote}
-                        </p>
-                      )}
-                      {exceedsPaidFromAccountBalance && selectedPaidFromAccount && (
-                        <p
-                          role="status"
-                          className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
-                        >
-                          <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
-                          <span>
-                            This is more than the balance in {selectedPaidFromAccount.name}. You can
-                            still save it, but you may want to update your balance.
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Submit Button */}
-                  <div className="pt-2 flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={
-                        isSubmittingPay ||
-                        Boolean(channelMismatchError) ||
-                        Boolean(payError && payError !== GENERIC_USER_ERROR)
-                      }
-                      className="chest-button-primary px-6 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
-                    >
-                      {isSubmittingPay ? 'Saving payment...' : 'Save payment'}
-                    </button>
-                  </div>
-                </form>
+                <div className="min-w-0">
+                  <p className="font-display text-[22px] leading-tight text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                    {nextDue.title}
+                  </p>
+                  <p className="mt-1 text-[13px] font-semibold text-[var(--c-tertiary)] tabular">
+                    {formatPHP(nextDue.remainingCentavos)} left, due{' '}
+                    {friendlyDate(nextDue.dueDate, 'short')}
+                    {nextDue.dueTime ? ` at ${friendlyTime(nextDue.dueTime)}` : ''}
+                  </p>
+                </div>
+                <StitchButton onClick={() => openPayment(nextDue)} className="mt-auto">
+                  Log payment
+                </StitchButton>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* ================= RIGHT COLUMN (Donut + Scope Dropdown + Free Date + History) ================= */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Progress Donut Card */}
-            <div className="chest-card p-6 space-y-5">
-              {/* Scope Switcher Dropdown */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--color-border)]">
-                <span className="text-xs font-bold text-[var(--color-muted)] whitespace-nowrap">
-                  Paid so far
-                </span>
-
-                <div className="relative min-w-0 max-w-full">
-                  <select
-                    value={donutScopeId}
-                    onChange={(e) => {
-                      setDonutScopeId(e.target.value);
-                      if (e.target.value !== 'all') {
-                        setSelectedDebtId(e.target.value);
-                      }
-                    }}
-                    className="chest-input py-1.5 pl-3 pr-7 text-xs font-semibold cursor-pointer appearance-none max-w-full"
-                    aria-label="Select donut scope"
-                  >
-                    <option value="all">All debts ({allDebtsPercentage}% paid)</option>
-                    {activeDebts.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.title} ({d.percentagePaid}% paid)
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-[var(--color-muted)] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* SVG Donut Illustration (800ms Clockwise Draw-in Animation) */}
-              <div className="flex flex-col items-center justify-center py-2">
-                <div className="relative w-44 h-44 flex items-center justify-center">
-                  <svg
-                    className="w-44 h-44 -rotate-90 transform"
-                    viewBox="0 0 120 120"
-                    role="img"
-                    aria-label={`Debt payment progress: ${donutData.percent}% paid`}
-                  >
-                    {/* Background ring */}
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r={radius}
-                      fill="transparent"
-                      stroke="#E5E7EB"
-                      strokeWidth="11"
-                    />
-                    {/* Paid arc (secondary) */}
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r={radius}
-                      fill="transparent"
-                      stroke="var(--c-secondary)"
-                      strokeWidth="11"
-                      strokeDasharray={circumference}
-                      strokeDashoffset={strokeDashoffset}
-                      strokeLinecap="round"
-                      style={{
-                        transition: 'stroke-dashoffset 800ms ease-out',
-                      }}
-                    />
-                  </svg>
-
-                  {/* Center Label: "62% paid" & "₱5,200 of ₱8,400" */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-                    <span className="text-2xl font-extrabold text-[var(--color-text)] tracking-tight tabular-numbers">
-                      {donutData.percent}%
-                    </span>
-                    <span className="text-[12px] font-bold text-[var(--c-secondary-ink)] mt-0.5">
-                      paid
-                    </span>
-                    <span className="text-xs font-semibold text-[var(--color-muted)] tabular-numbers mt-1">
-                      {formatPHP(donutData.paid)} of {formatPHP(donutData.total)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Caption: "₱3,200 to go." */}
-                <p className="text-xs font-bold text-[var(--color-text)] mt-3">
-                  <span className="text-[var(--c-alert)] tabular-numbers">
-                    {formatPHP(donutData.remaining)}
-                  </span>{' '}
-                  to go.
-                </p>
-              </div>
-
-              {/* Target Free Date Stat */}
-              <div className="p-3.5 rounded-[16px] bg-[var(--color-container)]/30 border border-[var(--color-border)] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
-                    <Calendar className="w-4 h-4" strokeWidth={1.75} />
-                  </div>
-                  <div>
-                    <span className="text-[12px] font-semibold text-[var(--color-muted)] block">
-                      Target Free Date
-                    </span>
-                    <span className="text-sm font-bold text-[var(--color-text)]">
-                      {computedTargetFreeDate}
-                    </span>
-                  </div>
-                </div>
-
-                <span className="text-xs text-[var(--color-muted)] font-medium">
-                  Latest active due date
-                </span>
-              </div>
+          <section aria-labelledby="debts-heading">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 id="debts-heading" className="chest-section-title">
+                Your debts
+              </h2>
+              <StitchButton variant="outlined" onClick={() => setIsAddModalOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add debt
+              </StitchButton>
             </div>
 
-            {/* Payment History Card */}
-            <div className="chest-card p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-                <div className="flex items-center gap-2">
-                  <History className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={1.75} />
-                  <h3 className="text-xs font-bold text-[var(--color-muted)]">Payment History</h3>
-                </div>
-
-                <span className="text-xs text-[var(--color-muted)]">
-                  {paymentHistory.length} {paymentHistory.length === 1 ? 'record' : 'records'}
-                </span>
-              </div>
-
-              {deletePaymentError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span className="font-semibold">{deletePaymentError.message}</span>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={isDeletingPayment}
-                    onClick={() =>
-                      performDeletePayment(deletePaymentError.debtId, deletePaymentError.paymentId)
-                    }
-                    className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-
-              {paymentHistory.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[var(--color-muted)]">
-                  No payments recorded for this selection yet.
-                </div>
-              ) : (
-                <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                  {paymentHistory.map((pay) => (
-                    <div
-                      key={pay.id}
-                      className="p-3 rounded-[14px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <span className="text-xs font-bold text-[var(--color-text)] block truncate">
-                          {pay.debtTitle}
-                        </span>
-                        <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-muted)] mt-0.5 flex-wrap">
-                          <span>{friendlyDate(pay.date, 'short')}</span>
-                          {pay.time && <span>· {friendlyTime(pay.time)}</span>}
-                          <span>· via {pay.channel}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <div className="text-right">
-                          <span className="text-xs font-bold text-[var(--c-secondary-ink)] tabular-numbers block">
-                            +{formatPHP(pay.amountCentavos)}
-                          </span>
-                          {pay.paidFromAccount && (
-                            <span className="text-[12px] text-[var(--color-muted)]">
-                              from {pay.paidFromAccount}
-                            </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setDeletingPayment(pay)}
-                          className="inline-flex items-center justify-center p-1.5 rounded-[8px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
-                          aria-label={`Delete payment of ${formatPHP(pay.amountCentavos)} for ${pay.debtTitle}`}
-                          title="Delete payment"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.9} />
-                        </button>
-                      </div>
+            <ul className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+              {activeDebts.map((item) => (
+                <li key={item.id} className="chest-card flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
+                        {item.type}
+                        {item.creditor && item.creditor !== item.title ? `, ${item.creditor}` : ''}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Collapsed Archived Debts Section at the bottom (hidden when there are none) */}
-      {archivedDebts.length > 0 && (
-        <div className="chest-card overflow-hidden">
-          <button
-            type="button"
-            aria-expanded={isArchivedExpanded}
-            onClick={() => setIsArchivedExpanded((prev) => !prev)}
-            className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--color-surface)]/70 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[var(--color-container)]/60 flex items-center justify-center text-[var(--c-primary-ink)]">
-                <Archive className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-              <div>
-                <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
-                  Archived debts ({archivedDebts.length})
-                </h3>
-                <p className="text-[12px] text-[var(--color-muted)]">
-                  Settled or archived obligations and their payment records
-                </p>
-              </div>
-            </div>
-
-            <ChevronDown
-              className={`w-4 h-4 text-[var(--color-muted)] transition-transform duration-200 ${
-                isArchivedExpanded ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {isArchivedExpanded && (
-            <div className="px-5 pb-5 pt-2 border-t border-[var(--color-border)] space-y-4 animate-in fade-in duration-150">
-              {unarchiveError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span className="font-semibold">{unarchiveError.message}</span>
+                    <div className="shrink-0">{renderStatusChip(item)}</div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={unarchivingDebtId === unarchiveError.debtId}
-                    onClick={() => performUnarchiveDebt(unarchiveError.debtId)}
-                    className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
 
-              {deletePaymentError &&
-                archivedDebts.some((d) => d.id === deletePaymentError.debtId) && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span className="font-semibold">{deletePaymentError.message}</span>
-                    </div>
+                  <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                    <span className="text-[28px] font-extrabold leading-none tracking-[-0.025em] text-[var(--c-tertiary)]">
+                      {formatPHP(item.remainingCentavos)}
+                    </span>
+                    left of {formatPHP(item.totalCentavos)}
+                  </p>
+
+                  <DebtCups
+                    paymentsMade={item.payments.length}
+                    paidCentavos={item.paidCentavos}
+                    remainingCentavos={item.remainingCentavos}
+                    percentagePaid={item.percentagePaid}
+                    installmentCount={item.installmentCount}
+                  />
+
+                  {item.notes && (
+                    <p className="font-hand text-[17px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                      {item.notes}
+                    </p>
+                  )}
+
+                  <div className="mt-auto flex items-center gap-1 border-t border-[var(--c-border)] pt-3">
+                    <p className="mr-auto min-w-0 text-[13px] font-semibold text-[var(--c-muted)]">
+                      Due {friendlyDate(item.dueDate, 'short')}
+                    </p>
                     <button
                       type="button"
-                      disabled={isDeletingPayment}
-                      onClick={() =>
-                        performDeletePayment(
-                          deletePaymentError.debtId,
-                          deletePaymentError.paymentId
-                        )
-                      }
-                      className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                      onClick={() => setEditingDebt(item)}
+                      aria-label={`Edit ${item.title}`}
+                      title="Edit"
+                      className="chest-icon-action"
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void onArchiveDebt(item.id)}
+                      aria-label={`Archive ${item.title}`}
+                      title="Archive"
+                      className="chest-icon-action"
+                    >
+                      <Archive className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    {item.remainingCentavos > 0 && (
+                      <StitchButton
+                        size="sm"
+                        variant="outlined"
+                        className="ml-1 pointer-coarse:h-11"
+                        onClick={() => openPayment(item)}
+                      >
+                        Log payment
+                        <span className="sr-only"> for {item.title}</span>
+                      </StitchButton>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="debt-history-heading" className="chest-card p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="debt-history-heading" className="chest-section-title">
+                Payments
+              </h2>
+              {activeDebts.length > 1 && (
+                <select
+                  value={historyScope}
+                  onChange={(e) => setHistoryScopeId(e.target.value)}
+                  aria-label="Show payments for"
+                  className="chest-input min-h-[42px] max-w-full cursor-pointer px-3 text-[13px] font-semibold pointer-coarse:min-h-11 max-sm:w-full"
+                >
+                  <option value="all">All debts</option>
+                  {activeDebts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {deletePaymentError && !deleteErrorIsArchived && (
+              <ErrorNote
+                className="mb-4"
+                message={deletePaymentError.message}
+                busy={isDeletingPayment}
+                onRetry={() =>
+                  void performDeletePayment(deletePaymentError.debtId, deletePaymentError.paymentId)
+                }
+              />
+            )}
+
+            {paymentHistory.length === 0 ? (
+              <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
+                No payments yet. Log one from the debt above and it shows here.
+              </p>
+            ) : (
+              <PaymentsTable
+                caption="Debt payments"
+                payments={paymentHistory}
+                showDebt
+                onDelete={setDeletingPayment}
+              />
+            )}
+          </section>
+        </>
+      )}
+
+      {/* Archived debts, closed until asked for */}
+      {archivedDebts.length > 0 && (
+        <section className="chest-card overflow-hidden">
+          <h2>
+            <button
+              type="button"
+              aria-expanded={isArchivedExpanded}
+              onClick={() => setIsArchivedExpanded((prev) => !prev)}
+              className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 px-5 text-left transition-colors hover:bg-[var(--c-soft)]"
+            >
+              <span className="chest-section-title">Archived ({archivedDebts.length})</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  'h-4 w-4 text-[var(--c-muted)] transition-transform duration-200',
+                  isArchivedExpanded && 'rotate-180'
+                )}
+              />
+            </button>
+          </h2>
+
+          {isArchivedExpanded && (
+            <div className="space-y-4 px-5 pb-5 animate-in fade-in duration-150">
+              {unarchiveError && (
+                <ErrorNote
+                  message={unarchiveError.message}
+                  busy={unarchivingDebtId === unarchiveError.debtId}
+                  onRetry={() => void performUnarchiveDebt(unarchiveError.debtId)}
+                />
+              )}
+              {deletePaymentError && deleteErrorIsArchived && (
+                <ErrorNote
+                  message={deletePaymentError.message}
+                  busy={isDeletingPayment}
+                  onRetry={() =>
+                    void performDeletePayment(
+                      deletePaymentError.debtId,
+                      deletePaymentError.paymentId
+                    )
+                  }
+                />
+              )}
+
+              <ul className="divide-y divide-[var(--c-border)] border-t border-[var(--c-border)]">
+                {archivedDebts.map((debt) => (
+                  <li key={debt.id} className="relative space-y-3 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[var(--c-tertiary)]">
+                          {debt.title}
+                          {renderStatusChip(debt)}
+                        </h3>
+                        <p className="mt-1 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                          Paid {formatPHP(debt.paidCentavos)} of {formatPHP(debt.totalCentavos)}
+                        </p>
+                      </div>
+                      <StitchButton
+                        variant="outlined"
+                        size="sm"
+                        className="pointer-coarse:h-11"
+                        disabled={unarchivingDebtId === debt.id}
+                        onClick={() => void performUnarchiveDebt(debt.id)}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        {unarchivingDebtId === debt.id ? 'Bringing back…' : 'Bring back'}
+                        <span className="sr-only"> {debt.title}</span>
+                      </StitchButton>
+                    </div>
+                    {debt.payments.length === 0 ? (
+                      <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                        No payments logged.
+                      </p>
+                    ) : (
+                      <div className="relative">
+                        {debt.remainingCentavos <= 0 && <PaidStamp />}
+                        <PaymentsTable
+                          caption={`Payments for ${debt.title}`}
+                          payments={debt.payments.map((p) => ({ ...p, debtTitle: debt.title }))}
+                          onDelete={setDeletingPayment}
+                        />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      <FormDialog
+        open={isPayOpen && Boolean(selectedDebt)}
+        onClose={() => !isSubmittingPay && setIsPayOpen(false)}
+        title="Log a payment"
+        description={
+          selectedDebt
+            ? `${selectedDebt.title}, ${formatPHP(selectedDebt.remainingCentavos)} left`
+            : undefined
+        }
+      >
+        {selectedDebt && (
+          <form onSubmit={handleSavePayment} noValidate className="space-y-4">
+            {/* Amount Input with Pay Full button */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label
+                  htmlFor="debt-pay-amount"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Amount
+                </label>
+                <button
+                  type="button"
+                  onClick={handlePayFull}
+                  className="text-xs font-semibold text-[var(--c-primary-ink)] hover:underline cursor-pointer"
+                >
+                  Pay full ({formatPHP(selectedDebt.remainingCentavos)})
+                </button>
+              </div>
+
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
+                  ₱
+                </span>
+                <input
+                  id="debt-pay-amount"
+                  type="number"
+                  step="any"
+                  min="1"
+                  placeholder="e.g. 1500"
+                  value={payAmountStr}
+                  aria-invalid={payError ? 'true' : 'false'}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setPayAmountStr(val);
+                    const num = parseFloat(val);
+                    if (!isNaN(num) && num > 0 && num <= selectedDebt.remainingCentavos / 100) {
+                      setPayError(null);
+                    }
+                  }}
+                  className={`chest-input w-full pl-8 pr-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers font-medium ${
+                    payError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
+                  }`}
+                />
+              </div>
+
+              {payError && (
+                <div
+                  className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in"
+                  role="alert"
+                >
+                  <div className="flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{payError}</span>
+                  </div>
+                  {payError === GENERIC_USER_ERROR && (
+                    <button
+                      type="button"
+                      onClick={performSavePayment}
+                      disabled={isSubmittingPay}
+                      className="px-2.5 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       Retry
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
+              )}
+            </div>
 
-              <div className="space-y-3">
-                {archivedDebts.map((debt) => (
-                  <div
-                    key={debt.id}
-                    className="relative overflow-hidden p-4 rounded-[16px] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3"
-                  >
-                    {debt.remainingCentavos <= 0 && <PaidStamp />}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-sm font-bold text-[var(--color-text)]">
-                            {debt.title}
-                          </h4>
-                          <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--color-container)]/60 text-[var(--color-text)]">
-                            {debt.type}
-                          </span>
-                          {renderStatusChip(debt)}
-                        </div>
-                        <div className="mt-1.5 flex items-center gap-4 text-xs text-[var(--color-muted)] flex-wrap">
-                          <span>
-                            Total:{' '}
-                            <strong className="text-[var(--color-text)] tabular-numbers">
-                              {formatPHP(debt.totalCentavos)}
-                            </strong>
-                          </span>
-                          <span>
-                            Paid:{' '}
-                            <strong className="text-[var(--c-secondary-ink)] tabular-numbers">
-                              {formatPHP(debt.paidCentavos)}
-                            </strong>
-                          </span>
-                        </div>
-                      </div>
+            {/* Date & Time Pickers */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label
+                  htmlFor="debt-pay-date"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Date
+                </label>
+                <input
+                  id="debt-pay-date"
+                  type="date"
+                  value={payDate}
+                  onChange={(e) => setPayDate(e.target.value)}
+                  className="chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+                />
+              </div>
 
-                      <button
-                        type="button"
-                        disabled={unarchivingDebtId === debt.id}
-                        onClick={() => performUnarchiveDebt(debt.id)}
-                        className="chest-button-secondary px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center shrink-0 disabled:opacity-50"
-                      >
-                        <RotateCcw
-                          className="w-3.5 h-3.5 text-[var(--c-primary-ink)]"
-                          strokeWidth={1.9}
-                        />
-                        <span>
-                          {unarchivingDebtId === debt.id ? 'Unarchiving...' : 'Unarchive'}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Payments inside archived debt */}
-                    <div className="pt-2.5 border-t border-[var(--color-border)]/70 space-y-2">
-                      <span className="text-[12px] font-semibold text-[var(--color-muted)] block">
-                        Payments ({debt.payments.length})
-                      </span>
-
-                      {debt.payments.length === 0 ? (
-                        <p className="text-xs text-[var(--color-muted)]">No payments recorded.</p>
-                      ) : (
-                        <div className="space-y-2">
-                          {debt.payments.map((pay) => (
-                            <div
-                              key={pay.id}
-                              className="p-2.5 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--color-border)] flex items-center justify-between gap-3"
-                            >
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 text-xs text-[var(--color-muted)] flex-wrap">
-                                  <span className="font-medium text-[var(--color-text)]">
-                                    {friendlyDate(pay.date, 'short')}
-                                  </span>
-                                  {pay.time && <span>· {friendlyTime(pay.time)}</span>}
-                                  <span>· via {pay.channel}</span>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-2.5 shrink-0">
-                                <div className="text-right">
-                                  <span className="text-xs font-bold text-[var(--c-secondary-ink)] tabular-numbers block">
-                                    +{formatPHP(pay.amountCentavos)}
-                                  </span>
-                                  {pay.paidFromAccount && (
-                                    <span className="text-[12px] text-[var(--color-muted)]">
-                                      from {pay.paidFromAccount}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setDeletingPayment({ ...pay, debtTitle: debt.title })
-                                  }
-                                  className="inline-flex items-center justify-center p-1.5 rounded-[8px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] transition-colors cursor-pointer shrink-0"
-                                  aria-label={`Delete payment of ${formatPHP(pay.amountCentavos)} for ${debt.title}`}
-                                  title="Delete payment"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.9} />
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <label
+                  htmlFor="debt-pay-time"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Time
+                </label>
+                <input
+                  id="debt-pay-time"
+                  type="time"
+                  value={payTime}
+                  onChange={(e) => setPayTime(e.target.value)}
+                  className="chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+                />
               </div>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Add Debt Modal */}
+            {/* Channel & Account Dropdown */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label
+                  htmlFor="debt-pay-channel"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Paid through
+                </label>
+                <select
+                  id="debt-pay-channel"
+                  value={payChannel}
+                  aria-invalid={channelMismatchError ? 'true' : 'false'}
+                  onChange={(e) => {
+                    const nextChannel = e.target.value as DebtPayment['channel'];
+                    setPayChannel(nextChannel);
+                    if (paidFromAccount) {
+                      const currentAcc = accounts.find((acc) => acc.name === paidFromAccount);
+                      if (!currentAcc || !doesAccountMatchChannel(currentAcc, nextChannel)) {
+                        setPaidFromAccount('');
+                        setAccountClearedNote(
+                          `Account cleared because it doesn't match ${getChannelDisplayLabel(nextChannel)}.`
+                        );
+                      } else {
+                        setAccountClearedNote(null);
+                      }
+                    } else {
+                      setAccountClearedNote(null);
+                    }
+                  }}
+                  className={`chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] cursor-pointer ${
+                    channelMismatchError
+                      ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]'
+                      : ''
+                  }`}
+                >
+                  <option value="GCash">GCash</option>
+                  <option value="Maya">Maya</option>
+                  <option value="Bank">Bank transfer</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Other">Other</option>
+                </select>
+                {channelMismatchError && (
+                  <div
+                    className="mt-1.5 text-xs text-[var(--c-alert)] flex items-start gap-1 font-medium animate-in fade-in"
+                    role="alert"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{channelMismatchError}</span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="debt-pay-from-account"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Take it from (optional)
+                </label>
+                <select
+                  id="debt-pay-from-account"
+                  value={paidFromAccount}
+                  onChange={(e) => {
+                    const nextAccount = e.target.value;
+                    setPaidFromAccount(nextAccount);
+                    setAccountClearedNote(null);
+                    if (nextAccount) {
+                      const matchedAcc = accounts.find((acc) => acc.name === nextAccount);
+                      if (matchedAcc) {
+                        setPayChannel(getMatchingChannelForAccount(matchedAcc));
+                      }
+                    }
+                  }}
+                  className="chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] cursor-pointer"
+                >
+                  <option value="">No account</option>
+                  {filteredAccounts.map((acc) => (
+                    <option key={acc.id} value={acc.name}>
+                      {acc.name} ({formatPHP(acc.balanceCentavos)})
+                    </option>
+                  ))}
+                </select>
+                {accountClearedNote && (
+                  <p className="mt-1.5 text-xs text-[var(--color-muted)]" role="status">
+                    {accountClearedNote}
+                  </p>
+                )}
+                {exceedsPaidFromAccountBalance && selectedPaidFromAccount && (
+                  <p
+                    role="status"
+                    className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
+                    <span>
+                      This is more than the balance in {selectedPaidFromAccount.name}. You can still
+                      save it, but you may want to update your balance.
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <FormDialogActions
+              onCancel={() => setIsPayOpen(false)}
+              submitLabel="Save payment"
+              busy={isSubmittingPay}
+              disabled={
+                Boolean(channelMismatchError) ||
+                Boolean(payError && payError !== GENERIC_USER_ERROR)
+              }
+            />
+          </form>
+        )}
+      </FormDialog>
+
       <AddDebtModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onCreateDebt={onCreateDebt}
       />
 
-      {/* Edit Debt Modal (same form, filled in) */}
+      {/* Same form, filled in */}
       <AddDebtModal
         key={editingDebt?.id ?? 'none'}
         isOpen={Boolean(editingDebt)}
@@ -1361,7 +952,6 @@ export const DebtView: React.FC<DebtViewProps> = ({
         onUpdateDebt={onUpdateDebt}
       />
 
-      {/* Debt Completion Celebration Modal */}
       <DebtCompletionModal
         debt={completionDebt}
         isOpen={Boolean(completionDebt)}
@@ -1369,126 +959,106 @@ export const DebtView: React.FC<DebtViewProps> = ({
         onArchive={onArchiveDebt}
       />
 
-      {/* Delete Payment Confirmation Modal */}
-      {deletingPayment && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-debt-payment-title"
-          onClick={() => {
-            if (!isDeletingPayment) setDeletingPayment(null);
-          }}
-        >
-          <div
-            className="relative w-full max-w-sm rounded-[24px] bg-[var(--c-card)] border border-[var(--color-border)] p-6 shadow-2xl animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              disabled={isDeletingPayment}
-              onClick={() => setDeletingPayment(null)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer disabled:opacity-50"
-              aria-label="Close delete payment confirmation modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
+      <ConfirmDialog
+        open={Boolean(deletingPayment)}
+        onOpenChange={(open) => !open && setDeletingPayment(null)}
+        title="Delete this payment?"
+        description={
+          deletingPayment?.paidFromAccount
+            ? `This puts ${formatPHP(deletingPayment.amountCentavos)} back in ${deletingPayment.paidFromAccount} and adds it to the debt again.`
+            : 'This adds the amount to the debt again.'
+        }
+        confirmLabel="Delete payment"
+        busy={isDeletingPayment}
+        onConfirm={() =>
+          deletingPayment && void performDeletePayment(deletingPayment.debtId, deletingPayment.id)
+        }
+      />
 
-            <h3
-              id="delete-debt-payment-title"
-              className="font-display text-[19px] leading-snug text-[var(--color-text)] pr-6"
-            >
-              Delete this payment?
-            </h3>
-            <p className="text-xs text-[var(--color-muted)] mt-2 leading-relaxed">
-              {deletingPayment.paidFromAccount
-                ? `This will add ${formatPHP(deletingPayment.amountCentavos)} back to ${deletingPayment.paidFromAccount} and restore the debt balance.`
-                : 'This will restore the debt balance.'}
-            </p>
-
-            <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
-                ref={cancelDeleteBtnRef}
-                type="button"
-                autoFocus
-                disabled={isDeletingPayment}
-                onClick={() => setDeletingPayment(null)}
-                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isDeletingPayment}
-                onClick={() => performDeletePayment(deletingPayment.debtId, deletingPayment.id)}
-                className="min-h-[40px] pointer-coarse:min-h-11 rounded-[12px] bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2"
-              >
-                {isDeletingPayment ? 'Deleting...' : 'Delete payment'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Confirm Recording Payment Without an Account Modal */}
-      {isNoAccountConfirmOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="no-account-confirm-title"
-          onClick={() => {
-            if (!isSubmittingPay) setIsNoAccountConfirmOpen(false);
-          }}
-        >
-          <div
-            className="relative w-full max-w-sm rounded-[24px] bg-[var(--c-card)] border border-[var(--color-border)] p-6 shadow-2xl animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              disabled={isSubmittingPay}
-              onClick={() => setIsNoAccountConfirmOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer disabled:opacity-50"
-              aria-label="Close confirmation modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <h3
-              id="no-account-confirm-title"
-              className="font-display text-[19px] leading-snug text-[var(--color-text)] pr-6"
-            >
-              Record without an account?
-            </h3>
-            <p className="text-xs text-[var(--color-muted)] mt-2 leading-relaxed">
-              No account is selected, so this payment won't change any account balance in Chestlist.
-              Record it anyway?
-            </p>
-
-            <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
-                ref={goBackNoAccountBtnRef}
-                type="button"
-                autoFocus
-                disabled={isSubmittingPay}
-                onClick={() => setIsNoAccountConfirmOpen(false)}
-                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
-              >
-                Go back
-              </button>
-              <button
-                type="button"
-                disabled={isSubmittingPay}
-                onClick={performSavePayment}
-                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
-              >
-                {isSubmittingPay ? 'Recording...' : 'Record payment'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        tone="default"
+        open={isNoAccountConfirmOpen}
+        onOpenChange={setIsNoAccountConfirmOpen}
+        title="Save without an account?"
+        description="No account is picked, so none of your balances will change."
+        cancelLabel="Go back"
+        confirmLabel="Save payment"
+        busyLabel="Saving…"
+        busy={isSubmittingPay}
+        onConfirm={() => void performSavePayment()}
+      />
     </div>
   );
 };
+
+type PaymentRow = DebtPayment & { debtTitle: string };
+
+/** Payments as one aligned table; on phones the date and channel move under the debt's name. */
+const PaymentsTable: React.FC<{
+  caption: string;
+  payments: PaymentRow[];
+  showDebt?: boolean;
+  onDelete: (payment: PaymentRow) => void;
+}> = ({ caption, payments, showDebt = false, onDelete }) => (
+  <table className="chest-ledger">
+    <caption className="sr-only">{caption}</caption>
+    <thead className="max-sm:sr-only">
+      <tr>
+        <th scope="col">{showDebt ? 'Debt' : 'Date'}</th>
+        {showDebt && (
+          <th scope="col" className="max-sm:hidden">
+            Date
+          </th>
+        )}
+        <th scope="col" className="max-sm:hidden">
+          Paid with
+        </th>
+        <th scope="col" className="chest-ledger__num">
+          <span className="block text-end">Amount</span>
+        </th>
+        <th scope="col">
+          <span className="sr-only">Actions</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {payments.map((pay) => {
+        const when = `${friendlyDate(pay.date, 'short')}${pay.time ? `, ${friendlyTime(pay.time)}` : ''}`;
+        const paidWith = pay.paidFromAccount ?? pay.channel;
+        return (
+          <tr key={pay.id} className="chest-ledger__row">
+            <td className="text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              {showDebt ? pay.debtTitle : when}
+              <span className="mt-0.5 block text-[12px] font-semibold text-[var(--c-muted)] sm:hidden">
+                {showDebt ? `${when}, ${paidWith}` : paidWith}
+              </span>
+            </td>
+            {showDebt && (
+              <td className="text-[13px] font-medium text-[var(--c-tertiary)] max-sm:hidden">
+                {when}
+              </td>
+            )}
+            <td className="text-[13px] font-medium text-[var(--c-tertiary)] max-sm:hidden">
+              {paidWith}
+            </td>
+            <td className="chest-ledger__num text-[14px] font-bold text-[var(--c-tertiary)]">
+              {formatPHP(pay.amountCentavos)}
+            </td>
+            <td className="w-12 !px-0 text-end">
+              <button
+                type="button"
+                data-tone="danger"
+                onClick={() => onDelete(pay)}
+                aria-label={`Delete payment of ${formatPHP(pay.amountCentavos)} for ${pay.debtTitle}`}
+                title="Delete payment"
+                className="chest-icon-action"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+);
