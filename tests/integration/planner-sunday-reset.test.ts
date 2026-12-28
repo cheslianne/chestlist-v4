@@ -165,6 +165,7 @@ describe('Integration: Planner, Projects, Time Blocks & Sunday Reset History (R-
     const tasksList = tasksAfter.body.data.tasks as Array<{
       id: string;
       scheduledDate: string | null;
+      dueDate: string | null;
       deferredFromWeek: string | null;
     }>;
 
@@ -175,6 +176,9 @@ describe('Integration: Planner, Projects, Time Blocks & Sunday Reset History (R-
     expect(movedTask?.scheduledDate).toBe('2026-12-14'); // Monday of next week
     expect(movedTask?.deferredFromWeek).toBe('2026-12-07');
     expect(inboxTask?.scheduledDate).toBeNull();
+    // A leftover due date would bring it straight back as overdue instead of into the Inbox.
+    expect(inboxTask?.dueDate).toBeNull();
+    expect(movedTask?.dueDate).toBe('2026-12-14');
     expect(archivedTask).toBeUndefined();
 
     // 4. Verify immutable weekly review history persists all 3 unaccomplished records

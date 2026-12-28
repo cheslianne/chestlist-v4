@@ -42,7 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, dockAction, ...con
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--c-canvas)] text-[var(--c-tertiary)]">
+    <div className="chest-app-canvas min-h-screen flex flex-col md:flex-row text-[var(--c-tertiary)]">
       <VerticalSidebar
         {...shellControls}
         collapsed={sidebarCollapsed}
@@ -52,7 +52,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, dockAction, ...con
       <div className="flex-1 flex flex-col min-w-0">
         <MobileHeaderBar {...shellControls} />
 
-        <main className="chest-space-stage flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 fab-safe">
+        <main className="chest-space-stage chest-fluid-stage flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 fab-safe">
           {children}
         </main>
       </div>

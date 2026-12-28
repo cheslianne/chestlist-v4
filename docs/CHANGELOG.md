@@ -7,7 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ## [Unreleased]
 
+### Fixed
+- **Weekly budget resets on Monday:** the allowance, category limits, receipt, donut and Sunday Reset total added up every expense ever logged. They now count only the current Monday to Sunday week (Manila time).
+- **Past weeks shows real weeks:** the list held made-up sample figures. It now totals your own expenses per week, and opening a week lets you see, edit or delete what is in it. Backdated expenses sort under their own day.
+- **Balances past 1,000 transactions:** Chestlist read only the newest 1,000 transactions, so older ones dropped out of account balances. It now reads all of them, and all savings deposits and debt payments.
+- **App left open past midnight:** Planner, the expense date, the budget week, Habits and Goals move to the new day, week, month and year without a reload.
+- **Sunday Reset:** a task sent to Inbox came back as overdue because it kept its due date, and tasks finished before 8 AM on Monday counted toward the week before.
+- **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
+
 ### Changed
+- **Studio ceramic design joined with the phone work (`ADR-072`, `ADR-074`–`ADR-078`):** The new landing, login, sidebar and Overview glance row now sit on top of the phone, icon and wording changes. On phones the landing page shows the theme colours under its main buttons, so it no longer runs wider than the screen.
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
 - **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
 - **One consistent look (`ADR-076`):** Category emoji became clay icons, fixed white and status colours became theme tokens, and every card and dialog title uses Fraunces.
@@ -15,6 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Plain wording and faster first load (`ADR-078`):** Dates read "Wednesday, December 16", technical labels are gone, and each space loads as its own file while still working offline.
 
 ### Added
+- Dart engines for budget pacing, expense categories, savings and debt plans, and wellness rhythm, with routes in `services/dart-engine` (`ADR-071`). The app does not call them yet.
+- Browser check that the signed-out pages fit 360px and 390px phones.
 - `PhoneFold`, a section that folds on phones and stays open on larger screens.
 - `tests/e2e/touch-targets.spec.ts` checks touch sizes, sideways overflow and tab visibility on all 19 routes.
 

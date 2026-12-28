@@ -7,6 +7,7 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase, isCurrentPassword, isSupabaseConfigured } from './lib/supabase';
 import { clearDeviceData } from './lib/clearDeviceData';
+import { fetchAllRows } from './lib/fetchAllRows';
 import { fallbackHadPrivate, stripPrivateForFallback } from './lib/fallbackPrivacy';
 import { DEFAULT_THEME, normalizeThemeName } from './lib/themes';
 import { isDevDemoModeEnabled } from './lib/demoMode';
@@ -42,7 +43,10 @@ import {
   type LearnedPrediction,
   type LearningHistoryItem,
 } from '@chestlist/domain/categoryLearning';
-import { sanitizeWeeklyAllowanceCentavos } from '@chestlist/domain/budget';
+import {
+  expensesInWeek,
+  sanitizeWeeklyAllowanceCentavos,
+} from '@chestlist/domain/budget';
 import {
   normalizeDebtType,
   pickLatestConfirmationDate,
@@ -1738,11 +1742,12 @@ async function insertAccountRow(
 async function updateProfileFields(
   userId: string,
   updates: Record<string, any>
-): Promise<void> {
+): Promise<{ saved: boolean }> {
   writeFallbackData(userId);
   if (!isSupabaseConfigured) {
-    return;
+    return { saved: true };
   }
+  let saved = true;
 
   const sanitizedUpdates: Record<string, any> = { ...updates };
   if ('theme' in sanitizedUpdates) {
@@ -1775,6 +1780,7 @@ async function updateProfileFields(
         await supabase.from('profiles').update(filtered).eq('id', userId)
       );
       if (baseErr) {
+        saved = false;
         if (isNetworkFetchError(baseErr)) {
           console.warn('[Chestlist][updateProfileFields.base] Offline/network fallback used.');
         } else {
@@ -1783,6 +1789,7 @@ async function updateProfileFields(
       }
     }
   } else if (error) {
+    saved = false;
     if (isNetworkFetchError(error)) {
       console.warn('[Chestlist][updateProfileFields] Offline/network fallback used.');
     } else {
@@ -1790,6 +1797,7 @@ async function updateProfileFields(
     }
   }
   writeFallbackData(userId);
+  return { saved };
 }
 
 function mapSupabaseAuthUserToProfile(
@@ -2127,24 +2135,44 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
             supabase.from('accounts').select('*').eq('user_id', userId).order('sort_order', { ascending: true })
           ),
           transactions: startRead(
-            supabase
-              .from('transactions')
-              .select('*')
-              .eq('user_id', userId)
-              .is('deleted_at', null)
-              .order('created_at', { ascending: false })
+            fetchAllRows((from, to) =>
+              supabase
+                .from('transactions')
+                .select('*')
+                .eq('user_id', userId)
+                .is('deleted_at', null)
+                .order('created_at', { ascending: false })
+                .order('id')
+                .range(from, to)
+            )
           ),
           goals: startRead(
             supabase.from('savings_goals').select('*').eq('user_id', userId).order('created_at', { ascending: false })
           ),
           deposits: startRead(
-            supabase.from('goal_deposits').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+            fetchAllRows((from, to) =>
+              supabase
+                .from('goal_deposits')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false })
+                .order('id')
+                .range(from, to)
+            )
           ),
           debts: startRead(
             supabase.from('debts').select('*').eq('user_id', userId).order('created_at', { ascending: false })
           ),
           debtPayments: startRead(
-            supabase.from('debt_payments').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+            fetchAllRows((from, to) =>
+              supabase
+                .from('debt_payments')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false })
+                .order('id')
+                .range(from, to)
+            )
           ),
           checklist: startRead(
             supabase.from('checklist_items').select('*').eq('user_id', userId).order('sort_order', { ascending: true })
@@ -4192,8 +4220,14 @@ export async function setWeeklyBudget(amountCentavos: number): Promise<number> {
     writeFallbackData(userId);
     return state.weeklyBudgetCentavos;
   }
+  const previousBudget = state.weeklyBudgetCentavos;
   state.weeklyBudgetCentavos = safeBudget;
-  await updateProfileFields(userId, { weekly_budget_centavos: safeBudget });
+  const { saved } = await updateProfileFields(userId, { weekly_budget_centavos: safeBudget });
+  if (!saved) {
+    state.weeklyBudgetCentavos = previousBudget;
+    writeFallbackData(userId);
+    throw new UserSafeError(GENERIC_USER_ERROR);
+  }
   return safeBudget;
 }
 
@@ -4211,8 +4245,14 @@ export async function setCategoryLimit(
   } else {
     delete nextLimits[cat.key];
   }
+  const previousLimits = state.categoryLimits;
   state.categoryLimits = nextLimits;
-  await updateProfileFields(userId, { category_limits: state.categoryLimits });
+  const { saved } = await updateProfileFields(userId, { category_limits: nextLimits });
+  if (!saved) {
+    state.categoryLimits = previousLimits;
+    writeFallbackData(userId);
+    throw new UserSafeError(GENERIC_USER_ERROR);
+  }
 }
 
 export async function removeCategoryLimit(categoryIdOrKey: string): Promise<void> {
@@ -4223,8 +4263,11 @@ export async function removeCategoryLimit(categoryIdOrKey: string): Promise<void
 
 export async function getFinancialHealth(): Promise<FinancialHealthOverview> {
   await ensureStateLoaded();
-  // Only transactions of type "expense" (stored in state.expenses) count toward weekly budget
-  const totalSpentCentavos = state.expenses.reduce((sum, e) => sum + e.amountCentavos, 0);
+  // Only this week's transactions of type "expense" count toward the weekly budget
+  const totalSpentCentavos = expensesInWeek(state.expenses, getManilaDateString()).reduce(
+    (sum, e) => sum + e.amountCentavos,
+    0
+  );
   const budgetLeftCentavos = Math.max(0, state.weeklyBudgetCentavos - totalSpentCentavos);
 
   const computedGoals = state.savingsGoals.map(computeGoalMetrics);
@@ -4626,8 +4669,8 @@ export async function getCategoryLimits(): Promise<
   await ensureStateLoaded();
   const spendingByKey: Record<string, number> = {};
 
-  // Only transactions of type "expense" (stored in state.expenses) count toward category limits
-  for (const exp of state.expenses) {
+  // Only this week's transactions of type "expense" count toward the weekly category limits
+  for (const exp of expensesInWeek(state.expenses, getManilaDateString())) {
     const resolved = resolveExpenseCategoryWithPool(state.categories, exp.category, exp.categoryId);
     spendingByKey[resolved.key] = (spendingByKey[resolved.key] || 0) + exp.amountCentavos;
   }
