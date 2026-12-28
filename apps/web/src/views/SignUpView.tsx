@@ -222,21 +222,21 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         <div className="w-8 h-8 rounded-xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] shadow-xs group-hover:scale-105 transition-transform">
           <ChestIcon className="w-4.5 h-4.5" />
         </div>
-        <span className="font-bold text-base tracking-tight text-[var(--color-text)]">
+        <span className="font-bold text-base tracking-tight font-display text-[var(--color-text)]">
           Chestlist
         </span>
         <Sparkles className="w-3.5 h-3.5 text-[var(--c-sticky-muted)] animate-pulse" />
       </button>
 
       {/* Centered 480px Card */}
-      <div className="w-full max-w-[480px] chest-card p-6 sm:p-8 bg-[var(--c-card-pure)] border border-[var(--color-border)] shadow-xl relative overflow-hidden">
+      <div className="w-full max-w-[480px] chest-v4-card p-6 sm:p-8 relative overflow-hidden">
         {confirmationEmail ? (
           <div className="text-center py-6 space-y-4 animate-in fade-in duration-200">
             <div className="w-14 h-14 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] mx-auto">
               <Mail className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Check your inbox
               </h2>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed max-w-xs mx-auto">
@@ -317,7 +317,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 1 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Create your account
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -492,7 +492,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 2 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 About you
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -654,7 +654,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 3 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="font-display text-[24px] leading-snug text-[var(--color-text)]">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Look and lock
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -777,7 +777,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
                   disabled={isSubmitting}
                   className="flex-1 min-h-[44px] chest-button-primary py-2.5 px-6 text-xs font-semibold cursor-pointer shadow-md inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-white" />
                   <span>{isSubmitting ? 'Creating...' : 'Create my Chestlist'}</span>
                 </button>
               </div>

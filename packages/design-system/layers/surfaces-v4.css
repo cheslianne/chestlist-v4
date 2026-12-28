@@ -1,0 +1,301 @@
+/* ==========================================================================
+ * Chestlist v4 — Studio Ceramic Surfaces, Ambient Wash, Fluid Scaling &
+ * Scrollability Affordance Hints (ADR-072, Modern Web Guidance)
+ * ========================================================================== */
+
+@property --chest-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --chest-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer tokens {
+  :root {
+    --in-oklab: ;
+    --chest-v4-radius-shell: 28px;
+    --chest-v4-radius-card: 24px;
+    --chest-v4-radius-pill: 9999px;
+    --chest-v4-rim: color-mix(in oklab, #ffffff 74%, transparent);
+    --chest-v4-rim-subtle: color-mix(in oklab, #ffffff 48%, transparent);
+    --chest-v4-ambient-1: color-mix(in oklab, var(--c-primary) 9%, transparent);
+    --chest-v4-ambient-2: color-mix(in oklab, var(--c-secondary) 8%, transparent);
+    --chest-v4-shadow-ceramic:
+      inset 0 1px 0 var(--chest-v4-rim),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--c-tertiary) 6%, transparent),
+      0 1px 2px color-mix(in oklab, var(--c-shadow) 70%, transparent),
+      0 14px 32px -18px color-mix(in oklab, var(--c-shadow) 110%, transparent);
+    --chest-v4-shadow-rail:
+      inset 0 1px 0 var(--chest-v4-rim),
+      0 1px 3px color-mix(in oklab, var(--c-shadow) 75%, transparent),
+      0 22px 44px -26px color-mix(in oklab, var(--c-shadow) 130%, transparent);
+    --chest-v4-shadow-lift:
+      inset 0 1px 0 var(--chest-v4-rim),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--c-tertiary) 7%, transparent),
+      0 4px 10px -4px color-mix(in oklab, var(--c-shadow) 85%, transparent),
+      0 24px 44px -20px color-mix(in oklab, var(--c-shadow) 135%, transparent);
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+    }
+  }
+
+  [data-mode="dark"] {
+    --chest-v4-rim: color-mix(in oklab, #ffffff 10%, transparent);
+    --chest-v4-rim-subtle: color-mix(in oklab, #ffffff 6%, transparent);
+    --chest-v4-ambient-1: color-mix(in oklab, var(--c-primary) 13%, transparent);
+    --chest-v4-ambient-2: color-mix(in oklab, var(--c-secondary) 11%, transparent);
+    --chest-v4-shadow-ceramic:
+      inset 0 1px 0 var(--chest-v4-rim),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+      0 2px 4px rgba(0, 0, 0, 0.28),
+      0 18px 36px -18px rgba(0, 0, 0, 0.56);
+    --chest-v4-shadow-rail:
+      inset 0 1px 0 var(--chest-v4-rim),
+      0 2px 6px rgba(0, 0, 0, 0.32),
+      0 26px 50px -24px rgba(0, 0, 0, 0.65);
+    --chest-v4-shadow-lift:
+      inset 0 1px 0 var(--chest-v4-rim),
+      0 6px 14px -4px rgba(0, 0, 0, 0.4),
+      0 28px 50px -18px rgba(0, 0, 0, 0.68);
+  }
+}
+
+@layer materials {
+  /* Atmospheric warm studio canvas: dual corner glow + matte grain, contrast-safe */
+  .chest-app-canvas {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--c-canvas);
+    background-image:
+      radial-gradient(64rem 38rem at 12% -6%, var(--chest-v4-ambient-1), transparent 62%),
+      radial-gradient(56rem 34rem at 92% 4%, var(--chest-v4-ambient-2), transparent 64%);
+    background-attachment: fixed;
+  }
+
+  /* Detached floating ceramic rail on desktop */
+  .chest-v4-rail {
+    background-color: color-mix(in oklab, var(--c-card) 92%, var(--c-card-pure));
+    background-image: linear-gradient(
+      180deg var(--in-oklab),
+      color-mix(in oklab, var(--chest-v4-rim-subtle) 85%, transparent) 0%,
+      transparent 28%
+    );
+    border: 1px solid color-mix(in oklab, var(--c-border-strong) 80%, transparent);
+    box-shadow: var(--chest-v4-shadow-rail);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Ceramic-paper card surface upgrade across all 8 spaces */
+  .chest-v4-card {
+    background-color: var(--c-card);
+    background-image: linear-gradient(
+      180deg var(--in-oklab),
+      color-mix(in oklab, var(--chest-v4-rim-subtle) 65%, transparent) 0%,
+      transparent 72px
+    );
+    border: 1px solid color-mix(in oklab, var(--c-border-strong) 76%, transparent);
+    box-shadow: var(--chest-v4-shadow-ceramic);
+    border-radius: var(--chest-v4-radius-card);
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      background-color 220ms ease;
+  }
+
+  @media (hover: hover) {
+    .chest-v4-card--interactive:hover {
+      border-color: color-mix(in oklab, var(--c-primary) 34%, var(--c-border-strong));
+      box-shadow: var(--chest-v4-shadow-lift);
+      transform: translateY(-2px);
+    }
+  }
+
+  .chest-v4-card--interactive:active {
+    transform: translateY(0.5px);
+    box-shadow: var(--chest-v4-shadow-ceramic);
+  }
+
+  /* Frosted ceramic pill bar (Landing nav & Overview rhythm strip) */
+  .chest-v4-pillbar {
+    background-color: color-mix(in oklab, var(--c-card-pure) 88%, transparent);
+    border: 1px solid color-mix(in oklab, var(--c-border-strong) 82%, transparent);
+    box-shadow: var(--chest-v4-shadow-ceramic);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Subtle warm studio dot grid for editorial panels */
+  .chest-v4-dot-surface {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--c-tertiary) 10%, transparent) 1px,
+      transparent 1.25px
+    );
+    background-size: 18px 18px;
+  }
+}
+
+@layer layout {
+  /* Container-query fluid scaling stage (Modern Web Guidance fluid-scaling) */
+  .chest-fluid-stage {
+    container-type: inline-size;
+    container-name: chest-stage;
+  }
+
+  .chest-hero-display {
+    /* Fallback via viewport units (max <= 2.5x min for WCAG 1.4.4 200% zoom) */
+    font-size: clamp(1.65rem, 3.8vw, 2.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  @supports (font-size: 1cqi) {
+    .chest-hero-display {
+      font-size: clamp(1.65rem, 4.2cqi, 2.55rem);
+    }
+  }
+
+  .chest-landing-display {
+    font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+  }
+
+  @supports (font-size: 1cqi) {
+    .chest-landing-display {
+      font-size: clamp(2.1rem, 5.4cqi, 3.6rem);
+    }
+  }
+}
+
+@layer components {
+  /* Live Rhythm Glance Pill inside Overview */
+  .chest-rhythm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 44px;
+    padding: 0.5rem 0.875rem;
+    border-radius: 16px;
+    background-color: var(--c-card-pure);
+    border: 1px solid color-mix(in oklab, var(--c-border-strong) 78%, transparent);
+    box-shadow: var(--chest-v4-shadow-ceramic);
+    color: var(--c-tertiary);
+    cursor: pointer;
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .chest-rhythm-pill:hover {
+      border-color: color-mix(in oklab, var(--c-primary) 42%, var(--c-border-strong));
+      background-color: color-mix(in oklab, var(--c-primary-soft) 45%, var(--c-card-pure));
+      transform: translateY(-1.5px);
+    }
+  }
+
+  .chest-rhythm-pill:active {
+    transform: translateY(0.5px);
+  }
+
+  /* Scroll-driven horizontal fade affordance (Modern Web Guidance scrollability-affordance-hints) */
+  .chest-scroll-fade-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 2rem;
+    --chest-fade-size: 2rem;
+  }
+
+  .chest-scroll-fade-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll(self inline)) {
+    @keyframes chest-reveal-fade-start {
+      to {
+        --chest-fade-start: var(--chest-fade-size);
+      }
+    }
+
+    @keyframes chest-hide-fade-end {
+      from {
+        --chest-fade-end: var(--chest-fade-size);
+      }
+    }
+
+    .chest-scroll-fade-x {
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--chest-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--chest-fade-end) 100% no-repeat no-clip;
+      animation:
+        chest-reveal-fade-start linear both,
+        chest-hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--chest-fade-size), calc(100% - var(--chest-fade-size)) 100%;
+    }
+  }
+
+  /* Desktop active sidebar indicator accent bar */
+  .chest-rail-active-bar {
+    position: absolute;
+    inset-inline-start: 4px;
+    inset-block: 9px;
+    inline-size: 3.5px;
+    border-radius: 9999px;
+    background-color: var(--c-primary-btn);
+  }
+
+  [data-mode="dark"] .chest-rail-active-bar {
+    background-color: var(--c-primary);
+  }
+}
+
+@layer motion {
+  @keyframes chest-v4-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chest-v4-enter {
+      animation: chest-v4-rise 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .chest-v4-enter-delay-1 {
+      animation: chest-v4-rise 300ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+    }
+
+    .chest-v4-enter-delay-2 {
+      animation: chest-v4-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chest-v4-card--interactive:hover,
+    .chest-rhythm-pill:hover,
+    .chest-v4-enter,
+    .chest-v4-enter-delay-1,
+    .chest-v4-enter-delay-2 {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+}

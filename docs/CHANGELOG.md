@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Changed
+- **Studio ceramic design joined with the phone work (`ADR-072`, `ADR-074`–`ADR-078`):** The new landing, login, sidebar and Overview glance row now sit on top of the phone, icon and wording changes. On phones the landing page shows the theme colours under its main buttons, so it no longer runs wider than the screen.
 - **Phone basics (`ADR-074`):** Every control is at least `44×44px` on touch screens, field text is `16px` so phones stop zooming in, and the selected sub-tab is always fully in view. Task, goal, debt and habit rows wrap on phones so titles show in full. Dark mode moved from the phone header into its settings menu. Laptop sizes are unchanged.
 - **Shorter phone pages (`ADR-075`):** Add expense and today's tasks come first, long add forms fold behind one button, and the vision board moves below Your day on phones. Laptop layouts are unchanged.
 - **One consistent look (`ADR-076`):** Category emoji became clay icons, fixed white and status colours became theme tokens, and every card and dialog title uses Fraunces.
@@ -15,6 +16,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Plain wording and faster first load (`ADR-078`):** Dates read "Wednesday, December 16", technical labels are gone, and each space loads as its own file while still working offline.
 
 ### Added
+- Dart engines for budget pacing, expense categories, savings and debt plans, and wellness rhythm, with routes in `services/dart-engine` (`ADR-071`). The app does not call them yet.
+- Browser check that the signed-out pages fit 360px and 390px phones.
 - `PhoneFold`, a section that folds on phones and stays open on larger screens.
 - `tests/e2e/touch-targets.spec.ts` checks touch sizes, sideways overflow and tab visibility on all 19 routes.
 
