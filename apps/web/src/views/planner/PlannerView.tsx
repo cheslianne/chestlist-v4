@@ -889,7 +889,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           </select>
                         )}
 
-                        <label className="inline-flex items-center gap-1.5 min-h-[42px] text-[13px] font-semibold text-[var(--c-tertiary)] cursor-pointer sm:ml-auto">
+                        <label className="inline-flex items-center gap-1.5 min-h-[42px] pointer-coarse:min-h-11 text-[13px] font-semibold text-[var(--c-tertiary)] cursor-pointer sm:ml-auto">
                           <input
                             type="checkbox"
                             checked={taskTopThree}
@@ -1459,7 +1459,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
               {/* Quiet Cross-Space Finance Markers Toggle (ADR-022) + Lightweight .ics Timetable Import */}
               <div className="flex flex-wrap items-center gap-2 max-sm:contents">
-                <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 px-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
+                <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
                   <input
                     type="checkbox"
                     checked={showFinanceOnCalendar}

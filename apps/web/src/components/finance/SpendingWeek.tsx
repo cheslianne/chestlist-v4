@@ -46,6 +46,8 @@ export const SpendingWeek: React.FC<{
                 <button
                   type="button"
                   aria-pressed={isPicked}
+                  // Seven bars share a phone row: 158px tall, about 40px wide.
+                  data-dense
                   onClick={() => setPicked(d.date)}
                   className="group flex w-full cursor-pointer flex-col items-center rounded-[16px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:min-w-0"
                 >
