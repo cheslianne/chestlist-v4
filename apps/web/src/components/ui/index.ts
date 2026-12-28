@@ -9,6 +9,8 @@ export {
   stitchTabId,
   type AnimatedTabItem,
 } from './Tabs';
+export { Notebook, NotebookPage } from './Notebook';
+export { InkCheck } from './InkCheck';
 export {
   StitchDialog,
   StitchDialogTrigger,

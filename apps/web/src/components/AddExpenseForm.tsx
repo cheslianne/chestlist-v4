@@ -725,27 +725,19 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
   };
 
   return (
-    <div className="chest-card @container w-full p-5 sm:p-6">
-      <h3 className="chest-section-title mb-4">Add expense</h3>
-
-      {/* One row where there is room, two columns where there is not (container query, ADR-079) */}
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="grid grid-cols-2 items-start gap-x-3 gap-y-3.5 @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.2fr)]"
-      >
-        <div className="col-span-2 @3xl:col-span-1">
-          <label
-            htmlFor="expense-title"
-            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
-          >
+    <div>
+      {/* You write on the page: what, how much, Add. The rest sits quietly under it (ADR-081). */}
+      <form onSubmit={handleSubmit} noValidate aria-label="Add expense" className="nb-write">
+        <div className="nb-write__what">
+          <label htmlFor="expense-title" className="sr-only">
             What did you buy?
           </label>
           <div className="relative">
             <input
               id="expense-title"
               type="text"
-              placeholder="e.g. Kare kare, Jeepney fare, Potato Corner, Milk tea..."
+              placeholder="Write an expense…"
+              autoComplete="off"
               value={title}
               aria-invalid={titleError ? 'true' : 'false'}
               aria-describedby={titleError ? 'expense-title-error' : undefined}
@@ -815,9 +807,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   }
                 }
               }}
-              className={`chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm ${
-                titleError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
-              }`}
+              className="nb-line nb-line--hand w-full px-1"
             />
           </div>
           {titleError && (
@@ -834,15 +824,12 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
         {/* Amount & Date inputs */}
         <div>
-          <label
-            htmlFor="expense-amount"
-            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
-          >
+          <label htmlFor="expense-amount" className="sr-only">
             Amount (PHP)
           </label>
           <div className="relative">
             <span
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--color-muted)] tabular-numbers"
+              className="absolute left-1 top-1/2 -translate-y-1/2 text-[17px] font-semibold text-[var(--color-muted)] tabular-numbers"
               aria-hidden="true"
             >
               ₱
@@ -866,9 +853,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   setAmountError(null);
                 }
               }}
-              className={`chest-input w-full pl-8 pr-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm tabular-numbers font-medium ${
-                amountError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
-              }`}
+              className="nb-line w-full pl-6 pr-1 text-[17px] font-semibold tabular-numbers"
             />
           </div>
           {amountError && (
@@ -883,11 +868,28 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           )}
         </div>
 
-        <div>
-          <label
-            htmlFor="expense-date"
-            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
-          >
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="chest-button-primary nb-write__add flex min-h-11 cursor-pointer items-center justify-center gap-1.5 !rounded-[8px] px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isLoading ? (
+            <>
+              <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Saving…</span>
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+              <span>
+                Add<span className="sr-only"> expense</span>
+              </span>
+            </>
+          )}
+        </button>
+
+        <div className="nb-write__date">
+          <label htmlFor="expense-date" className="sr-only">
             Date
           </label>
           <input
@@ -896,23 +898,20 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             required
-            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm"
+            className="nb-line nb-line--small w-full"
           />
         </div>
 
         {/* Account selector */}
-        <div className="col-span-2 @3xl:col-span-1">
-          <label
-            htmlFor="expense-account"
-            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
-          >
+        <div className="nb-write__account">
+          <label htmlFor="expense-account" className="sr-only">
             Paid with
           </label>
           <select
             id="expense-account"
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm cursor-pointer"
+            className="nb-line nb-line--small w-full cursor-pointer"
           >
             {activeAccounts.length > 0 ? (
               activeAccounts.map((acc) => (
@@ -931,7 +930,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           </select>
         </div>
 
-        <div className="col-span-2 @3xl:col-span-3">
+        <div className="col-span-full">
           {/* AI error line with Retry and dev-only Details link */}
           {aiErrorInfo && !isCategoryOverridden && !isClearedForText(title) && (
             <div className="mt-1.5 space-y-1 animate-in fade-in" role="status" aria-live="polite">
@@ -1303,26 +1302,6 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           )}
         </div>
 
-        {/* Action Button & Feedback */}
-        <div className="col-span-2 @3xl:col-span-1">
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="chest-button-primary w-full py-3 px-4 min-h-[44px] font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <>
-                <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span>Saving expense...</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                <span>Add expense</span>
-              </>
-            )}
-          </button>
-        </div>
         <p className="col-span-full text-[12px] font-medium text-[var(--c-muted)]">
           {CATEGORY_PRIVACY_TEXT}
         </p>

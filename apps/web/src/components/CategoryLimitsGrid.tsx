@@ -9,10 +9,10 @@ import {
   StitchDialogDescription,
   StitchDialogTitle,
 } from './ui/Dialog';
-import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
-import { AlertTriangle, AlertOctagon, Plus, Pencil, Trash2 } from 'lucide-react';
-import { CategoryIcon } from './ui/CategoryIcon';
+import { AlertTriangle, AlertOctagon, Plus, Pencil } from 'lucide-react';
 import { cn } from '../lib/cn';
+
+const SQUARES = Array.from({ length: 10 }, (_, i) => i);
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -33,14 +33,6 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
   const limitedCategories = categories.filter((c) => c.limitCentavos > 0);
   const unlimitedCategories = categories.filter((c) => c.limitCentavos <= 0);
 
-  const isPhone = useMediaQuery(PHONE_QUERY);
-  const [showAllLimits, setShowAllLimits] = useState(false);
-  // Phones show the limits that need attention first (80% used or more), and the rest on request.
-  const nearLimit = limitedCategories.filter((c) => c.percent >= 80);
-  const shortList = nearLimit.length > 0 ? nearLimit : limitedCategories.slice(0, 2);
-  const shownLimits = isPhone && !showAllLimits ? shortList : limitedCategories;
-  const hiddenLimits = limitedCategories.length - shownLimits.length;
-
   const [isAdding, setIsAdding] = useState(false);
   const [selectedCatKey, setSelectedCatKey] = useState<string>('');
   const [limitPesosStr, setLimitPesosStr] = useState('');
@@ -49,6 +41,10 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
   const [confirmRemove, setConfirmRemove] = useState<{ key: string; name: string } | null>(null);
   const [removingKey, setRemovingKey] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
+
+  const selectedWithLimit = limitedCategories.find(
+    (c) => (c.key || c.id || c.name) === selectedCatKey
+  );
 
   const openAddForm = () => {
     const firstAvailable = unlimitedCategories[0] || categories[0];
@@ -106,12 +102,12 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
 
   return (
     <section aria-labelledby="weekly-category-limits-heading" className="w-full">
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h3 id="weekly-category-limits-heading" className="chest-section-title">
           Weekly limits
         </h3>
         {onSetLimit && limitedCategories.length > 0 && (
-          <StitchButton variant="outlined" size="sm" onClick={openAddForm}>
+          <StitchButton variant="ghost" size="sm" className="-mr-3" onClick={openAddForm}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add limit
           </StitchButton>
@@ -135,7 +131,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
       )}
 
       {limitedCategories.length === 0 ? (
-        <div className="chest-card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="space-y-3">
           <p className="max-w-[56ch] text-[14px] font-medium text-[var(--c-muted)]">
             Set a weekly limit on a category, like Food or Shopping, to see it fill up before you
             overspend.
@@ -148,123 +144,89 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
           )}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {shownLimits.map((cat, i) => {
-            const catKey = cat.key || cat.id || cat.name;
+        <ul>
+          {limitedCategories.map((cat) => {
             const isOver = cat.spentCentavos > cat.limitCentavos;
-            const isAtLimit = !isOver && cat.spentCentavos === cat.limitCentavos;
-            const isWarning = !isOver && !isAtLimit && cat.percent >= 80;
             const status = isOver
               ? 'Over your limit'
-              : isAtLimit
+              : cat.spentCentavos === cat.limitCentavos
                 ? 'Limit reached'
-                : isWarning
+                : cat.percent >= 80
                   ? 'Almost at your limit'
                   : null;
             const StatusIcon = isOver ? AlertOctagon : AlertTriangle;
+            const used = Math.min(cat.percent, 100);
 
             return (
               <li
-                key={catKey}
-                className="chest-card flex flex-col p-4"
-                style={{ '--cat': cat.color, '--i': i } as React.CSSProperties}
+                key={cat.key || cat.id || cat.name}
+                className="nb-limit group"
+                style={{ '--cat': cat.color } as React.CSSProperties}
               >
-                <div className="flex items-center gap-3">
-                  <span className="chest-cat-tile" aria-hidden="true">
-                    <CategoryIcon icon={cat.icon} size={22} />
-                  </span>
-                  <h4 className="min-w-0 flex-1 truncate text-[15px] font-bold text-[var(--c-tertiary)]">
-                    {cat.name}
-                  </h4>
-                  <span className="-mr-1.5 flex shrink-0">
-                    {onSetLimit && (
-                      <button
-                        type="button"
-                        onClick={() => openEditForCategory(cat)}
-                        className="chest-icon-action"
-                        aria-label={`Edit limit for ${cat.name}`}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    )}
-                    {onRemoveLimit && (
-                      <button
-                        type="button"
-                        data-tone="danger"
-                        onClick={() => {
-                          setRemoveError(null);
-                          setConfirmRemove({ key: catKey, name: cat.name });
-                        }}
-                        className="chest-icon-action"
-                        aria-label={`Remove limit for ${cat.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    )}
-                  </span>
+                <h4 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-[var(--c-tertiary)]">
+                  <span className={cn('truncate', status && 'nb-mark')}>{cat.name}</span>
+                  {status && (
+                    <StatusIcon
+                      className={cn('h-4 w-4 shrink-0', isOver && 'text-[var(--c-alert)]')}
+                      aria-hidden="true"
+                    />
+                  )}
+                </h4>
+                <div
+                  role="progressbar"
+                  aria-label={`${cat.name} weekly limit used`}
+                  aria-valuenow={used}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuetext={`${formatPHP(cat.spentCentavos)} of ${formatPHP(cat.limitCentavos)}${status ? `, ${status.toLowerCase()}` : ''}`}
+                  className="nb-squares"
+                >
+                  {SQUARES.map((n) => (
+                    <i
+                      key={n}
+                      style={
+                        {
+                          '--fill': Math.min(1, Math.max(0, used / 10 - n)),
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
                 </div>
-
                 <p
                   className={cn(
-                    'mt-3 text-[20px] font-extrabold leading-none tracking-[-0.02em] tabular',
-                    isOver ? 'text-[var(--c-alert)]' : 'text-[var(--c-tertiary)]'
+                    'text-right text-[14px] font-medium tabular',
+                    isOver ? 'font-semibold text-[var(--c-alert)]' : 'text-[var(--c-tertiary)]'
                   )}
                 >
                   {isOver
                     ? `${formatPHP(cat.spentCentavos - cat.limitCentavos)} over`
-                    : `${formatPHP(cat.limitCentavos - cat.spentCentavos)} left`}
+                    : cat.limitCentavos === cat.spentCentavos
+                      ? 'Used up'
+                      : `${formatPHP(cat.limitCentavos - cat.spentCentavos)} left`}
                 </p>
-
-                <div
-                  role="progressbar"
-                  aria-label={`${cat.name} weekly limit used`}
-                  aria-valuenow={Math.min(cat.percent, 100)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  className="chest-meter mt-3"
-                >
-                  <div
-                    className="chest-meter__fill chest-fill-in"
-                    style={{
-                      width: `${Math.min(cat.percent, 100)}%`,
-                      backgroundColor: isOver
-                        ? 'var(--c-alert)'
-                        : 'color-mix(in oklab, var(--cat) 80%, var(--c-tertiary))',
-                    }}
-                  />
-                </div>
-
-                <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)] tabular">
-                  {formatPHP(cat.spentCentavos)} of {formatPHP(cat.limitCentavos)}
-                </p>
-                {status && (
-                  <p
-                    className={cn(
-                      'mt-2 inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-[12px] font-bold',
-                      isOver
-                        ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-                        : 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
-                    )}
-                  >
-                    <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {status}
-                  </p>
+                {onSetLimit && (
+                  <>
+                    <Pencil
+                      className="h-4 w-4 text-[var(--c-muted)] max-sm:hidden"
+                      aria-hidden="true"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => openEditForCategory(cat)}
+                      className="absolute inset-0 cursor-pointer rounded-[6px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+                      aria-label={`Edit limit for ${cat.name}`}
+                    />
+                  </>
                 )}
               </li>
             );
           })}
-          {hiddenLimits > 0 && (
-            <li>
-              <StitchButton
-                variant="outlined"
-                className="w-full"
-                onClick={() => setShowAllLimits(true)}
-              >
-                Show {hiddenLimits} more {hiddenLimits === 1 ? 'limit' : 'limits'}
-              </StitchButton>
-            </li>
-          )}
         </ul>
+      )}
+      {onSetLimit && limitedCategories.length > 0 && (
+        <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)] sm:hidden">
+          Tap a limit to change it.
+        </p>
       )}
 
       <StitchDialog open={isAdding && Boolean(onSetLimit)} onOpenChange={setIsAdding}>
@@ -346,6 +308,19 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
               )}
             </div>
             <div className="flex justify-end gap-2 pt-1 max-sm:flex-col-reverse">
+              {onRemoveLimit && selectedWithLimit && (
+                <StitchButton
+                  variant="ghost"
+                  className="sm:mr-auto text-[var(--c-alert)]"
+                  onClick={() => {
+                    setIsAdding(false);
+                    setRemoveError(null);
+                    setConfirmRemove({ key: selectedCatKey, name: selectedWithLimit.name });
+                  }}
+                >
+                  Remove limit
+                </StitchButton>
+              )}
               <StitchButton variant="outlined" onClick={() => setIsAdding(false)}>
                 Cancel
               </StitchButton>

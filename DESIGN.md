@@ -28,7 +28,7 @@ Themes apply via `[data-theme="<slug>"]` on `<html>`; Warm Dark Mode adds `[data
 | `--c-secondary-ink` | `#874F4F` | `#974830` | `= --c-secondary` | `= --c-secondary` | **Small positive/financial text** (AA on soft & secondary-soft) |
 | `--c-secondary-soft` | `#F4E3E3` | `#F6E2DB` | `#E1E5F2` | `#E3EDE6` | Calm tinted secondary pills/cards |
 | `--c-tertiary` | `#283C37` | `#2A3B1E` | `#2C221B` | `#332229` | Primary headings, body text & Inverted button fill |
-| `--c-muted` | `#6B5B57` | `#5B6B4F` | `#6C5D52` | `#6E5962` | Secondary labels & metadata |
+| `--c-muted` | `#5A504C` | `#4A5A3E` | `#605247` | `#634F57` | Secondary labels & metadata |
 | `--c-alert` | `#A93434` | `#B13B2E` | `#B33329` | `#AE3544` | Over-limit (`>= 100%`), expenses, destructive actions |
 
 ### Warm Dark Mode Palettes (`[data-mode="dark"]` — Never Pure `#000000`)
@@ -61,7 +61,7 @@ Themes apply via `[data-theme="<slug>"]` on `<html>`; Warm Dark Mode adds `[data
 ## 4. Spacing, Radii & Elevation
 
 - **Grid:** `4px` base (`4, 8, 12, 16, 20, 24, 32, 48px`); main workspace max width `1240px`.
-- **Radii:** Shell `28px` · Cards/Modals `22px` · Nested tiles/rows `14px` · Buttons/inputs `11px` · Medallions/bars/pills/mobile dock `9999px`.
+- **Radii:** Shell `28px` · Cards/Modals `22px` · Nested tiles/rows `14px` · Buttons `8px` · Inputs `11px` · Medallions/bars/pills/mobile dock `9999px`.
 - **Layering:** Matte elevation (`--c-canvas` → `--c-card` → `--c-card-pure`) + `1px solid var(--c-border)` + whisper-soft warm shadow (`0 2px 10px -4px var(--c-shadow)`).
 
 ## 5. Navigation & Component Primitives
@@ -69,5 +69,6 @@ Themes apply via `[data-theme="<slug>"]` on `<html>`; Warm Dark Mode adds `[data
 - **8 Spaces (`ADR-064`):** `Overview`, `Planner` (`Today | Calendar | Habits | Goals | Meals`), `Energy & Cycle` (`Dashboard | Mood & Patterns | Trackers`), `Finances` (`Budget | Savings | Debt & Wallet | Cravings`), `Keepsakes` (`Diary 🔒 | Bookshelf | Achievements`), `Library`, `Learning`, `Bucket list`. The phone dock shows the first five.
 - **Responsive Shell:** Desktop (`>= 1024px`) collapsible left sidebar (`236px` / `72px`) + horizontal sub-tabs; Tablet (`768–1023px`) collapsed icon sidebar; Mobile (`< 768px`) compact header + **Stitch Floating 5-Icon Capsule Dock** (zero "More" drawer, safe bottom padding on every scrollable view).
 - **Shared Primitives (`src/components/ui/`):** `StitchButton` (`Primary`, `Secondary`, `Inverted`, `Outlined`), `StitchCard`, `StitchDialog` (Radix), `StitchAnimatedTabs` (Radix + `motion` v12; pass `panelId` and wrap the active content in `StitchTabPanel` so `aria-controls` always resolves), `StitchMedallion`, `StitchProgressTrack`.
+- **Open notebook (`ADR-081`):** Pages sit in a ring notebook on a coloured desk. Use `Notebook` with paper tabs, `.nb-*` parts and ruled lines before adding another card. Patrick Hand is for the user's own words. The stacked wallet cards stay as they are.
 - **Discrete Mode (`ADR-023`):** Masks monetary figures (`₱••••`) on `Overview`/`Finances` and replaces explicit cycle labels on `Overview` with `"Rest day · Gentle pace"`.
 - **Motion & A11y:** Restrained spring (`cubic-bezier(0.22, 1.2, 0.36, 1)`) for gliding pills/rituals; snappy (`< 200ms`) for everyday entry; strict `prefers-reduced-motion` fallback; `>= 44×44px` touch targets; keyboard focus rings (`--ring-focus`).

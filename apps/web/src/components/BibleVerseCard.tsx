@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Copy, Check, RefreshCw } from 'lucide-react';
+import { Copy, Check, RefreshCw } from 'lucide-react';
 import { getBibleVerseForDate } from '@chestlist/domain/bibleVerse';
 
 interface BibleVerseCardProps {
@@ -11,10 +11,7 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
   const [offset, setOffset] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  const verse = useMemo(
-    () => getBibleVerseForDate(selectedDate, offset),
-    [selectedDate, offset]
-  );
+  const verse = useMemo(() => getBibleVerseForDate(selectedDate, offset), [selectedDate, offset]);
 
   const handleCopy = async () => {
     try {
@@ -31,15 +28,9 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <BookOpen className="w-4 h-4 text-[var(--c-primary-ink)] shrink-0" />
-          <span className="text-xs font-extrabold text-[var(--c-tertiary)]">
-            Bible Verse of the Day
-          </span>
+          <h3 className="chest-section-title">Bible verse of the day</h3>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]">
-            {verse.theme}
-          </span>
           <button
             type="button"
             onClick={() => setOffset((prev) => prev + 1)}
@@ -65,12 +56,12 @@ export const BibleVerseCard: React.FC<BibleVerseCardProps> = ({ selectedDate, sh
         </div>
       </div>
 
-      <div className="rounded-[14px] bg-[var(--c-primary-soft)]/55 border border-[var(--c-border)] p-3.5 space-y-2">
-        <p className="text-xs sm:text-[13px] font-semibold italic text-[var(--c-tertiary)] leading-relaxed">
+      <div className="border-l-2 border-[var(--c-secondary)] py-1 pl-4 space-y-2">
+        <p className="text-[14px] font-medium italic text-[var(--c-tertiary)] leading-relaxed">
           “{verse.text}”
         </p>
-        <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)] text-right">
-          — {verse.reference}
+        <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+          {verse.reference}, {verse.theme.toLowerCase()}
         </p>
       </div>
     </div>

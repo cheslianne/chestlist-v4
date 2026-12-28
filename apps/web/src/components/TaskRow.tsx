@@ -3,9 +3,9 @@ import { CalendarClock, Check, Pencil, Star } from 'lucide-react';
 import { PRIORITY_META } from '@chestlist/domain/planner';
 import { taskDay } from '@chestlist/domain/taskList';
 import type { ActivityCategory } from '@chestlist/domain/categories';
-import { CategoryChip, CategoryPicker } from './CategoryPicker';
+import { CategoryPicker } from './CategoryPicker';
 import type { PlannerTask, TaskPriority } from '@chestlist/domain/types';
-import { StitchButton, TactileCheckButton } from './ui';
+import { InkCheck, StitchButton } from './ui';
 import { cn } from '../lib/cn';
 import { ConfirmDeleteButton } from './ui/ConfirmDeleteButton';
 
@@ -22,6 +22,8 @@ interface TaskRowProps {
   onToggleStar: (task: PlannerTask) => void;
   onSave: (task: PlannerTask, patch: TaskPatch) => Promise<boolean>;
   onDelete: (task: PlannerTask) => void;
+  /** Its place in the Top 3, written in the margin. */
+  topNumber?: number;
   /** Overdue list: "Dec 15 · 1 day ago". */
   overdueText?: string;
   /** Overdue list: one tap moves the task to today. */
@@ -31,13 +33,14 @@ interface TaskRowProps {
   onCategoryCreated?: () => void;
 }
 
-/** One task in the shared task list (ADR-046): Top 3 star, checkbox, chips, inline edit. */
+/** One task written on a line of the page (ADR-046, ADR-081): checkbox, Top 3 number, inline edit. */
 export const TaskRow: React.FC<TaskRowProps> = ({
   task,
   onToggleDone,
   onToggleStar,
   onSave,
   onDelete,
+  topNumber,
   overdueText,
   onMoveToToday,
   categories,
@@ -83,7 +86,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
   if (editing) {
     return (
-      <li className="my-2 rounded-[18px] bg-[var(--c-soft)] p-3.5">
+      <li className="nb-rule bg-[var(--c-soft)]/60 px-3 py-3.5">
         <form onSubmit={(e) => void save(e)} className="space-y-2">
           <input
             type="text"
@@ -131,10 +134,16 @@ export const TaskRow: React.FC<TaskRowProps> = ({
               className="chest-input px-2.5 min-h-[42px] pointer-coarse:min-h-11 py-1.5 text-[13px] tabular-numbers"
             />
             <div className="flex items-center gap-1.5 ml-auto">
+              <span className="sm:hidden">
+                <ConfirmDeleteButton
+                  itemLabel={`task: ${task.title}`}
+                  onConfirm={() => onDelete(task)}
+                />
+              </span>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="px-2.5 py-1.5 rounded-[9px] text-xs font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="pointer-coarse:min-h-11 px-2.5 py-1.5 rounded-[9px] text-xs font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -149,72 +158,70 @@ export const TaskRow: React.FC<TaskRowProps> = ({
     );
   }
 
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-x-3 py-2.5 sm:flex-nowrap">
-      <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
-        <TactileCheckButton
-          size="sm"
-          checked={done}
-          onCheckedChange={() => onToggleDone(task)}
-          label={`${done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
-          className="!rounded-[11px]"
-        />
-        <div className="min-w-0">
-          <p
-            className={cn(
-              'text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]',
-              done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
-            )}
-          >
-            {task.title}
-          </p>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-            <span
-              className="text-[12px] font-extrabold px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: pMeta.softBg, color: pMeta.inkColor }}
-            >
-              {pMeta.shortLabel}
-            </span>
-            {task.category && <CategoryChip name={task.category} categories={categories} />}
-            {task.estimatedMinutes ? (
-              <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
-                {task.estimatedMinutes} min
-              </span>
-            ) : null}
-            {overdueText && (
-              <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
-                {overdueText}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+  const details = [
+    task.priority === 'very_high' || task.priority === 'high' ? pMeta.shortLabel : null,
+    task.category,
+    task.estimatedMinutes ? `${task.estimatedMinutes} min` : null,
+    overdueText?.replace(' · ', ', '),
+  ].filter(Boolean);
 
-      <div className="ml-auto flex items-center shrink-0">
+  return (
+    <li className="nb-rule flex items-center gap-x-2 py-1.5">
+      <InkCheck
+        checked={done}
+        onCheckedChange={() => onToggleDone(task)}
+        label={`${done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
+      />
+      <div className="min-w-0 flex-1">
+        <p
+          className={cn(
+            'nb-hand',
+            done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
+          )}
+        >
+          {task.title}
+        </p>
+        {details.length > 0 && (
+          <p className="text-[13px] font-medium text-[var(--c-muted)] tabular">
+            {details.join(', ')}
+          </p>
+        )}
         {onMoveToToday && !done && (
           <button
             type="button"
             onClick={() => onMoveToToday(task)}
             aria-label={`Move to today: ${task.title}`}
-            title="Move to today"
-            className="chest-icon-action"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[var(--c-tertiary)] underline decoration-[var(--c-border-strong)] underline-offset-4 pointer-coarse:min-h-11"
           >
-            <CalendarClock className="w-4 h-4" aria-hidden="true" />
+            <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+            Move to today
           </button>
         )}
+      </div>
+
+      <div className="-mr-2.5 flex shrink-0 items-center">
         <button
           type="button"
           onClick={() => onToggleStar(task)}
-          aria-label={`${task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}: ${task.title}`}
+          aria-label={`${topNumber ? `${topNumber}, remove from Top 3` : task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}: ${task.title}`}
           aria-pressed={task.isTopThree}
           title={task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}
-          className={cn('chest-icon-action', task.isTopThree && '!text-[var(--c-primary-ink)]')}
+          className={cn('chest-icon-action', task.isTopThree && '!text-[var(--c-secondary-ink)]')}
         >
-          <Star
-            className="w-4 h-4"
-            fill={task.isTopThree ? 'currentColor' : 'none'}
-            aria-hidden="true"
-          />
+          {topNumber ? (
+            <span
+              aria-hidden="true"
+              className="nb-circled flex h-7 w-7 items-center justify-center font-display text-[17px] leading-none"
+            >
+              {topNumber}
+            </span>
+          ) : (
+            <Star
+              className="w-4 h-4"
+              fill={task.isTopThree ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+          )}
         </button>
         <button
           type="button"
@@ -225,7 +232,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({
         >
           <Pencil className="w-4 h-4" aria-hidden="true" />
         </button>
-        <ConfirmDeleteButton itemLabel={`task: ${task.title}`} onConfirm={() => onDelete(task)} />
+        <span className="max-sm:hidden">
+          <ConfirmDeleteButton itemLabel={`task: ${task.title}`} onConfirm={() => onDelete(task)} />
+        </span>
       </div>
     </li>
   );
