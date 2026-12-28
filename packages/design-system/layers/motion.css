@@ -1,0 +1,313 @@
+/* ==========================================================================
+ * Chestlist v4 — Modern CSS Motion & Progressive Enhancement (ADR-072)
+ * Follows compositor-only animations (transform/opacity), opt-in reduced
+ * motion, directional View Transitions, CSS Scroll-Driven Animations, and
+ * top-layer @starting-style popovers/dialogs with graceful fallbacks.
+ * ========================================================================== */
+
+@layer motion {
+  /* ------------------------------------------------------------------------
+   * 1. Directional View Transitions (Space & Sub-Tab Navigation)
+   * ------------------------------------------------------------------------ */
+  @keyframes chest-vt-out-left {
+    to {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+
+  @keyframes chest-vt-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+
+  @keyframes chest-vt-out-right {
+    to {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+
+  @keyframes chest-vt-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+
+  @keyframes chest-vt-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes chest-vt-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .chest-space-stage {
+    view-transition-name: chestlist-space;
+  }
+
+  ::view-transition-group(chestlist-space),
+  ::view-transition-group(root) {
+    animation-duration: var(--dur-base);
+    animation-timing-function: var(--ease-soft);
+  }
+
+  html:active-view-transition-type(forward)::view-transition-old(chestlist-space) {
+    animation: var(--dur-base) var(--ease-soft) both chest-vt-out-left;
+  }
+
+  html:active-view-transition-type(forward)::view-transition-new(chestlist-space) {
+    animation: var(--dur-base) var(--ease-soft) both chest-vt-in-right;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-old(chestlist-space) {
+    animation: var(--dur-base) var(--ease-soft) both chest-vt-out-right;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-new(chestlist-space) {
+    animation: var(--dur-base) var(--ease-soft) both chest-vt-in-left;
+  }
+
+  html:active-view-transition-type(theme)::view-transition-old(root) {
+    animation: var(--dur-slow) var(--ease-soft) both chest-vt-fade-out;
+  }
+
+  html:active-view-transition-type(theme)::view-transition-new(root) {
+    animation: var(--dur-slow) var(--ease-soft) both chest-vt-fade-in;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-group(chestlist-space),
+    ::view-transition-old(chestlist-space),
+    ::view-transition-new(chestlist-space) {
+      animation: none !important;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2. CSS Scroll-Driven Card Entry Reveals (Compositor-Only)
+   * Guarded by prefers-reduced-motion AND full view()/entry feature support.
+   * animation-timeline & animation-range MUST follow animation shorthand.
+   * ------------------------------------------------------------------------ */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes chest-scroll-rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .chest-scroll-reveal {
+        animation: chest-scroll-rise auto linear backwards;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 28%;
+      }
+    }
+  }
+
+  /* JS IntersectionObserver fallback state for browsers lacking view() */
+  .chest-scroll-reveal[data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .chest-scroll-reveal[data-reveal="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--dur-slow) var(--ease-soft),
+      transform var(--dur-slow) var(--ease-soft);
+  }
+
+  /* ------------------------------------------------------------------------
+   * 3. Top-Layer Dialog & Popover Transitions (@starting-style + overlay)
+   * Supports both native top-layer exit and data-closing fallback for
+   * Firefox/Safari where discrete display/overlay exit is incomplete.
+   * ------------------------------------------------------------------------ */
+  :where(dialog.chest-dialog, [popover].chest-popover) {
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  :where(dialog.chest-dialog, [popover].chest-popover)::backdrop {
+    background-color: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  :is(
+    dialog.chest-dialog[open],
+    [popover].chest-popover:where(:popover-open, .\:popover-open)
+  ):where(:not([data-closing])) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0) scale(1);
+
+      @starting-style {
+        transform: translateY(-6px) scale(0.96);
+      }
+    }
+
+    &::backdrop {
+      background-color: color-mix(in srgb, var(--c-tertiary) 36%, transparent);
+
+      @starting-style {
+        background-color: transparent;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(dialog.chest-dialog, [popover].chest-popover),
+    :where(dialog.chest-dialog, [popover].chest-popover)::backdrop {
+      transition-duration: 0.1s;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4. Signature Tactile Micro-Interactions (Opt-In Reduced Motion)
+   * ------------------------------------------------------------------------ */
+  @keyframes chest-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes chest-dock-hop {
+    0% {
+      transform: translateY(0) scale(1);
+    }
+    45% {
+      transform: translateY(-5px) scale(1.08);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes chest-coin-drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-34px) scale(0.85) rotate(-12deg);
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(3px) scale(1.03) rotate(4deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes chest-pin-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-7px);
+    }
+    40% {
+      transform: translateX(7px);
+    }
+    60% {
+      transform: translateX(-5px);
+    }
+    80% {
+      transform: translateX(5px);
+    }
+  }
+
+  @keyframes chest-vinyl-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .chest-stagger {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: chest-rise-in var(--dur-slow) var(--ease-soft) backwards;
+      animation-delay: calc(var(--stagger-index, 0) * 45ms);
+    }
+  }
+
+  .chest-dock-hop[data-active="true"] {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: chest-dock-hop 360ms var(--ease-bounce);
+    }
+  }
+
+  .chest-coin-drop {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: chest-coin-drop var(--dur-ritual) var(--ease-bounce) both;
+    }
+  }
+
+  .chest-pin-shake {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: chest-pin-shake 300ms ease-in-out;
+    }
+  }
+
+  /* Vinyl visual spin: strictly paused by default; only runs when playing */
+  .chest-vinyl-spinning {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: chest-vinyl-spin 6s linear infinite;
+    }
+  }
+
+  .chest-vinyl-spinning[data-paused="true"] {
+    animation-play-state: paused;
+  }
+
+  /* 3D Bookshelf Flip Book page perspective */
+  .chest-book-stage {
+    perspective: 1400px;
+  }
+
+  .chest-book-leaf {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform var(--dur-ritual) var(--ease-soft);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity var(--dur-fast) ease;
+    }
+  }
+}

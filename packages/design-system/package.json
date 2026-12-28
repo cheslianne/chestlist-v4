@@ -1,0 +1,19 @@
+{
+  "name": "@chestlist/design-system",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chestlist v4 layered Modern CSS design system, 4 Warm Matte themes (+ Warm Dark), tactile stationery materials, and progressive-enhancement motion primitives.",
+  "exports": {
+    ".": "./index.css",
+    "./tokens.css": "./layers/tokens.css",
+    "./themes.css": "./layers/themes.css",
+    "./materials.css": "./layers/materials.css",
+    "./motion.css": "./layers/motion.css",
+    "./components.css": "./layers/components.css",
+    "./motion": {
+      "types": "./motion.d.ts",
+      "import": "./motion.js"
+    }
+  }
+}
