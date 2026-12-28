@@ -221,20 +221,55 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
     }
   };
 
+  const coreSpaces = PRIMARY_SPACES.filter((s) => !s.extra);
+  const collectionSpaces = PRIMARY_SPACES.filter((s) => s.extra);
+
+  const renderSpaceItem = (space: (typeof PRIMARY_SPACES)[number]) => {
+    const isActive = activeSpace === space.id;
+    return (
+      <button
+        key={space.id}
+        type="button"
+        onClick={() => onSelectSpace(space.id)}
+        aria-current={isActive ? 'page' : undefined}
+        title={collapsed ? space.label : undefined}
+        className={cn(
+          'relative w-full flex items-center gap-3 rounded-[15px] text-left transition-colors cursor-pointer min-h-[42px]',
+          collapsed ? 'justify-center px-2 py-2' : 'px-3.5 py-2',
+          isActive
+            ? 'text-[var(--c-tertiary)] font-extrabold'
+            : 'text-[var(--c-muted)] font-bold hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]/70'
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="stitch-sidebar-active-pill"
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            className="absolute inset-0 -z-10 rounded-[15px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] sk-elevated"
+          >
+            {!collapsed && <span aria-hidden="true" className="chest-rail-active-bar" />}
+          </motion.span>
+        )}
+        <SpaceNavIcon space={space.id} active={isActive} size={22} />
+        {!collapsed && <span className="text-[13px] truncate">{space.label}</span>}
+      </button>
+    );
+  };
+
   return (
     <aside
       aria-label="Primary navigation"
       className={cn(
-        'hidden md:flex flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[var(--c-border-strong)] bg-[var(--c-card)] transition-[width] duration-200 z-30',
-        collapsed ? 'w-[78px] px-2.5 py-5' : 'w-[240px] px-4 py-5'
+        'hidden md:flex flex-col justify-between shrink-0 sticky top-3 my-3 ml-3 h-[calc(100vh-1.5rem)] rounded-[26px] chest-v4-rail transition-[width] duration-200 z-30',
+        collapsed ? 'w-[78px] px-2.5 py-4' : 'w-[248px] px-3.5 py-4'
       )}
     >
-      {/* Top: Brand + Collapse toggle + 5 Primary Spaces */}
-      <div className="space-y-6">
+      {/* Top: Brand + Collapse toggle + Grouped 8 Spaces */}
+      <div className="space-y-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div
           className={cn(
             'flex items-center',
-            collapsed ? 'justify-center flex-col gap-2.5' : 'justify-between px-1'
+            collapsed ? 'justify-center flex-col gap-2.5' : 'justify-between px-1.5'
           )}
         >
           <button
@@ -242,15 +277,20 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             onClick={() => onSelectSpace('overview')}
             className="flex items-center gap-2.5 cursor-pointer group text-left"
           >
-            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 sk-elevated">
               <ChestIcon className="w-5 h-5" />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <span className="block text-[17px] font-extrabold tracking-tight text-[var(--c-tertiary)] leading-none">
-                  Chestlist
-                </span>
-                <span className="block text-[12px] font-bold text-[var(--c-muted)] mt-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display block text-[19px] font-semibold tracking-tight text-[var(--c-tertiary)] leading-none">
+                    Chestlist
+                  </span>
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] leading-none">
+                    v4
+                  </span>
+                </div>
+                <span className="block text-[12px] font-semibold text-[var(--c-muted)] mt-1">
                   Life &amp; Finance
                 </span>
               </div>
@@ -272,37 +312,25 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
           </button>
         </div>
 
-        {/* 5 Stitch Primary Spaces */}
-        <nav className="space-y-1.5" aria-label="Spaces">
-          {PRIMARY_SPACES.map((space) => {
-            const isActive = activeSpace === space.id;
-            return (
-              <button
-                key={space.id}
-                type="button"
-                onClick={() => onSelectSpace(space.id)}
-                aria-current={isActive ? 'page' : undefined}
-                title={collapsed ? space.label : undefined}
-                className={cn(
-                  'relative w-full flex items-center gap-3 rounded-[14px] text-left transition-colors cursor-pointer min-h-[44px]',
-                  collapsed ? 'justify-center px-2 py-2.5' : 'px-3.5 py-2.5',
-                  isActive
-                    ? 'text-[var(--c-tertiary)] font-extrabold'
-                    : 'text-[var(--c-muted)] font-bold hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]/70'
-                )}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="stitch-sidebar-active-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 -z-10 rounded-[14px] bg-[var(--c-card-pure)] border border-[var(--c-border)] sk-elevated"
-                  />
-                )}
-                <SpaceNavIcon space={space.id} active={isActive} />
-                {!collapsed && <span className="text-[13px] truncate">{space.label}</span>}
-              </button>
-            );
-          })}
+        {/* Grouped 8 Spaces: Core Rhythm + Collections */}
+        <nav className="space-y-3" aria-label="Spaces">
+          <div className="space-y-1">
+            {!collapsed && (
+              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">
+                Daily rhythm
+              </p>
+            )}
+            {coreSpaces.map(renderSpaceItem)}
+          </div>
+
+          <div className="pt-2 border-t border-[var(--c-border)] space-y-1">
+            {!collapsed && (
+              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">
+                Collections
+              </p>
+            )}
+            {collectionSpaces.map(renderSpaceItem)}
+          </div>
         </nav>
       </div>
 

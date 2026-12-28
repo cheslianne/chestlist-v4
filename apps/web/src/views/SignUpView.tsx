@@ -222,21 +222,21 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         <div className="w-8 h-8 rounded-xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] shadow-xs group-hover:scale-105 transition-transform">
           <ChestIcon className="w-4.5 h-4.5" />
         </div>
-        <span className="font-bold text-base tracking-tight font-['Plus_Jakarta_Sans'] text-[var(--color-text)]">
+        <span className="font-bold text-base tracking-tight font-display text-[var(--color-text)]">
           Chestlist
         </span>
         <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
       </button>
 
       {/* Centered 480px Card */}
-      <div className="w-full max-w-[480px] chest-card p-6 sm:p-8 bg-white border border-[var(--color-border)] shadow-xl relative overflow-hidden">
+      <div className="w-full max-w-[480px] chest-v4-card p-6 sm:p-8 relative overflow-hidden">
         {confirmationEmail ? (
           <div className="text-center py-6 space-y-4 animate-in fade-in duration-200">
             <div className="w-14 h-14 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] mx-auto">
               <Mail className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Check your inbox
               </h2>
               <p className="text-xs text-[var(--color-muted)] leading-relaxed max-w-xs mx-auto">
@@ -317,7 +317,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 1 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Create your account
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -333,7 +333,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSocialSignIn('google')}
-                    className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 text-xs font-semibold text-[var(--color-text)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                    className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--c-card-pure)] hover:bg-[var(--c-soft)] transition-colors flex items-center justify-center gap-2 text-xs font-semibold text-[var(--color-text)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
                       <path
@@ -362,7 +362,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSocialSignIn('apple')}
-                    className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 text-xs font-semibold text-[var(--color-text)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                    className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--c-card-pure)] hover:bg-[var(--c-soft)] transition-colors flex items-center justify-center gap-2 text-xs font-semibold text-[var(--color-text)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                       <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.87c.62-.75 1.04-1.8 0.92-2.87-.9.04-1.99.6-2.63 1.35-.58.67-1.09 1.74-.96 2.78 1 .08 2.05-.51 2.67-1.26z" />
@@ -375,7 +375,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
 
                 <div className="relative flex items-center justify-center">
                   <div className="border-t border-[var(--color-border)] w-full" />
-                  <span className="bg-white px-3 text-[12px] text-[var(--color-muted)] absolute">
+                  <span className="bg-[var(--c-card-pure)] px-3 text-[12px] text-[var(--color-muted)] absolute">
                     or sign up with email
                   </span>
                 </div>
@@ -492,7 +492,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 2 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 About you
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -570,7 +570,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
                     className={`text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer transition-colors ${
                       hasFirstAccount
                         ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                        : 'bg-white text-[var(--color-muted)] border-[var(--color-border)]'
+                        : 'bg-[var(--c-card-pure)] text-[var(--color-muted)] border-[var(--color-border)]'
                     }`}
                   >
                     {hasFirstAccount ? 'Included' : 'Skip for now'}
@@ -654,7 +654,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
         {currentStep === 3 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div>
-              <h2 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
+              <h2 className="text-xl font-bold text-[var(--color-text)] font-display">
                 Look and lock
               </h2>
               <p className="text-xs text-[var(--color-muted)] mt-1">
@@ -678,7 +678,7 @@ export const SignUpView: React.FC<SignUpViewProps> = ({
                         onClick={() => handleThemePick(t.name)}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative ${
                           isSelected
-                            ? 'bg-white shadow-md border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/30'
+                            ? 'bg-[var(--c-card-pure)] shadow-md border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/30'
                             : 'bg-slate-50/60 border-[var(--color-border)] hover:bg-slate-100/60'
                         }`}
                       >

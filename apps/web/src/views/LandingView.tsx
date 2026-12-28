@@ -1,102 +1,122 @@
-import React from 'react';
-import { ThemeName } from '@chestlist/domain/types';
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import type { ColorMode, ThemeName } from '@chestlist/domain/types';
 import { ChestIcon } from '../components/Navbar';
+import { Icon3D, type Icon3DName } from '../components/ui/Icon3D';
+import { STITCH_THEMES } from '../lib/themes';
+import { PRIMARY_SPACES } from '../layout/navigation';
+import { SPACE_ICON_3D } from '../layout/VerticalSidebar';
 import {
-  PieChart,
-  PiggyBank,
-  CreditCard,
-  BookOpen,
-  Palette,
   ArrowRight,
+  Lock,
+  Moon,
+  Palette,
   ShieldCheck,
+  Sparkles,
+  Sun,
+  Layers,
   CheckCircle2,
 } from 'lucide-react';
-
-import { STITCH_THEMES } from '../lib/themes';
 
 interface LandingViewProps {
   currentTheme: ThemeName;
   onThemeChange: (theme: ThemeName) => void;
+  colorMode?: ColorMode;
+  onToggleColorMode?: () => void;
   onGoToLogin: () => void;
   /** Missing when new accounts are closed. */
   onGoToSignUp?: () => void;
 }
 
+const PREVIEW_TABS = [
+  { id: 'overview', label: 'Overview', icon: 'house' as Icon3DName },
+  { id: 'finances', label: 'Finances', icon: 'purse' as Icon3DName },
+  { id: 'planner', label: 'Planner', icon: 'spiral-calendar' as Icon3DName },
+] as const;
+
 export const LandingView: React.FC<LandingViewProps> = ({
   currentTheme,
   onThemeChange,
+  colorMode = 'light',
+  onToggleColorMode,
   onGoToLogin,
   onGoToSignUp,
 }) => {
-  const themes = STITCH_THEMES.map((t) => ({
-    name: t.id,
-    label: t.label,
-    primary: t.primary,
-    container: t.card,
-  }));
+  const [previewTab, setPreviewTab] = useState<(typeof PREVIEW_TABS)[number]['id']>('overview');
+  const activeThemeMeta =
+    STITCH_THEMES.find((t) => t.id === currentTheme) ?? STITCH_THEMES[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-text)] transition-colors duration-400">
-      <style>{`
-        @keyframes heroFloat {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-        }
-        .animate-hero-float {
-          animation: heroFloat 6s ease-in-out infinite;
-        }
-        @keyframes gentlePulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.03); }
-        }
-        .animate-gentle-pulse {
-          animation: gentlePulse 4s ease-in-out infinite;
-        }
-      `}</style>
-
-      {/* TOP BAR */}
-      <header className="sticky top-0 z-40 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-4 sm:px-8 py-3.5 transition-colors duration-400">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          {/* Logo Left */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] shadow-xs">
-              <ChestIcon className="w-5 h-5" />
+    <div className="chest-fluid-stage min-h-screen flex flex-col text-[var(--c-tertiary)] transition-colors duration-300">
+      {/* Floating Frosted Ceramic Top Bar */}
+      <div className="sticky top-3 z-40 px-3 sm:px-6 pt-3">
+        <header className="chest-v4-pillbar max-w-6xl mx-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] flex items-center justify-center text-[var(--c-primary-ink)] shrink-0">
+              <ChestIcon className="w-4.5 h-4.5" />
             </div>
-            <span className="font-bold text-lg tracking-tight font-['Plus_Jakarta_Sans'] text-[var(--color-text)]">
-              Chestlist
-            </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-display text-xl font-semibold tracking-tight text-[var(--c-tertiary)] leading-none">
+                Chestlist
+              </span>
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]">
+                v4
+              </span>
+            </div>
           </div>
 
-          {/* Right Controls: Palette switcher, Log in, Sign up */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Theme switcher button */}
-            <div className="flex items-center p-1 rounded-full bg-white border border-[var(--color-border)] shadow-xs">
-              {themes.map((t) => (
-                <button
-                  key={t.name}
-                  type="button"
-                  onClick={() => onThemeChange(t.name)}
-                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
-                    currentTheme === t.name
-                      ? 'ring-2 ring-[var(--color-primary)] scale-110'
-                      : 'opacity-70 hover:opacity-100 hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: t.primary }}
-                  title={`Switch to ${t.label} theme`}
-                  aria-label={`Preview ${t.label} theme`}
-                />
-              ))}
+          {/* Right Controls: 4 Themes + Warm Dark + Log in / Sign up */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div
+              className="flex items-center gap-1 p-1 rounded-full bg-[var(--c-soft)] border border-[var(--c-border)]"
+              role="group"
+              aria-label="Preview theme palette"
+            >
+              {STITCH_THEMES.map((t) => {
+                const isActive = currentTheme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onThemeChange(t.id)}
+                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary-btn)] ${
+                      isActive
+                        ? 'ring-2 ring-offset-1 ring-offset-[var(--c-card-pure)] ring-[var(--c-tertiary)] scale-110'
+                        : 'opacity-75 hover:opacity-100 hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: t.primary }}
+                    title={`Switch to ${t.label}`}
+                    aria-label={`Preview ${t.label} theme`}
+                    aria-pressed={isActive}
+                  />
+                );
+              })}
             </div>
 
-            {/* Log in Ghost button */}
+            {onToggleColorMode && (
+              <button
+                type="button"
+                onClick={onToggleColorMode}
+                aria-pressed={colorMode === 'dark'}
+                aria-label={
+                  colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'
+                }
+                title={colorMode === 'dark' ? 'Warm Light Mode' : 'Warm Dark Mode'}
+                className="w-9 h-9 rounded-full bg-[var(--c-card)] border border-[var(--c-border-strong)] flex items-center justify-center text-[var(--c-primary-ink)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+              >
+                {colorMode === 'dark' ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onGoToLogin}
-              className="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-slate-100/60 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className="min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
             >
               Log in
             </button>
@@ -105,41 +125,48 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={onGoToSignUp}
-                className="min-h-[44px] px-4 sm:px-5 py-2 chest-button-primary text-xs font-semibold cursor-pointer shadow-xs inline-flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] px-4 sm:px-5 py-1.5 rounded-full chest-button-primary text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <span>Sign up</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* MAIN CONTENT */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-16 space-y-16 sm:space-y-24">
-        {/* HERO SECTION (Two Columns) */}
+      {/* Main Content */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-16 sm:space-y-24">
+        {/* HERO — Asymmetric Editorial + Live Interactive Workspace Preview */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Headline, subtext, actions */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-container)] border border-[var(--color-border)] text-xs font-semibold text-[var(--c-primary-ink)]">
-              <span>Keepsake finance & life tracker</span>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 space-y-6 text-center lg:text-left"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-xs font-bold text-[var(--c-primary-ink)]">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Eight-space Life &amp; Finance OS · {activeThemeMeta.label}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--color-text)] tracking-tight leading-[1.15] font-['Plus_Jakarta_Sans']">
-              Your money and thoughts, kept in one chest.
+            <h1 className="font-display chest-landing-display font-medium text-[var(--c-tertiary)]">
+              A calm, tactile home for your money, days, and keepsakes.
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Budget, savings, debts, and a private diary. Simple, calm, and yours.
+            <p className="text-sm sm:text-base text-[var(--c-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
+              Track your weekly peso allowance, Alkansya savings, time blocks, energy &amp; cycle
+              rhythm, encrypted diary, books, learning, and bucket list—styled in four warm matte
+              palettes that never shout.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
               <button
                 type="button"
                 onClick={onGoToSignUp ?? onGoToLogin}
-                className="w-full sm:w-auto min-h-[44px] chest-button-primary px-7 py-3 text-sm font-semibold cursor-pointer shadow-md inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="w-full sm:w-auto min-h-[46px] chest-button-primary px-7 py-3 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                <span>{onGoToSignUp ? 'Get started' : 'Log in to your chest'}</span>
+                <span>{onGoToSignUp ? 'Create your chest' : 'Log in to your chest'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -147,430 +174,321 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <button
                   type="button"
                   onClick={onGoToLogin}
-                  className="w-full sm:w-auto min-h-[44px] chest-button-secondary px-6 py-3 text-sm font-semibold cursor-pointer border border-[var(--color-border)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                  className="w-full sm:w-auto min-h-[46px] chest-button-secondary px-6 py-3 text-sm font-bold cursor-pointer"
                 >
-                  I already have an account
+                  Log in
                 </button>
               )}
             </div>
-          </div>
 
-          {/* Right Column: Original soft illustration of slightly open treasure chest */}
-          <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="relative w-full max-w-sm aspect-square flex items-center justify-center">
-              {/* Large rounded blob in the theme's container color */}
-              <div
-                className="absolute inset-4 rounded-[48px] bg-[var(--color-container)] transition-colors duration-400 opacity-80"
-                style={{
-                  clipPath: 'polygon(20% 0%, 80% 5%, 100% 30%, 95% 85%, 75% 100%, 15% 95%, 0% 70%, 5% 20%)',
-                }}
-              />
-
-              {/* Gently floating illustration group (6s infinite loop) */}
-              <div className="relative z-10 w-72 h-72 animate-hero-float select-none">
-                <svg
-                  viewBox="0 0 280 280"
-                  className="w-full h-full"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <filter id="hero-shadow" x="-10%" y="-10%" width="120%" height="130%">
-                      <feDropShadow dx="0" dy="8" stdDeviation="6" floodOpacity="0.14" />
-                    </filter>
-                    <linearGradient id="chestBody" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F9DB8F" />
-                      <stop offset="100%" stopColor="#E5B252" />
-                    </linearGradient>
-                    <linearGradient id="chestLid" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FCE4A2" />
-                      <stop offset="100%" stopColor="#EDB95C" />
-                    </linearGradient>
-                    <linearGradient id="goldCoin" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#FFF199" />
-                      <stop offset="100%" stopColor="#F2C744" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Ground Shadow */}
-                  <ellipse cx="140" cy="240" rx="65" ry="12" fill="#3A2E33" opacity="0.12" />
-
-                  {/* Slightly Open Treasure Chest */}
-                  <g filter="url(#hero-shadow)">
-                    {/* Chest Box Base */}
-                    <rect
-                      x="70"
-                      y="140"
-                      width="140"
-                      height="85"
-                      rx="20"
-                      fill="url(#chestBody)"
-                      stroke="#8C6326"
-                      strokeWidth="1.8"
-                    />
-
-                    {/* Dark Interior showing slightly open gap */}
-                    <path
-                      d="M 75 140 Q 140 128 205 140 L 205 152 Q 140 144 75 152 Z"
-                      fill="#4A3416"
-                    />
-
-                    {/* Slightly Ajar / Angled Lid */}
-                    <g transform="rotate(-9 75 140)">
-                      <path
-                        d="M 66 138 C 66 105, 90 88, 140 88 C 190 88, 214 105, 214 138 Z"
-                        fill="url(#chestLid)"
-                        stroke="#8C6326"
-                        strokeWidth="1.8"
-                      />
-                      <rect
-                        x="62"
-                        y="134"
-                        width="156"
-                        height="10"
-                        rx="5"
-                        fill="#D9A141"
-                        stroke="#8C6326"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M 88 98 C 88 98, 89 116, 89 135"
-                        stroke="#B37C2C"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        opacity="0.5"
-                      />
-                      <path
-                        d="M 191 98 C 191 98, 190 116, 190 135"
-                        stroke="#B37C2C"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        opacity="0.5"
-                      />
-                    </g>
-
-                    {/* Straps on chest body */}
-                    <path
-                      d="M 88 152 L 88 223"
-                      stroke="#B37C2C"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      opacity="0.5"
-                    />
-                    <path
-                      d="M 192 152 L 192 223"
-                      stroke="#B37C2C"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      opacity="0.5"
-                    />
-
-                    {/* Golden Heart Lock Clasp */}
-                    <g transform="translate(140, 150)">
-                      <rect
-                        x="-14"
-                        y="-8"
-                        width="28"
-                        height="22"
-                        rx="7"
-                        fill="#FFF4AF"
-                        stroke="#8C6326"
-                        strokeWidth="1.4"
-                      />
-                      <circle cx="0" cy="2" r="2.5" fill="#4A3416" />
-                      <polygon points="-1.5,2 1.5,2 1,7 -1,7" fill="#4A3416" />
-                    </g>
-                  </g>
-
-                  {/* FLOATING ARTIFACT 1: Floating Golden Peso Coin */}
-                  <g transform="translate(195, 80) rotate(12)">
-                    <circle cx="0" cy="0" r="19" fill="url(#goldCoin)" stroke="#C49429" strokeWidth="1.5" />
-                    <circle cx="0" cy="0" r="15" fill="none" stroke="#FFF" strokeWidth="1.2" opacity="0.6" />
-                    <text
-                      x="0"
-                      y="5"
-                      textAnchor="middle"
-                      fill="#785312"
-                      fontSize="14"
-                      fontWeight="bold"
-                      fontFamily="system-ui"
-                    >
-                      ₱
-                    </text>
-                  </g>
-
-                  {/* FLOATING ARTIFACT 2: Small Checklist Card */}
-                  <g transform="translate(42, 85) rotate(-10)">
-                    <rect
-                      x="0"
-                      y="0"
-                      width="54"
-                      height="64"
-                      rx="10"
-                      fill="#FFFFFF"
-                      stroke="var(--color-border)"
-                      strokeWidth="1.5"
-                      filter="url(#hero-shadow)"
-                    />
-                    <rect x="8" y="10" width="16" height="3" rx="1.5" fill="var(--color-primary)" />
-                    {/* Item 1 check */}
-                    <circle cx="12" cy="24" r="4" fill="#3D7950" />
-                    <polyline points="10,24 11.5,25.5 14,22.5" stroke="#FFF" strokeWidth="1.2" />
-                    <line x1="20" y1="24" x2="44" y2="24" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
-                    {/* Item 2 check */}
-                    <circle cx="12" cy="38" r="4" fill="#3D7950" />
-                    <polyline points="10,38 11.5,39.5 14,36.5" stroke="#FFF" strokeWidth="1.2" />
-                    <line x1="20" y1="38" x2="40" y2="38" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
-                    {/* Item 3 circle */}
-                    <circle cx="12" cy="52" r="4" fill="none" stroke="#CBD5E1" strokeWidth="1.2" />
-                    <line x1="20" y1="52" x2="36" y2="52" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" />
-                  </g>
-
-                  {/* FLOATING ARTIFACT 3: Tiny Vinyl Record */}
-                  <g transform="translate(138, 48) rotate(15)">
-                    <circle cx="0" cy="0" r="18" fill="#2B2628" stroke="#1A1517" strokeWidth="1.2" />
-                    {/* Vinyl grooves */}
-                    <circle cx="0" cy="0" r="14" fill="none" stroke="#3D373A" strokeWidth="0.8" />
-                    <circle cx="0" cy="0" r="10" fill="none" stroke="#3D373A" strokeWidth="0.8" />
-                    {/* Center label */}
-                    <circle cx="0" cy="0" r="6" fill="var(--color-container)" />
-                    <circle cx="0" cy="0" r="1.5" fill="#2B2628" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FOUR FEATURE CARDS (Fade up in sequence) */}
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-              Four tools in one quiet space
-            </h2>
-            <p className="text-sm text-[var(--color-muted)]">
-              No spreadsheets, no financial noise. Just what matters for daily life.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* 1. Budget Card */}
-            <div className="chest-card p-6 border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-all space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
-                <PieChart className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                Budget
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                Set a weekly budget. Every expense subtracts automatically.
-              </p>
-            </div>
-
-            {/* 2. Savings Card */}
-            <div className="chest-card p-6 border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-all space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
-                <PiggyBank className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                Savings
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                Fill your own alkansya, one deposit at a time.
-              </p>
-            </div>
-
-            {/* 3. Debt Card */}
-            <div className="chest-card p-6 border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-all space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                Debt
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                Never miss a due date. Gentle reminders, 3 days before.
-              </p>
-            </div>
-
-            {/* 4. Notes Card */}
-            <div className="chest-card p-6 border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-all space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                Notes
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                A private diary with songs that fit your mood, plus a checklist.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* "HOW IT FEELS" STRIP */}
-        <section className="chest-card p-6 sm:p-8 border border-[var(--color-border)] bg-white/70 shadow-xs">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 text-center md:text-left max-w-md">
-              <span className="text-[12px] font-bold text-[var(--c-primary-ink)]">
-                How it feels
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs font-semibold text-[var(--c-muted)]">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[var(--c-secondary-ink)]" aria-hidden="true" />
+                Integer-centavo precision
               </span>
-              <h3 className="text-xl font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                See where your money goes, in percentages.
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                Visual donuts replace cluttered numbers. Quickly see which parts of your student or personal budget need breathing room this week.
-              </p>
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                AES-256-GCM diary
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Palette className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                4 themes × Warm Dark
+              </span>
             </div>
+          </motion.div>
 
-            {/* Miniature Preview of the Budget Donut Chart */}
-            <div className="flex items-center gap-6 p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]">
-              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                  {/* Background track */}
-                  <circle cx="50" cy="50" r="38" stroke="#E2E8F0" strokeWidth="12" fill="none" />
-                  {/* Segment 1: Food 45% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#F4B6A6"
-                    strokeWidth="12"
-                    fill="none"
-                    strokeDasharray="107 238"
-                    strokeDashoffset="0"
-                  />
-                  {/* Segment 2: Transport 25% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#C8D5E5"
-                    strokeWidth="12"
-                    fill="none"
-                    strokeDasharray="60 238"
-                    strokeDashoffset="-107"
-                  />
-                  {/* Segment 3: School 18% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#C9B8EA"
-                    strokeWidth="12"
-                    fill="none"
-                    strokeDasharray="43 238"
-                    strokeDashoffset="-167"
-                  />
-                  {/* Segment 4: Bills 12% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#F6CF7A"
-                    strokeWidth="12"
-                    fill="none"
-                    strokeDasharray="28 238"
-                    strokeDashoffset="-210"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[12px] font-bold text-[var(--color-muted)]">
-                    Spent
-                  </span>
-                  <span className="text-sm font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-                    68%
-                  </span>
+          {/* Interactive Mini Workspace Preview Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6"
+          >
+            <div className="chest-v4-card p-4 sm:p-5 space-y-4">
+              {/* Preview Header Tabs */}
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--c-border)]">
+                <div
+                  className="sk-well relative isolate inline-flex items-center gap-1 p-1 rounded-[14px]"
+                  role="tablist"
+                  aria-label="Preview Chestlist spaces"
+                >
+                  {PREVIEW_TABS.map((tab) => {
+                    const active = previewTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setPreviewTab(tab.id)}
+                        className={`relative px-3 py-1.5 rounded-[10px] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          active
+                            ? 'text-[var(--c-tertiary)] font-extrabold'
+                            : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="landing-preview-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 -z-10 rounded-[10px] bg-[var(--c-card-pure)] border border-[var(--c-border)] sk-elevated"
+                          />
+                        )}
+                        <Icon3D name={tab.icon} size={16} />
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
+                <span className="text-xs font-bold text-[var(--c-muted)] hidden sm:inline">
+                  Live theme preview
+                </span>
               </div>
 
-              {/* Mini Legend */}
-              <div className="space-y-1.5 text-[12px] font-semibold text-[var(--color-text)]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F4B6A6]" />
-                  <span>Food • 45%</span>
+              {/* Dynamic Preview Content */}
+              {previewTab === 'overview' && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--c-muted)]">
+                          Left this week
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
+                          On pace
+                        </span>
+                      </div>
+                      <p className="text-2xl tabular-numbers text-[var(--c-tertiary)]">₱2,350</p>
+                      <div className="h-2 rounded-full bg-[var(--c-soft)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--c-secondary)]"
+                          style={{ width: '53%' }}
+                        />
+                      </div>
+                      <p className="text-xs font-semibold text-[var(--c-muted)]">
+                        Alkansya cushion: ₱8,400
+                      </p>
+                    </div>
+
+                    <div className="sk-sticky rounded-[18px] p-4 flex flex-col justify-between gap-2 border border-[var(--c-sticky-border)]">
+                      <span className="text-xs font-extrabold text-[var(--c-sticky-muted)]">
+                        Daily affirmation
+                      </span>
+                      <p className="font-display text-base leading-snug text-[var(--c-sticky-ink)]">
+                        &ldquo;Steady steps beat rushed perfection.&rdquo;
+                      </p>
+                      <span className="text-xs font-semibold text-[var(--c-sticky-muted)]">
+                        4-day check-in streak
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon3D name="books" size={28} />
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                          Deep Study · Chapter 4 Notes
+                        </p>
+                        <p className="text-xs font-semibold text-[var(--c-muted)]">
+                          9:30 AM – 10:30 AM · Top 3 focus
+                        </p>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] shrink-0">
+                      Next
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C8D5E5]" />
-                  <span>Transport • 25%</span>
+              )}
+
+              {previewTab === 'finances' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-2.5">
+                    <p className="text-xs font-extrabold text-[var(--c-muted)]">
+                      Weekly category limits
+                    </p>
+                    {[
+                      { name: 'Food', pct: 75, spent: '₱900 / ₱1,200' },
+                      { name: 'Transport', pct: 60, spent: '₱360 / ₱600' },
+                      { name: 'Education', pct: 52, spent: '₱260 / ₱500' },
+                    ].map((row) => (
+                      <div key={row.name} className="space-y-1">
+                        <div className="flex justify-between text-xs font-bold">
+                          <span>{row.name}</span>
+                          <span className="text-[var(--c-muted)]">{row.spent}</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-[var(--c-soft)] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[var(--c-primary-btn)]"
+                            style={{ width: `${row.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="sk-receipt-wrap">
+                    <div className="sk-receipt rounded-t-[16px] border border-[var(--c-border)] p-4 font-mono text-xs space-y-1.5">
+                      <p className="text-center font-bold tracking-wider pb-1.5 border-b border-dashed border-[var(--c-border-strong)]">
+                        THIS WEEK
+                      </p>
+                      <div className="flex justify-between">
+                        <span>Sisig</span>
+                        <span>₱180</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Milk tea</span>
+                        <span>₱120</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Jeep &amp; Grab</span>
+                        <span>₱420</span>
+                      </div>
+                      <div className="flex justify-between font-bold pt-1.5 border-t border-dashed border-[var(--c-border-strong)]">
+                        <span>LEFT</span>
+                        <span className="text-[var(--c-secondary-ink)]">₱2,350</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C9B8EA]" />
-                  <span>School • 18%</span>
+              )}
+
+              {previewTab === 'planner' && (
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {[
+                      { label: 'Focus timer', val: '25:00' },
+                      { label: 'Top 3 done', val: '2 / 3' },
+                      { label: 'Water', val: '5 / 8' },
+                    ].map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3 text-center"
+                      >
+                        <p className="text-[11px] font-bold text-[var(--c-muted)]">{stat.label}</p>
+                        <p className="text-lg tabular-numbers text-[var(--c-tertiary)] mt-0.5">
+                          {stat.val}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="rounded-[18px] bg-[var(--c-primary-soft)] border border-[var(--c-border)] p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-extrabold text-[var(--c-primary-ink)]">
+                        Quiet focus mode
+                      </p>
+                      <p className="text-xs font-semibold text-[var(--c-muted)]">
+                        No ticking alarms · Planned vs. actual rhythm
+                      </p>
+                    </div>
+                    <Icon3D name="alarm-clock" size={30} />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F6CF7A]" />
-                  <span>Bills • 12%</span>
-                </div>
-              </div>
+              )}
             </div>
-          </div>
+          </motion.div>
         </section>
 
-        {/* THEME PREVIEW ROW */}
-        <section className="text-center space-y-4">
-          <div className="space-y-1">
-            <h3 className="text-lg font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-              Choose your atmosphere
-            </h3>
-            <p className="text-xs text-[var(--color-muted)]">
-              Soft colors that keep your eyes calm. Click to re-tint the whole app in real time.
+        {/* ALL 8 SPACES BENTO */}
+        <section className="space-y-6">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[var(--c-tertiary)]">
+              Eight quiet spaces, one cohesive rhythm.
+            </h2>
+            <p className="text-sm text-[var(--c-muted)] font-medium">
+              Every daily tracker, collection, and keepsake shares the same calm typography,
+              centavo-exact math, and zero-clutter navigation on desktop and 360px phones.
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
-            {themes.map((t) => {
-              const isSelected = currentTheme === t.name;
-              return (
-                <button
-                  key={t.name}
-                  type="button"
-                  onClick={() => onThemeChange(t.name)}
-                  className={`min-h-[44px] px-4 py-2 rounded-full border flex items-center gap-2.5 transition-all duration-400 cursor-pointer ${
-                    isSelected
-                      ? 'bg-white shadow-md border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20 font-bold'
-                      : 'bg-white/70 hover:bg-white border-[var(--color-border)] text-[var(--color-muted)]'
-                  }`}
-                >
-                  <span
-                    className="w-4 h-4 rounded-full border border-white/50 shadow-2xs"
-                    style={{ backgroundColor: t.primary }}
-                  />
-                  <span className="text-xs">{t.label}</span>
-                  {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" />}
-                </button>
-              );
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {PRIMARY_SPACES.map((space) => (
+              <div
+                key={space.id}
+                className="chest-v4-card chest-v4-card--interactive p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-[15px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center sk-elevated">
+                    <Icon3D name={SPACE_ICON_3D[space.id]} size={28} />
+                  </div>
+                  {space.extra && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--c-soft)] text-[var(--c-muted)]">
+                      Collection
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
+                    {space.label}
+                  </h3>
+                  <p className="text-xs font-medium text-[var(--c-muted)] mt-1 leading-relaxed">
+                    {space.tagline}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* POLYGLOT & PRIVACY CRAFT STRIP */}
+        <section className="chest-v4-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="space-y-2">
+            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
+              Private by architecture
+            </h3>
+            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
+              Diary entries encrypt server-side with AES-256-GCM behind your personal PIN, and
+              Discrete Mode masks peso amounts and cycle labels in one tap.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] flex items-center justify-center">
+              <Layers className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
+              Polyglot v4 engine
+            </h3>
+            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
+              React 19 and Hono v4 paired with a compiled Dart 3 AOT engine for analytics, pacing,
+              and catalog search—plus layered Modern CSS and WCAG 2.1 AA contrast.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
+              <Palette className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
+              Warm matte, day &amp; night
+            </h3>
+            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
+              Blush &amp; Espresso, Pistachio Cream, Honeybee Amber, and Sakura Blossom—each paired
+              with a true Warm Dark palette that never uses harsh pure black.
+            </p>
           </div>
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="border-t border-[var(--color-border)] py-8 px-4 sm:px-8 bg-[var(--color-surface)] transition-colors duration-400 text-center text-xs text-[var(--color-muted)] space-y-3">
-        <div className="flex items-center justify-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)]">
-            <ChestIcon className="w-3.5 h-3.5" />
+      {/* Footer */}
+      <footer className="border-t border-[var(--c-border)] px-4 sm:px-8 py-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-[var(--c-muted)]">
+          <div className="flex items-center gap-2">
+            <ChestIcon className="w-4 h-4 text-[var(--c-primary-ink)]" />
+            <span>Chestlist v4 · Warm matte life &amp; finance workspace</span>
           </div>
-          <span className="font-bold text-[var(--color-text)] font-['Plus_Jakarta_Sans']">
-            Chestlist
-          </span>
-          <span>•</span>
-          <span>Made with care by Chestlist</span>
+          <div className="flex items-center gap-4">
+            <a href="/privacy.html" className="hover:text-[var(--c-tertiary)] transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/terms.html" className="hover:text-[var(--c-tertiary)] transition-colors">
+              Terms of Service
+            </a>
+          </div>
         </div>
-
-        <p className="max-w-md mx-auto leading-relaxed text-[12px]">
-          Your data is encrypted in transit and at rest. Export or delete it anytime.
-        </p>
-        <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-[12px] font-bold">
-          <a href="/privacy" className="underline hover:text-[var(--c-primary-ink)]">
-            Privacy Policy
-          </a>
-          <span aria-hidden="true">•</span>
-          <a href="/terms" className="underline hover:text-[var(--c-primary-ink)]">
-            Terms of Service
-          </a>
-        </nav>
       </footer>
     </div>
   );
