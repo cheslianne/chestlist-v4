@@ -1,17 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { CalendarCheck2, ChevronDown, ShieldCheck } from 'lucide-react';
-import { Icon3D, StitchButton } from '../../components/ui';
+import { Icon3D, StitchButton, WeekStrip } from '../../components/ui';
 import { ChestyClosetModal } from '../../components/ChestyClosetModal';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { FitnessStreakChip } from '../../components/FitnessStreakChip';
 import { checkinCompanion, fetchCompanionDashboard } from '../../services/companion';
-import {
-  addCalendarDays,
-  getManilaDateString,
-  getManilaHour,
-  getManilaWeekBounds,
-} from '@chestlist/domain/dates';
+import { getManilaDateString, getManilaHour, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { isEveningHour } from '@chestlist/domain/checkins';
 import { formatPHP } from '@chestlist/domain/money';
 import { splitTaskList } from '@chestlist/domain/taskList';
@@ -66,8 +61,6 @@ interface OverviewViewProps {
   onRefreshAll: () => Promise<void>;
   showToast?: (message: string) => void;
 }
-
-const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
   userName,
@@ -148,19 +141,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     }
   };
 
-  const { weekStart, isSunday } = useMemo(() => getManilaWeekBounds(selectedDate), [selectedDate]);
-
-  const weekDays = useMemo(() => {
-    return Array.from({ length: 7 }, (_, idx) => {
-      const dateStr = addCalendarDays(weekStart, idx);
-      return {
-        dateStr,
-        label: WEEKDAY_SHORT[idx],
-        dayNum: Number(dateStr.slice(8, 10)),
-        isResetDay: idx === 6,
-      };
-    });
-  }, [weekStart]);
+  const { isSunday } = useMemo(() => getManilaWeekBounds(selectedDate), [selectedDate]);
 
   // One task list (ADR-046): the day's tasks first (starred on top), then overdue ones.
   const taskSplit = useMemo(
@@ -220,9 +201,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   // Phones open on the greeting and the day, so the board waits further down (ADR-075).
-  const visionBoard = (
-    <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />
-  );
+  const visionBoard = <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />;
 
   return (
     <div className="space-y-4 lg:space-y-5">
@@ -399,9 +378,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <section className="sk-card flex items-center gap-3 rounded-[24px] border bg-[var(--c-primary-soft)] p-4">
               <Icon3D name="bubbles" size={44} />
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                  Sunday Reset
-                </h2>
+                <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Sunday Reset</h2>
                 <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                   Carry or let go of this week&rsquo;s open tasks.
                 </p>
@@ -450,77 +427,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             />
           </div>
 
-          {/* Week strip: raised day pills, dots for open tasks */}
-          <nav
-            aria-label="Pick a day this week"
-            className="sk-card rounded-[24px] border bg-[var(--c-card)] p-2.5"
-          >
-            <ol className="grid grid-cols-7 gap-1">
-              {weekDays.map((day) => {
-                const isSelected = day.dateStr === selectedDate;
-                const isToday = day.dateStr === todayStr;
-                const open = (plannerData?.tasks ?? []).filter(
-                  (t) => t.scheduledDate === day.dateStr && t.status !== 'done'
-                ).length;
-                return (
-                  <li key={day.dateStr}>
-                    <motion.button
-                      type="button"
-                      onClick={() => onSelectDate(day.dateStr)}
-                      aria-pressed={isSelected}
-                      aria-label={`${day.label} ${day.dayNum}${isToday ? ', today' : ''}${
-                        day.isResetDay ? ', reset day' : ''
-                      }${open ? `, ${open} open task${open === 1 ? '' : 's'}` : ''}`}
-                      whileTap={{ scale: 0.94 }}
-                      className={cn(
-                        'relative flex w-full flex-col items-center rounded-[16px] py-2 cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-                        isSelected
-                          ? 'bg-[var(--c-primary-btn)] text-white sk-btn'
-                          : 'text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'text-[12px] font-bold',
-                          isSelected ? 'text-white' : 'text-[var(--c-muted)]'
-                        )}
-                      >
-                        {day.label}
-                      </span>{' '}
-                      <span className="text-[17px] font-extrabold leading-tight tabular">
-                        {day.dayNum}
-                      </span>
-                      <span className="mt-0.5 flex h-1.5 items-center gap-0.5" aria-hidden="true">
-                        {Array.from({ length: Math.min(3, open) }, (_, k) => (
-                          <span
-                            key={k}
-                            className={cn(
-                              'h-1.5 w-1.5 rounded-full',
-                              isSelected ? 'bg-white/80' : 'bg-[var(--c-primary)]'
-                            )}
-                          />
-                        ))}
-                        {open === 0 && day.isResetDay && (
-                          <span
-                            className={cn(
-                              'h-1.5 w-1.5 rounded-full',
-                              isSelected ? 'bg-white/80' : 'bg-[var(--c-secondary)]'
-                            )}
-                          />
-                        )}
-                      </span>
-                      {isToday && !isSelected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-[16px] ring-2 ring-[var(--c-primary)]/50"
-                        />
-                      )}
-                    </motion.button>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
+          <WeekStrip
+            selectedDate={selectedDate}
+            todayDate={todayStr}
+            onSelectDate={onSelectDate}
+            openCount={(date) =>
+              (plannerData?.tasks ?? []).filter(
+                (t) => t.scheduledDate === date && t.status !== 'done'
+              ).length
+            }
+          />
 
           {/* Phone: one column in this order. Laptop: day + check-in left, tiles + Chesty right. */}
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">

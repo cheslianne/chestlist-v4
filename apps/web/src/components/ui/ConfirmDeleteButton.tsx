@@ -18,7 +18,7 @@ export function ConfirmDeleteButton({
   itemLabel,
   onConfirm,
   className,
-  iconClassName = 'w-3.5 h-3.5',
+  iconClassName = 'w-4 h-4',
 }: ConfirmDeleteButtonProps) {
   const [asking, setAsking] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -74,10 +74,8 @@ export function ConfirmDeleteButton({
       onClick={() => setAsking(true)}
       aria-label={`Delete ${itemLabel}`}
       title="Delete"
-      className={cn(
-        'inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer',
-        className
-      )}
+      data-tone="danger"
+      className={cn('chest-icon-action', className)}
     >
       <Trash2 className={iconClassName} aria-hidden="true" />
     </button>

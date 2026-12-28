@@ -1,16 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   DEFAULT_CATEGORIES,
   formatManilaDateOffset,
   formatPHP,
   getUserSafeErrorMessage,
-  resolveExpenseCategory,
 } from '../api';
 import { AccountWallet, Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { EditExpenseModal } from './EditExpenseModal';
 import { StitchButton } from './ui/Button';
 import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
-import { Pencil, Trash2, Calendar, Coffee, AlertCircle, Search, X } from 'lucide-react';
+import { AlertCircle, Pencil, Search, Trash2, X } from 'lucide-react';
+import { categoryOf } from './finance/expenseCategory';
+import { ConfirmDialog } from './ui/Dialog';
+import { Icon3D } from './ui';
 import { CategoryIcon } from './ui/CategoryIcon';
 
 interface ExpensesListProps {
@@ -47,31 +49,6 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [showAllDays, setShowAllDays] = useState(false);
 
-  const cancelDeleteBtnRef = useRef<HTMLButtonElement>(null);
-  const lastTriggerRef = useRef<HTMLElement | null>(null);
-
-  // Accessible Escape-key handling + focus management for delete dialog
-  useEffect(() => {
-    if (!deletingExpense) return;
-    cancelDeleteBtnRef.current?.focus();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isDeleting) {
-        setDeletingExpense(null);
-        lastTriggerRef.current?.focus();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [deletingExpense, isDeleting]);
-
-  const closeDeleteModal = () => {
-    if (isDeleting) return;
-    setDeletingExpense(null);
-    lastTriggerRef.current?.focus();
-  };
-
   const performDelete = async (id: string) => {
     try {
       setIsDeleting(true);
@@ -90,13 +67,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
     }
   };
 
-  const resolveMatchedCategory = (item: Expense) =>
-    categories.find(
-      (c) =>
-        (item.categoryId && c.id === item.categoryId) ||
-        c.label.toLowerCase() === item.category.toLowerCase() ||
-        c.key.toLowerCase() === item.category.toLowerCase()
-    ) || resolveExpenseCategory(item.category, item.categoryId);
+  const resolveMatchedCategory = (item: Expense) => categoryOf(item, categories);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -161,39 +132,33 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   const hasActiveFilters = Boolean(normalizedQuery || activeCategoryFilter);
   // Phones show the latest two days first; a search or category filter always shows every match.
-  const shownGroups =
-    isPhone && !showAllDays && !hasActiveFilters ? groups.slice(0, 2) : groups;
+  const shownGroups = isPhone && !showAllDays && !hasActiveFilters ? groups.slice(0, 2) : groups;
   const hiddenDays = groups.length - shownGroups.length;
 
   if (expenses.length === 0) {
     return (
-      <div className="chest-card p-8 sm:p-10 flex flex-col items-center justify-center text-center">
-        <div
-          className="w-12 h-12 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)] mb-3"
-          aria-hidden="true"
-        >
-          <Coffee className="w-5 h-5" strokeWidth={1.75} />
-        </div>
-        <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
-          No expenses logged {weekLabel}
-        </h3>
-        <p className="text-xs text-[var(--color-muted)] max-w-sm mt-1">
-          Add your first purchase, meal, or commute in the form above to see your daily breakdown here.
+      <div className="chest-card flex flex-col items-center p-8 text-center sm:p-10">
+        <Icon3D name="purse" size={56} />
+        <h3 className="chest-section-title mt-3">No expenses {weekLabel}</h3>
+        <p className="mt-1 max-w-sm text-[14px] font-medium text-[var(--c-muted)]">
+          Add your first purchase, meal or commute above and it shows up here by day.
         </p>
       </div>
     );
   }
 
+  const metaOf = (item: Expense, label: string) =>
+    [label, useSubcategories !== false ? item.subcategoryLabel : null].filter(Boolean).join(', ');
+
   return (
-    <div className="space-y-4">
-      {/* Search + Active Category Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-        <div className="relative flex-1 min-w-0">
+    <div className="chest-card p-4 sm:p-5">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
           <label htmlFor="expenses-search" className="sr-only">
             Search expenses from {weekLabel}
           </label>
           <Search
-            className="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--c-muted)]"
             aria-hidden="true"
           />
           <input
@@ -202,224 +167,193 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             role="searchbox"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search items, categories, accounts, or notes..."
-            className="chest-input w-full pl-9 pr-9 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs sm:text-sm"
+            placeholder="Search expenses"
+            className="chest-input min-h-[42px] w-full py-2 pl-10 pr-11 text-[14px] pointer-coarse:min-h-11"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear expense search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-black/5 cursor-pointer"
+              className="chest-icon-action absolute right-1 top-1/2 -translate-y-1/2"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
         {activeCategoryFilter && (
-          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 min-h-[38px] pointer-coarse:min-h-11 rounded-full bg-[var(--color-container)] border border-[var(--color-primary)]/35 text-xs font-semibold text-[var(--color-text)]">
-            <span>
-              Category: {activeCategoryFilter.label}
-            </span>
-            {onClearCategoryFilter && (
-              <button
-                type="button"
-                onClick={onClearCategoryFilter}
-                aria-label={`Clear ${activeCategoryFilter.label} filter`}
-                className="p-0.5 rounded-full hover:bg-black/10 text-[var(--c-primary-ink)] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={onClearCategoryFilter}
+            aria-label={`Showing ${activeCategoryFilter.label} only. Show every category`}
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 self-start rounded-full bg-[var(--c-primary-soft)] px-4 text-[13px] font-bold text-[var(--c-tertiary)] pointer-coarse:min-h-11"
+          >
+            {activeCategoryFilter.label}
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         )}
       </div>
 
       {deleteError && (
         <div
           role="alert"
-          className="p-3 rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--color-danger)] text-xs flex items-center justify-between gap-2"
+          className="mt-3 flex items-center justify-between gap-2 rounded-[14px] border border-[var(--c-alert)]/30 bg-[var(--c-alert-soft)] p-3 text-[13px] text-[var(--c-alert)]"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="font-semibold">{deleteError.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => performDelete(deleteError.id)}
-            className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-white font-semibold hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
-          >
+          <span className="flex min-w-0 items-center gap-2 font-semibold">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {deleteError.message}
+          </span>
+          <StitchButton size="sm" variant="outlined" onClick={() => performDelete(deleteError.id)}>
             Retry
-          </button>
+          </StitchButton>
         </div>
       )}
 
-      {groups.length === 0 && hasActiveFilters ? (
-        <div className="chest-card p-7 text-center space-y-2.5" role="status" aria-live="polite">
-          <p className="text-sm font-semibold text-[var(--color-text)]">
-            No matching expenses found
-          </p>
-          <p className="text-xs text-[var(--color-muted)]">
+      {groups.length === 0 ? (
+        <div className="px-4 py-10 text-center" role="status">
+          <p className="text-[15px] font-bold text-[var(--c-tertiary)]">No matching expenses</p>
+          <p className="mt-1 text-[14px] font-medium text-[var(--c-muted)]">
             {normalizedQuery && activeCategoryFilter
               ? `Nothing in ${activeCategoryFilter.label} matches "${searchQuery.trim()}".`
               : normalizedQuery
-              ? `No expenses match "${searchQuery.trim()}".`
-              : `No expenses logged under ${activeCategoryFilter?.label} ${weekLabel}.`}
+                ? `Nothing matches "${searchQuery.trim()}".`
+                : `Nothing under ${activeCategoryFilter?.label} ${weekLabel}.`}
           </p>
-          <button
-            type="button"
+          <StitchButton
+            variant="outlined"
+            size="sm"
+            className="mt-3"
             onClick={() => {
               setSearchQuery('');
               onClearCategoryFilter?.();
             }}
-            className="chest-button-secondary px-3.5 py-2 text-xs font-semibold cursor-pointer"
           >
             Clear filters
-          </button>
+          </StitchButton>
         </div>
       ) : (
-        <>
-          {shownGroups.map((group) => {
-          const dayTotal = group.items.reduce((sum, item) => sum + item.amountCentavos, 0);
-
-          return (
-            <section
-              key={group.date}
-              aria-label={`${group.label} expenses`}
-              className="chest-card p-4 sm:p-5"
-            >
-              {/* Day Header with subtotal */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--color-border)] mb-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Calendar
-                    className="w-4 h-4 text-[var(--color-muted)] shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-[17px] leading-snug text-[var(--color-text)]">
-                    {group.label}
-                  </h3>
-                  <span className="text-xs text-[var(--color-muted)]">
-                    ({group.items.length} {group.items.length === 1 ? 'item' : 'items'})
-                  </span>
-                </div>
-                <span className="text-xs font-semibold text-[var(--color-text)] tabular-numbers">
-                  Day total: {formatPHP(dayTotal)}
-                </span>
-              </div>
-
-              {/* Expense rows */}
-              <ul className="divide-y divide-[var(--color-border)]/60">
-                {group.items.map((item) => {
-                  const matchedCat = resolveMatchedCategory(item);
-                  const subLabel =
-                    useSubcategories !== false ? item.subcategoryLabel || null : null;
-
-                  return (
-                    <li
-                      key={item.id}
-                      className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 hover:bg-black/[0.015] transition-colors rounded-[10px] px-1.5"
+        <table className="chest-ledger mt-4">
+          <caption className="sr-only">Expenses from {weekLabel}, newest day first</caption>
+          <thead className="max-sm:sr-only">
+            <tr>
+              <th scope="col">Item</th>
+              {!isPhone && <th scope="col">Paid with</th>}
+              <th scope="col" className="chest-ledger__num">
+                Amount
+              </th>
+              {!isPhone && (
+                <th scope="col">
+                  <span className="sr-only">Actions</span>
+                </th>
+              )}
+            </tr>
+          </thead>
+          {shownGroups.map((group) => (
+            <tbody key={group.date}>
+              <tr className="chest-ledger__day">
+                <th scope="rowgroup" colSpan={isPhone ? 1 : 2} className="text-start font-bold">
+                  {group.label}
+                </th>
+                <td className="chest-ledger__num font-bold">
+                  <span className="sr-only">Day total </span>
+                  {formatPHP(group.items.reduce((sum, item) => sum + item.amountCentavos, 0))}
+                </td>
+                {!isPhone && <td />}
+              </tr>
+              {group.items.map((item) => {
+                const cat = resolveMatchedCategory(item);
+                const details = (
+                  <>
+                    <span
+                      className="chest-cat-tile"
+                      style={{ '--cat': cat.color } as React.CSSProperties}
+                      aria-hidden="true"
                     >
-                      {/* Top row on mobile / Left group on desktop */}
-                      <div className="flex items-start sm:items-center justify-between gap-2.5 min-w-0 flex-1">
-                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                          {/* Desktop category pill on left */}
-                          <span
-                            className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-xs font-semibold shadow-xs border border-black/10 shrink-0 items-center gap-1"
-                            style={{
-                              backgroundColor: matchedCat.color,
-                              color: '#2B1C20',
-                            }}
-                          >
-                            <CategoryIcon icon={matchedCat.icon} />
-                            <span>{matchedCat.label}</span>
+                      <CategoryIcon icon={cat.icon} size={22} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-[15px] font-semibold leading-snug text-[var(--c-tertiary)]">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 block text-[13px] font-medium text-[var(--c-muted)]">
+                        {metaOf(item, cat.label)}
+                        {isPhone && item.account && <span className="block">{item.account}</span>}
+                        {item.note && (
+                          <span className="block font-hand text-[15px] leading-snug">
+                            {item.note}
                           </span>
+                        )}
+                      </span>
+                    </span>
+                  </>
+                );
+                const amount = (
+                  <span className="text-[15px] font-bold text-[var(--c-tertiary)] tabular">
+                    {formatPHP(item.amountCentavos)}
+                  </span>
+                );
 
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-[var(--color-text)] break-words sm:truncate">
-                              {item.title}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-muted)] mt-1 sm:mt-0.5">
-                              {/* Mobile category pill inline under title so title never gets squished */}
-                              <span
-                                className="sm:hidden inline-flex px-2 py-0.5 rounded-full text-[12px] font-semibold border border-black/10 items-center gap-1"
-                                style={{
-                                  backgroundColor: matchedCat.color,
-                                  color: '#2B1C20',
-                                }}
-                              >
-                                <CategoryIcon icon={matchedCat.icon} />
-                                <span>{matchedCat.label}</span>
-                              </span>
-
-                              {subLabel && (
-                                <span className="font-medium text-[var(--color-text)]/80">
-                                  {subLabel}
-                                </span>
-                              )}
-                              {item.account && <span>{item.account}</span>}
-                              {item.note && (
-                                <span className="truncate max-w-[200px] sm:max-w-xs">
-                                  {item.note}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Mobile amount aligned right on line 1 */}
-                        <span className="sm:hidden text-sm font-bold text-[var(--color-danger)] tabular-numbers shrink-0">
-                          -{formatPHP(item.amountCentavos)}
-                        </span>
-                      </div>
-
-                      {/* Desktop amount + Edit/Delete controls */}
-                      <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
-                        <span className="hidden sm:inline text-sm font-bold text-[var(--color-danger)] tabular-numbers">
-                          -{formatPHP(item.amountCentavos)}
-                        </span>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setEditingExpense(item)}
-                            className="p-2 min-h-[36px] pointer-coarse:min-h-11 min-w-[36px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[10px] bg-[var(--color-container)]/45 hover:bg-[var(--color-container)]/80 text-[var(--color-text)] transition-colors cursor-pointer"
-                            aria-label={`Edit ${item.title}`}
-                            title={`Edit ${item.title}`}
-                          >
-                            <Pencil className="w-3.5 h-3.5" strokeWidth={1.9} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              lastTriggerRef.current = e.currentTarget;
-                              setDeletingExpense(item);
-                            }}
-                            className="p-2 min-h-[36px] pointer-coarse:min-h-11 min-w-[36px] pointer-coarse:min-w-11 inline-flex items-center justify-center rounded-[10px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--color-danger)] transition-colors cursor-pointer"
-                            aria-label={`Delete ${item.title}`}
-                            title={`Delete ${item.title}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.9} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
-          {hiddenDays > 0 && (
-            <StitchButton variant="outlined" className="w-full" onClick={() => setShowAllDays(true)}>
-              Show {hiddenDays} earlier {hiddenDays === 1 ? 'day' : 'days'}
-            </StitchButton>
-          )}
-        </>
+                return isPhone ? (
+                  <tr key={item.id} className="chest-ledger__row">
+                    <td colSpan={2} className="!px-0 !py-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditingExpense(item)}
+                        className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-1.5 py-3 text-left"
+                      >
+                        {details}
+                        {amount}
+                        <span className="sr-only">Edit</span>
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  <tr key={item.id} className="chest-ledger__row">
+                    <td>
+                      <span className="flex items-center gap-3">{details}</span>
+                    </td>
+                    <td className="text-[13px] font-medium text-[var(--c-muted)]">
+                      {item.account}
+                    </td>
+                    <td className="chest-ledger__num">{amount}</td>
+                    <td className="w-[1%] whitespace-nowrap !pl-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditingExpense(item)}
+                        className="chest-icon-action"
+                        aria-label={`Edit ${item.title}`}
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        data-tone="danger"
+                        onClick={() => setDeletingExpense(item)}
+                        className="chest-icon-action"
+                        aria-label={`Delete ${item.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          ))}
+        </table>
       )}
 
-      {/* Edit Modal */}
+      {hiddenDays > 0 && (
+        <StitchButton
+          variant="outlined"
+          className="mt-3 w-full"
+          onClick={() => setShowAllDays(true)}
+        >
+          Show {hiddenDays} earlier {hiddenDays === 1 ? 'day' : 'days'}
+        </StitchButton>
+      )}
+
       {editingExpense && (
         <EditExpenseModal
           expense={editingExpense}
@@ -434,55 +368,18 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         />
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deletingExpense && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeDeleteModal();
-          }}
-        >
-          <div
-            className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-expense-confirm-title"
-            aria-describedby="delete-expense-confirm-desc"
-          >
-            <h3
-              id="delete-expense-confirm-title"
-              className="font-display text-[19px] leading-snug text-[var(--color-text)]"
-            >
-              Delete this expense?
-            </h3>
-            <p
-              id="delete-expense-confirm-desc"
-              className="text-xs text-[var(--color-muted)] mt-1.5 leading-relaxed"
-            >
-              &ldquo;{deletingExpense.title}&rdquo; ({formatPHP(deletingExpense.amountCentavos)}) will be removed from your budget and your account balance will be updated.
-            </p>
-            <div className="flex items-center justify-end gap-2 mt-5">
-              <button
-                ref={cancelDeleteBtnRef}
-                type="button"
-                onClick={closeDeleteModal}
-                disabled={isDeleting}
-                className="chest-button-secondary px-4 py-2 min-h-[40px] pointer-coarse:min-h-11 text-xs font-medium cursor-pointer disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => performDelete(deletingExpense.id)}
-                disabled={isDeleting}
-                className="px-4 py-2 min-h-[40px] pointer-coarse:min-h-11 rounded-[12px] bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {isDeleting ? 'Deleting...' : 'Delete expense'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={deletingExpense !== null}
+        onOpenChange={(open) => !open && setDeletingExpense(null)}
+        title="Delete this expense?"
+        description={
+          deletingExpense &&
+          `“${deletingExpense.title}” (${formatPHP(deletingExpense.amountCentavos)}) leaves your budget, and your account balance is updated.`
+        }
+        confirmLabel="Delete expense"
+        busy={isDeleting}
+        onConfirm={() => deletingExpense && void performDelete(deletingExpense.id)}
+      />
     </div>
   );
 };

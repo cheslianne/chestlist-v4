@@ -103,3 +103,9 @@ export function friendlyTime(time: string): string {
   const hour = Number(match[1]);
   return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
 }
+
+/** Place of a date in its Monday–Sunday week: 1 = Monday, 7 = Sunday. */
+export function manilaDayNumber(dateStr: string): number {
+  const day = parseCalendarDate(dateStr).getUTCDay();
+  return day === 0 ? 7 : day;
+}

@@ -89,7 +89,9 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
   const [isCategoryOverridden, setIsCategoryOverridden] = useState(false);
   const [clearedForText, setClearedForText] = useState<string | null>(null);
   const [suggestedNewSubcategory, setSuggestedNewSubcategory] = useState<string | null>(null);
-  const [categorizeStatus, setCategorizeStatus] = useState<'idle' | 'loading' | 'suggested' | 'manual'>('idle');
+  const [categorizeStatus, setCategorizeStatus] = useState<
+    'idle' | 'loading' | 'suggested' | 'manual'
+  >('idle');
   const [aiErrorInfo, setAiErrorInfo] = useState<{
     code: string;
     status?: number;
@@ -152,8 +154,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
   );
 
   const isFailedForText = useCallback(
-    (desc: string) =>
-      failedForText !== null && normalizeCategorizationText(desc) === failedForText,
+    (desc: string) => failedForText !== null && normalizeCategorizationText(desc) === failedForText,
     [failedForText]
   );
 
@@ -310,10 +311,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
       return;
     }
 
-    if (
-      lastFetchedTextRef.current === normalized ||
-      inFlightTextRef.current === normalized
-    ) {
+    if (lastFetchedTextRef.current === normalized || inFlightTextRef.current === normalized) {
       return;
     }
 
@@ -361,10 +359,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
     ) {
       return;
     }
-    if (
-      inFlightTextRef.current === normalized ||
-      lastFetchedTextRef.current === normalized
-    ) {
+    if (inFlightTextRef.current === normalized || lastFetchedTextRef.current === normalized) {
       return;
     }
     if (!selectedCategoryId && !aiErrorInfo) {
@@ -372,8 +367,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
     }
   };
 
-  const selectedCategory =
-    activeCategories.find((c) => c.id === selectedCategoryId) || null;
+  const selectedCategory = activeCategories.find((c) => c.id === selectedCategoryId) || null;
   const selectedSubcategory =
     useSubcategories && selectedCategory && selectedSubcategoryId
       ? selectedCategory.subcategories.find(
@@ -503,10 +497,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
     });
   };
 
-  const handleInitiateRemoveSub = async (
-    parentCat: ExpenseCategory,
-    sub: ExpenseSubcategory
-  ) => {
+  const handleInitiateRemoveSub = async (parentCat: ExpenseCategory, sub: ExpenseSubcategory) => {
     setRemoveModalError(null);
     const [expenseCount, rules] = await Promise.all([
       getSubcategoryExpenseCount(sub.id),
@@ -549,11 +540,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
         setPendingRemoval(null);
         await (onCategoriesChanged || onSubcategoryCreated)?.();
         showToast?.(
-          movedExpenses
-            ? 'Expenses moved.'
-            : wasSystem
-            ? 'Category hidden.'
-            : 'Category deleted.'
+          movedExpenses ? 'Expenses moved.' : wasSystem ? 'Category hidden.' : 'Category deleted.'
         );
       } else {
         const wasSystem = pendingRemoval.isSystemDefault;
@@ -570,8 +557,8 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           movedExpenses
             ? 'Expenses moved.'
             : wasSystem
-            ? 'Subcategory hidden.'
-            : 'Subcategory deleted.'
+              ? 'Subcategory hidden.'
+              : 'Subcategory deleted.'
         );
       }
     } catch (err) {
@@ -738,22 +725,19 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
   };
 
   return (
-    <div className="chest-card p-5 sm:p-6 w-full">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Add expense</h2>
-          <p className="text-xs text-[var(--color-muted)]">
-            Log daily spending with automatic category matching
-          </p>
-        </div>
-      </div>
+    <div className="chest-card @container w-full p-5 sm:p-6">
+      <h3 className="chest-section-title mb-4">Add expense</h3>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {/* Title input */}
-        <div>
+      {/* One row where there is room, two columns where there is not (container query, ADR-079) */}
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="grid grid-cols-2 items-start gap-x-3 gap-y-3.5 @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.2fr)]"
+      >
+        <div className="col-span-2 @3xl:col-span-1">
           <label
             htmlFor="expense-title"
-            className="block text-xs font-semibold text-[var(--color-text)] mb-1.5"
+            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
           >
             What did you buy?
           </label>
@@ -779,7 +763,10 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                     setAiErrorInfo(null);
                     setShowAiErrorDetails(false);
                   }
-                  if (lastFetchedTextRef.current !== null && nextNormalized !== lastFetchedTextRef.current) {
+                  if (
+                    lastFetchedTextRef.current !== null &&
+                    nextNormalized !== lastFetchedTextRef.current
+                  ) {
                     lastFetchedTextRef.current = null;
                   }
                 } else {
@@ -843,7 +830,108 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               <span>{titleError}</span>
             </p>
           )}
+        </div>
 
+        {/* Amount & Date inputs */}
+        <div>
+          <label
+            htmlFor="expense-amount"
+            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
+          >
+            Amount (PHP)
+          </label>
+          <div className="relative">
+            <span
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--color-muted)] tabular-numbers"
+              aria-hidden="true"
+            >
+              ₱
+            </span>
+            <input
+              id="expense-amount"
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min="1"
+              placeholder="0.00"
+              value={amountStr}
+              aria-invalid={amountError ? 'true' : 'false'}
+              aria-describedby={amountError ? 'expense-amount-error' : undefined}
+              onFocus={triggerImmediateIfNoSuggestion}
+              onChange={(e) => {
+                const val = e.target.value;
+                setAmountStr(val);
+                const num = parseFloat(val);
+                if (!isNaN(num) && num > 0) {
+                  setAmountError(null);
+                }
+              }}
+              className={`chest-input w-full pl-8 pr-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm tabular-numbers font-medium ${
+                amountError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
+              }`}
+            />
+          </div>
+          {amountError && (
+            <p
+              id="expense-amount-error"
+              className="mt-1.5 text-xs text-[var(--color-danger)] flex items-center gap-1 font-medium animate-in fade-in"
+              role="alert"
+            >
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{amountError}</span>
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="expense-date"
+            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
+          >
+            Date
+          </label>
+          <input
+            id="expense-date"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm"
+          />
+        </div>
+
+        {/* Account selector */}
+        <div className="col-span-2 @3xl:col-span-1">
+          <label
+            htmlFor="expense-account"
+            className="block text-[13px] font-semibold text-[var(--color-text)] mb-1.5"
+          >
+            Paid with
+          </label>
+          <select
+            id="expense-account"
+            value={account}
+            onChange={(e) => setAccount(e.target.value)}
+            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm cursor-pointer"
+          >
+            {activeAccounts.length > 0 ? (
+              activeAccounts.map((acc) => (
+                <option key={acc.id} value={acc.name}>
+                  {acc.name} ({fromDbAccountType(acc.type)})
+                </option>
+              ))
+            ) : (
+              <>
+                <option value="GCash">GCash (E-wallet)</option>
+                <option value="Maya">Maya (E-wallet)</option>
+                <option value="BPI Savings">BPI Savings (Bank)</option>
+                <option value="Cash">Cash (Cash stash)</option>
+              </>
+            )}
+          </select>
+        </div>
+
+        <div className="col-span-2 @3xl:col-span-3">
           {/* AI error line with Retry and dev-only Details link */}
           {aiErrorInfo && !isCategoryOverridden && !isClearedForText(title) && (
             <div className="mt-1.5 space-y-1 animate-in fade-in" role="status" aria-live="polite">
@@ -886,7 +974,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
           {/* Category suggestion pill / skeleton with sparkle icon / Clear & Change link */}
           <div
-            className="flex flex-wrap items-center gap-2 mt-2.5 min-h-[32px] pointer-coarse:min-h-11"
+            className="flex flex-wrap items-center gap-2 min-h-[44px]"
             aria-live="polite"
             aria-atomic="false"
           >
@@ -899,7 +987,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                 aria-label="Suggesting category"
               >
                 <Sparkles className="w-3 h-3 text-[var(--c-primary-ink)]" aria-hidden="true" />
-                <span className="inline-block h-3 w-24 rounded-full bg-slate-300/70" />
+                <span className="inline-block h-3 w-24 rounded-full bg-[var(--c-border-strong)]" />
               </span>
             ) : selectedCategory ? (
               <div
@@ -910,14 +998,14 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   color: '#2B1C20',
                 }}
               >
-                {!isCategoryOverridden && <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                {!isCategoryOverridden && (
+                  <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+                )}
                 <CategoryIcon icon={selectedCategory.icon} />
                 <span>
                   {isCategoryOverridden ? '' : 'Suggested: '}
                   {selectedCategory.label}
-                  {useSubcategories && selectedSubcategory
-                    ? ` › ${selectedSubcategory.label}`
-                    : ''}
+                  {useSubcategories && selectedSubcategory ? ` › ${selectedSubcategory.label}` : ''}
                 </span>
                 <button
                   type="button"
@@ -932,7 +1020,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             ) : (
               <span className="text-xs text-[var(--color-muted)] italic">
                 {categorizeStatus === 'manual'
-                  ? 'Not sure yet — pick below'
+                  ? 'Not sure yet, pick one'
                   : 'Will suggest as you type'}
               </span>
             )}
@@ -948,11 +1036,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               }}
               className="text-xs font-semibold text-[var(--c-primary-ink)] hover:underline cursor-pointer px-1.5 py-1 rounded-[8px]"
             >
-              {isChangingCategory
-                ? 'Done'
-                : selectedCategory
-                ? 'Change'
-                : 'Pick category'}
+              {isChangingCategory ? 'Done' : selectedCategory ? 'Change' : 'Pick category'}
             </button>
           </div>
 
@@ -966,7 +1050,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   type="button"
                   disabled={isCreatingSub}
                   onClick={() => void handleCreateSubcategory(suggestedNewSubcategory)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/65 text-[#2B1C20] transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-full text-xs font-semibold border border-dashed border-[var(--color-primary)] bg-[var(--color-container)]/35 hover:bg-[var(--color-container)]/65 text-[var(--c-tertiary)] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" aria-hidden="true" />
                   <span>
@@ -977,7 +1061,10 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             )}
 
           {categoryError && (
-            <p className="mt-1.5 text-xs text-[var(--color-danger)] flex items-center gap-1 font-medium animate-in fade-in" role="alert">
+            <p
+              className="mt-1.5 text-xs text-[var(--color-danger)] flex items-center gap-1 font-medium animate-in fade-in"
+              role="alert"
+            >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{categoryError}</span>
             </p>
@@ -1123,7 +1210,9 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                                   e.stopPropagation();
                                   void handleInitiateRemoveSub(selectedCategory, sub);
                                 }}
-                                aria-label={isSystemSub ? `Hide ${sub.label}` : `Delete ${sub.label}`}
+                                aria-label={
+                                  isSystemSub ? `Hide ${sub.label}` : `Delete ${sub.label}`
+                                }
                                 title={isSystemSub ? `Hide ${sub.label}` : `Delete ${sub.label}`}
                                 className={`pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full transition-colors cursor-pointer inline-flex items-center ${
                                   isSubSelected
@@ -1214,112 +1303,11 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           )}
         </div>
 
-        {/* Amount & Date inputs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label
-              htmlFor="expense-amount"
-              className="block text-xs font-semibold text-[var(--color-text)] mb-1.5"
-            >
-              Amount (PHP)
-            </label>
-            <div className="relative">
-              <span
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--color-muted)] tabular-numbers"
-                aria-hidden="true"
-              >
-                ₱
-              </span>
-              <input
-                id="expense-amount"
-                type="number"
-                inputMode="decimal"
-                step="any"
-                min="1"
-                placeholder="0.00"
-                value={amountStr}
-                aria-invalid={amountError ? 'true' : 'false'}
-                aria-describedby={amountError ? 'expense-amount-error' : undefined}
-                onFocus={triggerImmediateIfNoSuggestion}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setAmountStr(val);
-                  const num = parseFloat(val);
-                  if (!isNaN(num) && num > 0) {
-                    setAmountError(null);
-                  }
-                }}
-                className={`chest-input w-full pl-8 pr-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm tabular-numbers font-medium ${
-                  amountError ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)]' : ''
-                }`}
-              />
-            </div>
-            {amountError && (
-              <p
-                id="expense-amount-error"
-                className="mt-1.5 text-xs text-[var(--color-danger)] flex items-center gap-1 font-medium animate-in fade-in"
-                role="alert"
-              >
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{amountError}</span>
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="expense-date"
-              className="block text-xs font-semibold text-[var(--color-text)] mb-1.5"
-            >
-              Date
-            </label>
-            <input
-              id="expense-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-              className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm"
-            />
-          </div>
-        </div>
-
-        {/* Account selector */}
-        <div>
-          <label
-            htmlFor="expense-account"
-            className="block text-xs font-semibold text-[var(--color-text)] mb-1.5"
-          >
-            Paid via account
-          </label>
-          <select
-            id="expense-account"
-            value={account}
-            onChange={(e) => setAccount(e.target.value)}
-            className="chest-input w-full px-3.5 py-2.5 min-h-[42px] pointer-coarse:min-h-11 text-sm cursor-pointer"
-          >
-            {activeAccounts.length > 0 ? (
-              activeAccounts.map((acc) => (
-                <option key={acc.id} value={acc.name}>
-                  {acc.name} ({fromDbAccountType(acc.type)})
-                </option>
-              ))
-            ) : (
-              <>
-                <option value="GCash">GCash (E-wallet)</option>
-                <option value="Maya">Maya (E-wallet)</option>
-                <option value="BPI Savings">BPI Savings (Bank)</option>
-                <option value="Cash">Cash (Cash stash)</option>
-              </>
-            )}
-          </select>
-        </div>
-
         {/* Action Button & Feedback */}
-        <div className="pt-1 space-y-2">
+        <div className="col-span-2 @3xl:col-span-1">
           <button
             type="submit"
-            disabled={isLoading || !title.trim() || !amountStr}
+            disabled={isLoading}
             className="chest-button-primary w-full py-3 px-4 min-h-[44px] font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
@@ -1334,16 +1322,16 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               </>
             )}
           </button>
-          <p className="text-[12px] text-[var(--color-muted)] text-center">
-            {CATEGORY_PRIVACY_TEXT}
-          </p>
         </div>
+        <p className="col-span-full text-[12px] font-medium text-[var(--c-muted)]">
+          {CATEGORY_PRIVACY_TEXT}
+        </p>
 
         {feedbackMessage && (
           <div
             role={hasError ? 'alert' : 'status'}
             aria-live={hasError ? 'assertive' : 'polite'}
-            className={`p-3 rounded-[12px] text-xs flex items-center justify-between gap-2 transition-colors ${
+            className={`col-span-full p-3 rounded-[12px] text-xs flex items-center justify-between gap-2 transition-colors ${
               hasError
                 ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
                 : 'bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 text-[var(--c-secondary-ink)]'
@@ -1351,9 +1339,15 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           >
             <div className="flex items-center gap-2 min-w-0">
               {hasError ? (
-                <AlertCircle className="w-4 h-4 text-[var(--color-danger)] shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="w-4 h-4 text-[var(--color-danger)] shrink-0"
+                  aria-hidden="true"
+                />
               ) : (
-                <Check className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0" aria-hidden="true" />
+                <Check
+                  className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0"
+                  aria-hidden="true"
+                />
               )}
               <span className="font-medium">{feedbackMessage}</span>
             </div>

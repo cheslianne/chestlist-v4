@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { formatPHP } from '../api';
 import { CategoryName } from '@chestlist/domain/types';
 import { CategoryIcon } from './ui/CategoryIcon';
+import { StitchSegmented } from './ui/Segmented';
+import { cn } from '../lib/cn';
 
 export interface DonutSlice {
   category: CategoryName;
@@ -41,7 +43,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   const [pinnedCategory, setPinnedCategory] = useState<string | null>(null);
 
   const size = 320;
-  const strokeWidth = 38;
+  const strokeWidth = 34;
   const radius = (size - strokeWidth - 20) / 2;
   const center = size / 2;
   const circumference = 2 * Math.PI * radius;
@@ -71,7 +73,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
         icon: '📦',
         amountCentavos: restAmount,
         percentage: restPercentage,
-        color: '#D3D3D8',
+        color: 'var(--c-border-strong)',
       },
     ];
   })();
@@ -85,12 +87,14 @@ export const DonutChart: React.FC<DonutChartProps> = ({
 
   const activeCategoryKey =
     hoveredCategory ??
-    (isControlledCategoryMode ? controlledSelectedSlice?.category ?? null : pinnedCategory);
+    (isControlledCategoryMode ? (controlledSelectedSlice?.category ?? null) : pinnedCategory);
 
   const focusedSlice =
     chartSlices.find((s) => s.chartKey === activeCategoryKey) ||
     activeSlices.find((s) => s.category === activeCategoryKey) ||
     null;
+
+  const centerSlice = focusedSlice ?? activeSlices[0] ?? null;
 
   const handleSliceToggle = (slice: DonutSlice, chartKey?: string) => {
     const key = chartKey ?? slice.category;
@@ -111,7 +115,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
 
   return (
     <div className="flex flex-col items-center w-full">
-      <div className="relative w-full max-w-[260px] sm:max-w-[296px] aspect-square flex items-center justify-center">
+      <div className="relative flex aspect-square w-full max-w-[212px] items-center justify-center">
         <svg
           viewBox={`0 0 ${size} ${size}`}
           className="w-full h-full overflow-visible"
@@ -187,193 +191,137 @@ export const DonutChart: React.FC<DonutChartProps> = ({
               />
             )}
           </g>
-
-          {/* Numeric % labels directly on sufficiently wide slices */}
-          {(() => {
-            let labelAccPercent = 0;
-            return chartSlices.map((slice) => {
-              const exactFraction =
-                totalCentavos > 0
-                  ? (slice.amountCentavos / totalCentavos) * 100
-                  : slice.percentage;
-              const midPercent = labelAccPercent + exactFraction / 2;
-              labelAccPercent += exactFraction;
-              if (slice.percentage < 8) return null;
-
-              // Convert clockwise-from-top percentage to radians
-              const angleRad = ((midPercent / 100) * 360 - 90) * (Math.PI / 180);
-              const x = center + radius * Math.cos(angleRad);
-              const y = center + radius * Math.sin(angleRad);
-
-              return (
-                <text
-                  key={`${slice.chartKey}-label`}
-                  x={x}
-                  y={y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="#2B1C20"
-                  fontSize="11"
-                  fontWeight="700"
-                  className="pointer-events-none select-none tabular-numbers"
-                >
-                  {slice.percentage}%
-                </text>
-              );
-            });
-          })()}
         </svg>
 
-        {/* Center Total Content */}
+        {/* The centre answers "where did most of it go?"; the total already leads the page. */}
         <div
-          className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-10 sm:px-12"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-11 text-center"
           aria-live="polite"
         >
-          <span className="text-xs text-[var(--color-muted)] font-semibold truncate max-w-full">
-            {focusedSlice
-              ? focusedSlice.category
-              : 'Total spent'}
-          </span>
-          <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)] tabular-numbers mt-0.5">
-            {focusedSlice ? formatPHP(focusedSlice.amountCentavos) : formatPHP(totalCentavos)}
-          </span>
-          <span className="text-[12px] sm:text-xs text-[var(--color-muted)] mt-0.5">
-            {focusedSlice
-              ? `${focusedSlice.percentage}% of total`
-              : viewMode === 'subcategory'
-              ? `${activeSlices.length} ${activeSlices.length === 1 ? 'subcategory' : 'subcategories'}`
-              : `${activeSlices.length} active ${activeSlices.length === 1 ? 'category' : 'categories'}`}
-          </span>
+          {centerSlice ? (
+            <>
+              <span className="text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
+                {centerSlice.percentage}%
+              </span>
+              <span className="mt-1 max-w-full truncate text-[13px] font-semibold text-[var(--c-muted)]">
+                {centerSlice.category}
+              </span>
+            </>
+          ) : (
+            <span className="text-[13px] font-semibold text-[var(--c-muted)]">Nothing yet</span>
+          )}
         </div>
       </div>
 
-      {/* Optional By category / By subcategory toggle above legend */}
       {onViewModeChange && viewMode && (
-        <div className="w-full mt-3 mb-2 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div
-              role="group"
-              aria-label="Chart breakdown mode"
-              className="inline-flex rounded-[10px] bg-[var(--color-surface)] p-0.5 border border-[var(--color-border)]"
-            >
-              <button
-                type="button"
-                aria-pressed={viewMode === 'category'}
-                onClick={() => {
-                  setPinnedCategory(null);
-                  onViewModeChange('category');
-                }}
-                className={`px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer ${
-                  viewMode === 'category'
-                    ? 'bg-[var(--c-card-pure)] text-[var(--c-primary-ink)] shadow-xs'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
-                }`}
-              >
-                By category
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === 'subcategory'}
-                onClick={() => {
-                  setPinnedCategory(null);
-                  onViewModeChange('subcategory');
-                }}
-                className={`px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer ${
-                  viewMode === 'subcategory'
-                    ? 'bg-[var(--c-card-pure)] text-[var(--c-primary-ink)] shadow-xs'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
-                }`}
-              >
-                By subcategory
-              </button>
-            </div>
+        <div className="mt-5 flex w-full flex-wrap items-center gap-2">
+          <StitchSegmented
+            ariaLabel="Show spending by"
+            value={viewMode}
+            onValueChange={(mode) => {
+              setPinnedCategory(null);
+              onViewModeChange(mode);
+            }}
+            options={[
+              { value: 'category', label: 'Category' },
+              { value: 'subcategory', label: 'Subcategory' },
+            ]}
+          />
 
-            {viewMode === 'subcategory' &&
-              breakdownCategories &&
-              breakdownCategories.length > 0 &&
-              onSelectBreakdownCategory && (
-                <select
-                  value={selectedBreakdownCategoryId || breakdownCategories[0].id}
-                  onChange={(e) => {
-                    setPinnedCategory(null);
-                    onSelectBreakdownCategory(e.target.value);
-                  }}
-                  aria-label="Select primary category for subcategory breakdown"
-                  className="chest-input py-1.5 px-2.5 min-h-[36px] pointer-coarse:min-h-11 text-xs font-semibold max-w-[175px]"
-                >
-                  {breakdownCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              )}
-          </div>
+          {viewMode === 'subcategory' &&
+            breakdownCategories &&
+            breakdownCategories.length > 0 &&
+            onSelectBreakdownCategory && (
+              <select
+                value={selectedBreakdownCategoryId || breakdownCategories[0].id}
+                onChange={(e) => {
+                  setPinnedCategory(null);
+                  onSelectBreakdownCategory(e.target.value);
+                }}
+                aria-label="Select primary category for subcategory breakdown"
+                className="chest-input min-h-[42px] max-w-[190px] px-3 py-2 text-[13px] font-semibold pointer-coarse:min-h-11"
+              >
+                {breakdownCategories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
         </div>
       )}
 
-      {/* Legend with percentages and amounts (shows all categories/subcategories) */}
       {activeSlices.length === 0 ? (
-        <p className="text-xs text-[var(--color-muted)] mt-3 text-center">
+        <p className="mt-4 text-center text-[13px] font-medium text-[var(--c-muted)]">
           {emptyText || 'No expenses recorded yet.'}
         </p>
       ) : (
         <>
-          <div className="w-full mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-            {activeSlices.map((slice) => {
+          <ul className="mt-4 w-full">
+            {activeSlices.map((slice, i) => {
               const isSelected = isControlledCategoryMode
                 ? Boolean(selectedCategoryId) && slice.categoryId === selectedCategoryId
                 : pinnedCategory === slice.category;
-              const isHovered = hoveredCategory === slice.category;
 
               return (
-                <button
-                  key={slice.category}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onMouseEnter={() => setHoveredCategory(slice.category)}
-                  onMouseLeave={() => setHoveredCategory(null)}
-                  onFocus={() => setHoveredCategory(slice.category)}
-                  onBlur={() => setHoveredCategory(null)}
-                  onClick={() => handleSliceToggle(slice)}
-                  className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 min-h-[40px] pointer-coarse:min-h-11 rounded-[12px] border transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-[var(--color-container)]/65 border-[var(--color-primary)]/50'
-                      : isHovered
-                      ? 'bg-[var(--color-container)]/35 border-[var(--color-border)]'
-                      : 'bg-transparent border-transparent hover:bg-black/[0.025]'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs border border-black/15"
-                      style={{ backgroundColor: slice.color }}
-                      aria-hidden="true"
-                    />
-                    {slice.icon && (
-                      <CategoryIcon icon={slice.icon} size={18} className="shrink-0" />
+                <li key={slice.category}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onMouseEnter={() => setHoveredCategory(slice.category)}
+                    onMouseLeave={() => setHoveredCategory(null)}
+                    onFocus={() => setHoveredCategory(slice.category)}
+                    onBlur={() => setHoveredCategory(null)}
+                    onClick={() => handleSliceToggle(slice)}
+                    className={cn(
+                      'flex w-full cursor-pointer items-center gap-3 rounded-[14px] px-2 py-2 text-left transition-colors',
+                      isSelected ? 'bg-[var(--c-primary-soft)]' : 'hover:bg-[var(--c-soft)]'
                     )}
-                    <span className="truncate text-[var(--color-text)] font-medium">
-                      {slice.category}
+                  >
+                    <span
+                      className="chest-cat-tile"
+                      style={{ '--cat': slice.color } as React.CSSProperties}
+                      aria-hidden="true"
+                    >
+                      {slice.icon && <CategoryIcon icon={slice.icon} size={22} />}
                     </span>
-                  </span>
-                  <span className="flex items-center gap-1.5 shrink-0 pl-1">
-                    <span className="font-semibold text-[var(--color-text)] tabular-numbers">
-                      {slice.percentage}%
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3 text-[14px]">
+                        <span className="truncate font-semibold text-[var(--c-tertiary)]">
+                          {slice.category}
+                        </span>
+                        <span className="shrink-0 font-bold text-[var(--c-tertiary)] tabular">
+                          {formatPHP(slice.amountCentavos)}
+                        </span>
+                      </span>
+                      <span className="mt-1.5 flex items-center gap-2.5">
+                        <span className="chest-meter block flex-1 !h-1.5" aria-hidden="true">
+                          <span
+                            className="chest-meter__fill chest-fill-in block"
+                            style={
+                              {
+                                width: `${slice.percentage}%`,
+                                backgroundColor: `color-mix(in oklab, ${slice.color} 80%, var(--c-tertiary))`,
+                                '--i': i,
+                              } as React.CSSProperties
+                            }
+                          />
+                        </span>
+                        <span className="w-9 shrink-0 text-right text-[12px] font-semibold text-[var(--c-muted)] tabular">
+                          {slice.percentage}%
+                        </span>
+                      </span>
                     </span>
-                    <span className="text-[var(--color-muted)] tabular-numbers text-[12px]">
-                      {formatPHP(slice.amountCentavos)}
-                    </span>
-                  </span>
-                </button>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
           {onSelectCategory && viewMode !== 'subcategory' && (
-            <p className="w-full text-[12px] text-[var(--color-muted)] mt-2.5 text-center">
+            <p className="mt-2.5 w-full px-2 text-[12px] font-medium text-[var(--c-muted)]">
               {selectedCategoryId
-                ? 'Tap the selected category again to show all expenses.'
-                : 'Tap any category to filter recent expenses.'}
+                ? 'Choose it again to show every expense.'
+                : 'Choose a category to see only its expenses.'}
             </p>
           )}
         </>

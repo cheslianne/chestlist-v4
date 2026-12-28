@@ -3,11 +3,15 @@ import { motion } from 'motion/react';
 import { AlertOctagon, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Icon3D, TactileReceipt } from '../ui';
 import { formatPHP } from '@chestlist/domain/money';
-import type { Expense } from '@chestlist/domain/types';
+import { BUDGET_PACE_LABEL, budgetPace, evenPaceCentavos } from '@chestlist/domain/budget';
+import { manilaDayNumber } from '@chestlist/domain/dates';
+import type { Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { useCountUp } from '../../hooks/useCountUp';
 import { springSoft } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import { PhoneFold } from '../ui/PhoneFold';
+import { SpendingWeek } from './SpendingWeek';
+import { totalsByCategory } from './expenseCategory';
 
 export interface BudgetHeroProps {
   weekRangeLabel: string;
@@ -15,21 +19,22 @@ export interface BudgetHeroProps {
   spentCentavos: number;
   leftCentavos: number;
   isOver: boolean;
-  isTight: boolean;
   overCentavos: number;
   spentPercent: number;
   barPercent: number;
   safePerDayCentavos: number;
   daysLeft: number;
   expenses: Expense[];
+  categories: ExpenseCategory[];
+  today: string;
 }
 
 const shortDay = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
 
 /**
- * Budget hero (ADR-052): the allowance summary beside a receipt that prints out of a slot,
- * listing this week's latest expenses with a total.
+ * Budget hero (ADR-079): what is left, the allowance as one ribbon in category colours with the
+ * even-pace mark, and the week day by day. The receipt prints beside it (ADR-052).
  */
 export const BudgetHero: React.FC<BudgetHeroProps> = ({
   weekRangeLabel,
@@ -37,127 +42,148 @@ export const BudgetHero: React.FC<BudgetHeroProps> = ({
   spentCentavos,
   leftCentavos,
   isOver,
-  isTight,
   overCentavos,
   spentPercent,
   barPercent,
   safePerDayCentavos,
   daysLeft,
   expenses,
+  categories,
+  today,
 }) => {
   const hasBudget = weeklyBudgetCentavos > 0;
   const headline = isOver ? overCentavos : hasBudget ? leftCentavos : spentCentavos;
   const shown = useCountUp(headline);
   const latest = [...expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  const barColor = isOver
-    ? 'var(--c-alert)'
-    : isTight
-      ? 'var(--c-sticky-border)'
-      : 'var(--c-secondary)';
+  const dayNumber = manilaDayNumber(today);
+  const pace = budgetPace(weeklyBudgetCentavos, spentCentavos, dayNumber);
+  const PaceIcon =
+    pace === 'over' ? AlertOctagon : pace === 'on-pace' ? CheckCircle2 : AlertTriangle;
+  const paceCentavos = evenPaceCentavos(weeklyBudgetCentavos, dayNumber);
+  const pacePercent = (dayNumber / 7) * 100;
+  const totals = totalsByCategory(expenses, categories);
 
   return (
-    <div className="grid gap-5 max-sm:contents lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section
-        aria-label="Weekly budget summary"
-        className="sk-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-[var(--c-card)] p-6"
-      >
+    <div className="grid gap-5 max-sm:contents lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
+      <section aria-label="Weekly budget summary" className="chest-panel-lead relative p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-extrabold text-[var(--c-muted)]">
-                {isOver
-                  ? 'Over weekly allowance'
-                  : hasBudget
-                    ? 'Left this week'
-                    : 'Spent this week'}
+              <span className="text-[14px] font-bold text-[var(--c-muted)]">
+                {isOver ? 'Over your allowance' : hasBudget ? 'Left this week' : 'Spent this week'}
               </span>
-              {hasBudget && (
+              {pace !== 'none' && (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-extrabold',
-                    isOver
+                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold',
+                    pace === 'over'
                       ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-                      : isTight
-                        ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
-                        : 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
+                      : pace === 'on-pace'
+                        ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
+                        : 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
                   )}
                 >
-                  {isOver ? (
-                    <AlertOctagon className="w-3.5 h-3.5" aria-hidden="true" />
-                  ) : isTight ? (
-                    <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  )}
-                  {isOver ? 'Over budget' : isTight ? 'Getting tight' : 'On pace'}
+                  <PaceIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {BUDGET_PACE_LABEL[pace]}
                 </span>
               )}
             </div>
             <p
               className={cn(
-                'mt-1 text-[44px] font-extrabold leading-none tracking-tight tabular',
+                'mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] tabular sm:text-[60px]',
                 isOver ? 'text-[var(--c-alert)]' : 'text-[var(--c-tertiary)]'
               )}
             >
-              {isOver ? '+' : ''}
               {formatPHP(Math.round(shown))}
             </p>
-            {hasBudget && (
-              <p className="mt-1.5 text-[14px] font-semibold text-[var(--c-muted)] tabular">
-                {isOver ? 'over' : 'left of'} your {formatPHP(weeklyBudgetCentavos)} allowance
-              </p>
-            )}
+            <p className="mt-3 text-[15px] font-semibold text-[var(--c-muted)] tabular">
+              {!hasBudget ? (
+                'Set a weekly allowance to see what is safe to spend each day.'
+              ) : isOver ? (
+                <>
+                  You spent {formatPHP(spentCentavos)} of {formatPHP(weeklyBudgetCentavos)}. It
+                  resets on Monday.
+                </>
+              ) : (
+                <>
+                  <strong className="font-extrabold text-[var(--c-tertiary)]">
+                    {formatPHP(safePerDayCentavos)} a day
+                  </strong>{' '}
+                  {daysLeft === 1 ? 'for today, the last day.' : `for the next ${daysLeft} days.`}
+                </>
+              )}
+            </p>
           </div>
           <motion.span
+            className="shrink-0"
             initial={{ rotate: -8, scale: 0.8, opacity: 0 }}
             animate={{ rotate: 0, scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.15 }}
           >
-            <Icon3D name="purse" size={72} />
+            <Icon3D name="purse" size={72} className="max-sm:h-14 max-sm:w-14" />
           </motion.span>
         </div>
 
-        <div className="mt-6">
-          <div className="mb-1.5 flex justify-between text-[13px] font-semibold text-[var(--c-muted)] tabular">
-            <span>
-              Spent {formatPHP(spentCentavos)}
-              {hasBudget ? ` · ${spentPercent}%` : ''}
-            </span>
-            {hasBudget && <span>of {formatPHP(weeklyBudgetCentavos)}</span>}
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Weekly budget used"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={barPercent}
-            className="h-4 w-full overflow-hidden rounded-full sk-well"
-          >
-            <motion.div
-              className="h-full rounded-full"
-              style={{ backgroundColor: barColor, boxShadow: 'inset 0 1px 0 var(--sk-highlight)' }}
-              initial={{ width: '0%' }}
-              animate={{ width: `${barPercent}%` }}
-              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-            />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-[16px] sk-well px-4 py-3">
-              <p className="text-[12px] font-semibold text-[var(--c-muted)]">Safe to spend a day</p>
-              <p className="text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
-                {hasBudget && !isOver ? formatPHP(safePerDayCentavos) : '—'}
-              </p>
+        {/* The allowance itself: what is gone, by category, and where an even week would be by tonight */}
+        {hasBudget && (
+          <div className="mt-6">
+            <div className="relative pb-6">
+              <div
+                role="progressbar"
+                aria-label="Weekly budget used"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={barPercent}
+                className="chest-meter !h-6 !rounded-[10px]"
+              >
+                <div
+                  className="chest-meter__fill chest-fill-in flex gap-[2px] !rounded-none"
+                  style={{ width: `${barPercent}%` }}
+                >
+                  {totals.map((c) => (
+                    <span
+                      key={c.id}
+                      className="h-full"
+                      style={{ flexGrow: c.amountCentavos, backgroundColor: c.color }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 h-8 w-[2px] rounded-full bg-[var(--c-tertiary)]"
+                style={{ left: `calc(${pacePercent}% - 1px)` }}
+              />
+              <span
+                className={cn(
+                  'absolute bottom-0 whitespace-nowrap text-[12px] font-bold text-[var(--c-muted)] tabular',
+                  pacePercent < 22
+                    ? ''
+                    : pacePercent > 78
+                      ? '-translate-x-full'
+                      : '-translate-x-1/2'
+                )}
+                style={{ left: `${pacePercent}%` }}
+              >
+                Even pace by tonight: {formatPHP(Math.round(paceCentavos / 100) * 100)}
+              </span>
             </div>
-            <div className="rounded-[16px] sk-well px-4 py-3">
-              <p className="text-[12px] font-semibold text-[var(--c-muted)]">Days left</p>
-              <p className="text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
-                {daysLeft} {daysLeft === 1 ? 'day' : 'days'}
-              </p>
-            </div>
+            <p className="mt-1 flex justify-between gap-3 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+              <span>
+                Spent {formatPHP(spentCentavos)} ({spentPercent}%)
+              </span>
+              <span>of {formatPHP(weeklyBudgetCentavos)}</span>
+            </p>
           </div>
-          <p className="mt-3 text-[12px] font-semibold text-[var(--c-muted)]">
-            Resets every Monday. Leftover allowance doesn&rsquo;t carry over.
-          </p>
+        )}
+
+        <div className="mt-5 border-t border-[var(--c-border)] pt-5">
+          <SpendingWeek
+            expenses={expenses}
+            categories={categories}
+            weeklyBudgetCentavos={weeklyBudgetCentavos}
+            today={today}
+          />
         </div>
       </section>
 
@@ -222,7 +248,9 @@ export const BudgetHero: React.FC<BudgetHeroProps> = ({
                 {hasBudget && (
                   <p className="flex justify-between text-[var(--c-muted)]">
                     <span>{isOver ? 'OVER' : 'LEFT'}</span>
-                    <span className="tabular">{formatPHP(isOver ? overCentavos : leftCentavos)}</span>
+                    <span className="tabular">
+                      {formatPHP(isOver ? overCentavos : leftCentavos)}
+                    </span>
                   </p>
                 )}
               </TactileReceipt>

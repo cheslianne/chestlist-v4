@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Wallet, EyeOff } from 'lucide-react';
 import {
   StitchAnimatedTabs,
-  StitchMedallion,
+  SpaceHeader,
   StitchCard,
+  StitchSegmented,
   StitchTabPanel,
 } from '../../components/ui';
 import { BudgetView } from '../BudgetView';
@@ -145,19 +146,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
 
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
-      {/* Stitch Space Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]">
-        <div className="flex items-center gap-3.5">
-          <StitchMedallion className="hidden sm:inline-flex" tone="primary" size="md">
-            <Wallet className="w-5 h-5" strokeWidth={2.2} />
-          </StitchMedallion>
-          <div>
-            <h1 className="font-display text-[26px] leading-tight sm:text-[34px] text-[var(--c-tertiary)]">
-              Finances
-            </h1>
-          </div>
-        </div>
-
+      <SpaceHeader title="Finances" icon={<Wallet className="h-5 w-5" strokeWidth={2.2} />}>
         <StitchAnimatedTabs
           value={activeSubTab}
           onValueChange={(v) => onSubTabChange(v as FinancesSubTab)}
@@ -171,7 +160,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             { value: 'cravings', label: 'Cravings' },
           ]}
         />
-      </div>
+      </SpaceHeader>
 
       {/* Discrete Mode Curtain (ADR-023) */}
       {discreteMode && (
@@ -183,7 +172,8 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             <EyeOff className="w-5 h-5 text-[var(--c-secondary-ink)] shrink-0" />
             <div>
               <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                Discrete Mode is hiding exact balances ({formatPHP(financialHealth.allAccountsTotalCentavos, { discrete: true })})
+                Discrete Mode is hiding exact balances (
+                {formatPHP(financialHealth.allAccountsTotalCentavos, { discrete: true })})
               </p>
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                 Exact ledger details below are masked while you’re on a public or school screen.
@@ -204,7 +194,11 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       <StitchTabPanel
         panelId={FINANCES_PANEL_ID}
         activeValue={activeSubTab}
-        className={discreteMode ? 'blur-sm select-none pointer-events-none opacity-80 transition-all' : 'transition-all'}
+        className={
+          discreteMode
+            ? 'blur-sm select-none pointer-events-none opacity-80 transition-all'
+            : 'transition-all'
+        }
       >
         {activeSubTab === 'cravings' && (
           <CravingsView
@@ -257,30 +251,21 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
 
         {activeSubTab === 'debt-wallet' && (
           <div className="space-y-5">
-            <div className="inline-flex items-center gap-1.5 rounded-[12px] bg-[var(--c-card)] border border-[var(--c-border)] p-1">
-              <button
-                type="button"
-                onClick={() => setDebtWalletPane('debts')}
-                className={`px-3.5 py-1.5 rounded-[9px] text-xs font-extrabold cursor-pointer transition-colors ${
-                  debtWalletPane === 'debts'
-                    ? 'bg-[var(--c-primary-btn)] text-white'
-                    : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
-                }`}
-              >
-                Debts ({debts.filter((d) => !d.isArchived && d.status !== 'paid').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setDebtWalletPane('wallet')}
-                className={`px-3.5 py-1.5 rounded-[9px] text-xs font-extrabold cursor-pointer transition-colors ${
-                  debtWalletPane === 'wallet'
-                    ? 'bg-[var(--c-primary-btn)] text-white'
-                    : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
-                }`}
-              >
-                Wallet &amp; Accounts ({accounts.filter((a) => !a.isArchived).length})
-              </button>
-            </div>
+            <StitchSegmented<'debts' | 'wallet'>
+              ariaLabel="Debt and wallet"
+              value={debtWalletPane}
+              onValueChange={setDebtWalletPane}
+              options={[
+                {
+                  value: 'debts',
+                  label: `Debts (${debts.filter((d) => !d.isArchived && d.status !== 'paid').length})`,
+                },
+                {
+                  value: 'wallet',
+                  label: `Wallet and accounts (${accounts.filter((a) => !a.isArchived).length})`,
+                },
+              ]}
+            />
 
             {debtWalletPane === 'debts' ? (
               <DebtView

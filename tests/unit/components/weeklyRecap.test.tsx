@@ -2,17 +2,11 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { summarizeOtherWeeks } from '@chestlist/domain/budget';
-import { WeeklyRecapModal } from '../../../apps/web/src/components/WeeklyRecapModal';
+import { OtherWeeksList } from '../../../apps/web/src/components/WeeklyRecapModal';
 
 const render = (expenses: Array<{ date: string; amountCentavos: number }>) =>
   renderToStaticMarkup(
-    <WeeklyRecapModal
-      isOpen
-      onClose={() => {}}
-      totalSpentCentavos={0}
-      allAccountsTotalCentavos={0}
-      weeklyBudgetCentavos={0}
-      weekRangeLabel="Mon Dec 28 – Sun Jan 3, 2027"
+    <OtherWeeksList
       otherWeeks={summarizeOtherWeeks(expenses, '2026-12-29')}
       onOpenWeek={() => {}}
     />
