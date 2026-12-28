@@ -1,9 +1,16 @@
 import React from 'react';
 import { SavingsGoal } from '@chestlist/domain/types';
-import { ContainerIllustration } from './ContainerIllustration';
+import { AlkansyaJar } from './finance/AlkansyaJar';
 import { formatPHP } from '../api';
-import { Sparkles, Trophy, Check, X } from 'lucide-react';
-import { useDialogA11y } from '../hooks/useDialogA11y';
+import { Check } from 'lucide-react';
+import {
+  StitchButton,
+  StitchDialog,
+  StitchDialogContent,
+  StitchDialogDescription,
+  StitchDialogTitle,
+  TactileShelf,
+} from './ui';
 
 interface GoalReachedModalProps {
   goal: SavingsGoal | null;
@@ -18,68 +25,39 @@ export const GoalReachedModal: React.FC<GoalReachedModalProps> = ({
   onClose,
   onMarkDone,
 }) => {
-  const dialogRef = useDialogA11y(isOpen && !!goal, onClose);
   if (!isOpen || !goal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-200">
-      <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[var(--color-border)] text-center animate-in zoom-in-95 duration-200 relative overflow-hidden">
-        {/* Soft sparkle particles decoration */}
-        <div className="absolute top-3 right-3">
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
-            aria-label="Close celebration modal"
+    <StitchDialog open onOpenChange={(open) => !open && onClose()}>
+      <StitchDialogContent className="w-[min(92vw,420px)] text-center">
+        <div className="mx-auto mb-5 mt-2 w-56">
+          <div className="flex justify-center">
+            <AlkansyaJar skin={goal.containerSkin} percentage={100} size={150} />
+          </div>
+          <TactileShelf className="-mt-2 w-full" />
+        </div>
+        <StitchDialogTitle className="font-display text-[26px] leading-tight text-[var(--c-tertiary)] text-balance">
+          You reached {goal.title}
+        </StitchDialogTitle>
+        <StitchDialogDescription className="mt-2 text-[14px] font-medium leading-relaxed text-[var(--c-muted)]">
+          {formatPHP(goal.savedCentavos)} saved of {formatPHP(goal.targetCentavos)}, kept in{' '}
+          {goal.backingAccount}.
+        </StitchDialogDescription>
+        <div className="mt-6 flex flex-col gap-2">
+          <StitchButton
+            onClick={() => {
+              onMarkDone(goal.id);
+              onClose();
+            }}
           >
-            <X className="w-5 h-5" strokeWidth={1.75} />
-          </button>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            Mark as done
+          </StitchButton>
+          <StitchButton variant="outlined" onClick={onClose}>
+            Not yet
+          </StitchButton>
         </div>
-
-        <div className="flex flex-col items-center">
-          <div className="w-12 h-12 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)] mb-2 shadow-xs">
-            <Trophy className="w-6 h-6" strokeWidth={1.75} />
-          </div>
-
-          <span className="text-xs font-bold text-[var(--c-primary-ink)] inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            Milestone Unlocked!
-          </span>
-
-          <h3 className="font-display text-[24px] leading-snug text-[var(--color-text)] mt-1">
-            You reached your {goal.title} goal. Congratulations!
-          </h3>
-
-          <p className="text-xs text-[var(--color-muted)] mt-1 max-w-xs">
-            You successfully saved {formatPHP(goal.savedCentavos)} of {formatPHP(goal.targetCentavos)} in {goal.backingAccount}.
-          </p>
-
-          {/* Full Container Display */}
-          <div className="my-5 p-4 rounded-[20px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center w-full">
-            <div className="scale-90">
-              <ContainerIllustration skin={goal.containerSkin} percentage={100} size="small" />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 w-full pt-1">
-            <button
-              onClick={onClose}
-              className="chest-button-secondary flex-1 py-2.5 text-xs font-semibold cursor-pointer"
-            >
-              Close
-            </button>
-            <button
-              onClick={() => {
-                onMarkDone(goal.id);
-                onClose();
-              }}
-              className="chest-button-primary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>Mark as done</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      </StitchDialogContent>
+    </StitchDialog>
   );
 };

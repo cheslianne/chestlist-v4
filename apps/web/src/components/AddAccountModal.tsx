@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { AccountType } from '@chestlist/domain/types';
 import { pesosToCentavos, ACCOUNT_TYPE_OPTIONS, getUserSafeErrorMessage } from '../api';
-import { X, Landmark, AlertCircle, ShieldCheck } from 'lucide-react';
-import { useDialogA11y } from '../hooks/useDialogA11y';
+import { AlertCircle, ShieldCheck } from 'lucide-react';
+import { ErrorNote, FormDialog, FormDialogActions } from './ui';
 
 interface AddAccountModalProps {
   isOpen: boolean;
@@ -35,7 +35,6 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
   onClose,
   onAddAccount,
 }) => {
-  const dialogRef = useDialogA11y(isOpen, onClose);
   const [name, setName] = useState('');
   const [nickname, setNickname] = useState('');
   const [type, setType] = useState<AccountType>('Bank');
@@ -50,8 +49,6 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (!isOpen) return null;
 
   const submitAccount = async () => {
     const num = parseFloat(balanceStr);
@@ -109,278 +106,237 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef}
-        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto"
-        role="dialog"
-        aria-labelledby="add-account-modal-title"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
-              <Landmark className="w-4 h-4" strokeWidth={1.75} />
-            </div>
-            <div>
-              <h3 id="add-account-modal-title" className="font-display text-[19px] leading-snug text-[var(--color-text)]">
-                Add Account
-              </h3>
-              <p className="text-[12px] text-[var(--color-muted)]">
-                Track your PH e-wallets, bank savings, and cash
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <FormDialog
+      open={isOpen}
+      onClose={onClose}
+      title="Add account"
+      description="A bank, e-wallet or cash stash. Never your PIN, OTP or card number."
+      className="w-[min(92vw,460px)]"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {/* Account Name */}
+        <div>
+          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            Account Name <span className="text-[var(--c-alert)]">*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. BPI, GCash, Maya, Landbank"
+            value={name}
+            aria-invalid={nameError ? 'true' : 'false'}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (e.target.value.trim()) setNameError(null);
+            }}
+            className={`chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] ${
+              nameError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
+            }`}
+          />
+          {nameError && (
+            <p
+              className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center gap-1 font-medium animate-in fade-in"
+              role="alert"
+            >
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{nameError}</span>
+            </p>
+          )}
         </div>
 
-        {/* Form with noValidate (no default browser bubbles) */}
-        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
-          {/* Account Name */}
+        {/* Nickname & Type Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-              Account Name <span className="text-[var(--c-alert)]">*</span>
+            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+              Nickname (Optional)
             </label>
             <input
               type="text"
-              placeholder="e.g. BPI, GCash, Maya, Landbank"
-              value={name}
-              aria-invalid={nameError ? 'true' : 'false'}
+              placeholder="e.g. Allowance, Daily Stash"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+              Account Type <span className="text-[var(--c-alert)]">*</span>
+            </label>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as AccountType)}
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] cursor-pointer"
+            >
+              {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.dbValue} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Account Number & Last 4 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="account-number-input"
+              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            >
+              Account or Mobile No.
+            </label>
+            <input
+              id="account-number-input"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="e.g. 0917 123 4567"
+              value={accountNumber}
+              aria-describedby="account-number-hint"
               onChange={(e) => {
-                setName(e.target.value);
-                if (e.target.value.trim()) setNameError(null);
+                const value = e.target.value;
+                setAccountNumber(value);
+                if (!last4Touched) {
+                  // Always the LAST four digits typed so far, not the first four.
+                  setLast4(value.replace(/\D/g, '').slice(-4));
+                }
               }}
-              className={`chest-input w-full px-3 py-2 text-sm ${
-                nameError ? 'border-[#A84255] focus:border-[#A84255]' : ''
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
+            />
+            <span
+              id="account-number-hint"
+              className="text-[12px] text-[var(--color-muted)] mt-0.5 block"
+            >
+              Only the last 4 digits are saved. Never enter PINs.
+            </span>
+          </div>
+
+          <div>
+            <label
+              htmlFor="account-last4-input"
+              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            >
+              Last 4 Digits
+            </label>
+            <input
+              id="account-last4-input"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              placeholder="e.g. 4821"
+              value={last4}
+              aria-describedby="account-last4-hint"
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+                setLast4(digits);
+                setLast4Touched(digits.length > 0);
+              }}
+              className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers"
+            />
+            <span
+              id="account-last4-hint"
+              className="text-[12px] text-[var(--color-muted)] mt-0.5 block"
+            >
+              Shown as •••• {last4.length === 4 ? last4 : '4821'} on card
+            </span>
+          </div>
+        </div>
+
+        {/* Starting Balance */}
+        <div>
+          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            Starting Balance (PHP) <span className="text-[var(--c-alert)]">*</span>
+          </label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+              ₱
+            </span>
+            <input
+              type="number"
+              step="any"
+              min="0"
+              placeholder="0"
+              value={balanceStr}
+              aria-invalid={balanceError ? 'true' : 'false'}
+              onChange={(e) => {
+                setBalanceStr(e.target.value);
+                const num = parseFloat(e.target.value);
+                if (!isNaN(num) && num >= 0) {
+                  setBalanceError(null);
+                }
+              }}
+              className={`chest-input w-full pl-7 pr-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers font-medium ${
+                balanceError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
               }`}
             />
-            {nameError && (
-              <p className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center gap-1 font-medium animate-in fade-in" role="alert">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{nameError}</span>
-              </p>
-            )}
           </div>
-
-          {/* Nickname & Type Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-                Nickname (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Allowance, Daily Stash"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                className="chest-input w-full px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-                Account Type <span className="text-[var(--c-alert)]">*</span>
-              </label>
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value as AccountType)}
-                className="chest-input w-full px-3 py-2 text-sm cursor-pointer"
-              >
-                {ACCOUNT_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.dbValue} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Account Number & Last 4 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="account-number-input"
-                className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-              >
-                Account or Mobile No.
-              </label>
-              <input
-                id="account-number-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="e.g. 0917 123 4567"
-                value={accountNumber}
-                aria-describedby="account-number-hint"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setAccountNumber(value);
-                  if (!last4Touched) {
-                    // Always the LAST four digits typed so far, not the first four.
-                    setLast4(value.replace(/\D/g, '').slice(-4));
-                  }
-                }}
-                className="chest-input w-full px-3 py-2 text-sm"
-              />
-              <span
-                id="account-number-hint"
-                className="text-[12px] text-[var(--color-muted)] mt-0.5 block"
-              >
-                Only the last 4 digits are saved. Never enter PINs.
-              </span>
-            </div>
-
-            <div>
-              <label
-                htmlFor="account-last4-input"
-                className="block text-xs font-semibold text-[var(--color-text)] mb-1"
-              >
-                Last 4 Digits
-              </label>
-              <input
-                id="account-last4-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={4}
-                placeholder="e.g. 4821"
-                value={last4}
-                aria-describedby="account-last4-hint"
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
-                  setLast4(digits);
-                  setLast4Touched(digits.length > 0);
-                }}
-                className="chest-input w-full px-3 py-2 text-sm tabular-numbers"
-              />
-              <span
-                id="account-last4-hint"
-                className="text-[12px] text-[var(--color-muted)] mt-0.5 block"
-              >
-                Shown as •••• {last4.length === 4 ? last4 : '4821'} on card
-              </span>
-            </div>
-          </div>
-
-          {/* Starting Balance */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--color-text)] mb-1">
-              Starting Balance (PHP) <span className="text-[var(--c-alert)]">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
-                ₱
-              </span>
-              <input
-                type="number"
-                step="any"
-                min="0"
-                placeholder="0"
-                value={balanceStr}
-                aria-invalid={balanceError ? 'true' : 'false'}
-                onChange={(e) => {
-                  setBalanceStr(e.target.value);
-                  const num = parseFloat(e.target.value);
-                  if (!isNaN(num) && num >= 0) {
-                    setBalanceError(null);
-                  }
-                }}
-                className={`chest-input w-full pl-7 pr-3 py-2 text-sm tabular-numbers font-medium ${
-                  balanceError ? 'border-[#A84255] focus:border-[#A84255]' : ''
-                }`}
-              />
-            </div>
-            {balanceError && (
-              <p className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center gap-1 font-medium animate-in fade-in" role="alert">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{balanceError}</span>
-              </p>
-            )}
-          </div>
-
-          {/* Card Color (Row of 8 Pastel Swatches) */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--color-text)] mb-1.5">
-              Card Color
-            </label>
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-              {PASTEL_SWATCHES.map((swatch, idx) => {
-                const isSelected = selectedColorIndex === idx;
-                return (
-                  <button
-                    key={swatch.name}
-                    type="button"
-                    onClick={() => setSelectedColorIndex(idx)}
-                    className={`h-9 rounded-[10px] border flex items-center justify-center transition-all cursor-pointer ${
-                      isSelected
-                        ? 'ring-2 ring-slate-800 scale-105 border-slate-700'
-                        : 'border-[var(--c-border-strong)] hover:scale-102'
-                    }`}
-                    style={{ backgroundColor: swatch.bg }}
-                    title={swatch.name}
-                    aria-label={`Select ${swatch.name} color`}
-                  >
-                    {isSelected && (
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: swatch.text }} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Privacy Note */}
-          <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-[var(--c-border-strong)] text-[var(--c-muted)] text-xs flex items-start gap-2 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0 mt-0.5" />
-            <p className="text-[12px]">
-              We never ask for your bank login, OTP, or full card number. You add your accounts yourself, and Chestlist adds up your totals.
-            </p>
-          </div>
-
-          {submitError && (
-            <div
+          {balanceError && (
+            <p
+              className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center gap-1 font-medium animate-in fade-in"
               role="alert"
-              className="p-3 rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)] text-xs flex items-center justify-between gap-2"
             >
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span className="font-medium">{submitError}</span>
-              </div>
-              <button
-                type="button"
-                onClick={submitAccount}
-                disabled={isSubmitting}
-                className="px-2.5 py-1 rounded-[8px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-              >
-                Retry
-              </button>
-            </div>
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{balanceError}</span>
+            </p>
           )}
+        </div>
 
-          {/* Actions */}
-          <div className="pt-2 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="chest-button-primary px-5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? 'Adding...' : 'Add account'}
-            </button>
+        {/* Card Color (Row of 8 Pastel Swatches) */}
+        <div>
+          <label className="block text-xs font-semibold text-[var(--color-text)] mb-1.5">
+            Card Color
+          </label>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {PASTEL_SWATCHES.map((swatch, idx) => {
+              const isSelected = selectedColorIndex === idx;
+              return (
+                <button
+                  key={swatch.name}
+                  type="button"
+                  onClick={() => setSelectedColorIndex(idx)}
+                  className={`h-9 rounded-[10px] border flex items-center justify-center transition-all cursor-pointer ${
+                    isSelected
+                      ? 'ring-2 ring-slate-800 scale-105 border-slate-700'
+                      : 'border-[var(--c-border-strong)] hover:scale-102'
+                  }`}
+                  style={{ backgroundColor: swatch.bg }}
+                  title={swatch.name}
+                  aria-label={`Select ${swatch.name} color`}
+                >
+                  {isSelected && (
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: swatch.text }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        {/* Privacy Note */}
+        <div className="p-3 rounded-[14px] bg-[var(--c-soft)] border border-[var(--c-border-strong)] text-[var(--c-muted)] text-xs flex items-start gap-2 leading-relaxed">
+          <ShieldCheck className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0 mt-0.5" />
+          <p className="text-[12px]">
+            We never ask for your bank login, OTP, or full card number. You add your accounts
+            yourself, and Chestlist adds up your totals.
+          </p>
+        </div>
+
+        {submitError && (
+          <ErrorNote message={submitError} onRetry={submitAccount} busy={isSubmitting} />
+        )}
+
+        {/* Actions */}
+        <FormDialogActions
+          onCancel={onClose}
+          busy={isSubmitting}
+          busyLabel="Adding…"
+          submitLabel="Add account"
+        />
+      </form>
+    </FormDialog>
   );
 };

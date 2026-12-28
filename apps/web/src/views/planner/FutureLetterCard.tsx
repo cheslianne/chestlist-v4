@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, Lock, Mail, MailOpen, RefreshCw } from 'lucide-react';
+import { Loader2, Lock, Mail } from 'lucide-react';
 
-import { StitchButton, StitchCard } from '../../components/ui';
+import { ErrorNote, Icon3D, StitchButton } from '../../components/ui';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import {
   canWriteLetterFor,
@@ -82,18 +82,14 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
   };
 
   return (
-    <StitchCard className="space-y-3">
-      <div className="flex items-start gap-2.5">
-        {status?.isOpen ? (
-          <MailOpen className="w-5 h-5 text-[var(--c-primary-ink)] shrink-0" aria-hidden="true" />
-        ) : (
-          <Mail className="w-5 h-5 text-[var(--c-primary-ink)] shrink-0" aria-hidden="true" />
-        )}
+    <section aria-labelledby="letter-heading" className="chest-card space-y-4 p-5 sm:p-6">
+      <div className="flex items-start gap-4">
+        <Icon3D name="love-letter" size={48} />
         <div className="min-w-0">
-          <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-            Letter to future me · {year}
+          <h2 id="letter-heading" className="chest-section-title">
+            Letter to future me, {year}
           </h2>
-          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+          <p className="mt-1 max-w-[60ch] text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
             Write to the person you&apos;ll be in December. It stays sealed until{' '}
             {longDate(`${year}-12-01`)} and opens with your Wrapped.
           </p>
@@ -101,17 +97,11 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
       </div>
 
       {current?.error ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2">
-          <p className="text-xs font-bold text-[var(--c-alert)]">{current.error}</p>
-          <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            Try again
-          </StitchButton>
-        </div>
+        <ErrorNote message={current.error} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : !status ? (
         <p
           role="status"
-          className="flex items-center gap-2 text-xs font-semibold text-[var(--c-muted)]"
+          className="flex items-center gap-2 text-[14px] font-medium text-[var(--c-muted)]"
         >
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
           Loading…
@@ -120,14 +110,14 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
         status.written ? (
           <div className="space-y-2">
             <p className="text-[12px] font-bold text-[var(--c-muted)]">
-              Written on {longDate(status.writtenOn!)} · {status.wordCount} words
+              Written on {longDate(status.writtenOn!)}, {status.wordCount} words
             </p>
-            <div className="rounded-[14px] bg-[var(--c-primary-soft)] p-4 text-sm font-semibold text-[var(--c-tertiary)] whitespace-pre-wrap break-words leading-relaxed">
+            <div className="rounded-[14px] bg-[var(--c-primary-soft)] p-5 font-hand text-[19px] text-[var(--c-tertiary)] whitespace-pre-wrap break-words leading-relaxed">
               {status.body}
             </div>
           </div>
         ) : (
-          <p className="text-xs font-semibold text-[var(--c-muted)]">
+          <p className="text-[14px] font-medium text-[var(--c-muted)]">
             No letter was written for {year}. You can write next year&apos;s from this December.
           </p>
         )
@@ -147,17 +137,17 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
               setConfirming(false);
             }}
             placeholder={`Dear December me,\n\nRight now I'm…\nThis year I hope…\nI'm scared of…\nI want you to remember…`}
-            className="w-full min-w-0 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 py-2 text-sm font-semibold text-[var(--c-tertiary)] resize-y leading-relaxed"
+            className="chest-input w-full min-w-0 resize-y px-4 py-3 font-hand text-[18px] leading-relaxed"
           />
           <p className="text-[12px] font-bold text-[var(--c-muted)]">
-            {countWords(draft)} words · {draft.length}/{MAX_LETTER_LENGTH} characters
+            {countWords(draft)} words, {draft.length} of {MAX_LETTER_LENGTH} characters
           </p>
           {confirming ? (
             <div
               role="alert"
               className="rounded-[12px] border border-[var(--c-border-strong)] bg-[var(--c-soft)] p-3 space-y-2"
             >
-              <p className="text-xs font-bold text-[var(--c-tertiary)]">
+              <p className="text-[14px] font-semibold text-[var(--c-tertiary)]">
                 Once sealed, you can&apos;t read it again until {longDate(`${year}-12-01`)}.
                 {status.written ? ' This replaces the letter you sealed before.' : ''}
               </p>
@@ -192,15 +182,11 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
               </StitchButton>
             </div>
           )}
-          {saveError && (
-            <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
-              {saveError}
-            </p>
-          )}
+          {saveError && <ErrorNote message={saveError} />}
         </div>
       ) : status.written ? (
         <div className="space-y-2">
-          <p className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
+          <p className="text-[14px] font-bold text-[var(--c-tertiary)] flex items-center gap-1.5">
             <Lock className="w-4 h-4 text-[var(--c-secondary-ink)]" aria-hidden="true" />
             Sealed on {longDate(status.writtenOn!)}
           </p>
@@ -216,10 +202,10 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
           Write my {year} letter
         </StitchButton>
       ) : (
-        <p className="text-xs font-semibold text-[var(--c-muted)]">
+        <p className="text-[14px] font-medium text-[var(--c-muted)]">
           You can write your {year} letter from December {year - 1} or during {year}.
         </p>
       )}
-    </StitchCard>
+    </section>
   );
 };

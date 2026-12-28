@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Loader2, Plus, RefreshCw, Trash2, Undo2, X } from 'lucide-react';
+import { Loader2, Plus, Trash2, Undo2 } from 'lucide-react';
 
-import { Icon3D, StitchButton, StitchCard } from '../../components/ui';
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorNote,
+  FormDialog,
+  StitchButton,
+} from '../../components/ui';
+import { cn } from '../../lib/cn';
 import { friendlyDate, getManilaDateString } from '@chestlist/domain/dates';
 import {
   combineCravingsWithExpenses,
@@ -12,7 +19,13 @@ import {
 } from '@chestlist/domain/achievementsCravings';
 import { formatPHP } from '@chestlist/domain/money';
 import { addCraving, decideCraving, listCravings, removeCraving } from '../../services/extras';
-import type { AccountWallet, Craving, CravingStatus, CravingTotals, Expense } from '@chestlist/domain/types';
+import type {
+  AccountWallet,
+  Craving,
+  CravingStatus,
+  CravingTotals,
+  Expense,
+} from '@chestlist/domain/types';
 
 /** What the Bought flow sends to Add expense (Food › Cravings, ADR-042). */
 export interface CravingExpenseInput {
@@ -25,8 +38,7 @@ export interface CravingExpenseInput {
   account?: string;
 }
 
-const inputClass =
-  'h-10 w-full min-w-0 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-sm font-semibold text-[var(--c-tertiary)]';
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export const CravingsView: React.FC<{
   showToast?: (m: string) => void;
@@ -170,72 +182,54 @@ export const CravingsView: React.FC<{
     }
   };
 
+  const logging = waiting.find((c) => c.id === loggingId);
+  const removing = waiting.find((c) => c.id === confirmDelete);
+  const field =
+    'chest-input min-h-[42px] w-full min-w-0 px-3 py-2 text-[14px] pointer-coarse:min-h-11';
+  const label = 'mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]';
+
   return (
-    <div className="space-y-5">
-      <StitchCard className="space-y-4">
-        <div className="min-w-0">
-          <h2 className="font-display text-[21px] text-[var(--c-tertiary)] flex items-center gap-2.5">
-            <Icon3D name="shopping-cart" size={36} />
-            Cravings
-          </h2>
-          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            Want something? Write it here first, wait a day, then decide: bought or resisted.
-            Expenses you log under Food › Cravings count as bought too.
+    <div className="space-y-7">
+      <section
+        aria-label="Cravings summary"
+        className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10"
+      >
+        <div className="flex min-w-0 flex-col">
+          <p className="text-[14px] font-bold text-[var(--c-muted)]">Kept by saying no in {year}</p>
+          <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+            {totals ? peso(totals.resistedTotal) : '₱–'}
+          </p>
+          <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)] tabular">
+            {totals
+              ? `${plural(totals.resistedCount, 'craving')} resisted, ${plural(totals.boughtCount, 'craving')} bought for ${peso(totals.boughtTotal)}`
+              : 'Adding up your year'}
+          </p>
+          <p className="mt-5 max-w-[52ch] border-t border-[var(--c-border)] pt-4 text-[14px] font-medium leading-relaxed text-[var(--c-tertiary)]">
+            Write down what you want, wait a day, then decide. Expenses under Food › Cravings count
+            as bought.
           </p>
         </div>
 
-        {data && totals && (
-          <dl className="grid grid-cols-2 gap-2">
-            <div className="rounded-[14px] bg-[var(--c-secondary-soft)] p-3">
-              <dt className="text-[12px] font-extrabold text-[var(--c-tertiary)]">
-                Resisted in {year}
-              </dt>
-              <dd className="text-lg font-extrabold text-[var(--c-tertiary)] tabular-nums">
-                {peso(totals.resistedTotal)}
-              </dd>
-              <dd className="text-[12px] font-bold text-[var(--c-muted)]">
-                {totals.resistedCount} {totals.resistedCount === 1 ? 'item' : 'items'}
-              </dd>
-            </div>
-            <div className="rounded-[14px] bg-[var(--c-soft)] p-3">
-              <dt className="text-[12px] font-extrabold text-[var(--c-tertiary)]">
-                Bought in {year}
-              </dt>
-              <dd className="text-lg font-extrabold text-[var(--c-tertiary)] tabular-nums">
-                {peso(totals.boughtTotal)}
-              </dd>
-              <dd className="text-[12px] font-bold text-[var(--c-muted)]">
-                {totals.boughtCount} {totals.boughtCount === 1 ? 'item' : 'items'}
-              </dd>
-            </div>
-          </dl>
-        )}
-
         <form
           onSubmit={submit}
-          className="grid grid-cols-1 sm:grid-cols-[1fr_9rem_auto] gap-2 items-end"
+          className="grid grid-cols-[minmax(0,1fr)_112px] content-start gap-x-3 gap-y-4 max-lg:border-t max-lg:border-[var(--c-border)] max-lg:pt-5"
         >
-          <div className="space-y-1">
-            <label
-              htmlFor="craving-item"
-              className="text-xs font-extrabold text-[var(--c-tertiary)]"
-            >
+          <div>
+            <label htmlFor="craving-item" className={label}>
               I want…
             </label>
             <input
               id="craving-item"
-              className={inputClass}
+              className={field}
               maxLength={MAX_CRAVING_ITEM}
+              autoComplete="off"
               placeholder="e.g. New sneakers"
               value={item}
               onChange={(e) => setItem(e.target.value)}
             />
           </div>
-          <div className="space-y-1">
-            <label
-              htmlFor="craving-price"
-              className="text-xs font-extrabold text-[var(--c-tertiary)]"
-            >
+          <div>
+            <label htmlFor="craving-price" className={label}>
               Price (₱)
             </label>
             <input
@@ -244,220 +238,256 @@ export const CravingsView: React.FC<{
               inputMode="decimal"
               min={0}
               step="0.01"
-              className={inputClass}
+              className={field}
               placeholder="0"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
           </div>
-          <StitchButton type="submit" disabled={adding}>
-            {adding ? (
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Plus className="w-4 h-4" aria-hidden="true" />
-            )}
-            Add craving
+          {formError && <ErrorNote className="col-span-2" message={formError} />}
+          <StitchButton type="submit" disabled={adding} className="col-span-2">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {adding ? 'Adding…' : 'Add craving'}
           </StitchButton>
-          {formError && (
-            <p role="alert" className="sm:col-span-3 text-xs font-bold text-[var(--c-alert)]">
-              {formError}
-            </p>
-          )}
         </form>
-      </StitchCard>
+      </section>
 
       {current?.error ? (
-        <StitchCard>
-          <div role="alert" className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-bold text-[var(--c-alert)]">{current.error}</p>
-            <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              Try again
-            </StitchButton>
-          </div>
-        </StitchCard>
+        <ErrorNote message={current.error} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : !data ? (
         <p
           role="status"
-          className="flex items-center justify-center gap-2 py-10 text-xs font-semibold text-[var(--c-muted)]"
+          className="flex items-center justify-center gap-2 py-10 text-[13px] font-semibold text-[var(--c-muted)]"
         >
-          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Loading your cravings…
         </p>
       ) : (
         <>
-          <StitchCard className="space-y-3">
-            <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-              Still deciding ({waiting.length})
-            </h3>
+          <section aria-labelledby="cravings-waiting-heading">
+            <h2 id="cravings-waiting-heading" className="chest-section-title mb-4">
+              Still deciding{waiting.length > 0 && ` (${waiting.length})`}
+            </h2>
             {waiting.length === 0 ? (
-              <p className="text-xs font-semibold text-[var(--c-muted)]">
-                Nothing waiting. Add the next thing you want above.
-              </p>
+              <EmptyState icon="shopping-cart" title="Nothing on your mind" as="h3">
+                The next time something tempts you, add it above before you pay for it.
+              </EmptyState>
             ) : (
-              <ul className="divide-y divide-[var(--c-border)]">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {waiting.map((c) => {
                   const days = daysWaiting(c.wantedOn, today);
                   return (
-                    <li key={c.id} className="py-2.5 flex flex-wrap items-center gap-2">
-                      <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                        <p className="text-sm font-extrabold text-[var(--c-tertiary)] break-words">
-                          {c.item}
-                        </p>
-                        <p className="text-[12px] font-bold text-[var(--c-muted)]">
-                          {peso(c.price)} ·{' '}
-                          {days === 0
-                            ? 'added today, try waiting a day'
-                            : `waiting ${days} day${days === 1 ? '' : 's'}`}
+                    <li key={c.id} className="chest-card flex flex-col gap-4 p-4 sm:p-5">
+                      <div className="flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                            {c.item}
+                          </h3>
+                          <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
+                            {days === 0
+                              ? 'Added today. Sleep on it first.'
+                              : `Waiting ${plural(days, 'day')}. Time to decide.`}
+                          </p>
+                        </div>
+                        <p className="pt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
+                          {peso(c.price)}
                         </p>
                       </div>
-                      <StitchButton
-                        size="sm"
-                        variant="secondary"
-                        disabled={busyId === c.id}
-                        onClick={() => void decide(c, 'resisted')}
-                        aria-label={`Resisted: ${c.item}`}
-                      >
-                        <X className="w-3.5 h-3.5" aria-hidden="true" />
-                        Resisted
-                      </StitchButton>
-                      <StitchButton
-                        size="sm"
-                        variant="outlined"
-                        disabled={busyId === c.id}
-                        aria-expanded={loggingId === c.id}
-                        aria-label={`Bought: ${c.item}`}
-                        onClick={() =>
-                          onLogExpense
-                            ? setLoggingId(loggingId === c.id ? null : c.id)
-                            : void decide(c, 'bought')
-                        }
-                      >
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        Bought
-                      </StitchButton>
-                      {confirmDelete === c.id ? (
-                        <StitchButton size="sm" variant="ghost" onClick={() => void remove(c)}>
-                          Confirm remove
-                        </StitchButton>
-                      ) : (
+                      <div className="mt-auto flex items-center gap-2">
                         <StitchButton
                           size="sm"
-                          variant="ghost"
-                          aria-label={`Remove ${c.item}`}
-                          onClick={() => setConfirmDelete(c.id)}
+                          disabled={busyId === c.id}
+                          onClick={() => void decide(c, 'resisted')}
+                          aria-label={`Resisted: ${c.item}`}
+                          className="flex-1 pointer-coarse:h-11"
                         >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          Resisted
                         </StitchButton>
-                      )}
-                      {loggingId === c.id && (
-                        <div className="basis-full rounded-[12px] bg-[var(--c-soft)] p-3 space-y-2">
-                          <p className="text-xs font-bold text-[var(--c-tertiary)]">
-                            Log {peso(c.price)} as an expense under Food › Cravings?
-                          </p>
-                          <div className="flex flex-wrap items-end gap-2">
-                            {activeAccounts.length > 0 && (
-                              <label className="space-y-1 min-w-0 flex-1 basis-40">
-                                <span className="block text-[12px] font-extrabold text-[var(--c-tertiary)]">
-                                  Paid via
-                                </span>
-                                <select
-                                  className={inputClass}
-                                  value={logAccount || activeAccounts[0].name}
-                                  onChange={(e) => setLogAccount(e.target.value)}
-                                >
-                                  {activeAccounts.map((a) => (
-                                    <option key={a.id} value={a.name}>
-                                      {a.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                            )}
-                            <StitchButton
-                              size="sm"
-                              disabled={busyId === c.id}
-                              onClick={() => void buyAndLog(c)}
-                            >
-                              {busyId === c.id ? 'Logging…' : 'Log expense'}
-                            </StitchButton>
-                            <StitchButton
-                              size="sm"
-                              variant="outlined"
-                              disabled={busyId === c.id}
-                              onClick={() => void decide(c, 'bought')}
-                            >
-                              Just mark bought
-                            </StitchButton>
-                            <StitchButton
-                              size="sm"
-                              variant="ghost"
-                              disabled={busyId === c.id}
-                              onClick={() => setLoggingId(null)}
-                            >
-                              Cancel
-                            </StitchButton>
-                          </div>
-                        </div>
-                      )}
+                        <StitchButton
+                          size="sm"
+                          variant="outlined"
+                          disabled={busyId === c.id}
+                          aria-label={`Bought: ${c.item}`}
+                          onClick={() =>
+                            onLogExpense ? setLoggingId(c.id) : void decide(c, 'bought')
+                          }
+                          className="flex-1 pointer-coarse:h-11"
+                        >
+                          Bought
+                        </StitchButton>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${c.item}`}
+                          title="Remove"
+                          onClick={() => setConfirmDelete(c.id)}
+                          className="chest-icon-action"
+                          data-tone="danger"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
               </ul>
             )}
-          </StitchCard>
+          </section>
 
           {(decided.length > 0 || expenseOnly.length > 0) && (
-            <StitchCard className="space-y-3">
-              <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">Decided this year</h3>
-              <ul className="divide-y divide-[var(--c-border)]">
-                {expenseOnly.map((e) => (
-                  <li key={`exp-${e.id}`} className="py-2 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]">
-                      Bought
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm font-bold text-[var(--c-tertiary)] break-words">
-                      {e.title}{' '}
-                      <span className="text-[var(--c-muted)]">
-                        · {formatPHP(e.amountCentavos, { discrete: discreteMode })} · {friendlyDate(e.date, 'short')}
-                      </span>
-                    </span>
-                    <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                      From expenses
-                    </span>
-                  </li>
-                ))}
-                {decided.map((c) => (
-                  <li key={c.id} className="py-2 flex flex-wrap items-center gap-2">
-                    <span
-                      className={
-                        c.status === 'resisted'
-                          ? 'rounded-full bg-[var(--c-secondary-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]'
-                          : 'rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]'
+            <section aria-labelledby="cravings-decided-heading" className="chest-card p-4 sm:p-6">
+              <h2 id="cravings-decided-heading" className="chest-section-title mb-3">
+                Decided this year
+              </h2>
+              <table className="chest-ledger">
+                <caption className="sr-only">Cravings you decided on in {year}</caption>
+                <thead className="max-sm:sr-only">
+                  <tr>
+                    <th scope="col">Craving</th>
+                    <th scope="col" className="max-sm:hidden">
+                      Decision
+                    </th>
+                    <th scope="col" className="chest-ledger__num">
+                      <span className="block text-end">Price</span>
+                    </th>
+                    <th scope="col">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {expenseOnly.map((e) => (
+                    <DecidedRow
+                      key={`exp-${e.id}`}
+                      name={e.title}
+                      note={`From expenses, ${friendlyDate(e.date, 'short')}`}
+                      resisted={false}
+                      price={formatPHP(e.amountCentavos, { discrete: discreteMode })}
+                    />
+                  ))}
+                  {decided.map((c) => (
+                    <DecidedRow
+                      key={c.id}
+                      name={c.item}
+                      resisted={c.status === 'resisted'}
+                      price={peso(c.price)}
+                      action={
+                        <button
+                          type="button"
+                          aria-label={`Undo decision for ${c.item}`}
+                          title="Undo"
+                          disabled={busyId === c.id}
+                          onClick={() => void decide(c, 'waiting')}
+                          className="chest-icon-action"
+                        >
+                          <Undo2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       }
-                    >
-                      {c.status === 'resisted' ? 'Resisted' : 'Bought'}
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm font-bold text-[var(--c-tertiary)] break-words">
-                      {c.item} <span className="text-[var(--c-muted)]">· {peso(c.price)}</span>
-                    </span>
-                    <StitchButton
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Undo decision for ${c.item}`}
-                      disabled={busyId === c.id}
-                      onClick={() => void decide(c, 'waiting')}
-                    >
-                      <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Undo
-                    </StitchButton>
-                  </li>
-                ))}
-              </ul>
-            </StitchCard>
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </section>
           )}
         </>
       )}
+
+      <FormDialog
+        open={Boolean(logging)}
+        onClose={() => setLoggingId(null)}
+        title="Bought it"
+        description={
+          logging &&
+          `${logging.item}, ${peso(logging.price)}. Log it under Food › Cravings so your budget stays right.`
+        }
+        className="w-[min(92vw,420px)]"
+      >
+        {logging && (
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void buyAndLog(logging);
+            }}
+          >
+            {activeAccounts.length > 0 && (
+              <div>
+                <label htmlFor="craving-account" className={label}>
+                  Paid with
+                </label>
+                <select
+                  id="craving-account"
+                  className={field}
+                  value={logAccount || activeAccounts[0].name}
+                  onChange={(e) => setLogAccount(e.target.value)}
+                >
+                  {activeAccounts.map((a) => (
+                    <option key={a.id} value={a.name}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-2 max-sm:flex-col-reverse">
+              <StitchButton
+                variant="outlined"
+                disabled={busyId === logging.id}
+                onClick={() => void decide(logging, 'bought')}
+              >
+                Only mark as bought
+              </StitchButton>
+              <StitchButton type="submit" disabled={busyId === logging.id}>
+                {busyId === logging.id ? 'Logging…' : 'Log expense'}
+              </StitchButton>
+            </div>
+          </form>
+        )}
+      </FormDialog>
+
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(open) => !open && setConfirmDelete(null)}
+        title="Remove this craving?"
+        description={
+          removing
+            ? `“${removing.item}” leaves your list. It won't count as resisted or bought.`
+            : ''
+        }
+        confirmLabel="Remove craving"
+        busyLabel="Removing…"
+        busy={Boolean(removing) && busyId === removing?.id}
+        onConfirm={() => removing && void remove(removing)}
+      />
     </div>
   );
 };
+
+const DecidedRow: React.FC<{
+  name: string;
+  note?: string;
+  resisted: boolean;
+  price: string;
+  action?: React.ReactNode;
+}> = ({ name, note, resisted, price, action }) => (
+  <tr className="chest-ledger__row text-[var(--c-tertiary)]">
+    <td className="text-[14px] font-bold [overflow-wrap:anywhere]">
+      {name}
+      <span className="block text-[13px] font-medium text-[var(--c-muted)]">
+        <span className="sm:hidden">{resisted ? 'Resisted' : 'Bought'}. </span>
+        {note}
+      </span>
+    </td>
+    <td className="max-sm:hidden">
+      <span
+        className={cn(
+          'inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold',
+          resisted ? 'bg-[var(--c-secondary-soft)]' : 'bg-[var(--c-soft)]'
+        )}
+      >
+        {resisted ? 'Resisted' : 'Bought'}
+      </span>
+    </td>
+    <td className="chest-ledger__num text-[14px] font-bold">{price}</td>
+    <td className="w-11">{action}</td>
+  </tr>
+);

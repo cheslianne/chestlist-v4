@@ -1356,7 +1356,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleSubmit()}
-                className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-white font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
+                className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-[var(--color-on-danger)] font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
               >
                 Retry
               </button>

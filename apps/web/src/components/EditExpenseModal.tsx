@@ -451,7 +451,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                 type="button"
                 onClick={() => (lastFailedAction === 'delete' ? performDelete() : performSave())}
                 disabled={isSubmitting}
-                className="px-2.5 py-1 rounded-[8px] bg-[var(--color-danger)] text-white font-semibold hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                className="px-2.5 py-1 rounded-[8px] bg-[var(--color-danger)] text-[var(--color-on-danger)] font-semibold hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
               >
                 Retry
               </button>
@@ -476,7 +476,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                   type="button"
                   onClick={performDelete}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-[12px] bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-[12px] bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-on-danger)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? 'Deleting...' : 'Delete'}
                 </button>

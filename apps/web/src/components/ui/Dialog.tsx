@@ -70,18 +70,23 @@ interface ConfirmDialogProps {
   description: React.ReactNode;
   /** Names what happens, such as "Delete expense". */
   confirmLabel: string;
+  cancelLabel?: string;
+  /** `default` for a step that deletes nothing. */
+  tone?: 'danger' | 'default';
   busyLabel?: string;
   busy?: boolean;
   onConfirm: () => void;
 }
 
-/** Asks once before something is deleted. Focus starts on Cancel and goes back to where it was. */
+/** Asks once before something is deleted or saved with a side effect. Focus starts on Cancel and goes back to where it was. */
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   onOpenChange,
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Cancel',
+  tone = 'danger',
   busyLabel = 'Deleting…',
   busy = false,
   onConfirm,
@@ -109,12 +114,16 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {cancelLabel}
           </StitchButton>
           <StitchButton
             disabled={busy}
             onClick={onConfirm}
-            className="bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)]"
+            className={
+              tone === 'danger'
+                ? 'bg-[var(--color-danger)] text-[var(--color-on-danger)] hover:bg-[var(--color-danger-hover)]'
+                : undefined
+            }
           >
             {busy ? busyLabel : confirmLabel}
           </StitchButton>
