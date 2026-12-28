@@ -10,6 +10,7 @@ import { motion } from 'motion/react';
 import { HalfGauge, Icon3D, StitchButton, StitchCard, StitchMedallion } from '../../components/ui';
 import { springPop } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface FitnessStreakCardProps {
   fitness: FitnessDashboard | null;
@@ -203,7 +204,7 @@ export const FitnessStreakCard: React.FC<FitnessStreakCardProps> = ({
               'rounded-[14px] py-2 flex flex-col items-center gap-1',
               day.done ? 'sk-raised' : 'sk-well'
             )}
-            title={`${day.date}: ${formatSteps(day.steps)} steps${day.activityCount > 0 ? `, ${day.activityCount} workout` : ''}`}
+            title={`${friendlyDate(day.date, 'short')}: ${formatSteps(day.steps)} steps${day.activityCount > 0 ? `, ${day.activityCount} workout` : ''}`}
           >
             <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
               {shortDate(day.date, { weekday: 'short' }).slice(0, 2)}

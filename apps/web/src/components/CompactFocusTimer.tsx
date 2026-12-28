@@ -18,6 +18,7 @@ import type {
   TimeBlock,
 } from '@chestlist/domain/types';
 import { cn } from '../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface CompactFocusTimerProps {
   selectedDate: string;
@@ -410,7 +411,7 @@ export const CompactFocusTimer: React.FC<CompactFocusTimerProps> = ({
             </p>
           )}
           <p className="w-full text-[12px] font-bold text-[var(--c-muted)]">
-            Pick Studies, Work or Learning above first. It&apos;s added to {selectedDate}.
+            Pick Studies, Work or Learning above first. It&apos;s added to {friendlyDate(selectedDate)}.
           </p>
         </form>
       )}

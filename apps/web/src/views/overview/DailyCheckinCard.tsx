@@ -14,7 +14,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MoodSticker, StitchButton, StitchCard } from '../../components/ui';
 import { cn } from '../../lib/cn';
-import { getManilaDateString, getManilaHour } from '@chestlist/domain/dates';
+import { friendlyDate, getManilaDateString, getManilaHour } from '@chestlist/domain/dates';
 import {
   EMOTIONS,
   MAX_BOOK_TITLE_LENGTH,
@@ -630,7 +630,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-[20px] text-[var(--c-tertiary)]">
-            {isToday ? 'Daily check-in' : `Check-in for ${date}`}
+            {isToday ? 'Daily check-in' : `Check-in for ${friendlyDate(date)}`}
           </h2>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
             A minute a day for your trackers and your year-end Wrapped.

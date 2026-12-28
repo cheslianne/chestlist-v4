@@ -9,6 +9,7 @@ import {
 import { StitchButton } from '../../components/ui';
 import { easeSoft } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 export const PHASE_STYLES: Record<string, { bg: string; ink: string; dot: string }> = {
   Menstrual: { bg: 'var(--phase-menstrual-bg)', ink: 'var(--phase-menstrual-ink)', dot: 'var(--phase-menstrual)' },
@@ -112,7 +113,7 @@ export const CycleCalendar: React.FC<{
                 type="button"
                 onClick={() => setPicked((p) => (p === c.date ? null : c.date))}
                 aria-pressed={isPicked}
-                aria-label={`${c.date}: ${describe(c)}`}
+                aria-label={`${friendlyDate(c.date)}: ${describe(c)}`}
                 className={cn(
                   'relative aspect-square rounded-[11px] text-[13px] font-extrabold tabular cursor-pointer transition-transform',
                   'flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',

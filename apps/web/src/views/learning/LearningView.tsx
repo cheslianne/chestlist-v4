@@ -29,6 +29,7 @@ import {
 } from '../../services/pursuits';
 import { springSoft } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 const COURSES_KEY = ['learning-courses'] as const;
 const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
@@ -156,7 +157,7 @@ const CourseCard: React.FC<{
         <div className="min-w-0">
           <h3 className="font-display text-[19px] leading-tight text-[var(--c-tertiary)]">{course.title}</h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            {[course.platform, course.targetDate ? `finish by ${course.targetDate}` : null].filter(Boolean).join(' · ') || 'No platform set'}
+            {[course.platform, course.targetDate ? `finish by ${friendlyDate(course.targetDate, 'short')}` : null].filter(Boolean).join(' · ') || 'No platform set'}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">

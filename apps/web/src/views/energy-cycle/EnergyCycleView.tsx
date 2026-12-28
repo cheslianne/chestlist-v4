@@ -79,6 +79,7 @@ import { FitnessStreakCard } from './FitnessStreakCard';
 import { MovementCard } from './MovementCard';
 import { IntervalsSyncCard } from './IntervalsSyncCard';
 import { TrackersView } from './TrackersView';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface EnergyCycleViewProps {
   activeSubTab: EnergyCycleSubTab;
@@ -278,7 +279,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
     try {
       const status = await disconnectHuaweiCloud();
       setHuaweiCloudStatus(status);
-      showToast?.('Huawei Health disconnected and encrypted tokens wiped.');
+      showToast?.('Huawei Health disconnected. Its saved sign-in was deleted.');
     } catch (err) {
       setHuaweiCloudError(
         err instanceof Error ? err.message : 'Could not disconnect Huawei Health right now.'
@@ -427,7 +428,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
       });
       setHuaweiProposal(null);
       await onRefresh();
-      showToast?.(`Huawei Health sleep saved to ${selectedDate}.`);
+      showToast?.(`Huawei Health sleep saved to ${friendlyDate(selectedDate)}.`);
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not save imported sleep.');
     } finally {
@@ -483,7 +484,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
       setPeriodEnd('');
       setPeriodNotes('');
       await onRefresh();
-      showToast?.('Period log saved (private notes encrypted).');
+      showToast?.('Period log saved.');
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not save period log.');
     } finally {
@@ -621,7 +622,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                    {selectedDate}
+                    {friendlyDate(selectedDate)}
                   </p>
                   <h2 className="font-display text-[21px] text-[var(--c-tertiary)] mt-0.5">
                     Daily Energy Battery
@@ -860,7 +861,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <StitchButton size="sm" onClick={() => void handleConfirmHuaweiProposal()}>
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Confirm &amp; Save to {selectedDate}</span>
+                      <span>Confirm &amp; Save to {friendlyDate(selectedDate, 'short')}</span>
                     </StitchButton>
                     <StitchButton
                       size="sm"
@@ -1149,7 +1150,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                             Next predicted
                           </span>
                           <span className="text-xs font-extrabold text-[var(--c-primary-ink)] tabular-numbers">
-                            {cycleStatus.nextPeriodDate}
+                            {friendlyDate(cycleStatus.nextPeriodDate, 'short')}
                             {cycleStatus.daysUntilNextPeriod != null
                               ? ` (${cycleStatus.daysUntilNextPeriod}d)`
                               : ''}
@@ -1196,7 +1197,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     </div>
                     <label className="block space-y-1">
                       <span className="text-[12px] font-bold text-[var(--c-muted)]">
-                        Private note (AES-256 encrypted, optional)
+                        Private note (optional, encrypted)
                       </span>
                       <input
                         type="text"
@@ -1280,8 +1281,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         >
                           <div className="min-w-0">
                             <p className="font-extrabold text-[var(--c-tertiary)] tabular-numbers">
-                              {log.periodStartDate}
-                              {log.periodEndDate ? ` → ${log.periodEndDate}` : ''}
+                              {friendlyDate(log.periodStartDate, 'short')}
+                              {log.periodEndDate ? ` to ${friendlyDate(log.periodEndDate, 'short')}` : ''}
                             </p>
                             {log.source === 'huawei_api' && (
                               <p className="text-[12px] font-bold text-[var(--c-muted)]">From Huawei Health</p>
@@ -1295,7 +1296,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleDeleteCycleLog(log.id)}
-                            aria-label={`Delete log ${log.periodStartDate}`}
+                            aria-label={`Delete the log from ${friendlyDate(log.periodStartDate)}`}
                             className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1324,7 +1325,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Direct Huawei Health Kit Cloud Sync
+                      Huawei Health sync
                     </h2>
                     <span
                       className={cn(
@@ -1339,8 +1340,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       {huaweiCloudStatus?.status === 'connected'
                         ? 'Connected'
                         : huaweiCloudStatus?.status === 'reconnect_required'
-                          ? 'Reconnect Needed'
-                          : 'Tier 3 Cloud OAuth'}
+                          ? 'Reconnect needed'
+                          : 'Not connected'}
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
@@ -1368,14 +1369,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   <div className="space-y-0.5">
                     <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
                       {huaweiCloudStatus?.status === 'connected'
-                        ? 'Huawei Health Cloud Connected'
+                        ? 'Huawei Health is connected'
                         : huaweiCloudStatus?.status === 'reconnect_required'
                           ? 'Session expired — reconnect your Huawei account'
                           : 'Not connected yet'}
                     </p>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                       {huaweiCloudStatus?.lastSyncedAt
-                        ? `Last cloud sync: ${new Date(huaweiCloudStatus.lastSyncedAt).toLocaleString()}`
+                        ? `Last synced: ${new Date(huaweiCloudStatus.lastSyncedAt).toLocaleString()}`
                         : 'Read-only access. Your Huawei sign-in is encrypted, and you can disconnect anytime.'}
                     </p>
                   </div>
@@ -1458,7 +1459,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </StitchMedallion>
                 <div>
                   <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                    Mood, Weather &amp; Note ({selectedDate})
+                    Mood, Weather &amp; Note
                   </h2>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                     Moods are logged once, in the night check-in on Overview.
@@ -1487,7 +1488,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   </ul>
                 ) : (
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    No moods logged for {selectedDate} yet.
+                    No moods logged for {friendlyDate(selectedDate)} yet.
                   </p>
                 )}
                 {onOpenCheckin && (
@@ -1630,7 +1631,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       {dayPlan.suggestedDeferrals.map((d) => (
                         <p key={d.taskId} className="text-xs font-semibold text-[var(--c-muted)]">
                           • <span className="font-bold text-[var(--c-tertiary)]">{d.title}</span> →{' '}
-                          {d.suggestedDate} ({d.reason})
+                          {friendlyDate(d.suggestedDate, 'short')} ({d.reason})
                         </p>
                       ))}
                     </div>

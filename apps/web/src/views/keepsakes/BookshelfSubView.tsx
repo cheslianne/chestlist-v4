@@ -32,7 +32,7 @@ import {
   MONTH_FULL_NAMES,
   MONTH_SHORT_NAMES,
 } from '@chestlist/domain/bookshelf';
-import { getManilaDateString } from '@chestlist/domain/dates';
+import { friendlyDate, getManilaDateString } from '@chestlist/domain/dates';
 import { compressMemoryPhotoFile } from '../../lib/photoCompress';
 import {
   deleteMemoryDay,
@@ -425,7 +425,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
         isFavorite: dayIsFavorite,
       });
       await Promise.all([loadBook(shelfYear, openMonth), loadShelf(shelfYear)]);
-      showToast?.(`Memory saved for ${effectiveSelectedDate}.`);
+      showToast?.(`Memory saved for ${friendlyDate(effectiveSelectedDate)}.`);
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not save day memory.');
     } finally {
@@ -485,8 +485,8 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
       await Promise.all([loadBook(shelfYear, openMonth), loadShelf(shelfYear)]);
       showToast?.(
         addedCount === 1
-          ? 'Photo compressed (EXIF stripped) and tucked into your book!'
-          : `${addedCount} photos compressed (EXIF stripped) and tucked into your book!`
+          ? 'Photo tucked into your book.'
+          : `${addedCount} photos tucked into your book.`
       );
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not upload photo right now.');
@@ -516,7 +516,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
       setDayIsFavorite(false);
       setLightboxState(null);
       await Promise.all([loadBook(shelfYear, openMonth), loadShelf(shelfYear)]);
-      showToast?.(`Memory for ${effectiveSelectedDate} deleted.`);
+      showToast?.(`Memory for ${friendlyDate(effectiveSelectedDate)} deleted.`);
     } catch {
       showToast?.('Could not delete this day memory right now.');
     } finally {
@@ -676,7 +676,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
           <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-2.5 flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[var(--c-secondary-ink)] shrink-0" />
             <span>
-              All photos are auto-compressed to WebP on your device with GPS EXIF stripped before upload.
+              Your photos are made smaller and their location is removed on this device before they upload.
             </span>
           </p>
         </div>
@@ -887,7 +887,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                         setSelectedDayDate(date);
                         setConfirmDeleteDay(false);
                       }}
-                      aria-label={`${cell.dayNum}: open memories for ${date}${day && day.photos.length > 1 ? `, ${day.photos.length} photos` : ''}`}
+                      aria-label={`${cell.dayNum}: open memories for ${friendlyDate(date)}${day && day.photos.length > 1 ? `, ${day.photos.length} photos` : ''}`}
                       className={cn(
                         'relative aspect-square rounded-[13px] overflow-hidden border text-left transition-all cursor-pointer group',
                         isSelected
@@ -973,7 +973,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     Day memory
                   </span>
                   <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] tabular-numbers whitespace-nowrap">
-                    {effectiveSelectedDate}
+                    {friendlyDate(effectiveSelectedDate)}
                   </h3>
                 </div>
 
@@ -1038,7 +1038,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     Drop up to {MAX_PHOTOS_PER_DAY} photos for this day
                   </p>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Automatically converted to lightweight WebP with GPS data stripped
+                    Made smaller, with the location removed, before it uploads
                   </p>
                 </button>
               ) : (
@@ -1189,7 +1189,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     confirmDeleteDay ? (
                       <div className="rounded-[13px] border border-[var(--c-alert)]/35 bg-[var(--c-alert-soft)] p-2.5 space-y-2">
                         <p className="text-[12px] font-bold text-[var(--c-alert)] leading-snug">
-                          Delete {effectiveSelectedDate}&apos;s memory
+                          Delete this memory
                           {currentDayPhotos.length > 0
                             ? ` and its ${currentDayPhotos.length} ${currentDayPhotos.length === 1 ? 'photo' : 'photos'}`
                             : ''}
@@ -1372,7 +1372,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-[var(--c-tertiary)] tabular-numbers">
-                {lightboxState.date} · Photo {lightboxState.index + 1} of{' '}
+                {friendlyDate(lightboxState.date)} · Photo {lightboxState.index + 1} of{' '}
                 {lightboxState.photos.length}
               </span>
               <div className="flex items-center gap-1.5">
@@ -1403,7 +1403,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                 key={`${lightboxState.index}-${lightboxState.frameStyle}`}
                 frameStyle={lightboxState.frameStyle}
                 src={lightboxState.photos[lightboxState.index].imageUrl}
-                alt={lightboxState.caption || `Photo from ${lightboxState.date}`}
+                alt={lightboxState.caption || `Photo from ${friendlyDate(lightboxState.date)}`}
                 size="lg"
                 accentColor={lightboxState.accentColor}
                 dateLabel={shortMemoryDate(lightboxState.date)}

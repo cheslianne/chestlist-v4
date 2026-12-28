@@ -606,7 +606,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ---
 
-## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-077)
+## Part D — Chestlist v4 Polyglot, Design System & Clean Repository ADRs (ADR-070 to ADR-078)
 
 ### ADR-070 — Clean Public Portfolio Repository (`chestlist-v4`), Strict Sanitization & Branch Hygiene
 - **Date:** 2026-12-28
@@ -689,3 +689,14 @@ This log is the permanent record of every product and technical decision. Do not
   1. `EmptyState` is the shared card for a list with nothing in it: a pinned sheet with one 3D icon, a title, one sentence and at most one button. When a page is empty, its add button sits on that card instead of appearing twice.
   2. Months with no entries are pale cloth. `emptyCloth()` picks a theme tone and `.sk-spine--empty` mixes 32% of it into the card color, so the label stays readable in every theme.
   3. The calendar's week and month navigation sits in `.sk-calendar-head`: a theme-colored strip with two pushpins and a perforated edge.
+
+### ADR-078 — Plain Dates and Wording, One File per Space
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-037`, `ADR-044`)
+- **Context:** Screens printed stored values such as `2026-12-16` and `17:00`, and labels such as "Tier 3 Cloud OAuth" and "EXIF stripped". Every visit also downloaded the whole app as one 2.1 MB script.
+- **Decision:**
+  1. Show dates with `friendlyDate()` ("Wednesday, December 16", or "Wed, Dec 16" in tight rows) and times with `friendlyTime()` ("5:00 PM"), both in `@chestlist/domain/dates`. The year shows only when it is not this year. Stored values stay `YYYY-MM-DD` and `HH:MM`.
+  2. Labels say what something does for the person, not how it is built.
+  3. `layout/spaces.tsx` loads each space, and each signed-out page, as its own file. The space in the address bar starts loading at once, and the rest follow in the background three seconds later.
+  4. The background step also passes every loaded file through the service worker, so all spaces still open offline (`ADR-037`).
+  5. `SpaceBoundary` shows a Reload button when a page file cannot load, for example after an update.

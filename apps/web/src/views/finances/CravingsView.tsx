@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Loader2, Plus, RefreshCw, Trash2, Undo2, X } from 'lucide-react';
 
 import { Icon3D, StitchButton, StitchCard } from '../../components/ui';
-import { getManilaDateString } from '@chestlist/domain/dates';
+import { friendlyDate, getManilaDateString } from '@chestlist/domain/dates';
 import {
   combineCravingsWithExpenses,
   daysWaiting,
@@ -419,7 +419,7 @@ export const CravingsView: React.FC<{
                     <span className="min-w-0 flex-1 text-sm font-bold text-[var(--c-tertiary)] break-words">
                       {e.title}{' '}
                       <span className="text-[var(--c-muted)]">
-                        · {formatPHP(e.amountCentavos, { discrete: discreteMode })} · {e.date}
+                        · {formatPHP(e.amountCentavos, { discrete: discreteMode })} · {friendlyDate(e.date, 'short')}
                       </span>
                     </span>
                     <span className="text-[12px] font-bold text-[var(--c-muted)]">

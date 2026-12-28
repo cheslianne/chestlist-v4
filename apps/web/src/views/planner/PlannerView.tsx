@@ -46,7 +46,7 @@ import {
 } from '@chestlist/domain/taskList';
 import type { AccountWallet, Expense, PlannerTask } from '@chestlist/domain/types';
 import { CompactFocusTimer } from '../../components/CompactFocusTimer';
-import { addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
+import { friendlyDate, addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { formatPHP } from '@chestlist/domain/money';
 import { MAX_ICS_BYTES } from '@chestlist/domain/ics';
 import type { YearlyHabitDashboard } from '@chestlist/domain/habits';
@@ -948,7 +948,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
                   {todayTasks.length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
-                      No tasks for {selectedDate} yet. Add one above and star up to 3.
+                      No tasks for {friendlyDate(selectedDate)} yet. Add one above and star up to 3.
                     </p>
                   ) : shownTasks.length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
@@ -962,7 +962,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       </button>
                     </p>
                   ) : (
-                    <ul className="space-y-2" aria-label={`Tasks for ${selectedDate}`}>
+                    <ul className="space-y-2" aria-label={`Tasks for ${friendlyDate(selectedDate)}`}>
                       {shownTasks.map((task) => (
                         <TaskRow
                           key={`${task.id}-${task.status}-${task.isTopThree}`}
@@ -1183,7 +1183,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     />
                   ) : (data?.todayBlocks ?? []).length === 0 ? (
                     <p className="text-xs font-semibold text-[var(--c-muted)] py-2 text-center">
-                      No blocks scheduled yet for {selectedDate}.
+                      No blocks yet for {friendlyDate(selectedDate)}.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -1625,7 +1625,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               {ev.title}
                             </p>
                             <p className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers">
-                              {ev.planDate} · {formatMinuteOfDay(ev.startMinute)}–
+                              {friendlyDate(ev.planDate, 'short')} · {formatMinuteOfDay(ev.startMinute)}–
                               {formatMinuteOfDay(ev.endMinute)}
                             </p>
                           </div>

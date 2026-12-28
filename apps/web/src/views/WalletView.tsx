@@ -34,6 +34,7 @@ import {
   Sparkles,
   AlertCircle,
 } from 'lucide-react';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface WalletViewProps {
   accounts: AccountWallet[];
@@ -519,7 +520,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                                           {tx.description}
                                         </p>
                                         <p className="text-[12px] opacity-70">
-                                          {tx.date} · {formatTransactionTypeLabel(tx.type)}
+                                          {friendlyDate(tx.date, 'short')} · {formatTransactionTypeLabel(tx.type)}
                                         </p>
                                       </div>
                                     </div>

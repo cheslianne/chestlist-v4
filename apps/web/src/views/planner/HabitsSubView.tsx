@@ -54,6 +54,7 @@ import { springSoft, stagger } from '../../lib/motion';
 import { iconForActivity } from '../overview/DayTimeline';
 import { flushSync } from 'react-dom';
 import { PhoneFold } from '../../components/ui/PhoneFold';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface HabitsSubViewProps {
   year: number;
@@ -1104,7 +1105,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                     disabled={!due && !done}
                                     onClick={() => void handleToggleTick(habit.id, d)}
                                     aria-pressed={done}
-                                    aria-label={`${habit.title}, ${short(d)} ${d}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
+                                    aria-label={`${habit.title}, ${friendlyDate(d, 'short')}: ${done ? 'done' : due ? 'not done' : 'not due'}`}
                                     className="flex h-7 w-7 flex-col items-center justify-center gap-1 rounded-[8px] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] disabled:cursor-default"
                                   >
                                     <span
@@ -1306,7 +1307,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => void handleToggleTick(habit.id, dStr)}
-                                  aria-label={`${habit.title} on ${dStr}: ${checked ? 'done' : 'not done'}`}
+                                  aria-label={`${habit.title} on ${friendlyDate(dStr)}: ${checked ? 'done' : 'not done'}`}
                                   aria-pressed={checked}
                                   className={cn(
                                     'w-6 h-6 rounded-[7px] border inline-flex items-center justify-center transition-all cursor-pointer',
@@ -1411,7 +1412,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   return (
                     <div
                       key={pt.date}
-                      title={`${pt.date}: ${pt.doneCount}/${pt.totalHabits} (${pt.percentage}%)`}
+                      title={`${friendlyDate(pt.date, 'short')}: ${pt.doneCount}/${pt.totalHabits} (${pt.percentage}%)`}
                       className="flex-1 flex flex-col items-center gap-1"
                     >
                       <div className="w-full h-24 rounded-t-[8px] bg-[var(--c-soft)]/60 flex items-end overflow-hidden p-0.5">

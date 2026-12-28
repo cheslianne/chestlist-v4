@@ -8,6 +8,7 @@ import {
 } from '@chestlist/domain/affirmations';
 import { saveDailyPlan } from '../services/planner';
 import { cn } from '../lib/cn';
+import { friendlyDate } from '@chestlist/domain/dates';
 
 interface AffirmationStickyNoteProps {
   selectedDate: string;
@@ -150,7 +151,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             <span>
               {shown.isAuto
                 ? 'Today’s affirmation · tap to make it yours'
-                : `Pinned for ${selectedDate} · tap to edit`}
+                : `${friendlyDate(selectedDate)} · tap to edit`}
             </span>
           </p>
         </button>

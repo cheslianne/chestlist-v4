@@ -38,6 +38,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import { SavedToast } from '../components/ui/SavedToast';
+import { friendlyDate, friendlyTime } from '@chestlist/domain/dates';
 
 interface DebtViewProps {
   debts: DebtItem[];
@@ -686,8 +687,8 @@ export const DebtView: React.FC<DebtViewProps> = ({
                           <div className="flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5" />
                             <span>
-                              Due: {item.dueDate}
-                              {item.dueTime ? ` at ${item.dueTime}` : ''}
+                              Due {friendlyDate(item.dueDate, 'short')}
+                              {item.dueTime ? ` at ${friendlyTime(item.dueTime)}` : ''}
                             </span>
                           </div>
                         </div>
@@ -1116,8 +1117,8 @@ export const DebtView: React.FC<DebtViewProps> = ({
                           {pay.debtTitle}
                         </span>
                         <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-muted)] mt-0.5 flex-wrap">
-                          <span>{pay.date}</span>
-                          {pay.time && <span>· {pay.time}</span>}
+                          <span>{friendlyDate(pay.date, 'short')}</span>
+                          {pay.time && <span>· {friendlyTime(pay.time)}</span>}
                           <span>· via {pay.channel}</span>
                         </div>
                       </div>
@@ -1299,9 +1300,9 @@ export const DebtView: React.FC<DebtViewProps> = ({
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 text-xs text-[var(--color-muted)] flex-wrap">
                                   <span className="font-medium text-[var(--color-text)]">
-                                    {pay.date}
+                                    {friendlyDate(pay.date, 'short')}
                                   </span>
-                                  {pay.time && <span>· {pay.time}</span>}
+                                  {pay.time && <span>· {friendlyTime(pay.time)}</span>}
                                   <span>· via {pay.channel}</span>
                                 </div>
                               </div>

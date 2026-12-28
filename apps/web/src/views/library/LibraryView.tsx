@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Pencil, Quote, Trash2 } from 'lucide-react';
 import { ConfirmDeleteButton, EmptyState, StitchButton } from '../../components/ui';
 import { BOOK_GENRES, finishEstimate, type BookGenre } from '@chestlist/domain/books';
-import { getManilaDateString } from '@chestlist/domain/dates';
+import { friendlyDate, getManilaDateString } from '@chestlist/domain/dates';
 import {
   BOOK_STATUS_LABEL,
   readingStats,
@@ -199,7 +199,7 @@ export const LibraryView: React.FC<{ showToast?: (message: string) => void }> = 
                   <span className="min-w-[160px] flex-1">
                     <span className="block text-[14px] leading-snug line-clamp-2 font-bold text-[var(--c-tertiary)]">{b.title}</span>
                     <span className="block truncate text-[12px] font-semibold text-[var(--c-muted)]">
-                      {[b.author, b.finishedOn && status === 'finished' ? `finished ${b.finishedOn}` : null].filter(Boolean).join(' · ')}
+                      {[b.author, b.finishedOn && status === 'finished' ? `finished ${friendlyDate(b.finishedOn, 'short')}` : null].filter(Boolean).join(' · ')}
                     </span>
                     <GenreTags genres={b.genres} className="mt-1.5" />
                     {b.review && status === 'finished' && (
