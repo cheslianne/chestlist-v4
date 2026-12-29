@@ -85,8 +85,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
   ).length;
   const totalAlerts = activeReminders.length + warningCount;
   const userInitial = (user?.name || user?.email || 'C').trim().charAt(0).toUpperCase();
-  const activeSpaceConfig =
-    PRIMARY_SPACES.find((s) => s.id === activeSpace) ?? PRIMARY_SPACES[0];
+  const activeSpaceConfig = PRIMARY_SPACES.find((s) => s.id === activeSpace) ?? PRIMARY_SPACES[0];
   const extraSpaces = PRIMARY_SPACES.filter((s) => s.extra);
   // Slides up out of the way while scrolling down (ADR-061); stays while a menu is open.
   const scrollHidden = useHideOnScroll();
@@ -95,7 +94,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
   return (
     <header
       className={cn(
-        'md:hidden sticky top-0 z-30 flex items-center justify-between px-3 py-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] bg-[var(--c-card)]/95 backdrop-blur-md border-b border-[var(--c-border-strong)]',
+        'md:hidden sticky top-0 z-30 flex items-center justify-between px-3 py-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] bg-[var(--nb-desk)]',
         'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
         hidden && '-translate-y-full has-[:focus-visible]:translate-y-0'
       )}
@@ -109,7 +108,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           aria-expanded={spaceMenuOpen}
           aria-haspopup="menu"
           aria-controls={spaceMenuOpen ? 'mobile-space-switcher-menu' : undefined}
-          className="flex items-center gap-1.5 cursor-pointer min-w-0 min-h-[36px] pointer-coarse:min-h-11 pr-2 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] hover:border-[var(--c-border-strong)] transition-colors"
+          className="flex items-center gap-1.5 cursor-pointer min-w-0 min-h-[36px] pointer-coarse:min-h-11 pr-2 rounded-[10px]"
         >
           <span className="w-8 h-8 shrink-0 rounded-[10px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
             <ChestIcon className="w-4 h-4" />
@@ -134,9 +133,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
             className="absolute left-0 mt-2 w-[min(90vw,288px)] rounded-[20px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-2.5 space-y-2.5 z-50"
           >
             <div>
-              <p className="px-2 pb-1 text-[12px] font-bold text-[var(--c-muted)]">
-                Spaces
-              </p>
+              <p className="px-2 pb-1 text-[12px] font-bold text-[var(--c-muted)]">Spaces</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {DOCK_SPACES.map((space) => {
                   const isCurrent = activeSpace === space.id;
@@ -436,10 +433,17 @@ export const MobileCapsuleDock: React.FC<{
       className={cn(
         'md:hidden fixed bottom-2 left-1/2 z-40 w-[min(96vw,440px)] rounded-[24px] border border-[var(--c-border)] bg-[var(--c-card-pure)]/95 backdrop-blur-md p-1 shadow-[var(--sk-card-lift)]',
         'mb-[env(safe-area-inset-bottom,0px)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
-        hidden ? 'translate-x-[-50%] translate-y-[calc(100%+24px)] has-[:focus-visible]:translate-y-0' : '-translate-x-1/2'
+        hidden
+          ? 'translate-x-[-50%] translate-y-[calc(100%+24px)] has-[:focus-visible]:translate-y-0'
+          : '-translate-x-1/2'
       )}
     >
-      <div className={cn('grid gap-0.5 items-center', action ? 'grid-cols-[repeat(5,minmax(0,1fr))_52px]' : 'grid-cols-5')}>
+      <div
+        className={cn(
+          'grid gap-0.5 items-center',
+          action ? 'grid-cols-[repeat(5,minmax(0,1fr))_52px]' : 'grid-cols-5'
+        )}
+      >
         {DOCK_SPACES.map((space) => {
           const isActive = activeSpace === space.id;
           return (

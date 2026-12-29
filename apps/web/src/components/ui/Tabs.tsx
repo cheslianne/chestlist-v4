@@ -22,6 +22,8 @@ interface StitchAnimatedTabsProps {
   panelId?: string;
   layoutId?: string;
   className?: string;
+  /** `paper` tabs stick out of the top edge of a `Notebook` (ADR-081). */
+  variant?: 'pill' | 'paper';
   children?: React.ReactNode;
 }
 
@@ -37,6 +39,7 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
   panelId,
   layoutId = 'stitch-subtab-pill',
   className,
+  variant = 'pill',
   children,
 }) => {
   const fallbackId = React.useId();
@@ -85,6 +88,27 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
         : edges.left
           ? 'linear-gradient(to right, transparent, #000 28px)'
           : undefined;
+  if (variant === 'paper') {
+    return (
+      <TabsPrimitive.Root value={value} onValueChange={onValueChange} className={className}>
+        <TabsPrimitive.List aria-label={ariaLabel} className="nb-tabs">
+          {items.map((item) => (
+            <TabsPrimitive.Trigger
+              key={item.value}
+              value={item.value}
+              id={stitchTabId(idBase, item.value)}
+              aria-controls={value === item.value && panelId ? panelId : undefined}
+              className="nb-tab"
+            >
+              {item.label}
+              {item.badge}
+            </TabsPrimitive.Trigger>
+          ))}
+        </TabsPrimitive.List>
+        {children}
+      </TabsPrimitive.Root>
+    );
+  }
   return (
     <TabsPrimitive.Root value={value} onValueChange={onValueChange} className={className}>
       <TabsPrimitive.List

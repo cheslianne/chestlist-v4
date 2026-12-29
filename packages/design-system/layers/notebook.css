@@ -1,0 +1,622 @@
+/* ==========================================================================
+ * Chestlist v4 — Open Notebook (ADR-081)
+ * A ring notebook on a desk: paper tabs stick out of the top edge, a spread is
+ * two dotted pages around the rings, and content is written on the page with
+ * ruled lines instead of sitting in cards. Theme tokens only, plus the six
+ * paper-tab pastels, which always carry dark ink.
+ * ========================================================================== */
+
+@layer tokens {
+  :root {
+    --nb-ink-on-paper: #33221e;
+    --nb-tab-1: #a9cee8;
+    --nb-tab-2: #bce2d8;
+    --nb-tab-3: #f1d38c;
+    --nb-tab-4: #cbbcec;
+    --nb-tab-5: #f6cadd;
+    --nb-marker: #f1d38c;
+    --nb-washi: 44%;
+  }
+
+  :root,
+  [data-theme] {
+    --nb-desk: color-mix(in srgb, #c48b8b 34%, var(--c-canvas));
+  }
+
+  [data-theme='pistachio-cream'] {
+    --nb-desk: color-mix(in srgb, #6d8c54 28%, var(--c-canvas));
+  }
+
+  [data-theme='honeybee-amber'] {
+    --nb-desk: color-mix(in srgb, #d9a05b 34%, var(--c-canvas));
+  }
+
+  [data-theme='sakura-blossom'] {
+    --nb-desk: color-mix(in srgb, #dc8ba3 34%, var(--c-canvas));
+  }
+
+  [data-mode='dark'] {
+    --nb-washi: 30%;
+  }
+
+  [data-mode='dark'],
+  [data-theme][data-mode='dark'] {
+    --nb-desk: color-mix(in srgb, var(--c-primary) 9%, var(--c-canvas));
+  }
+}
+
+@layer components {
+  /* ---- Paper tabs ---- */
+  .nb-tabs {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-inline: 34px;
+  }
+
+  .nb-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 9px 20px 11px;
+    border-radius: 9px 9px 0 0;
+    background-color: color-mix(in oklab, var(--nb-tab, var(--nb-tab-1)) 100%, var(--c-canvas));
+    color: var(--nb-ink-on-paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      padding 180ms var(--ease-soft),
+      background-color 180ms ease;
+
+    &:hover {
+      padding-block-start: 13px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-tertiary);
+      outline-offset: -4px;
+    }
+
+    &[data-state='active'] {
+      z-index: 2;
+      margin-block-end: -1px;
+      padding-block: 14px 12px;
+      background-color: var(--c-card-pure);
+      color: var(--c-tertiary);
+    }
+  }
+
+  .nb-tab:nth-child(5n + 1) {
+    --nb-tab: var(--nb-tab-1);
+  }
+  .nb-tab:nth-child(5n + 2) {
+    --nb-tab: var(--nb-tab-2);
+  }
+  .nb-tab:nth-child(5n + 3) {
+    --nb-tab: var(--nb-tab-3);
+  }
+  .nb-tab:nth-child(5n + 4) {
+    --nb-tab: var(--nb-tab-4);
+  }
+  .nb-tab:nth-child(5n + 5) {
+    --nb-tab: var(--nb-tab-5);
+  }
+
+  [data-mode='dark'] .nb-tab:not([data-state='active']) {
+    background-color: color-mix(in oklab, var(--nb-tab) 82%, var(--c-canvas));
+  }
+
+  @media (max-width: 639.98px) {
+    .nb-tabs {
+      gap: 3px;
+      padding-inline: 6px;
+    }
+
+    .nb-tab {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      padding-inline: 6px;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* ---- The book: one sheet with a punched edge, and more pages showing underneath ---- */
+  .nb-book {
+    position: relative;
+    isolation: isolate;
+    border-radius: 12px;
+    background-color: var(--c-card-pure);
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--c-border-strong) 88%, transparent) 0.9px,
+      transparent 1.1px
+    );
+    background-size: 20px 20px;
+    box-shadow:
+      0 1px 0 var(--c-card),
+      4px 5px 0 -1px var(--c-card),
+      5px 6px 0 -1px var(--c-border-strong),
+      9px 10px 0 -2px var(--c-card),
+      10px 11px 0 -2px var(--c-border-strong),
+      0 26px 44px -16px var(--c-shadow);
+  }
+
+  .nb-book:focus-visible {
+    outline: 2px solid var(--c-primary-btn);
+    outline-offset: 6px;
+  }
+
+  .nb-page {
+    position: relative;
+    min-inline-size: 0;
+    padding: 24px 16px 30px 34px;
+  }
+
+  /* Punched holes down the outer edge, wherever the rings are not shown */
+  .nb-holes {
+    position: absolute;
+    inset-block: 20px;
+    inset-inline-start: 10px;
+    z-index: 1;
+    inline-size: 11px;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--nb-desk) 5px, transparent 5.6px);
+    background-size: 11px 38px;
+  }
+
+  .nb-rings {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .nb-page {
+      padding: 34px 36px 40px 56px;
+    }
+
+    .nb-holes {
+      inset-inline-start: 20px;
+    }
+  }
+
+  @media (min-width: 1160px) {
+    .nb-spread {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+
+    .nb-spread .nb-holes {
+      display: none;
+    }
+
+    .nb-spread::before {
+      content: '';
+      position: absolute;
+      inset: 0 calc(50% - 46px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.55;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--c-shadow) 49%,
+        transparent 51%,
+        transparent
+      );
+    }
+
+    .nb-spread > .nb-page:nth-of-type(1) {
+      padding: 34px 46px 0 36px;
+    }
+
+    .nb-spread > .nb-page:nth-of-type(2) {
+      grid-row: span 2;
+      padding: 34px 36px 44px 48px;
+    }
+
+    .nb-spread > .nb-page:nth-of-type(3) {
+      grid-column: 1;
+      padding: 36px 46px 44px 36px;
+    }
+
+    .nb-spread .nb-rings {
+      position: absolute;
+      inset-block: 26px;
+      inset-inline-start: 50%;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      inline-size: 44px;
+      margin-inline-start: -22px;
+      pointer-events: none;
+    }
+
+    .nb-rings > i {
+      position: relative;
+      block-size: 11px;
+      border-radius: 7px;
+      background:
+        linear-gradient(rgb(255 255 255 / 0.6), transparent 45%),
+        color-mix(in srgb, var(--c-muted) 75%, #dddddd);
+      box-shadow: 0 2px 3px var(--c-shadow);
+    }
+
+    .nb-rings > i::before,
+    .nb-rings > i::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      z-index: -1;
+      inline-size: 11px;
+      block-size: 11px;
+      border-radius: 50%;
+      background: var(--c-canvas);
+      box-shadow: inset 0 1px 2px var(--c-shadow);
+    }
+
+    .nb-rings > i::before {
+      inset-inline-start: -5px;
+    }
+
+    .nb-rings > i::after {
+      inset-inline-end: -5px;
+    }
+  }
+
+  /* Pages that still hold cards draw them as plain boxes, so nothing floats off the paper */
+  .nb-page--boxed :is(.chest-card, .chest-panel-lead, .sk-card, .chest-v4-card):not(.nb-keep) {
+    border: 1.5px solid color-mix(in oklab, var(--c-tertiary) 20%, var(--c-card-pure)) !important;
+    border-radius: 10px !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  .nb-page--boxed :is(.chest-card, .chest-panel-lead) {
+    background-color: var(--c-card-pure) !important;
+  }
+
+  /* Shared parts that are cards elsewhere lie flat when they are written into a page */
+  .nb-flat :is(.chest-card, .sk-card),
+  .nb-flat:is(.chest-card, .sk-card) {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* ---- Writing on the page ---- */
+  .nb-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.6875rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--c-tertiary);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 640px) {
+    .nb-title {
+      font-size: 2.125rem;
+    }
+  }
+
+  .nb-mark {
+    padding-inline: 3px;
+    background-image: linear-gradient(
+      transparent 58%,
+      var(--nb-marker) 58%,
+      var(--nb-marker) 92%,
+      transparent 92%
+    );
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  [data-mode='dark'] .nb-mark {
+    background-image: linear-gradient(
+      transparent 86%,
+      var(--nb-marker) 86%,
+      var(--nb-marker) 94%,
+      transparent 94%
+    );
+  }
+
+  /* A field you write on: a dashed line, not a box */
+  .nb-line {
+    min-block-size: 46px;
+    border: 0;
+    border-block-end: 2px dashed var(--c-muted);
+    border-radius: 0;
+    background: transparent;
+    color: var(--c-tertiary);
+    outline: none;
+    transition: border-color 150ms ease;
+
+    &::placeholder {
+      color: var(--c-muted);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      border-block-end: 2px solid var(--c-primary-btn);
+      box-shadow: 0 2px 0 var(--c-primary-btn);
+    }
+
+    &[aria-invalid='true'] {
+      border-block-end-color: var(--c-alert);
+    }
+  }
+
+  .nb-line--hand {
+    font-family: var(--font-hand);
+    font-weight: 400;
+    font-size: 1.375rem;
+  }
+
+  .nb-hand {
+    font-family: var(--font-hand);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .nb-line--small {
+    min-block-size: 38px;
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  @media (pointer: coarse) {
+    .nb-line {
+      min-block-size: 46px;
+      font-size: 1rem;
+    }
+
+    .nb-line--hand {
+      font-size: 1.375rem;
+    }
+  }
+
+  .nb-rule {
+    border-block-end: 1px solid var(--c-border-strong);
+  }
+
+  .nb-section {
+    padding-block-end: 8px;
+    border-block-end: 2px solid var(--c-tertiary);
+  }
+
+  /* The date or day you are on, circled in pen */
+  .nb-circled {
+    border: 2px solid var(--c-secondary-ink);
+    border-radius: 50% 46% 52% 48%;
+  }
+
+  /* Coloring pencil: bars and squares */
+  .nb-pencil {
+    background-image: repeating-linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.4) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  .nb-squares {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .nb-squares > i {
+    block-size: 17px;
+    border: 1.5px solid var(--c-muted);
+    border-radius: 3px;
+    background-image:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.4) 0 2px, transparent 2px 6px),
+      linear-gradient(var(--cat), var(--cat));
+    background-size: calc(var(--fill, 0) * 100%) 100%;
+    background-repeat: no-repeat;
+  }
+
+  .nb-limit {
+    position: relative;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 78px;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 44px;
+
+    @media (min-width: 640px) {
+      grid-template-columns: 116px minmax(0, 1fr) 96px 16px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
+      }
+    }
+  }
+
+  /* Ink checkbox: the target is the button, the drawing is the box inside it */
+  .nb-check {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 36px;
+    block-size: 36px;
+    margin-inline-start: -6px;
+    border-radius: 9px;
+    cursor: pointer;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--ring-focus);
+    }
+
+    & > span {
+      display: inline-flex;
+      inline-size: 24px;
+      block-size: 24px;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--c-tertiary);
+      border-radius: 5px;
+      transition: background-color 150ms ease;
+    }
+
+    &:hover > span {
+      background-color: var(--c-soft);
+    }
+
+    &[aria-pressed='true'] > span {
+      background-color: var(--c-secondary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .nb-check {
+      inline-size: 44px;
+      block-size: 44px;
+      margin-inline-start: -10px;
+    }
+  }
+
+  /* Writing a new entry: what, how much, Add; then the quiet line under it */
+  .nb-write {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px 14px;
+  }
+
+  .nb-write__what {
+    grid-column: 1 / -1;
+  }
+
+  .nb-write__date,
+  .nb-write__account {
+    min-inline-size: 0;
+  }
+
+  .nb-write__date {
+    grid-column: 1 / -1;
+  }
+
+  .nb-write__account {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 640px) {
+    .nb-write {
+      grid-template-columns: minmax(0, 1fr) 108px auto;
+    }
+
+    .nb-write__what,
+    .nb-write__account {
+      grid-column: auto;
+    }
+
+    .nb-write__date {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .nb-write__account {
+      grid-column: 1;
+      grid-row: 2;
+    }
+  }
+
+  /* Ledger lines */
+  .nb-ledger {
+    inline-size: 100%;
+    border-collapse: collapse;
+
+    & .nb-ledger__day > :is(th, td) {
+      padding: 20px 0 6px;
+      border-block-end: 2px solid var(--c-tertiary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--c-tertiary);
+    }
+
+    & .nb-ledger__row > td {
+      padding: 7px 0;
+      vertical-align: middle;
+      border-block-end: 1px solid var(--c-border-strong);
+    }
+
+    & .nb-ledger__num {
+      text-align: end;
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      & .nb-ledger__row:hover > td {
+        background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
+      }
+    }
+  }
+
+  /* Chesty stands beside their line of encouragement, not above it */
+  .nb-chesty {
+    flex-direction: row !important;
+    text-align: start !important;
+
+    & > p {
+      margin: 0;
+      padding-inline: 4px;
+    }
+  }
+
+  /* Washi tape: the torn ends are on the backing, so the focus ring is never clipped */
+  .nb-washi {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(
+      in oklab,
+      var(--tape, var(--c-primary)) var(--nb-washi),
+      var(--c-card-pure)
+    );
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      99.3% 20%,
+      100% 40%,
+      99.3% 60%,
+      100% 80%,
+      99.4% 100%,
+      0 100%,
+      0.6% 80%,
+      0 60%,
+      0.6% 40%,
+      0 20%
+    );
+  }
+
+  @media (forced-colors: active) {
+    .nb-book,
+    .nb-tab {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nb-tab {
+      transition: none;
+    }
+  }
+}

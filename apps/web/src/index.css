@@ -7,6 +7,7 @@
 @import "@chestlist/design-system/layers/motion.css";
 @import "@chestlist/design-system/layers/components.css";
 @import "@chestlist/design-system/layers/workspace-v4.css";
+@import "@chestlist/design-system/layers/notebook.css";
 
 @layer base {
   /* =========================================================================
@@ -55,7 +56,7 @@
     --c-tag-sage: #D9EACB;
     --c-tag-butter: #FAEAB5;
     --c-tag-peach: #FBDCC6;
-    --c-muted: #6C5D57;
+    --c-muted: #5B4D47;
     --c-border: rgba(43, 33, 30, 0.10);
     --c-border-strong: rgba(43, 33, 30, 0.19);
     --c-shadow: rgba(43, 33, 30, 0.14);
@@ -101,7 +102,7 @@
     --c-on-water: #FFFFFF;
     --c-secondary-ink: #874F4F; /* AA as small text on soft/secondary-soft */
     --c-tertiary: #283C37;
-    --c-muted: #6B5B57;
+    --c-muted: #5A504C;
     --c-border: rgba(74, 50, 45, 0.10);
     --c-border-strong: rgba(74, 50, 45, 0.19);
     --c-shadow: rgba(74, 50, 45, 0.14);
@@ -128,7 +129,7 @@
     --c-on-water: #FFFFFF;
     --c-secondary-ink: #974830; /* AA as small text on soft/secondary-soft */
     --c-tertiary: #2A3B1E;
-    --c-muted: #5B6B4F;
+    --c-muted: #4A5A3E;
     --c-border: #D6E2CA;
     --c-border-strong: #BFCFA9;
     --c-shadow: rgba(42, 59, 30, 0.14);
@@ -154,7 +155,7 @@
     --c-water-btn: #2F6F99; /* AA with white text */
     --c-on-water: #FFFFFF;
     --c-tertiary: #2C221B;
-    --c-muted: #6C5D52;
+    --c-muted: #605247;
     --c-border: rgba(44, 34, 27, 0.10);
     --c-border-strong: rgba(44, 34, 27, 0.19);
     --c-shadow: rgba(44, 34, 27, 0.14);
@@ -180,7 +181,7 @@
     --c-water-btn: #2F6F99; /* AA with white text */
     --c-on-water: #FFFFFF;
     --c-tertiary: #332229;
-    --c-muted: #6E5962;
+    --c-muted: #634F57;
     --c-border: #E8DCE0;
     --c-border-strong: #D6C3C9;
     --c-shadow: rgba(51, 34, 41, 0.14);

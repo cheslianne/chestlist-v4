@@ -726,3 +726,15 @@ This log is the permanent record of every product and technical decision. Do not
   4. The six life areas show their progress and filter the goals. Pressing the same area again shows every goal.
   5. History lists use `.chest-ledger`. On phones the hidden columns move under the row name, so nothing is lost.
   6. `--color-on-danger` is the text colour on a filled red button, because the dark-mode red is too pale for white text.
+
+### ADR-081 — Open Notebook Look
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-072`, `ADR-079`; replaces the lead panel and card layout on Budget and Planner Today)
+- **Context:** After `ADR-079` and `ADR-080`, v4 still read as v3: rounded white cards on a pale page with pill tabs. Of three directions, the open notebook was chosen.
+- **Decision:**
+  1. A space is a ring notebook on a coloured desk (`--nb-desk`, one per theme). Its sections are paper tabs. Laptops show two facing pages, phones one.
+  2. On a notebook page, ruled lines, titles and space separate things. Cards are for real objects only, such as the affirmation sticky note and the wallet cards.
+  3. Patrick Hand is for the user's own words (tasks, expenses, notes) and the affirmation. Everything else keeps Poppins and Fraunces.
+  4. The stacked account cards in Debt & Wallet keep their look when that page is redrawn.
+  5. `--c-muted` is darker in the light themes, so quiet text passes WCAG AA on the desk.
+  6. Styles live in `packages/design-system/layers/notebook.css`. Budget and Planner Today come first, then the other tabs and spaces.

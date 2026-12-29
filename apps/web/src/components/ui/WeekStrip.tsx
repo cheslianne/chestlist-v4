@@ -14,7 +14,7 @@ export interface WeekStripProps {
   className?: string;
 }
 
-/** Monday to Sunday as raised day pills. Overview and Planner share it, so a week looks the same in both (ADR-079). */
+/** Monday to Sunday in ink, with the chosen day circled in pen. Overview and Planner share it, so a week looks the same in both (ADR-079, ADR-081). */
 export const WeekStrip: React.FC<WeekStripProps> = ({
   selectedDate,
   todayDate,
@@ -24,11 +24,8 @@ export const WeekStrip: React.FC<WeekStripProps> = ({
 }) => {
   const { weekStart } = getManilaWeekBounds(selectedDate);
   return (
-    <nav
-      aria-label="Pick a day this week"
-      className={cn('chest-card rounded-[24px] p-2 sm:p-2.5', className)}
-    >
-      <ol className="grid grid-cols-7 gap-0.5 sm:gap-1">
+    <nav aria-label="Pick a day this week" className={className}>
+      <ol className="grid grid-cols-7 max-sm:-mx-2 sm:gap-1">
         {WEEKDAY_SHORT.map((label, i) => {
           const date = addCalendarDays(weekStart, i);
           const isSelected = date === selectedDate;
@@ -43,11 +40,9 @@ export const WeekStrip: React.FC<WeekStripProps> = ({
                 aria-pressed={isSelected}
                 whileTap={{ scale: 0.94 }}
                 className={cn(
-                  'relative flex w-full flex-col items-center rounded-[16px] py-2 cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:min-w-0',
-                  isSelected
-                    ? 'bg-[var(--c-primary-btn)] text-white sk-btn'
-                    : 'text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+                  'relative flex w-full flex-col items-center rounded-[10px] py-1.5 text-[var(--c-tertiary)] cursor-pointer outline-none hover:bg-[var(--c-soft)] focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:min-w-0'
                 )}
+                aria-current={isToday ? 'date' : undefined}
               >
                 <span className="sr-only">
                   {friendlyDate(date)}
@@ -58,43 +53,31 @@ export const WeekStrip: React.FC<WeekStripProps> = ({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'text-[12px] font-bold',
-                    isSelected ? 'text-white' : 'text-[var(--c-muted)]'
+                    'text-[12px]',
+                    isToday
+                      ? 'font-bold text-[var(--c-tertiary)]'
+                      : 'font-medium text-[var(--c-muted)]'
                   )}
                 >
                   {label}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="text-[17px] font-extrabold leading-tight tabular"
+                  className={cn(
+                    'flex h-[34px] w-[38px] items-center justify-center text-[16px] font-semibold leading-none tabular',
+                    isSelected && 'nb-circled'
+                  )}
                 >
                   {Number(date.slice(8, 10))}
                 </span>
                 <span className="mt-0.5 flex h-1.5 items-center gap-0.5" aria-hidden="true">
                   {Array.from({ length: Math.min(3, open) }, (_, k) => (
-                    <span
-                      key={k}
-                      className={cn(
-                        'h-1.5 w-1.5 rounded-full',
-                        isSelected ? 'bg-white/80' : 'bg-[var(--c-primary)]'
-                      )}
-                    />
+                    <span key={k} className="h-1.5 w-1.5 rounded-full bg-[var(--c-primary)]" />
                   ))}
                   {open === 0 && isResetDay && (
-                    <span
-                      className={cn(
-                        'h-1.5 w-1.5 rounded-full',
-                        isSelected ? 'bg-white/80' : 'bg-[var(--c-secondary)]'
-                      )}
-                    />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--c-secondary)]" />
                   )}
                 </span>
-                {isToday && !isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[16px] ring-2 ring-[var(--c-primary)]/50"
-                  />
-                )}
               </motion.button>
             </li>
           );

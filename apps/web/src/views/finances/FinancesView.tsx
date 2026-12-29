@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import { Wallet, EyeOff } from 'lucide-react';
-import {
-  StitchAnimatedTabs,
-  SpaceHeader,
-  StitchCard,
-  StitchSegmented,
-  StitchTabPanel,
-} from '../../components/ui';
+import { EyeOff } from 'lucide-react';
+import { Notebook, NotebookPage, StitchCard, StitchSegmented } from '../../components/ui';
 import { BudgetView } from '../BudgetView';
 import { SavingsView } from '../SavingsView';
 import { DebtView } from '../DebtView';
@@ -145,62 +139,56 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
   const [debtWalletPane, setDebtWalletPane] = useState<'debts' | 'wallet'>('debts');
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200">
-      <SpaceHeader title="Finances" icon={<Wallet className="h-5 w-5" strokeWidth={2.2} />}>
-        <StitchAnimatedTabs
-          value={activeSubTab}
-          onValueChange={(v) => onSubTabChange(v as FinancesSubTab)}
-          ariaLabel="Finances sections"
-          panelId={FINANCES_PANEL_ID}
-          layoutId="finances-subtabs"
-          items={[
-            { value: 'budget', label: 'Budget' },
-            { value: 'savings', label: 'Savings' },
-            { value: 'debt-wallet', label: 'Debt & Wallet' },
-            { value: 'cravings', label: 'Cravings' },
-          ]}
-        />
-      </SpaceHeader>
-
-      {/* Discrete Mode Curtain (ADR-023) */}
-      {discreteMode && (
-        <StitchCard
-          tone="secondarySoft"
-          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3">
-            <EyeOff className="w-5 h-5 text-[var(--c-secondary-ink)] shrink-0" />
-            <div>
-              <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                Discrete Mode is hiding exact balances (
-                {formatPHP(financialHealth.allAccountsTotalCentavos, { discrete: true })})
-              </p>
-              <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                Exact ledger details below are masked while you’re on a public or school screen.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onToggleDiscreteMode}
-            className="text-xs font-extrabold text-[var(--c-secondary-ink)] underline cursor-pointer shrink-0"
+    <Notebook
+      title="Finances"
+      activeTab={activeSubTab}
+      onTabChange={(v) => onSubTabChange(v as FinancesSubTab)}
+      tabsLabel="Finances sections"
+      panelId={FINANCES_PANEL_ID}
+      spread={activeSubTab === 'budget'}
+      tabs={[
+        { value: 'budget', label: 'Budget' },
+        { value: 'savings', label: 'Savings' },
+        { value: 'debt-wallet', label: 'Debt & Wallet' },
+        { value: 'cravings', label: 'Cravings' },
+      ]}
+      // Discrete Mode (ADR-023): say why the figures are blurred, and blur them.
+      notice={
+        discreteMode && (
+          <StitchCard
+            tone="secondarySoft"
+            className="mb-4 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            Reveal figures
-          </button>
-        </StitchCard>
-      )}
-
-      {/* Sub-tab Viewports (blur exact figures when Discrete Mode is on) */}
-      <StitchTabPanel
-        panelId={FINANCES_PANEL_ID}
-        activeValue={activeSubTab}
-        className={
-          discreteMode
-            ? 'blur-sm select-none pointer-events-none opacity-80 transition-all'
-            : 'transition-all'
-        }
-      >
-        {activeSubTab === 'cravings' && (
+            <div className="flex items-center gap-3">
+              <EyeOff className="w-5 h-5 text-[var(--c-secondary-ink)] shrink-0" />
+              <div>
+                <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                  Discrete Mode is hiding exact balances (
+                  {formatPHP(financialHealth.allAccountsTotalCentavos, { discrete: true })})
+                </p>
+                <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                  Exact ledger details below are masked while you’re on a public or school screen.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onToggleDiscreteMode}
+              className="text-xs font-extrabold text-[var(--c-secondary-ink)] underline cursor-pointer shrink-0"
+            >
+              Reveal figures
+            </button>
+          </StitchCard>
+        )
+      }
+      panelClassName={
+        discreteMode
+          ? 'blur-sm select-none pointer-events-none opacity-80 transition-all'
+          : undefined
+      }
+    >
+      {activeSubTab === 'cravings' && (
+        <NotebookPage boxed>
           <CravingsView
             showToast={showToast}
             discreteMode={discreteMode}
@@ -208,29 +196,31 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             accounts={accounts}
             onLogExpense={onAddExpense}
           />
-        )}
+        </NotebookPage>
+      )}
 
-        {activeSubTab === 'budget' && (
-          <BudgetView
-            financialHealth={financialHealth}
-            expenses={expenses}
-            categories={categories}
-            useSubcategories={useSubcategories}
-            categoryLimits={categoryLimits}
-            accounts={accounts}
-            onAddExpense={onAddExpense}
-            onUpdateExpense={onUpdateExpense}
-            onDeleteExpense={onDeleteExpense}
-            onSetWeeklyBudget={onSetWeeklyBudget}
-            onSetCategoryLimit={onSetCategoryLimit}
-            onRemoveCategoryLimit={onRemoveCategoryLimit}
-            onSubcategoryCreated={onSubcategoryCreated}
-            onOpenManageCategories={onOpenManageCategories}
-            showToast={showToast}
-          />
-        )}
+      {activeSubTab === 'budget' && (
+        <BudgetView
+          financialHealth={financialHealth}
+          expenses={expenses}
+          categories={categories}
+          useSubcategories={useSubcategories}
+          categoryLimits={categoryLimits}
+          accounts={accounts}
+          onAddExpense={onAddExpense}
+          onUpdateExpense={onUpdateExpense}
+          onDeleteExpense={onDeleteExpense}
+          onSetWeeklyBudget={onSetWeeklyBudget}
+          onSetCategoryLimit={onSetCategoryLimit}
+          onRemoveCategoryLimit={onRemoveCategoryLimit}
+          onSubcategoryCreated={onSubcategoryCreated}
+          onOpenManageCategories={onOpenManageCategories}
+          showToast={showToast}
+        />
+      )}
 
-        {activeSubTab === 'savings' && (
+      {activeSubTab === 'savings' && (
+        <NotebookPage boxed>
           <SavingsView
             savingsGoals={savingsGoals}
             accounts={accounts}
@@ -247,52 +237,52 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             }}
             onOpenQuickDeposit={onOpenQuickDeposit}
           />
-        )}
+        </NotebookPage>
+      )}
 
-        {activeSubTab === 'debt-wallet' && (
-          <div className="space-y-5">
-            <StitchSegmented<'debts' | 'wallet'>
-              ariaLabel="Debt and wallet"
-              value={debtWalletPane}
-              onValueChange={setDebtWalletPane}
-              options={[
-                {
-                  value: 'debts',
-                  label: `Debts (${debts.filter((d) => !d.isArchived && d.status !== 'paid').length})`,
-                },
-                {
-                  value: 'wallet',
-                  label: `Wallet and accounts (${accounts.filter((a) => !a.isArchived).length})`,
-                },
-              ]}
+      {activeSubTab === 'debt-wallet' && (
+        <NotebookPage boxed className="space-y-5">
+          <StitchSegmented<'debts' | 'wallet'>
+            ariaLabel="Debt and wallet"
+            value={debtWalletPane}
+            onValueChange={setDebtWalletPane}
+            options={[
+              {
+                value: 'debts',
+                label: `Debts (${debts.filter((d) => !d.isArchived && d.status !== 'paid').length})`,
+              },
+              {
+                value: 'wallet',
+                label: `Wallet and accounts (${accounts.filter((a) => !a.isArchived).length})`,
+              },
+            ]}
+          />
+
+          {debtWalletPane === 'debts' ? (
+            <DebtView
+              debts={debts}
+              accounts={accounts}
+              targetFreeDateLabel={financialHealth.targetFreeDateLabel}
+              onLogPayment={onLogDebtPayment}
+              onCreateDebt={onCreateDebt}
+              onArchiveDebt={onArchiveDebt}
+              onUpdateDebt={onUpdateDebt}
+              onUnarchiveDebt={onUnarchiveDebt}
+              onDeletePayment={onDeleteDebtPayment}
             />
-
-            {debtWalletPane === 'debts' ? (
-              <DebtView
-                debts={debts}
-                accounts={accounts}
-                targetFreeDateLabel={financialHealth.targetFreeDateLabel}
-                onLogPayment={onLogDebtPayment}
-                onCreateDebt={onCreateDebt}
-                onArchiveDebt={onArchiveDebt}
-                onUpdateDebt={onUpdateDebt}
-                onUnarchiveDebt={onUnarchiveDebt}
-                onDeletePayment={onDeleteDebtPayment}
-              />
-            ) : (
-              <WalletView
-                accounts={accounts}
-                savingsGoals={savingsGoals}
-                categories={categories}
-                onAddAccount={onAddAccount}
-                onUpdateBalance={onUpdateBalance}
-                onImportMessage={onImportMessage}
-                onLinkGoalBackingAccount={onLinkGoalBackingAccount}
-              />
-            )}
-          </div>
-        )}
-      </StitchTabPanel>
-    </div>
+          ) : (
+            <WalletView
+              accounts={accounts}
+              savingsGoals={savingsGoals}
+              categories={categories}
+              onAddAccount={onAddAccount}
+              onUpdateBalance={onUpdateBalance}
+              onImportMessage={onImportMessage}
+              onLinkGoalBackingAccount={onLinkGoalBackingAccount}
+            />
+          )}
+        </NotebookPage>
+      )}
+    </Notebook>
   );
 };

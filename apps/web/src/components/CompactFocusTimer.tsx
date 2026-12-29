@@ -195,17 +195,12 @@ export const CompactFocusTimer: React.FC<CompactFocusTimerProps> = ({
       : 0;
 
   return (
-    <StitchCard className="space-y-4">
+    <StitchCard className="nb-flat space-y-4">
       {/* Header + Presets */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Timer className="w-4 h-4 text-[var(--c-primary-ink)]" />
-          <h2 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-            Focus Timer
-          </h2>
-          <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--c-muted)]">
-            Optional · Silent
-          </span>
+          <h3 className="chest-section-title">Focus timer</h3>
         </div>
 
         <div className="flex items-center gap-1" role="group" aria-label="Focus duration presets">
