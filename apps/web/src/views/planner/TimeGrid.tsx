@@ -106,7 +106,7 @@ export const TimeGrid: React.FC<{
             <span className="w-12 -translate-y-1/2 text-right text-[12px] font-medium text-[var(--c-muted)] tabular">
               {formatMinuteOfDay(h * 60).replace(':00', '')}
             </span>
-            <span className="mt-0 h-px flex-1 bg-[var(--c-border)]" />
+            <span className="mt-0 h-px flex-1 bg-[var(--c-border-strong)]" />
           </div>
         ))}
 
@@ -126,12 +126,17 @@ export const TimeGrid: React.FC<{
               }${it.done ? ', done' : ''}`;
               const body = (
                 <>
+                  <span
+                    aria-hidden="true"
+                    className="nb-washi"
+                    style={{ '--tape': it.color } as React.CSSProperties}
+                  />
                   <span className="flex min-w-0 items-center gap-1.5">
                     {!short && <ClayIcon name={iconForActivity(it.title)} size={18} />}
                     <span
                       className={cn(
-                        'truncate text-[14px] font-semibold',
-                        it.done && 'line-through opacity-70'
+                        'truncate font-hand text-[19px] leading-[1.15]',
+                        it.done && 'line-through'
                       )}
                     >
                       {it.title}
@@ -149,9 +154,6 @@ export const TimeGrid: React.FC<{
                 height: h,
                 left: `calc(${(p.lane / p.lanes) * 100}% + ${p.lane ? 3 : 0}px)`,
                 width: `calc(${100 / p.lanes}% - ${p.lanes > 1 ? 3 : 0}px)`,
-                backgroundColor: `color-mix(in oklab, ${it.color} 24%, var(--c-card-pure))`,
-                color: 'var(--c-tertiary)',
-                border: it.google ? '1px dashed var(--c-border-strong)' : undefined,
               };
               return (
                 <motion.li
@@ -221,24 +223,14 @@ export const TimeGrid: React.FC<{
                       aria-label={`Edit ${label}`}
                       aria-keyshortcuts={onMoveBlock ? 'ArrowUp ArrowDown' : undefined}
                       title={onMoveBlock ? 'Drag, or press ↑ ↓, to move by 15 minutes' : undefined}
-                      className="sk-press touch-pan-y flex h-full w-full flex-col justify-start overflow-hidden rounded-[12px] px-2.5 py-1.5 text-left shadow-[var(--sk-card-shadow)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
-                      style={{
-                        backgroundColor: style.backgroundColor,
-                        color: style.color,
-                        border: style.border,
-                      }}
+                      className="relative isolate touch-pan-y flex h-full w-full flex-col justify-center px-3.5 text-left text-[var(--c-tertiary)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
                     >
                       {body}
                     </button>
                   ) : (
                     <div
                       aria-label={label}
-                      className="flex h-full w-full flex-col overflow-hidden rounded-[12px] border border-dashed border-[var(--c-secondary)]/60 px-2.5 py-1.5"
-                      style={{
-                        backgroundColor: style.backgroundColor,
-                        color: style.color,
-                        border: style.border,
-                      }}
+                      className="relative isolate flex h-full w-full flex-col justify-center border border-dashed border-[var(--c-muted)] px-3.5 text-[var(--c-tertiary)]"
                     >
                       {body}
                     </div>
@@ -256,7 +248,7 @@ export const TimeGrid: React.FC<{
             animate={{ opacity: 1, top: top(now) }}
             transition={{ duration: 0.6 }}
           >
-            <span className="h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[var(--c-alert)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--c-alert)]" />
             <span className="h-0.5 flex-1 bg-[var(--c-alert)]" />
           </motion.div>
         )}

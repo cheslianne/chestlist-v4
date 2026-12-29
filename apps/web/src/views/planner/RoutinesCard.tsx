@@ -6,7 +6,7 @@ import {
   ConfirmDialog,
   Icon3D,
   StitchButton,
-  TactileCheckButton,
+  InkCheck,
   type Icon3DName,
 } from '../../components/ui';
 import {
@@ -148,7 +148,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
         <h3 id="routines-heading" className="chest-section-title">
           Routines
         </h3>
-        <StitchButton size="sm" variant="outlined" onClick={() => setAdding(true)}>
+        <StitchButton size="sm" variant="ghost" onClick={() => setAdding(true)}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           New routine
         </StitchButton>
@@ -190,11 +190,11 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                 onClick={() => setOpenId((cur) => (cur === r.id ? null : r.id))}
                 aria-expanded={openId === r.id}
                 className={cn(
-                  'chest-card sk-press flex min-h-[72px] w-full cursor-pointer items-center gap-3.5 !rounded-[20px] px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-                  openId === r.id && 'ring-2 ring-[var(--c-primary)]/50'
+                  'nb-rule flex min-h-[60px] w-full cursor-pointer items-center gap-3 py-2 text-left outline-none hover:bg-[var(--c-soft)]/60 focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                  openId === r.id && 'border-[var(--c-tertiary)]'
                 )}
               >
-                <Icon3D name={ICONS[r.icon] ?? 'glowing-star'} size={36} />
+                <Icon3D name={ICONS[r.icon] ?? 'glowing-star'} size={28} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                     {r.name}
@@ -247,7 +247,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
               e.preventDefault();
               if (newName.trim()) create.mutate();
             }}
-            className="sk-card overflow-hidden rounded-[20px] border bg-[var(--c-card)] p-4"
+            className="overflow-hidden py-2"
           >
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="new-routine-name" className="sr-only">
@@ -297,7 +297,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={springSoft}
-            className="sk-card rounded-[20px] border bg-[var(--c-card)] p-4"
+            className="py-2"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               {renaming === open.id ? (
@@ -420,7 +420,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                 No steps yet. Add your first one below.
               </p>
             ) : (
-              <ul className="mb-3 space-y-2">
+              <ul className="mb-3">
                 {open.items.map((it, i) => (
                   <motion.li
                     key={it.id}
@@ -428,17 +428,16 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ ...springSoft, delay: stagger(i, 0.03) }}
-                    className="flex items-center gap-3 rounded-[14px] bg-[var(--c-card-pure)] px-3 py-2 sk-elevated"
+                    className="nb-rule flex items-center gap-2 py-1"
                   >
-                    <TactileCheckButton
-                      size="sm"
+                    <InkCheck
                       checked={it.done}
                       onCheckedChange={(v) => tick.mutate({ itemId: it.id, done: v })}
                       label={`Mark ${it.title} ${it.done ? 'not done' : 'done'}`}
                     />
                     <span
                       className={cn(
-                        'min-w-0 flex-1 text-[14px] font-bold [overflow-wrap:anywhere]',
+                        'nb-hand min-w-0 flex-1',
                         it.done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
                       )}
                     >

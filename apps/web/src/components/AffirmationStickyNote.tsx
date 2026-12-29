@@ -37,7 +37,10 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
   const [saving, setSaving] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setTimeout(() => setNowMs(Date.now()), msUntilAffirmationReset(Date.now()) + 1000);
+    const timer = window.setTimeout(
+      () => setNowMs(Date.now()),
+      msUntilAffirmationReset(Date.now()) + 1000
+    );
     return () => window.clearTimeout(timer);
   }, [nowMs]);
   const autoDay = affirmationDayFor(selectedDate, nowMs);
@@ -78,7 +81,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
   return (
     <div
       className={cn(
-        'relative rounded-[18px] border transition-transform duration-200',
+        'relative rounded-[4px] border transition-transform duration-200',
         'bg-[var(--c-sticky-bg)] border-[var(--c-sticky-border)] text-[var(--c-sticky-ink)]',
         'shadow-[0_10px_24px_-14px_rgba(92,70,18,0.38)]',
         !isEditing && '-rotate-[0.45deg] hover:rotate-0',
@@ -94,7 +97,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
       {/* Subtle Folded Paper Corner */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-tl-[10px] rounded-br-[17px] bg-[var(--c-sticky-fold)] border-t border-l border-[var(--c-sticky-border)]"
+        className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-tl-[10px] rounded-br-[3px] bg-[var(--c-sticky-fold)] border-t border-l border-[var(--c-sticky-border)]"
       />
 
       {/* Header Row */}
@@ -102,7 +105,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
         <div className="flex items-center gap-1.5">
           <Pin className="w-3.5 h-3.5 text-[var(--c-sticky-muted)] fill-current -rotate-12 shrink-0" />
           <span className="text-[12px] font-extrabold text-[var(--c-sticky-muted)]">
-            Daily Affirmation
+            Daily affirmation
           </span>
         </div>
 
@@ -143,15 +146,15 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
           className="w-full text-left group cursor-pointer pr-4"
           title="Tap to edit your daily affirmation"
         >
-          <p className="text-sm sm:text-base font-extrabold leading-relaxed text-[var(--c-sticky-ink)] whitespace-pre-wrap break-words">
-            “{shown.text}”
+          <p className="font-hand text-[22px] leading-snug text-[var(--c-sticky-ink)] whitespace-pre-wrap break-words">
+            {shown.text}
           </p>
           <p className="text-[12px] font-bold text-[var(--c-sticky-muted)] mt-2 inline-flex items-center gap-1 group-hover:underline">
             <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>
               {shown.isAuto
-                ? 'Today’s affirmation · tap to make it yours'
-                : `${friendlyDate(selectedDate)} · tap to edit`}
+                ? 'Today’s affirmation. Tap to make it yours.'
+                : `Pinned for ${friendlyDate(selectedDate)}`}
             </span>
           </p>
         </button>
@@ -173,7 +176,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             maxLength={280}
             placeholder="Write your own, or leave it empty for today’s automatic affirmation..."
             aria-label="Daily affirmation sticky note"
-            className="w-full rounded-[12px] border border-[var(--c-sticky-border)] bg-[var(--c-sticky-surface)] px-3 py-2 text-xs sm:text-sm font-bold text-[var(--c-sticky-ink)] placeholder:text-[var(--c-sticky-muted)]/70 focus:outline-2 focus:outline-[var(--c-sticky-muted)] leading-relaxed resize-none"
+            className="w-full rounded-[12px] border border-[var(--c-sticky-border)] bg-[var(--c-sticky-surface)] px-3 py-2 font-hand text-[20px] text-[var(--c-sticky-ink)] placeholder:text-[var(--c-sticky-muted)]/70 focus:outline-2 focus:outline-[var(--c-sticky-muted)] leading-relaxed resize-none"
           />
           <div className="flex items-center justify-end gap-2">
             <button

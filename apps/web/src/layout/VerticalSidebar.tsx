@@ -129,7 +129,7 @@ export const SpaceNavIcon: React.FC<{ space: PrimarySpace; active: boolean; size
     initial={false}
     animate={active ? { y: [0, -4, 0], scale: [1, 1.12, 1] } : { y: 0, scale: 1 }}
     transition={{ duration: 0.45, ease: [0.34, 1.56, 0.64, 1] }}
-    style={{ filter: active ? 'none' : 'saturate(0.55) opacity(0.8)' }}
+    style={{ filter: active ? 'none' : 'saturate(0.9)' }}
   >
     <Icon3D name={SPACE_ICON_3D[space]} size={size} />
   </motion.span>
@@ -234,18 +234,18 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? space.label : undefined}
         className={cn(
-          'relative w-full flex items-center gap-3 rounded-[15px] text-left transition-colors cursor-pointer min-h-[42px]',
+          'relative w-full flex items-center gap-3 rounded-[10px] text-left transition-colors cursor-pointer min-h-[42px]',
           collapsed ? 'justify-center px-2 py-2' : 'px-3.5 py-2',
           isActive
             ? 'text-[var(--c-tertiary)] font-extrabold'
-            : 'text-[var(--c-muted)] font-bold hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]/70'
+            : 'text-[var(--c-muted)] font-bold hover:text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55'
         )}
       >
         {isActive && (
           <motion.span
             layoutId="stitch-sidebar-active-pill"
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="absolute inset-0 -z-10 rounded-[15px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] sk-elevated"
+            className="absolute inset-0 -z-10 rounded-[10px] bg-[var(--c-card-pure)] shadow-[0_1px_2px_var(--c-shadow)]"
           >
             {!collapsed && <span aria-hidden="true" className="chest-rail-active-bar" />}
           </motion.span>
@@ -260,7 +260,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
     <aside
       aria-label="Primary navigation"
       className={cn(
-        'hidden md:flex flex-col justify-between shrink-0 sticky top-3 my-3 ml-3 h-[calc(100vh-1.5rem)] rounded-[26px] chest-v4-rail transition-[width] duration-200 z-30',
+        'hidden md:flex flex-col justify-between shrink-0 sticky top-3 my-3 ml-3 h-[calc(100vh-1.5rem)] transition-[width] duration-200 z-30',
         collapsed ? 'w-[78px] px-2.5 py-4' : 'w-[248px] px-3.5 py-4'
       )}
     >
@@ -277,7 +277,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             onClick={() => onSelectSpace('overview')}
             className="flex items-center gap-2.5 cursor-pointer group text-left"
           >
-            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 sk-elevated">
+            <div className="w-10 h-10 rounded-[10px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0">
               <ChestIcon className="w-5 h-5" />
             </div>
             {!collapsed && (
@@ -325,9 +325,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
 
           <div className="pt-2 border-t border-[var(--c-border)] space-y-1">
             {!collapsed && (
-              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">
-                Collections
-              </p>
+              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">Collections</p>
             )}
             {collectionSpaces.map(renderSpaceItem)}
           </div>
@@ -351,7 +349,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             collapsed ? 'justify-center p-2' : 'justify-between px-3 py-2',
             discreteMode
               ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)] text-[var(--c-secondary-ink)]'
-              : 'bg-[var(--c-card-pure)] border-[var(--c-border)] text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+              : 'border-transparent text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55'
           )}
         >
           <span className="flex items-center gap-2.5 min-w-0">
@@ -381,21 +379,20 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
         </button>
 
         {/* Theme + Warm Dark Mode + Alerts Row */}
-        <div
-          className={cn(
-            'flex items-center gap-2',
-            collapsed ? 'flex-col' : 'justify-between'
-          )}
-        >
+        <div className={cn('flex items-center gap-2', collapsed ? 'flex-col' : 'justify-between')}>
           <div className={cn('flex items-center gap-1.5', collapsed ? 'flex-col' : '')}>
             <ThemeSwitcher currentTheme={currentTheme} onThemeChange={onThemeChange} />
             <button
               type="button"
               onClick={onToggleColorMode}
               aria-pressed={colorMode === 'dark'}
-              aria-label={colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'}
-              title={colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'}
-              className="w-10 h-10 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+              aria-label={
+                colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'
+              }
+              title={
+                colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'
+              }
+              className="w-10 h-10 rounded-[10px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
             >
               {colorMode === 'dark' ? (
                 <Sun className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={2.2} />
@@ -414,13 +411,14 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                 setIsProfileOpen(false);
               }}
               aria-label={alertCount > 0 ? `Notifications, ${alertCount} active` : 'Notifications'}
-              className="relative w-10 h-10 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+              className="relative w-10 h-10 rounded-[10px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" strokeWidth={2.2} />
               {alertCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--c-alert)] text-white text-[12px] font-extrabold flex items-center justify-center">
+                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--c-alert)] text-white text-[12px] font-extrabold flex items-center justify-center"
+                >
                   {alertCount}
                 </span>
               )}
@@ -508,7 +506,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               setIsNotifOpen(false);
             }}
             className={cn(
-              'w-full flex items-center gap-2.5 rounded-[14px] p-2 bg-[var(--c-card-pure)] border border-[var(--c-border)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer',
+              'w-full flex items-center gap-2.5 rounded-[10px] p-2 hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer',
               collapsed ? 'justify-center' : 'justify-between'
             )}
           >

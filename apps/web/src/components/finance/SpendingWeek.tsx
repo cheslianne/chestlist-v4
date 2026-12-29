@@ -6,11 +6,11 @@ import { WEEKDAY_SHORT } from '../ui';
 import { cn } from '../../lib/cn';
 import { totalsByCategory } from './expenseCategory';
 
-const PLOT = 104;
+const PLOT = 128;
 
 /**
- * The week strip with money in it (ADR-079): Monday to Sunday, each day a flat stacked bar in
- * its category colours, against the amount an even day would use. Picking a day says what went on it.
+ * The week strip with money in it (ADR-079): Monday to Sunday, each day a bar colored in
+ * by category, against the amount an even day would use. Picking a day says what went on it.
  */
 export const SpendingWeek: React.FC<{
   expenses: Expense[];
@@ -37,10 +37,9 @@ export const SpendingWeek: React.FC<{
   return (
     <div>
       <div className="relative">
-        <ol className="grid grid-cols-7 gap-1" aria-label="Spending by day">
+        <ol className="grid grid-cols-7" aria-label="Spending by day">
           {days.map((d, i) => {
             const isPicked = d.date === day.date;
-            const future = d.date > today;
             return (
               <li key={d.date} className="min-w-0">
                 <button
@@ -49,7 +48,7 @@ export const SpendingWeek: React.FC<{
                   // Seven bars share a phone row: 158px tall, about 40px wide.
                   data-dense
                   onClick={() => setPicked(d.date)}
-                  className="group flex w-full cursor-pointer flex-col items-center rounded-[16px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:min-w-0"
+                  className="group flex w-full cursor-pointer flex-col items-center rounded-[8px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:min-w-0"
                 >
                   <span className="sr-only">
                     {friendlyDate(d.date)}: {formatPHP(d.total)} spent
@@ -61,7 +60,7 @@ export const SpendingWeek: React.FC<{
                   >
                     {d.total > 0 ? (
                       <span
-                        className="chest-bar-in flex w-[62%] max-w-[46px] flex-col-reverse gap-[2px] overflow-hidden rounded-[9px]"
+                        className="chest-bar-in flex w-[62%] max-w-[46px] flex-col-reverse gap-[2px]"
                         style={
                           {
                             height: Math.max(8, (d.total / max) * PLOT),
@@ -72,37 +71,30 @@ export const SpendingWeek: React.FC<{
                         {d.cats.map((c) => (
                           <span
                             key={c.id}
+                            className="nb-pencil"
                             style={{ flexGrow: c.amountCentavos, backgroundColor: c.color }}
                           />
                         ))}
                       </span>
                     ) : (
-                      <span
-                        className={cn(
-                          'h-1.5 w-[62%] max-w-[46px] rounded-full bg-[var(--c-soft)]',
-                          future && 'opacity-60'
-                        )}
-                      />
+                      <span />
                     )}
                   </span>
                   <span
                     aria-hidden="true"
-                    className={cn(
-                      'mt-2 flex w-full flex-col items-center rounded-[14px] py-1.5 transition-colors',
-                      isPicked
-                        ? 'bg-[var(--c-primary-btn)] text-white sk-btn'
-                        : 'text-[var(--c-tertiary)] group-hover:bg-[var(--c-soft)]'
-                    )}
+                    className="flex w-full flex-col items-center border-t-2 border-[var(--c-tertiary)] pt-2 text-[var(--c-tertiary)]"
                   >
-                    <span
-                      className={cn(
-                        'text-[12px] font-bold leading-tight',
-                        !isPicked && 'text-[var(--c-muted)]'
-                      )}
-                    >
+                    <span className="text-[12px] font-semibold leading-tight text-[var(--c-muted)]">
                       {d.label}
                     </span>
-                    <span className="text-[15px] font-extrabold leading-tight tabular">
+                    <span
+                      className={cn(
+                        'mt-0.5 inline-flex h-8 min-w-9 items-center justify-center text-[16px] font-semibold leading-none tabular',
+                        isPicked
+                          ? 'nb-circled'
+                          : 'border-2 border-transparent group-hover:text-[var(--c-secondary-ink)]'
+                      )}
+                    >
                       {Number(d.date.slice(8, 10))}
                     </span>
                   </span>
@@ -124,14 +116,14 @@ export const SpendingWeek: React.FC<{
         className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-[var(--c-muted)]"
         aria-live="polite"
       >
-        <span className="font-extrabold text-[var(--c-tertiary)] tabular">
+        <span className="font-bold text-[var(--c-tertiary)] tabular">
           {day.date === today ? 'Today' : friendlyDate(day.date, 'short')}: {formatPHP(day.total)}
         </span>
         {day.total === 0 && <span>{day.date > today ? 'Not here yet' : 'Nothing spent'}</span>}
         {day.cats.slice(0, 4).map((c) => (
           <span key={c.id} className="inline-flex items-center gap-1.5 tabular">
             <span
-              className="h-2.5 w-2.5 rounded-[4px] ring-1 ring-[var(--c-tertiary)]/15"
+              className="h-2.5 w-2.5 rounded-[2px] ring-1 ring-[var(--c-tertiary)]/15"
               style={{ backgroundColor: c.color }}
               aria-hidden="true"
             />

@@ -54,7 +54,7 @@ All themes are controlled via `[data-theme="<slug>"]` on `<html>` with **Warm Da
 | `--c-secondary` | `#9E6363` *(fill `#C48B8B`)* | `#B1583D` *(fill `#C86D51`)* | `#2B3A67` | `#4A6B53` | Contrasting secondary accent (`>= 4.5:1` ink; exact Stitch fill on swatches/bars) |
 | `--c-secondary-soft` | `#F4E3E3` | `#F6E2DB` | `#E1E5F2` | `#E3EDE6` | Tinted secondary cards & calm pills |
 | `--c-tertiary` | `#283C37` | `#2A3B1E` | `#2C221B` | `#332229` | Primary headings, body text & Inverted button fill (`>= 10:1` on card) |
-| `--c-muted` | `#6B5B57` | `#5B6B4F` | `#6C5D52` | `#6E5962` | Secondary labels & metadata (`>= 4.5:1` contrast) |
+| `--c-muted` | `#5A504C` | `#4A5A3E` | `#605247` | `#634F57` | Secondary labels & metadata (`>= 4.5:1` contrast) |
 | `--c-border` | `rgba(74,50,45,0.10)` | `#D6E2CA` | `rgba(44,34,27,0.10)` | `#E8DCE0` | Crisp `1px` hairline border |
 | `--c-alert` | `#A93434` | `#B13B2E` | `#B33329` | `#AE3544` | Expenses, over-limit (`>= 100%`), destructive actions |
 | `--c-alert-soft` | `#FAE6E6` | `#F9E4E1` | `#FBE6E4` | `#FCE5E8` | Over-limit / error pill tint |
@@ -142,7 +142,8 @@ Classes live in `@layer components`, so Tailwind utilities can still override th
   - Shell container: `28px`
   - Cards & Modals: `22px`
   - Nested inner cards & recessed rows: `14px`
-  - Buttons & inputs: `11px`
+  - Buttons: `8px`
+  - Inputs: `11px`
   - Circular icon medallions, progress bars, pills & mobile dock: `9999px`
 - **Elevation Discipline:** Matte layering (`--c-canvas` → `--c-card` → `--c-card-pure`) with `1px solid var(--c-border)` and whisper-soft warm shadows (`0 2px 10px -4px var(--c-shadow)`). Never use harsh black drop shadows or colored neon glows.
 
@@ -177,8 +178,17 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Primitive & Motion Stack (`ADR-025`):**
   - **`shadcn/ui`** (Radix UI accessible primitives: Dialog, Tabs, Select, Switch, Tooltip, Popover) styled strictly with Chestlist's `--c-*` Stitch tokens.
   - **`Animate UI`** (`animate-ui.com`, open-source copy-paste animated React primitives & Lucide icons powered by our existing `motion` `^12.23.24` dependency — smooth gliding active tab/sidebar pills, tactile checkboxes, animated number counters, subtle spring popovers).
+- **Open notebook parts (`ADR-081`, `packages/design-system/layers/notebook.css`):** Budget and Planner Today are full spreads. Other Planner and Finances tabs sit on one notebook page until they are redrawn.
+  - `Notebook`, `NotebookPage`: the page, its paper tabs, and two facing pages with rings on laptops. Phones show one page with punched holes.
+  - `--nb-desk`: the coloured desk behind the notebook, one colour per theme. Quiet text on it must pass `4.5:1`, so `--c-muted` is darker than before.
+  - `.nb-hand`: the user's own words in Patrick Hand. Labels, buttons and numbers stay in Poppins or Fraunces.
+  - `.nb-write`, `.nb-line`: write on a dashed line instead of in a box. `InkCheck`: an ink tick box.
+  - `.nb-mark`: highlighter on one key phrase or a selected filter. `.nb-circled`: today, and the Top 3 numbers.
+  - `.nb-squares`: ten squares for a weekly limit. `.nb-washi`: tape for a time block.
+  - `.nb-flat`: removes the card look from a part placed on a page.
+  - The stacked account cards in Debt & Wallet keep their own look.
 - **Workspace parts (`ADR-079`, `packages/design-system/layers/workspace-v4.css`):**
-  - `.chest-panel-lead`: the one leading panel on a page. Never two.
+  - `.chest-panel-lead`: the one leading panel on a page. Never two. Notebook spreads use a title and ruled lines instead.
   - `SpaceHeader`: space title and its tabs. `.chest-section-title`: every section heading.
   - `WeekStrip`: picks a day, with dots for open tasks.
   - `StitchSegmented`: switches how one section is shown.
