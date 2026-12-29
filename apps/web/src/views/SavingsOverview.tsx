@@ -2,7 +2,13 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Plus, Wallet } from 'lucide-react';
 import type { AccountWallet, SavingsGoal } from '@chestlist/domain/types';
 import { formatPHP } from '@chestlist/domain/money';
-import { AnimatedLineChart, StitchButton, TactileShelf } from '../components/ui';
+import {
+  AnimatedLineChart,
+  NotebookPage,
+  PencilSquares,
+  StitchButton,
+  TactileShelf,
+} from '../components/ui';
 import { savingsGrowth } from '@chestlist/domain/savings';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import { AlkansyaJar } from '../components/finance/AlkansyaJar';
@@ -57,7 +63,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
 
   if (goals.length === 0) {
     return (
-      <section className="chest-panel-lead flex flex-col items-center gap-3 p-8 text-center sm:p-12">
+      <NotebookPage wide className="flex flex-col items-center gap-3 text-center">
         <AlkansyaJar skin="bamboo" percentage={0} size={120} />
         <TactileShelf className="-mt-3 w-56" />
         <h2 className="mt-3 font-display text-[24px] leading-tight text-[var(--c-tertiary)]">
@@ -70,50 +76,153 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
           <Plus className="h-4 w-4" aria-hidden="true" />
           Create a goal
         </StitchButton>
-      </section>
+      </NotebookPage>
     );
   }
 
   return (
-    <div className="space-y-7">
-      <section
-        aria-label="Savings summary"
-        className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10"
-      >
-        <div className="flex min-w-0 flex-col">
-          <p className="text-[14px] font-bold text-[var(--c-muted)]">Saved so far</p>
-          <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
-            {formatPHP(Math.round(total))}
-          </p>
-          <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)] tabular">
+    <>
+      <NotebookPage>
+        <section aria-label="Savings summary">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+            <h2 className="nb-title">Saved so far</h2>
+            <StitchButton onClick={onOpenCreateModal}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              New goal
+            </StitchButton>
+          </div>
+          <p className="nb-figure mt-5">{formatPHP(Math.round(total))}</p>
+          <p className="mt-3 text-[16px] font-medium leading-relaxed text-[var(--c-tertiary)] tabular">
             {reachedPercent}% of {formatPHP(targetTotal)} across {goals.length}{' '}
-            {goals.length === 1 ? 'goal' : 'goals'}
+            {goals.length === 1 ? 'goal' : 'goals'}.{' '}
+            <span className="nb-mark font-semibold">
+              {formatPHP(Math.abs(ahead))} {ahead >= 0 ? 'ahead of pace' : 'behind pace'}
+            </span>
           </p>
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1 border-t border-[var(--c-border)] pt-4 lg:mb-6">
-            <div>
-              <dt className="text-[13px] font-semibold text-[var(--c-muted)]">Last 7 days</dt>
-              <dd className="mt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
-                {lastWeekAdded >= 0 ? '+' : '−'}
-                {formatPHP(Math.abs(lastWeekAdded))}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-semibold text-[var(--c-muted)]">
-                {ahead >= 0 ? 'Ahead of pace' : 'Behind pace'}
-              </dt>
-              <dd className="mt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
-                {formatPHP(Math.abs(ahead))}
-              </dd>
-            </div>
-          </dl>
-          <StitchButton onClick={onOpenCreateModal} className="mt-5 lg:mt-auto lg:self-start">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            New goal
-          </StitchButton>
-        </div>
+          <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)] tabular">
+            {lastWeekAdded >= 0 ? '+' : '−'}
+            {formatPHP(Math.abs(lastWeekAdded))} in the last 7 days
+          </p>
+        </section>
+      </NotebookPage>
 
-        <div className="min-w-0 max-lg:border-t max-lg:border-[var(--c-border)] max-lg:pt-5">
-          <h2 className="mb-1 text-[14px] font-bold text-[var(--c-tertiary)]">Last 12 weeks</h2>
+      <NotebookPage>
+        <section aria-labelledby="goals-shelf-heading">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 id="goals-shelf-heading" className="nb-title">
+              Your alkansya shelf
+            </h2>
+            <StitchButton variant="ghost" onClick={onOpenWallet}>
+              <Wallet className="h-4 w-4" aria-hidden="true" />
+              Wallet
+            </StitchButton>
+          </div>
+
+          <ul>
+            {goals.map((goal) => {
+              const pct = Math.min(100, goal.percentage);
+              const status = goal.isCompleted
+                ? {
+                    Icon: CheckCircle2,
+                    text: 'Goal reached',
+                    className: 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]',
+                  }
+                : goal.isDeadlinePassed
+                  ? {
+                      Icon: AlertTriangle,
+                      text: 'The deadline has passed',
+                      className: 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]',
+                    }
+                  : goal.isOffPace
+                    ? {
+                        Icon: Clock,
+                        text: `${formatPHP(goal.requiredPerDayCentavos)} a day gets you there`,
+                        className: 'bg-[var(--c-warning-soft)] text-[var(--c-tertiary)]',
+                      }
+                    : null;
+              return (
+                <li
+                  key={goal.id}
+                  className="nb-rule grid grid-cols-[92px_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-x-6"
+                >
+                  {/* The jar on its shelf */}
+                  <div className="flex flex-col items-center justify-end self-center">
+                    <AlkansyaJar
+                      skin={goal.containerSkin}
+                      percentage={pct}
+                      size={124}
+                      className="max-sm:h-auto max-sm:w-[84px]"
+                    />
+                    <TactileShelf className="-mt-2 w-full" />
+                  </div>
+
+                  <div className="flex min-w-0 flex-col gap-3">
+                    <div>
+                      <h3 className="nb-hand text-[var(--c-tertiary)]">{goal.title}</h3>
+                      <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
+                        {formatDeadline(goal.deadline)}
+                        {goal.daysLeft > 0 &&
+                          `, ${goal.daysLeft} ${goal.daysLeft === 1 ? 'day' : 'days'} left`}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                        <span className="text-[20px] font-extrabold leading-none tracking-[-0.02em] text-[var(--c-tertiary)]">
+                          {formatPHP(goal.savedCentavos)}
+                        </span>
+                        of {formatPHP(goal.targetCentavos)}
+                        <span className="ml-auto font-bold text-[var(--c-tertiary)]">
+                          {goal.percentage}%
+                        </span>
+                      </p>
+                      <PencilSquares className="mt-2.5" percent={pct} />
+                    </div>
+
+                    {status && (
+                      <p
+                        className={cn(
+                          'flex items-start gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold tabular',
+                          status.className
+                        )}
+                      >
+                        <status.Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                        {status.text}
+                      </p>
+                    )}
+
+                    <div className="mt-auto flex gap-2 pt-1">
+                      <StitchButton
+                        size="sm"
+                        onClick={() => onOpenDepositModal(goal.id)}
+                        className="flex-1 pointer-coarse:h-11"
+                      >
+                        Deposit
+                        <span className="sr-only"> to {goal.title}</span>
+                      </StitchButton>
+                      <StitchButton
+                        variant="outlined"
+                        size="sm"
+                        onClick={() => onSelectGoal(goal.id)}
+                        className="pointer-coarse:h-11"
+                      >
+                        Details
+                        <span className="sr-only"> for {goal.title}</span>
+                      </StitchButton>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </NotebookPage>
+
+      <NotebookPage>
+        <section aria-labelledby="savings-growth-heading">
+          <h3 id="savings-growth-heading" className="chest-section-title nb-section mb-3">
+            Last 12 weeks
+          </h3>
           <AnimatedLineChart
             label="Total saved across goals, last 12 weeks"
             points={growth.map((g) => ({ label: shortDate(g.date), value: g.savedCentavos }))}
@@ -134,125 +243,8 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
               Even pace to your deadlines
             </span>
           </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="goals-shelf-heading">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="goals-shelf-heading" className="chest-section-title">
-            Your alkansya shelf
-          </h2>
-          <StitchButton variant="ghost" onClick={onOpenWallet}>
-            <Wallet className="h-4 w-4" aria-hidden="true" />
-            Wallet
-          </StitchButton>
-        </div>
-
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-          {goals.map((goal, i) => {
-            const pct = Math.min(100, goal.percentage);
-            const status = goal.isCompleted
-              ? {
-                  Icon: CheckCircle2,
-                  text: 'Goal reached',
-                  className: 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]',
-                }
-              : goal.isDeadlinePassed
-                ? {
-                    Icon: AlertTriangle,
-                    text: 'The deadline has passed',
-                    className: 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]',
-                  }
-                : goal.isOffPace
-                  ? {
-                      Icon: Clock,
-                      text: `${formatPHP(goal.requiredPerDayCentavos)} a day gets you there`,
-                      className: 'bg-[var(--c-warning-soft)] text-[var(--c-tertiary)]',
-                    }
-                  : null;
-            return (
-              <li
-                key={goal.id}
-                className="chest-card grid grid-cols-[116px_minmax(0,1fr)] overflow-hidden !p-0 sm:flex sm:flex-col"
-              >
-                {/* The jar on its shelf */}
-                <div className="flex flex-col items-center justify-end bg-[var(--c-soft)] px-3 pb-3 pt-4 sm:px-6 sm:pb-0 sm:pt-6">
-                  <AlkansyaJar
-                    skin={goal.containerSkin}
-                    percentage={pct}
-                    size={124}
-                    className="max-sm:h-auto max-sm:w-[84px]"
-                  />
-                  <TactileShelf className="-mt-2 w-full" />
-                </div>
-
-                <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
-                  <div>
-                    <h3 className="font-display text-[20px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                      {goal.title}
-                    </h3>
-                    <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
-                      {formatDeadline(goal.deadline)}
-                      {goal.daysLeft > 0 &&
-                        `, ${goal.daysLeft} ${goal.daysLeft === 1 ? 'day' : 'days'} left`}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                      <span className="text-[20px] font-extrabold leading-none tracking-[-0.02em] text-[var(--c-tertiary)]">
-                        {formatPHP(goal.savedCentavos)}
-                      </span>
-                      of {formatPHP(goal.targetCentavos)}
-                      <span className="ml-auto font-bold text-[var(--c-tertiary)]">
-                        {goal.percentage}%
-                      </span>
-                    </p>
-                    <div className="chest-meter mt-2" aria-hidden="true">
-                      <div
-                        className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
-                        style={{ width: `${pct}%`, '--i': i } as React.CSSProperties}
-                      />
-                    </div>
-                  </div>
-
-                  {status && (
-                    <p
-                      className={cn(
-                        'flex items-start gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold tabular',
-                        status.className
-                      )}
-                    >
-                      <status.Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                      {status.text}
-                    </p>
-                  )}
-
-                  <div className="mt-auto flex gap-2 pt-1">
-                    <StitchButton
-                      size="sm"
-                      onClick={() => onOpenDepositModal(goal.id)}
-                      className="flex-1 pointer-coarse:h-11"
-                    >
-                      Deposit
-                      <span className="sr-only"> to {goal.title}</span>
-                    </StitchButton>
-                    <StitchButton
-                      variant="outlined"
-                      size="sm"
-                      onClick={() => onSelectGoal(goal.id)}
-                      className="pointer-coarse:h-11"
-                    >
-                      Details
-                      <span className="sr-only"> for {goal.title}</span>
-                    </StitchButton>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </div>
+        </section>
+      </NotebookPage>
+    </>
   );
 };

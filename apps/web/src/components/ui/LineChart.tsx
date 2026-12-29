@@ -75,7 +75,7 @@ export const AnimatedLineChart: React.FC<AnimatedLineChartProps> = ({
     ? `${line} L${xy[xy.length - 1][0]} ${H - PAD.bottom} L${xy[0][0]} ${H - PAD.bottom} Z`
     : '';
   const paceLine = pace ? smoothPath(pace.map((p, i) => [x(i), y(p.value)])) : '';
-  const tickEvery = Math.max(1, Math.ceil(n / 6));
+  const tickEvery = Math.max(1, Math.ceil(n / Math.max(2, Math.min(6, Math.floor(W / 64)))));
   const shown = active ?? points.length - 1;
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {

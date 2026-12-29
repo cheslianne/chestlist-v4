@@ -3,6 +3,8 @@ import {
   ErrorNote,
   FormDialog,
   FormDialogActions,
+  NotebookPage,
+  PencilSquares,
   StitchButton,
   StitchSegmented,
   TactileShelf,
@@ -171,22 +173,16 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   const pct = Math.min(100, goal.percentage);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <StitchButton variant="ghost" onClick={onBack} className="-ml-3">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        All savings goals
-      </StitchButton>
+    <>
+      <NotebookPage>
+        <StitchButton variant="ghost" onClick={onBack} className="-ml-3">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          All savings goals
+        </StitchButton>
 
-      <section
-        aria-labelledby="goal-heading"
-        className="chest-panel-lead grid grid-cols-1 gap-6 overflow-hidden p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
-      >
-        <div className="flex min-w-0 flex-col">
+        <section aria-labelledby="goal-heading" className="mt-4">
           <div className="flex items-start justify-between gap-3">
-            <h2
-              id="goal-heading"
-              className="font-display text-[28px] leading-tight text-[var(--c-tertiary)] [overflow-wrap:anywhere]"
-            >
+            <h2 id="goal-heading" className="nb-title [overflow-wrap:anywhere]">
               {goal.title}
             </h2>
             <button
@@ -211,11 +207,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </p>
           )}
 
-          <p className="mt-6 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[56px]">
+          <p className="nb-figure mt-5">
             <CountUpNumber centavos={goal.savedCentavos} />
           </p>
-          <p className="mt-2 text-[14px] font-semibold text-[var(--c-muted)] tabular">
-            saved of {formatPHP(goal.targetCentavos)}
+          <p className="mt-3 text-[16px] font-medium leading-relaxed text-[var(--c-tertiary)] tabular">
+            saved of {formatPHP(goal.targetCentavos)}.{' '}
+            <span className="nb-mark font-semibold">{formatPHP(goal.remainingCentavos)} to go</span>
           </p>
           <div
             role="progressbar"
@@ -223,19 +220,15 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={pct}
-            className="chest-meter mt-5 !h-4"
+            className="mt-4 flex items-center gap-3"
           >
-            <div
-              className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
-              style={{ width: `${pct}%` }}
-            />
+            <PencilSquares className="flex-1" percent={pct} />
+            <span className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular">
+              {goal.percentage}%
+            </span>
           </div>
-          <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-            <span>{goal.percentage}% there</span>
-            <span>{formatPHP(goal.remainingCentavos)} to go</span>
-          </p>
 
-          <p className="mt-5 border-t border-[var(--c-border)] pt-4 text-[14px] font-medium leading-relaxed text-[var(--c-tertiary)]">
+          <p className="mt-4 text-[14px] font-medium leading-relaxed text-[var(--c-tertiary)]">
             {goal.isCompleted ? (
               'You reached this goal.'
             ) : goal.isDeadlinePassed ? (
@@ -255,39 +248,176 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             )}{' '}
             The money is kept in {goal.backingAccount}.
           </p>
-        </div>
 
-        <div className="flex flex-col items-center justify-end max-lg:order-first">
-          <AlkansyaJar
-            skin={goal.containerSkin}
-            percentage={goal.percentage}
-            size={230}
-            className="max-lg:h-auto max-lg:w-[150px]"
-          />
-          <TactileShelf className="-mt-3 w-full max-w-[300px]" />
-          <StitchSegmented<ContainerSkin>
-            ariaLabel="Alkansya style"
-            className="mt-4"
-            value={goal.containerSkin}
-            onValueChange={(skin) => void performSkinUpdate(skin)}
-            options={CONTAINER_SKIN_OPTIONS}
-          />
-          {skinError && (
-            <ErrorNote
-              className="mt-3 w-full"
-              message={skinError.message}
-              onRetry={() => void performSkinUpdate(skinError.skin)}
+          <div className="mt-7 flex flex-col items-center">
+            <AlkansyaJar
+              skin={goal.containerSkin}
+              percentage={goal.percentage}
+              size={200}
+              className="max-sm:h-auto max-sm:w-[130px]"
+            />
+            <TactileShelf className="-mt-3 w-full max-w-[300px]" />
+            <StitchSegmented<ContainerSkin>
+              ariaLabel="Alkansya style"
+              className="mt-4"
+              value={goal.containerSkin}
+              onValueChange={(skin) => void performSkinUpdate(skin)}
+              options={CONTAINER_SKIN_OPTIONS}
+            />
+            {skinError && (
+              <ErrorNote
+                className="mt-3 w-full"
+                message={skinError.message}
+                onRetry={() => void performSkinUpdate(skinError.skin)}
+              />
+            )}
+          </div>
+        </section>
+      </NotebookPage>
+
+      <NotebookPage>
+        <section aria-labelledby="goal-move-heading" className="space-y-5">
+          <h3 id="goal-move-heading" className="nb-title">
+            Move money
+          </h3>
+          {goal.savedCentavos > 0 && (
+            <StitchSegmented<'in' | 'out'>
+              ariaLabel="Move money"
+              className="w-full"
+              value={direction}
+              onValueChange={setDirection}
+              options={[
+                { value: 'in', label: 'Put money in' },
+                { value: 'out', label: 'Take money out' },
+              ]}
             />
           )}
-        </div>
-      </section>
+          {direction === 'out' && goal.savedCentavos > 0 ? (
+            <WithdrawFromGoal goal={goal} accounts={accounts} onWithdraw={onWithdraw} />
+          ) : (
+            <form onSubmit={handleDepositSubmit} noValidate className="space-y-4">
+              <div>
+                <label
+                  htmlFor="deposit-amount-field"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Amount
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
+                    ₱
+                  </span>
+                  <input
+                    id="deposit-amount-field"
+                    type="number"
+                    step="any"
+                    min="1"
+                    placeholder="e.g. 500"
+                    value={depositAmountStr}
+                    aria-invalid={depositError ? 'true' : 'false'}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDepositAmountStr(val);
+                      const num = parseFloat(val);
+                      if (!isNaN(num) && num > 0) {
+                        setDepositError(null);
+                      }
+                    }}
+                    className="nb-line w-full pl-8 text-[20px] font-semibold tabular"
+                  />
+                </div>
+                {depositError && (
+                  <ErrorNote
+                    className="mt-2"
+                    message={depositError}
+                    busy={isSubmittingDeposit}
+                    onRetry={
+                      depositError === GENERIC_USER_ERROR ? () => void performDeposit() : undefined
+                    }
+                  />
+                )}
+              </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section
-          aria-labelledby="goal-history-heading"
-          className="chest-card p-4 max-lg:order-1 sm:p-6"
-        >
-          <h3 id="goal-history-heading" className="chest-section-title mb-3">
+              <div>
+                <label
+                  htmlFor="deposit-date-field"
+                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                >
+                  Date
+                </label>
+                <input
+                  id="deposit-date-field"
+                  type="date"
+                  value={depositDate}
+                  onChange={(e) => setDepositDate(e.target.value)}
+                  required
+                  className="nb-line w-full text-[14px]"
+                />
+              </div>
+
+              {/* Optional "Also record a transfer from [account]" checkbox */}
+              <div className="pt-1">
+                <label className="flex items-center gap-2 min-h-11 text-[14px] text-[var(--c-tertiary)] font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isTransferChecked}
+                    onChange={(e) => setIsTransferChecked(e.target.checked)}
+                    className="w-4 h-4 rounded text-[var(--c-primary-ink)] focus:ring-[var(--color-primary)]"
+                  />
+                  <span>Take it from one of my accounts</span>
+                </label>
+
+                {isTransferChecked && (
+                  <div className="mt-2.5 pl-6 animate-in fade-in duration-150">
+                    <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+                      Account
+                    </label>
+                    <select
+                      value={transferFromAccount}
+                      onChange={(e) => setTransferFromAccount(e.target.value)}
+                      className="nb-line w-full cursor-pointer text-[14px]"
+                    >
+                      {accounts.map((a) => (
+                        <option key={a.id} value={a.name}>
+                          {a.name} · {fromDbAccountType(a.type)} ({formatPHP(a.balanceCentavos)})
+                        </option>
+                      ))}
+                    </select>
+                    {exceedsTransferAccountBalance && selectedTransferAccount && (
+                      <p
+                        role="status"
+                        className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
+                        <span>
+                          This is more than the balance in {selectedTransferAccount.name}. You can
+                          still save it, but you may want to update your balance.
+                        </span>
+                      </p>
+                    )}
+                    <p className="text-[12px] text-[var(--color-muted)] mt-1">
+                      Moves funds to {goal.backingAccount} while keeping all-accounts total
+                      identical.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <StitchButton
+                type="submit"
+                className="w-full"
+                disabled={isSubmittingDeposit || !depositAmountStr}
+              >
+                {isSubmittingDeposit ? 'Adding…' : 'Add to savings'}
+              </StitchButton>
+            </form>
+          )}
+        </section>
+      </NotebookPage>
+
+      <NotebookPage>
+        <section aria-labelledby="goal-history-heading">
+          <h3 id="goal-history-heading" className="chest-section-title nb-section">
             History
           </h3>
           {goal.deposits.length === 0 ? (
@@ -339,144 +469,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </table>
           )}
         </section>
-
-        <section aria-label="Move money" className="chest-card space-y-5 p-5 sm:p-6">
-          {goal.savedCentavos > 0 && (
-            <StitchSegmented<'in' | 'out'>
-              ariaLabel="Move money"
-              className="w-full"
-              value={direction}
-              onValueChange={setDirection}
-              options={[
-                { value: 'in', label: 'Put money in' },
-                { value: 'out', label: 'Take money out' },
-              ]}
-            />
-          )}
-          {direction === 'out' && goal.savedCentavos > 0 ? (
-            <WithdrawFromGoal goal={goal} accounts={accounts} onWithdraw={onWithdraw} />
-          ) : (
-            <form onSubmit={handleDepositSubmit} noValidate className="space-y-4">
-              <div>
-                <label
-                  htmlFor="deposit-amount-field"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
-                >
-                  Amount
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
-                    ₱
-                  </span>
-                  <input
-                    id="deposit-amount-field"
-                    type="number"
-                    step="any"
-                    min="1"
-                    placeholder="e.g. 500"
-                    value={depositAmountStr}
-                    aria-invalid={depositError ? 'true' : 'false'}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDepositAmountStr(val);
-                      const num = parseFloat(val);
-                      if (!isNaN(num) && num > 0) {
-                        setDepositError(null);
-                      }
-                    }}
-                    className={`chest-input w-full pl-8 pr-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] tabular-numbers font-medium ${
-                      depositError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
-                    }`}
-                  />
-                </div>
-                {depositError && (
-                  <ErrorNote
-                    className="mt-2"
-                    message={depositError}
-                    busy={isSubmittingDeposit}
-                    onRetry={
-                      depositError === GENERIC_USER_ERROR ? () => void performDeposit() : undefined
-                    }
-                  />
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="deposit-date-field"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
-                >
-                  Date
-                </label>
-                <input
-                  id="deposit-date-field"
-                  type="date"
-                  value={depositDate}
-                  onChange={(e) => setDepositDate(e.target.value)}
-                  required
-                  className="chest-input w-full px-3.5 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px]"
-                />
-              </div>
-
-              {/* Optional "Also record a transfer from [account]" checkbox */}
-              <div className="pt-1">
-                <label className="flex items-center gap-2 min-h-11 text-[14px] text-[var(--c-tertiary)] font-medium cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isTransferChecked}
-                    onChange={(e) => setIsTransferChecked(e.target.checked)}
-                    className="w-4 h-4 rounded text-[var(--c-primary-ink)] focus:ring-[var(--color-primary)]"
-                  />
-                  <span>Take it from one of my accounts</span>
-                </label>
-
-                {isTransferChecked && (
-                  <div className="mt-2.5 pl-6 animate-in fade-in duration-150">
-                    <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
-                      Account
-                    </label>
-                    <select
-                      value={transferFromAccount}
-                      onChange={(e) => setTransferFromAccount(e.target.value)}
-                      className="chest-input w-full px-3 min-h-[42px] pointer-coarse:min-h-11 py-2 text-[14px] cursor-pointer"
-                    >
-                      {accounts.map((a) => (
-                        <option key={a.id} value={a.name}>
-                          {a.name} · {fromDbAccountType(a.type)} ({formatPHP(a.balanceCentavos)})
-                        </option>
-                      ))}
-                    </select>
-                    {exceedsTransferAccountBalance && selectedTransferAccount && (
-                      <p
-                        role="status"
-                        className="mt-1.5 text-xs text-[var(--c-sticky-muted)] bg-[var(--c-warning-soft)] border border-[var(--c-sticky-border)] rounded-[10px] px-2.5 py-2 flex items-start gap-1.5"
-                      >
-                        <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
-                        <span>
-                          This is more than the balance in {selectedTransferAccount.name}. You can
-                          still save it, but you may want to update your balance.
-                        </span>
-                      </p>
-                    )}
-                    <p className="text-[12px] text-[var(--color-muted)] mt-1">
-                      Moves funds to {goal.backingAccount} while keeping all-accounts total
-                      identical.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <StitchButton
-                type="submit"
-                className="w-full"
-                disabled={isSubmittingDeposit || !depositAmountStr}
-              >
-                {isSubmittingDeposit ? 'Adding…' : 'Add to savings'}
-              </StitchButton>
-            </form>
-          )}
-        </section>
-      </div>
+      </NotebookPage>
 
       <FormDialog
         open={isEditModalOpen}
@@ -541,6 +534,6 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           />
         </form>
       </FormDialog>
-    </div>
+    </>
   );
 };

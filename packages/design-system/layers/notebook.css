@@ -223,6 +223,39 @@
       padding: 36px 46px 44px 36px;
     }
 
+    /* A spread of two pages: the left one closes the book by itself */
+    .nb-spread:not(:has(> .nb-page ~ .nb-page ~ .nb-page)) > .nb-page:nth-of-type(1) {
+      padding-block-end: 44px;
+    }
+
+    /* One sheet across both pages; what follows it sits side by side underneath */
+    .nb-spread > .nb-page--wide:nth-of-type(1) {
+      grid-column: 1 / -1;
+      padding: 34px 36px 40px 56px;
+    }
+
+    .nb-spread > .nb-page--wide .nb-holes,
+    .nb-spread > .nb-page--wide ~ .nb-page:nth-of-type(3) .nb-holes {
+      display: block;
+    }
+
+    .nb-spread > .nb-page--wide ~ .nb-page:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 2;
+      padding-block-start: 0;
+    }
+
+    .nb-spread > .nb-page--wide ~ .nb-page:nth-of-type(3) {
+      grid-column: 1;
+      grid-row: 2;
+      padding-block-start: 0;
+      padding-inline-start: 56px;
+    }
+
+    .nb-spread:has(> .nb-page--wide)::before {
+      display: none;
+    }
+
     .nb-spread .nb-rings {
       position: absolute;
       inset-block: 26px;
@@ -265,6 +298,12 @@
 
     .nb-rings > i::after {
       inset-inline-end: -5px;
+    }
+  }
+
+  @media (min-width: 1160px) {
+    .nb-spread:has(> .nb-page--wide) > .nb-rings {
+      display: none;
     }
   }
 
@@ -568,6 +607,62 @@
         background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
       }
     }
+  }
+
+  /* Tables shared with other spaces take the page's ruled lines */
+  .nb-page:not(.nb-page--boxed) .chest-ledger {
+    & thead th {
+      padding-inline: 0 12px;
+    }
+
+    & tbody > .chest-ledger__row > td,
+    & tbody > .chest-ledger__row:last-child > td {
+      padding-inline: 0 12px;
+      border-block-end: 1px solid var(--c-border-strong);
+    }
+
+    & tr > :last-child {
+      padding-inline-end: 0;
+    }
+  }
+
+  /* The large figure a money page opens on */
+  .nb-figure {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 3.25rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--c-tertiary);
+  }
+
+  /* Unlayered .tabular-numbers sets Poppins, so the figure has to insist */
+  .nb-figure .tabular-numbers {
+    font-family: inherit !important;
+    font-weight: inherit !important;
+  }
+
+  @media (min-width: 640px) {
+    .nb-figure {
+      font-size: 4.25rem;
+    }
+  }
+
+  /* A sticky note stuck on the page, for the one thing that is due next */
+  .nb-sticky {
+    position: relative;
+    padding: 16px 18px 18px;
+    background-color: var(--c-warning-soft);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c-tertiary) 6%, transparent),
+      transparent 26px
+    );
+    border-radius: 2px 2px 14px 2px;
+    box-shadow:
+      0 1px 1px var(--c-shadow),
+      0 12px 18px -12px var(--c-shadow);
   }
 
   /* Chesty stands beside their line of encouragement, not above it */

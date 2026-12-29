@@ -50,7 +50,8 @@ export const SavingsView: React.FC<SavingsViewProps> = ({
 }) => {
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [completedGoalForCelebration, setCompletedGoalForCelebration] = useState<SavingsGoal | null>(null);
+  const [completedGoalForCelebration, setCompletedGoalForCelebration] =
+    useState<SavingsGoal | null>(null);
 
   const selectedGoal = savingsGoals.find((g) => g.id === selectedGoalId);
 

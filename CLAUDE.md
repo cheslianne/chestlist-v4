@@ -16,7 +16,7 @@ Auto-loaded instructions for AI coding agents working in `chestlist-v4`.
 Read the relevant docs before making non-trivial changes; never silently contradict accepted ADRs:
 - **Operating Rules & Ground Rules:** `docs/AGENTS.md`
 - **Design System Contract:** `DESIGN.md` and `docs/DESIGN_SYSTEM.md`
-- **Product, UX & Decisions:** `docs/PRD.md`, `docs/UX_FLOWS.md`, `docs/DECISIONS.md` (`ADR-001`–`ADR-081`), `docs/ROADMAP.md`
+- **Product, UX & Decisions:** `docs/PRD.md`, `docs/UX_FLOWS.md`, `docs/DECISIONS.md` (`ADR-001`–`ADR-082`), `docs/ROADMAP.md`
 - **Engineering, Schema & Security:** `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT.md`
 
 ## Non-Negotiable Architecture, Public-Repo & Deployment Guardrails

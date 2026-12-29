@@ -34,6 +34,8 @@ import {
   ErrorNote,
   FormDialog,
   FormDialogActions,
+  NotebookPage,
+  PencilSquares,
   SavedToast,
   StitchButton,
 } from '../components/ui';
@@ -42,6 +44,8 @@ import { cn } from '../lib/cn';
 import { friendlyDate, friendlyTime } from '@chestlist/domain/dates';
 
 interface DebtViewProps {
+  /** Moves between debts and wallet; sits at the top of the left page. */
+  switcher: React.ReactNode;
   debts: DebtItem[];
   accounts: AccountWallet[];
   targetFreeDateLabel?: string;
@@ -72,6 +76,7 @@ interface DebtViewProps {
 }
 
 export const DebtView: React.FC<DebtViewProps> = ({
+  switcher,
   debts,
   accounts,
   targetFreeDateLabel,
@@ -389,265 +394,288 @@ export const DebtView: React.FC<DebtViewProps> = ({
     }
   };
 
-  return (
-    <div className="space-y-7 animate-in fade-in duration-300">
-      <SavedToast
-        message={showSuccessToast ? 'Payment saved.' : null}
-        className="bottom-20 sm:bottom-8"
-      />
-
-      {activeDebts.length === 0 ? (
-        <EmptyState
-          icon="credit-card"
-          title="Nothing to pay back"
-          action={
-            <StitchButton onClick={() => setIsAddModalOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add a debt
-            </StitchButton>
-          }
-          className="mt-6"
+  /** Archived debts, closed until asked for. */
+  const archivedSection = archivedDebts.length > 0 && (
+    <section>
+      <h2>
+        <button
+          type="button"
+          aria-expanded={isArchivedExpanded}
+          onClick={() => setIsArchivedExpanded((prev) => !prev)}
+          className="nb-section flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors hover:bg-[var(--c-soft)]"
         >
-          Add a PayLater plan, a loan or money you borrowed, and log each payment here.
-        </EmptyState>
+          <span className="chest-section-title">Archived ({archivedDebts.length})</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'h-4 w-4 text-[var(--c-muted)] transition-transform duration-200',
+              isArchivedExpanded && 'rotate-180'
+            )}
+          />
+        </button>
+      </h2>
+
+      {isArchivedExpanded && (
+        <div className="space-y-4 pt-3 animate-in fade-in duration-150">
+          {unarchiveError && (
+            <ErrorNote
+              message={unarchiveError.message}
+              busy={unarchivingDebtId === unarchiveError.debtId}
+              onRetry={() => void performUnarchiveDebt(unarchiveError.debtId)}
+            />
+          )}
+          {deletePaymentError && deleteErrorIsArchived && (
+            <ErrorNote
+              message={deletePaymentError.message}
+              busy={isDeletingPayment}
+              onRetry={() =>
+                void performDeletePayment(deletePaymentError.debtId, deletePaymentError.paymentId)
+              }
+            />
+          )}
+
+          <ul>
+            {archivedDebts.map((debt) => (
+              <li key={debt.id} className="nb-rule relative space-y-3 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[var(--c-tertiary)]">
+                      {debt.title}
+                      {renderStatusChip(debt)}
+                    </h3>
+                    <p className="mt-1 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                      Paid {formatPHP(debt.paidCentavos)} of {formatPHP(debt.totalCentavos)}
+                    </p>
+                  </div>
+                  <StitchButton
+                    variant="outlined"
+                    size="sm"
+                    className="pointer-coarse:h-11"
+                    disabled={unarchivingDebtId === debt.id}
+                    onClick={() => void performUnarchiveDebt(debt.id)}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {unarchivingDebtId === debt.id ? 'Bringing back…' : 'Bring back'}
+                    <span className="sr-only"> {debt.title}</span>
+                  </StitchButton>
+                </div>
+                {debt.payments.length === 0 ? (
+                  <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                    No payments logged.
+                  </p>
+                ) : (
+                  <div className="relative">
+                    {debt.remainingCentavos <= 0 && <PaidStamp />}
+                    <PaymentsTable
+                      caption={`Payments for ${debt.title}`}
+                      payments={debt.payments.map((p) => ({ ...p, debtTitle: debt.title }))}
+                      onDelete={setDeletingPayment}
+                    />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+
+  return (
+    <>
+      {activeDebts.length === 0 ? (
+        <NotebookPage wide className="space-y-10">
+          {switcher}
+          <EmptyState
+            icon="credit-card"
+            title="Nothing to pay back"
+            action={
+              <StitchButton onClick={() => setIsAddModalOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add a debt
+              </StitchButton>
+            }
+          >
+            Add a PayLater plan, a loan or money you borrowed, and log each payment here.
+          </EmptyState>
+          {archivedSection}
+        </NotebookPage>
       ) : (
         <>
           {/* What is left, how far along, and the one payment that comes next */}
-          <section
-            aria-label="Debt summary"
-            className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
-          >
-            <div className="flex min-w-0 flex-col">
-              <p className="text-[14px] font-bold text-[var(--c-muted)]">Left to pay</p>
-              <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
-                {formatPHP(Math.round(shownRemaining))}
+          <NotebookPage>
+            {switcher}
+            <section aria-label="Debt summary" className="mt-6">
+              <h2 className="nb-title">Left to pay</h2>
+              <p className="nb-figure mt-5">{formatPHP(Math.round(shownRemaining))}</p>
+              <p className="mt-3 text-[16px] font-medium leading-relaxed text-[var(--c-tertiary)] tabular">
+                Paid {formatPHP(allDebtsPaidCentavos)} of {formatPHP(allDebtsTotalCentavos)}.{' '}
+                <span className="nb-mark font-semibold">
+                  {computedTargetFreeDate === 'All settled'
+                    ? 'All settled'
+                    : `Debt-free by ${computedTargetFreeDate}`}
+                </span>
               </p>
-              <div className="mt-6 lg:mt-auto lg:pt-6">
-                <div
-                  role="progressbar"
-                  aria-label="Debts paid"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={allDebtsPercentage}
-                  className="chest-meter !h-4"
-                >
-                  <div
-                    className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
-                    style={{ width: `${allDebtsPercentage}%` }}
-                  />
-                </div>
-                <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                  <span>
-                    Paid {formatPHP(allDebtsPaidCentavos)} of {formatPHP(allDebtsTotalCentavos)} (
-                    {allDebtsPercentage}%)
-                  </span>
-                  <span>
-                    {computedTargetFreeDate === 'All settled'
-                      ? 'All settled'
-                      : `Debt-free by ${computedTargetFreeDate}`}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {nextDue && (
               <div
-                className={cn(
-                  'flex flex-col gap-3 rounded-[20px] border p-4 sm:p-5',
-                  nextDueIsReminder
-                    ? 'border-[var(--c-sticky-border)] bg-[var(--c-warning-soft)]'
-                    : 'border-[var(--c-border)] bg-[var(--c-card)]'
-                )}
+                role="progressbar"
+                aria-label="Debts paid"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={allDebtsPercentage}
+                className="mt-5 flex items-center gap-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[14px] font-bold text-[var(--c-tertiary)]">Next payment</h2>
-                  {renderStatusChip(nextDue)}
+                <PencilSquares className="flex-1" percent={allDebtsPercentage} />
+                <span className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular">
+                  {allDebtsPercentage}%
+                </span>
+              </div>
+
+              {nextDue && (
+                <div
+                  className={cn(
+                    'nb-sticky mt-7 flex flex-col gap-3',
+                    !nextDueIsReminder && 'bg-[var(--c-soft)]'
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-[14px] font-semibold text-[var(--c-tertiary)]">
+                      Next payment
+                    </h3>
+                    {renderStatusChip(nextDue)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="nb-hand text-[var(--c-tertiary)]">{nextDue.title}</p>
+                    <p className="mt-1 text-[13px] font-semibold text-[var(--c-tertiary)] tabular">
+                      {formatPHP(nextDue.remainingCentavos)} left, due{' '}
+                      {friendlyDate(nextDue.dueDate, 'short')}
+                      {nextDue.dueTime ? ` at ${friendlyTime(nextDue.dueTime)}` : ''}
+                    </p>
+                  </div>
+                  <StitchButton onClick={() => openPayment(nextDue)} className="mt-1 self-start">
+                    Log payment
+                  </StitchButton>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-display text-[22px] leading-tight text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                    {nextDue.title}
-                  </p>
-                  <p className="mt-1 text-[13px] font-semibold text-[var(--c-tertiary)] tabular">
-                    {formatPHP(nextDue.remainingCentavos)} left, due{' '}
-                    {friendlyDate(nextDue.dueDate, 'short')}
-                    {nextDue.dueTime ? ` at ${friendlyTime(nextDue.dueTime)}` : ''}
-                  </p>
-                </div>
-                <StitchButton onClick={() => openPayment(nextDue)} className="mt-auto">
-                  Log payment
+              )}
+            </section>
+          </NotebookPage>
+
+          <NotebookPage>
+            <section aria-labelledby="debts-heading">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <h2 id="debts-heading" className="nb-title">
+                  Your debts
+                </h2>
+                <StitchButton variant="outlined" onClick={() => setIsAddModalOpen(true)}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add debt
                 </StitchButton>
               </div>
-            )}
-          </section>
 
-          <section aria-labelledby="debts-heading">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="debts-heading" className="chest-section-title">
-                Your debts
-              </h2>
-              <StitchButton variant="outlined" onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Add debt
-              </StitchButton>
-            </div>
-
-            <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
-              {activeDebts.map((item) => (
-                <li key={item.id} className="chest-card flex flex-col gap-4 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
-                        {item.type}
-                        {item.creditor && item.creditor !== item.title ? `, ${item.creditor}` : ''}
-                      </p>
+              <ul>
+                {activeDebts.map((item) => (
+                  <li key={item.id} className="nb-rule flex flex-col gap-3.5 py-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-display text-[21px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
+                          {item.type}
+                          {item.creditor && item.creditor !== item.title
+                            ? `, ${item.creditor}`
+                            : ''}
+                        </p>
+                      </div>
+                      <div className="shrink-0">{renderStatusChip(item)}</div>
                     </div>
-                    <div className="shrink-0">{renderStatusChip(item)}</div>
-                  </div>
 
-                  <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                    <span className="text-[28px] font-extrabold leading-none tracking-[-0.025em] text-[var(--c-tertiary)]">
-                      {formatPHP(item.remainingCentavos)}
-                    </span>
-                    left of {formatPHP(item.totalCentavos)}
-                  </p>
-
-                  <DebtCups
-                    paymentsMade={item.payments.length}
-                    paidCentavos={item.paidCentavos}
-                    remainingCentavos={item.remainingCentavos}
-                    percentagePaid={item.percentagePaid}
-                    installmentCount={item.installmentCount}
-                  />
-
-                  {item.notes && (
-                    <p className="font-hand text-[17px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                      {item.notes}
+                    <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                      <span className="text-[28px] font-extrabold leading-none tracking-[-0.025em] text-[var(--c-tertiary)]">
+                        {formatPHP(item.remainingCentavos)}
+                      </span>
+                      left of {formatPHP(item.totalCentavos)}
                     </p>
-                  )}
 
-                  <div className="mt-auto flex items-center gap-1 border-t border-[var(--c-border)] pt-3">
-                    <p className="mr-auto min-w-0 text-[13px] font-semibold text-[var(--c-muted)]">
-                      Due {friendlyDate(item.dueDate, 'short')}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setEditingDebt(item)}
-                      aria-label={`Edit ${item.title}`}
-                      title="Edit"
-                      className="chest-icon-action"
-                    >
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void onArchiveDebt(item.id)}
-                      aria-label={`Archive ${item.title}`}
-                      title="Archive"
-                      className="chest-icon-action"
-                    >
-                      <Archive className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    {item.remainingCentavos > 0 && (
-                      <StitchButton
-                        size="sm"
-                        variant="outlined"
-                        className="ml-1 pointer-coarse:h-11"
-                        onClick={() => openPayment(item)}
-                      >
-                        Log payment
-                        <span className="sr-only"> for {item.title}</span>
-                      </StitchButton>
+                    <DebtCups
+                      paymentsMade={item.payments.length}
+                      paidCentavos={item.paidCentavos}
+                      remainingCentavos={item.remainingCentavos}
+                      percentagePaid={item.percentagePaid}
+                      installmentCount={item.installmentCount}
+                    />
+
+                    {item.notes && (
+                      <p className="font-hand text-[17px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                        {item.notes}
+                      </p>
                     )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
 
-          <section aria-labelledby="debt-history-heading" className="chest-card p-4 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="debt-history-heading" className="chest-section-title">
-                Payments
-              </h2>
-              {activeDebts.length > 1 && (
-                <select
-                  value={historyScope}
-                  onChange={(e) => setHistoryScopeId(e.target.value)}
-                  aria-label="Show payments for"
-                  className="chest-input min-h-[42px] max-w-full cursor-pointer px-3 text-[13px] font-semibold pointer-coarse:min-h-11 max-sm:w-full"
-                >
-                  <option value="all">All debts</option>
-                  {activeDebts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.title}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
+                    <div className="flex items-center gap-1">
+                      <p className="mr-auto min-w-0 text-[13px] font-semibold text-[var(--c-muted)]">
+                        Due {friendlyDate(item.dueDate, 'short')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setEditingDebt(item)}
+                        aria-label={`Edit ${item.title}`}
+                        title="Edit"
+                        className="chest-icon-action"
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onArchiveDebt(item.id)}
+                        aria-label={`Archive ${item.title}`}
+                        title="Archive"
+                        className="chest-icon-action"
+                      >
+                        <Archive className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      {item.remainingCentavos > 0 && (
+                        <StitchButton
+                          size="sm"
+                          variant="outlined"
+                          className="ml-1 pointer-coarse:h-11"
+                          onClick={() => openPayment(item)}
+                        >
+                          Log payment
+                          <span className="sr-only"> for {item.title}</span>
+                        </StitchButton>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </NotebookPage>
 
-            {deletePaymentError && !deleteErrorIsArchived && (
-              <ErrorNote
-                className="mb-4"
-                message={deletePaymentError.message}
-                busy={isDeletingPayment}
-                onRetry={() =>
-                  void performDeletePayment(deletePaymentError.debtId, deletePaymentError.paymentId)
-                }
-              />
-            )}
-
-            {paymentHistory.length === 0 ? (
-              <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
-                No payments yet. Log one from the debt above and it shows here.
-              </p>
-            ) : (
-              <PaymentsTable
-                caption="Debt payments"
-                payments={paymentHistory}
-                showDebt
-                onDelete={setDeletingPayment}
-              />
-            )}
-          </section>
-        </>
-      )}
-
-      {/* Archived debts, closed until asked for */}
-      {archivedDebts.length > 0 && (
-        <section className="chest-card overflow-hidden">
-          <h2>
-            <button
-              type="button"
-              aria-expanded={isArchivedExpanded}
-              onClick={() => setIsArchivedExpanded((prev) => !prev)}
-              className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 px-5 text-left transition-colors hover:bg-[var(--c-soft)]"
-            >
-              <span className="chest-section-title">Archived ({archivedDebts.length})</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={cn(
-                  'h-4 w-4 text-[var(--c-muted)] transition-transform duration-200',
-                  isArchivedExpanded && 'rotate-180'
+          <NotebookPage className="space-y-8">
+            <section aria-labelledby="debt-history-heading">
+              <div className="nb-section mb-1 flex flex-wrap items-end justify-between gap-3">
+                <h2 id="debt-history-heading" className="chest-section-title">
+                  Payments
+                </h2>
+                {activeDebts.length > 1 && (
+                  <select
+                    value={historyScope}
+                    onChange={(e) => setHistoryScopeId(e.target.value)}
+                    aria-label="Show payments for"
+                    className="nb-line nb-line--small max-w-full cursor-pointer max-sm:w-full"
+                  >
+                    <option value="all">All debts</option>
+                    {activeDebts.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.title}
+                      </option>
+                    ))}
+                  </select>
                 )}
-              />
-            </button>
-          </h2>
+              </div>
 
-          {isArchivedExpanded && (
-            <div className="space-y-4 px-5 pb-5 animate-in fade-in duration-150">
-              {unarchiveError && (
+              {deletePaymentError && !deleteErrorIsArchived && (
                 <ErrorNote
-                  message={unarchiveError.message}
-                  busy={unarchivingDebtId === unarchiveError.debtId}
-                  onRetry={() => void performUnarchiveDebt(unarchiveError.debtId)}
-                />
-              )}
-              {deletePaymentError && deleteErrorIsArchived && (
-                <ErrorNote
+                  className="mb-4"
                   message={deletePaymentError.message}
                   busy={isDeletingPayment}
                   onRetry={() =>
@@ -659,51 +687,22 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 />
               )}
 
-              <ul className="divide-y divide-[var(--c-border)] border-t border-[var(--c-border)]">
-                {archivedDebts.map((debt) => (
-                  <li key={debt.id} className="relative space-y-3 py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[var(--c-tertiary)]">
-                          {debt.title}
-                          {renderStatusChip(debt)}
-                        </h3>
-                        <p className="mt-1 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                          Paid {formatPHP(debt.paidCentavos)} of {formatPHP(debt.totalCentavos)}
-                        </p>
-                      </div>
-                      <StitchButton
-                        variant="outlined"
-                        size="sm"
-                        className="pointer-coarse:h-11"
-                        disabled={unarchivingDebtId === debt.id}
-                        onClick={() => void performUnarchiveDebt(debt.id)}
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        {unarchivingDebtId === debt.id ? 'Bringing back…' : 'Bring back'}
-                        <span className="sr-only"> {debt.title}</span>
-                      </StitchButton>
-                    </div>
-                    {debt.payments.length === 0 ? (
-                      <p className="text-[13px] font-medium text-[var(--c-muted)]">
-                        No payments logged.
-                      </p>
-                    ) : (
-                      <div className="relative">
-                        {debt.remainingCentavos <= 0 && <PaidStamp />}
-                        <PaymentsTable
-                          caption={`Payments for ${debt.title}`}
-                          payments={debt.payments.map((p) => ({ ...p, debtTitle: debt.title }))}
-                          onDelete={setDeletingPayment}
-                        />
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
+              {paymentHistory.length === 0 ? (
+                <p className="py-4 text-[14px] font-medium text-[var(--c-muted)]">
+                  No payments yet. Log one from the debt above and it shows here.
+                </p>
+              ) : (
+                <PaymentsTable
+                  caption="Debt payments"
+                  payments={paymentHistory}
+                  showDebt
+                  onDelete={setDeletingPayment}
+                />
+              )}
+            </section>
+            {archivedSection}
+          </NotebookPage>
+        </>
       )}
 
       <FormDialog
@@ -987,7 +986,11 @@ export const DebtView: React.FC<DebtViewProps> = ({
         busy={isSubmittingPay}
         onConfirm={() => void performSavePayment()}
       />
-    </div>
+      <SavedToast
+        message={showSuccessToast ? 'Payment saved.' : null}
+        className="bottom-20 sm:bottom-8"
+      />
+    </>
   );
 };
 

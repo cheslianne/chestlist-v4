@@ -738,3 +738,15 @@ This log is the permanent record of every product and technical decision. Do not
   4. The stacked account cards in Debt & Wallet keep their look when that page is redrawn.
   5. `--c-muted` is darker in the light themes, so quiet text passes WCAG AA on the desk.
   6. Styles live in `packages/design-system/layers/notebook.css`. Budget and Planner Today come first, then the other tabs and spaces.
+
+### ADR-082 — Notebook Pages for the Other Planner and Finances Tabs
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-081`; replaces the card layouts of `ADR-080`)
+- **Context:** `ADR-081` redrew Budget and Planner Today. Habits, Goals, Meals, Savings, Debt & Wallet and Cravings sat on a notebook page with their old cards inside.
+- **Decision:**
+  1. Each view returns its own `NotebookPage`s. The first page holds the main answer and main action, the second holds the list, and a third continues under the first on laptops and comes last on phones.
+  2. Content that needs the full width (the week of meals, a whole month of habits, the habit year) uses one `wide` sheet with punched holes instead of rings.
+  3. Progress on these pages is ten pencil squares (`PencilSquares`), the same as the weekly limits. The number is always written beside it.
+  4. Fields on a page are written lines. Longer forms stay in dialogs.
+  5. The stacked account cards keep their look (`ADR-081`).
+  6. The inside of the Planner calendar is not redrawn yet.

@@ -29,6 +29,8 @@ import {
   ConfirmDialog,
   EmptyState,
   Icon3D,
+  NotebookPage,
+  PencilSquares,
   PhoneFold,
   StitchButton,
   StitchSegmented,
@@ -305,13 +307,13 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
   );
 
   const checkInList = (
-    <ul className="divide-y divide-[var(--c-border)]">
+    <ul>
       {activeDailyHabits.map((habit) => {
         const streak = statsByHabitId.get(habit.id)?.currentStreak ?? 0;
         return (
           <li
             key={habit.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 sm:flex-nowrap"
+            className="nb-rule flex flex-wrap items-center gap-x-3 gap-y-1 py-2 sm:flex-nowrap"
           >
             <span
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
@@ -323,7 +325,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               <ClayIcon name={iconForActivity(habit.title)} size={26} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              <p className="nb-hand text-[20px] leading-tight text-[var(--c-tertiary)]">
                 {habit.title}
               </p>
               {streak > 0 ? (
@@ -424,69 +426,69 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
     },
   ].filter((group) => group.habits.length > 0);
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <StitchSegmented<InnerView>
-          ariaLabel="Habits view"
-          value={innerView}
-          onValueChange={handleSwitchInnerView}
-          options={[
-            { value: 'monthly', label: 'Month' },
-            { value: 'yearly', label: 'Year' },
-            { value: 'archive', label: `Archive (${archivedHabits.length})` },
-          ]}
-        />
-        <div className="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:justify-between">
-          {innerView !== 'archive' && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label={innerView === 'yearly' ? 'Previous year' : 'Previous month'}
-                className="chest-icon-action"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <span
-                aria-live="polite"
-                className="min-w-[7.5rem] text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
-              >
-                {stepLabel}
-              </span>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label={innerView === 'yearly' ? 'Next year' : 'Next month'}
-                className="chest-icon-action"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-          <StitchButton onClick={() => setIsAdding(true)}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            New habit
-          </StitchButton>
-        </div>
+  const newHabitButton = (
+    <StitchButton onClick={() => setIsAdding(true)}>
+      <Plus className="h-4 w-4" aria-hidden="true" />
+      New habit
+    </StitchButton>
+  );
+  const controls = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <StitchSegmented<InnerView>
+        ariaLabel="Habits view"
+        value={innerView}
+        onValueChange={handleSwitchInnerView}
+        options={[
+          { value: 'monthly', label: 'Month' },
+          { value: 'yearly', label: 'Year' },
+          { value: 'archive', label: `Archive (${archivedHabits.length})` },
+        ]}
+      />
+      <div className="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:justify-between">
+        {innerView !== 'archive' && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label={innerView === 'yearly' ? 'Previous year' : 'Previous month'}
+              className="chest-icon-action"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <span
+              aria-live="polite"
+              className="min-w-[7.5rem] text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
+            >
+              {stepLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label={innerView === 'yearly' ? 'Next year' : 'Next month'}
+              className="chest-icon-action"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {innerView !== 'monthly' && newHabitButton}
       </div>
+    </div>
+  );
 
+  return (
+    <>
       {innerView === 'monthly' && (
-        <div className="space-y-7">
-          <section
-            aria-labelledby="habits-heading"
-            className={cn(
-              'chest-panel-lead grid gap-6 p-5 sm:p-7',
-              showWeek && 'lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10'
-            )}
-          >
-            <div className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div>
+        <>
+          <NotebookPage wide={!showWeek} className="space-y-6">
+            {controls}
+            <section aria-labelledby="habits-heading">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <h2
                     id="habits-heading"
                     tabIndex={-1}
-                    className="chest-section-title outline-none"
+                    className="nb-title outline-none max-sm:text-[1.375rem]"
                   >
                     {isThisMonth ? 'Daily habits' : `Daily habits in ${monthName}`}
                   </h2>
@@ -496,18 +498,20 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     </p>
                   )}
                 </div>
-                {canShowWeek && (
-                  <StitchSegmented<'week' | 'month'>
-                    ariaLabel="Days shown"
-                    value={habitView}
-                    onValueChange={setHabitView}
-                    options={[
-                      { value: 'week', label: 'Last 5 days' },
-                      { value: 'month', label: 'Whole month' },
-                    ]}
-                  />
-                )}
+                {activeDailyHabits.length > 0 && newHabitButton}
               </div>
+              {canShowWeek && (
+                <StitchSegmented<'week' | 'month'>
+                  ariaLabel="Days shown"
+                  className="mb-3"
+                  value={habitView}
+                  onValueChange={setHabitView}
+                  options={[
+                    { value: 'week', label: 'Last 5 days' },
+                    { value: 'month', label: 'Whole month' },
+                  ]}
+                />
+              )}
 
               {activeDailyHabits.length === 0 ? (
                 <EmptyState
@@ -716,12 +720,14 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   </table>
                 </div>
               )}
-            </div>
+            </section>
+          </NotebookPage>
 
+          <NotebookPage className="space-y-8">
             {showWeek && (
               <aside
                 aria-label="How you are doing"
-                className="flex flex-col items-center gap-1 text-center max-lg:border-t max-lg:border-[var(--c-border)] max-lg:pt-5 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-4 max-sm:text-start lg:justify-center"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5"
               >
                 <HabitTreeIllustration
                   stage={analytics?.todayTree.stage ?? 1}
@@ -729,14 +735,12 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   pack={treeIconPack}
                 />
                 <div>
-                  <h3 className="font-display text-[22px] leading-snug text-[var(--c-tertiary)]">
-                    {analytics?.todayTree.name ?? 'Seed'}
-                  </h3>
+                  <h2 className="nb-title">{analytics?.todayTree.name ?? 'Seed'}</h2>
                   <p className="text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
                     {TREE_NOTE[analytics?.todayTree.stage ?? 1]}
                   </p>
                 </div>
-                <dl className="mt-4 grid w-full grid-cols-3 gap-2 border-t border-[var(--c-border)] pt-4 text-center max-sm:col-span-2">
+                <dl className="nb-rule col-span-2 mt-2 grid w-full grid-cols-3 gap-2 pb-4 text-start">
                   {[
                     { label: 'Today', value: analytics?.momentumRings.todayPct ?? 0 },
                     { label: 'Last 7 days', value: analytics?.momentumRings.last7DaysPct ?? 0 },
@@ -744,7 +748,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   ].map((s) => (
                     <div key={s.label} className="flex flex-col-reverse">
                       <dt className="text-[12px] font-semibold text-[var(--c-muted)]">{s.label}</dt>
-                      <dd className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--c-tertiary)] tabular">
+                      <dd className="font-display text-[28px] font-medium tracking-[-0.02em] text-[var(--c-tertiary)] tabular">
                         {s.value}%
                       </dd>
                     </div>
@@ -752,196 +756,80 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 </dl>
               </aside>
             )}
-          </section>
 
-          {longerRhythms.length > 0 && (
-            <section aria-labelledby="longer-habits-heading" className="chest-card p-5 sm:p-6">
-              <h2 id="longer-habits-heading" className="chest-section-title">
-                Weekly, monthly and yearly
-              </h2>
-              <div className="mt-2 divide-y divide-[var(--c-border)]">
-                {longerRhythms.map((group) => (
-                  <div
-                    key={group.name}
-                    className="grid grid-cols-1 gap-x-6 py-3 md:grid-cols-[88px_minmax(0,1fr)]"
-                  >
-                    <h3 className="pt-2 text-[13px] font-bold text-[var(--c-muted)]">
-                      {group.name}
-                    </h3>
-                    <ul>
-                      {group.habits.map((h) => (
-                        <li
-                          key={h.id}
-                          className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-1.5 sm:flex-nowrap"
-                        >
-                          <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: h.color }}
-                            aria-hidden="true"
-                          />
-                          <p className="min-w-0 flex-1 text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                            {h.title}
-                          </p>
-                          <div
-                            className={cn(
-                              'flex gap-1.5',
-                              group.ticks.length > 1 &&
-                                'max-sm:order-last max-sm:w-full max-sm:pl-[22px]'
-                            )}
-                          >
-                            {group.ticks.map((t) => {
-                              const done = completedLogMap.has(`${h.id}:${t.date}`);
-                              return (
-                                <button
-                                  key={t.date}
-                                  type="button"
-                                  onClick={() => void handleToggleTick(h.id, t.date)}
-                                  aria-label={`${t.text}: ${h.title}, ${t.label}`}
-                                  aria-pressed={done}
-                                  className={cn(
-                                    'inline-flex h-9 min-w-10 items-center justify-center gap-1 rounded-[10px] border px-2 text-[12px] font-bold cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:h-11 pointer-coarse:min-w-11 max-sm:grow',
-                                    done
-                                      ? 'border-transparent bg-[var(--c-primary-btn)] text-white'
-                                      : 'border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
-                                  )}
-                                >
-                                  {done && (
-                                    <Check
-                                      className="h-3.5 w-3.5"
-                                      strokeWidth={3}
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                  {t.text}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {editButton(h)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <PhoneFold label={`${monthName} in detail`} kind="more">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <section
-                aria-labelledby="habit-days-heading"
-                className="chest-card p-5 sm:p-6 lg:col-span-2"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h2 id="habit-days-heading" className="chest-section-title">
-                    {monthName}, day by day
-                  </h2>
-                  <p className="text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                    {analytics?.summary.daysTracked ?? 0} days tracked,{' '}
-                    {analytics?.summary.consistencyPct ?? 0}% consistent
-                  </p>
-                </div>
-                <div
-                  role="region"
-                  aria-label="Daily progress by day"
-                  tabIndex={0}
-                  className="relative mt-4 overflow-x-auto rounded-[8px] pb-1 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
-                >
-                  <ol className="flex min-w-[660px] items-end gap-1.5">
-                    {(analytics?.dailyForest ?? []).map((pt, i) => {
-                      const isToday = pt.date === todayStr;
-                      return (
-                        <li
-                          key={pt.date}
-                          title={`${friendlyDate(pt.date, 'short')}: ${pt.doneCount} of ${pt.totalHabits} (${pt.percentage}%)`}
-                          className="flex flex-1 flex-col items-center gap-1"
-                        >
-                          <span className="sr-only">
-                            {friendlyDate(pt.date, 'short')}: {pt.doneCount} of {pt.totalHabits}{' '}
-                            done
-                          </span>
-                          <span
-                            className="flex h-24 w-full items-end overflow-hidden rounded-[7px] bg-[var(--c-soft)]/60"
-                            aria-hidden="true"
-                          >
-                            {pt.doneCount > 0 && (
-                              <span
-                                className={cn(
-                                  'chest-bar-in block w-full rounded-[7px]',
-                                  isToday ? 'bg-[var(--c-primary)]' : 'bg-[var(--c-secondary)]'
-                                )}
-                                style={
-                                  {
-                                    height: `${Math.max(pt.percentage, 12)}%`,
-                                    '--i': i * 0.4,
-                                  } as React.CSSProperties
-                                }
-                              />
-                            )}
-                          </span>
-                          <HabitTreeIllustration
-                            stage={pt.treeStage}
-                            size="xs"
-                            pack={treeIconPack}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              'text-[12px] font-bold tabular',
-                              isToday ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
-                            )}
-                          >
-                            {pt.dayNum}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </div>
-              </section>
-
-              <section aria-labelledby="top-habits-heading" className="chest-card p-5 sm:p-6">
-                <h2 id="top-habits-heading" className="chest-section-title">
-                  Most kept
+            {longerRhythms.length > 0 && (
+              <section aria-labelledby="longer-habits-heading">
+                <h2 id="longer-habits-heading" className="chest-section-title nb-section">
+                  Weekly, monthly and yearly
                 </h2>
-                {(analytics?.topHabits ?? []).length === 0 ? (
-                  <p className="mt-2 text-[14px] font-medium text-[var(--c-muted)]">
-                    Tick a habit and it shows up here.
-                  </p>
-                ) : (
-                  <ol className="mt-4 space-y-3.5">
-                    {(analytics?.topHabits ?? []).map((h, i) => (
-                      <li key={h.habitId}>
-                        <p className="flex items-baseline justify-between gap-3 text-[14px] font-bold text-[var(--c-tertiary)]">
-                          <span className="min-w-0 [overflow-wrap:anywhere]">{h.title}</span>
-                          <span className="shrink-0 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                            {h.doneDays} {h.doneDays === 1 ? 'day' : 'days'}
-                          </span>
-                        </p>
-                        <div className="chest-meter mt-1.5 !h-2" aria-hidden="true">
-                          <div
-                            className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
-                            style={{ width: `${h.percentage}%`, '--i': i } as React.CSSProperties}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {bestWeek && bestWeek.percentage > 0 && (
-                  <p className="mt-5 border-t border-[var(--c-border)] pt-4 text-[14px] font-medium text-[var(--c-tertiary)]">
-                    Your best week was{' '}
-                    <strong className="font-extrabold">
-                      {MONTH_LABELS_SHORT[month - 1]} {bestWeek.startDay} to {bestWeek.endDay}
-                    </strong>
-                    , with {bestWeek.percentage}% done.
-                  </p>
-                )}
+                <div>
+                  {longerRhythms.map((group) => (
+                    <div key={group.name} className="nb-rule py-3">
+                      <h3 className="text-[13px] font-semibold text-[var(--c-muted)]">
+                        {group.name}
+                      </h3>
+                      <ul>
+                        {group.habits.map((h) => (
+                          <li
+                            key={h.id}
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-1.5 sm:flex-nowrap"
+                          >
+                            <span
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: h.color }}
+                              aria-hidden="true"
+                            />
+                            <p className="nb-hand min-w-0 flex-1 text-[19px] text-[var(--c-tertiary)]">
+                              {h.title}
+                            </p>
+                            <div
+                              className={cn(
+                                'flex gap-1.5',
+                                group.ticks.length > 1 &&
+                                  'max-sm:order-last max-sm:w-full max-sm:pl-[22px]'
+                              )}
+                            >
+                              {group.ticks.map((t) => {
+                                const done = completedLogMap.has(`${h.id}:${t.date}`);
+                                return (
+                                  <button
+                                    key={t.date}
+                                    type="button"
+                                    onClick={() => void handleToggleTick(h.id, t.date)}
+                                    aria-label={`${t.text}: ${h.title}, ${t.label}`}
+                                    aria-pressed={done}
+                                    className={cn(
+                                      'inline-flex h-9 min-w-10 items-center justify-center gap-1 rounded-[10px] border px-2 text-[12px] font-bold cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:h-11 pointer-coarse:min-w-11 max-sm:grow',
+                                      done
+                                        ? 'border-transparent bg-[var(--c-primary-btn)] text-white'
+                                        : 'border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+                                    )}
+                                  >
+                                    {done && (
+                                      <Check
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={3}
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                    {t.text}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {editButton(h)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </section>
+            )}
 
-              <section aria-labelledby="habit-notes-heading" className="chest-card p-5 sm:p-6">
-                <h2 id="habit-notes-heading" className="chest-section-title">
+            <PhoneFold label={`${monthName} notes`} kind="more">
+              <section aria-labelledby="habit-notes-heading">
+                <h2 id="habit-notes-heading" className="chest-section-title nb-section">
                   {monthName} notes
                 </h2>
                 <div className="mt-4 space-y-5">
@@ -969,7 +857,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       rows={3}
                       value={habitReflection}
                       onChange={(e) => setHabitReflection(e.target.value)}
-                      className="chest-input w-full resize-none px-3 py-2 font-hand text-[17px] leading-snug"
+                      className="nb-line w-full resize-none py-2 font-hand text-[19px] leading-snug"
                     />
                   </div>
                   <StitchButton
@@ -981,83 +869,200 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   </StitchButton>
                 </div>
               </section>
-            </div>
-          </PhoneFold>
-        </div>
-      )}
+            </PhoneFold>
+          </NotebookPage>
 
-      {innerView === 'yearly' &&
-        (loadingYearly || !yearlyData ? (
-          <p
-            role="status"
-            className="flex items-center justify-center gap-2 py-16 text-[13px] font-semibold text-[var(--c-muted)]"
-          >
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Loading {year}…
-          </p>
-        ) : (
-          <HabitYearView
-            data={yearlyData}
-            treeIconPack={treeIconPack}
-            onOpenMonth={(m) => {
-              onChangeYearMonth(year, m);
-              setInnerView('monthly');
-            }}
-          />
-        ))}
-
-      {innerView === 'archive' &&
-        (archivedHabits.length === 0 ? (
-          <EmptyState icon="herb" title="Nothing archived" className="my-6">
-            Archive a habit when you finish it or need a break. Its history stays here.
-          </EmptyState>
-        ) : (
-          <section aria-labelledby="archived-habits-heading" className="chest-card p-5 sm:p-6">
-            <h2 id="archived-habits-heading" className="chest-section-title">
-              Archived habits
-            </h2>
-            <ul className="mt-2 divide-y divide-[var(--c-border)]">
-              {archivedHabits.map((h) => (
-                <li key={h.id} className="flex items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                      {h.title}
-                    </p>
-                    <p className="text-[13px] font-medium text-[var(--c-muted)]">
-                      {[
-                        h.cadence.charAt(0).toUpperCase() + h.cadence.slice(1),
-                        h.category,
-                        LIFE_AREA_META[h.lifeArea]?.label,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')}
+          <NotebookPage>
+            <PhoneFold label={`${monthName} in detail`} kind="more">
+              <div className="space-y-8">
+                <section aria-labelledby="habit-days-heading">
+                  <div className="nb-section flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h2 id="habit-days-heading" className="chest-section-title">
+                      {monthName}, day by day
+                    </h2>
+                    <p className="text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                      {analytics?.summary.daysTracked ?? 0} days tracked,{' '}
+                      {analytics?.summary.consistencyPct ?? 0}% consistent
                     </p>
                   </div>
-                  <StitchButton
-                    size="sm"
-                    variant="outlined"
-                    onClick={() => void handleRestore(h.id)}
-                    aria-label={`Restore ${h.title}`}
-                    className="pointer-coarse:h-11"
+                  <div
+                    role="region"
+                    aria-label="Daily progress by day"
+                    tabIndex={0}
+                    className="relative mt-4 overflow-x-auto rounded-[8px] pb-1 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
                   >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Restore
-                  </StitchButton>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingHabit(h)}
-                    aria-label={`Delete ${h.title}`}
-                    title="Delete habit"
-                    className="chest-icon-action"
-                    data-tone="danger"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+                    <ol className="flex min-w-[460px] items-end gap-px">
+                      {(analytics?.dailyForest ?? []).map((pt, i) => {
+                        const isToday = pt.date === todayStr;
+                        return (
+                          <li
+                            key={pt.date}
+                            title={`${friendlyDate(pt.date, 'short')}: ${pt.doneCount} of ${pt.totalHabits} (${pt.percentage}%)`}
+                            className="flex flex-1 flex-col items-center gap-1"
+                          >
+                            <span className="sr-only">
+                              {friendlyDate(pt.date, 'short')}: {pt.doneCount} of {pt.totalHabits}{' '}
+                              done
+                            </span>
+                            <span
+                              className="flex h-24 w-full items-end overflow-hidden rounded-[7px] bg-[var(--c-soft)]/60"
+                              aria-hidden="true"
+                            >
+                              {pt.doneCount > 0 && (
+                                <span
+                                  className={cn(
+                                    'chest-bar-in block w-full rounded-[7px]',
+                                    isToday ? 'bg-[var(--c-primary)]' : 'bg-[var(--c-secondary)]'
+                                  )}
+                                  style={
+                                    {
+                                      height: `${Math.max(pt.percentage, 12)}%`,
+                                      '--i': i * 0.4,
+                                    } as React.CSSProperties
+                                  }
+                                />
+                              )}
+                            </span>
+                            <HabitTreeIllustration
+                              stage={pt.treeStage}
+                              size="xs"
+                              pack={treeIconPack}
+                            />
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'text-[12px] font-bold tabular',
+                                isToday ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
+                              )}
+                            >
+                              {pt.dayNum === 1 || pt.dayNum % 5 === 0 || isToday
+                                ? pt.dayNum
+                                : '\u00a0'}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                </section>
+
+                <section aria-labelledby="top-habits-heading">
+                  <h2 id="top-habits-heading" className="chest-section-title nb-section">
+                    Most kept
+                  </h2>
+                  {(analytics?.topHabits ?? []).length === 0 ? (
+                    <p className="mt-2 text-[14px] font-medium text-[var(--c-muted)]">
+                      Tick a habit and it shows up here.
+                    </p>
+                  ) : (
+                    <ol className="mt-4 space-y-3.5">
+                      {(analytics?.topHabits ?? []).map((h) => (
+                        <li key={h.habitId}>
+                          <p className="flex items-baseline justify-between gap-3 text-[14px] font-bold text-[var(--c-tertiary)]">
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{h.title}</span>
+                            <span className="shrink-0 text-[13px] font-semibold text-[var(--c-muted)] tabular">
+                              {h.doneDays} {h.doneDays === 1 ? 'day' : 'days'}
+                            </span>
+                          </p>
+                          <PencilSquares className="mt-1.5" percent={h.percentage} />
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {bestWeek && bestWeek.percentage > 0 && (
+                    <p className="mt-5 border-t border-[var(--c-border)] pt-4 text-[14px] font-medium text-[var(--c-tertiary)]">
+                      Your best week was{' '}
+                      <strong className="font-extrabold">
+                        {MONTH_LABELS_SHORT[month - 1]} {bestWeek.startDay} to {bestWeek.endDay}
+                      </strong>
+                      , with {bestWeek.percentage}% done.
+                    </p>
+                  )}
+                </section>
+              </div>
+            </PhoneFold>
+          </NotebookPage>
+        </>
+      )}
+
+      {innerView !== 'monthly' && (
+        <NotebookPage wide boxed className="space-y-6">
+          {controls}
+
+          {innerView === 'yearly' &&
+            (loadingYearly || !yearlyData ? (
+              <p
+                role="status"
+                className="flex items-center justify-center gap-2 py-16 text-[13px] font-semibold text-[var(--c-muted)]"
+              >
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Loading {year}…
+              </p>
+            ) : (
+              <HabitYearView
+                data={yearlyData}
+                treeIconPack={treeIconPack}
+                onOpenMonth={(m) => {
+                  onChangeYearMonth(year, m);
+                  setInnerView('monthly');
+                }}
+              />
+            ))}
+
+          {innerView === 'archive' &&
+            (archivedHabits.length === 0 ? (
+              <EmptyState icon="herb" title="Nothing archived" className="my-6">
+                Archive a habit when you finish it or need a break. Its history stays here.
+              </EmptyState>
+            ) : (
+              <section aria-labelledby="archived-habits-heading" className="chest-card p-5 sm:p-6">
+                <h2 id="archived-habits-heading" className="chest-section-title">
+                  Archived habits
+                </h2>
+                <ul className="mt-2 divide-y divide-[var(--c-border)]">
+                  {archivedHabits.map((h) => (
+                    <li key={h.id} className="flex items-center gap-3 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                          {h.title}
+                        </p>
+                        <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                          {[
+                            h.cadence.charAt(0).toUpperCase() + h.cadence.slice(1),
+                            h.category,
+                            LIFE_AREA_META[h.lifeArea]?.label,
+                          ]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </p>
+                      </div>
+                      <StitchButton
+                        size="sm"
+                        variant="outlined"
+                        onClick={() => void handleRestore(h.id)}
+                        aria-label={`Restore ${h.title}`}
+                        className="pointer-coarse:h-11"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        Restore
+                      </StitchButton>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingHabit(h)}
+                        aria-label={`Delete ${h.title}`}
+                        title="Delete habit"
+                        className="chest-icon-action"
+                        data-tone="danger"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </NotebookPage>
+      )}
 
       <HabitFormDialog open={isAdding} onClose={() => setIsAdding(false)} onSave={handleAdd} />
       <HabitFormDialog
@@ -1088,7 +1093,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
         busy={deletingBusy}
         onConfirm={() => void handleConfirmDelete()}
       />
-    </div>
+    </>
   );
 };
 
@@ -1116,7 +1121,7 @@ const NoteList: React.FC<{
         <ul className="mb-2">
           {items.map((item, i) => (
             <li key={`${i}-${item}`} className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 font-hand text-[17px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              <span className="nb-hand min-w-0 flex-1 text-[19px] text-[var(--c-tertiary)]">
                 {item}
               </span>
               <button
@@ -1144,7 +1149,7 @@ const NoteList: React.FC<{
           }}
           autoComplete="off"
           placeholder={placeholder}
-          className="chest-input min-h-[42px] min-w-0 flex-1 px-3 py-2 text-[14px] pointer-coarse:min-h-11"
+          className="nb-line nb-line--hand min-w-0 flex-1 text-[19px]"
         />
         <StitchButton
           variant="outlined"

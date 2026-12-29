@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { EyeOff } from 'lucide-react';
-import { Notebook, NotebookPage, StitchCard, StitchSegmented } from '../../components/ui';
+import { Notebook, StitchCard, StitchSegmented } from '../../components/ui';
 import { BudgetView } from '../BudgetView';
 import { SavingsView } from '../SavingsView';
 import { DebtView } from '../DebtView';
@@ -137,6 +137,23 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
   showToast,
 }) => {
   const [debtWalletPane, setDebtWalletPane] = useState<'debts' | 'wallet'>('debts');
+  const debtWalletSwitcher = (
+    <StitchSegmented<'debts' | 'wallet'>
+      ariaLabel="Debt and wallet"
+      value={debtWalletPane}
+      onValueChange={setDebtWalletPane}
+      options={[
+        {
+          value: 'debts',
+          label: `Debts (${debts.filter((d) => !d.isArchived && d.status !== 'paid').length})`,
+        },
+        {
+          value: 'wallet',
+          label: `Wallet and accounts (${accounts.filter((a) => !a.isArchived).length})`,
+        },
+      ]}
+    />
+  );
 
   return (
     <Notebook
@@ -145,7 +162,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       onTabChange={(v) => onSubTabChange(v as FinancesSubTab)}
       tabsLabel="Finances sections"
       panelId={FINANCES_PANEL_ID}
-      spread={activeSubTab === 'budget'}
+      spread
       tabs={[
         { value: 'budget', label: 'Budget' },
         { value: 'savings', label: 'Savings' },
@@ -188,15 +205,13 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       }
     >
       {activeSubTab === 'cravings' && (
-        <NotebookPage boxed>
-          <CravingsView
-            showToast={showToast}
-            discreteMode={discreteMode}
-            expenses={expenses}
-            accounts={accounts}
-            onLogExpense={onAddExpense}
-          />
-        </NotebookPage>
+        <CravingsView
+          showToast={showToast}
+          discreteMode={discreteMode}
+          expenses={expenses}
+          accounts={accounts}
+          onLogExpense={onAddExpense}
+        />
       )}
 
       {activeSubTab === 'budget' && (
@@ -220,69 +235,50 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       )}
 
       {activeSubTab === 'savings' && (
-        <NotebookPage boxed>
-          <SavingsView
-            savingsGoals={savingsGoals}
+        <SavingsView
+          savingsGoals={savingsGoals}
+          accounts={accounts}
+          totalSavedCentavos={financialHealth.totalSavedCentavos}
+          onAddDeposit={onAddDeposit}
+          onWithdraw={onWithdraw}
+          onCreateGoal={onCreateGoal}
+          onUpdateSkin={onUpdateSkin}
+          onUpdateGoal={onUpdateGoal}
+          onMarkGoalCompleted={onMarkGoalCompleted}
+          onOpenWallet={() => {
+            onSubTabChange('debt-wallet');
+            setDebtWalletPane('wallet');
+          }}
+          onOpenQuickDeposit={onOpenQuickDeposit}
+        />
+      )}
+
+      {activeSubTab === 'debt-wallet' &&
+        (debtWalletPane === 'debts' ? (
+          <DebtView
+            switcher={debtWalletSwitcher}
+            debts={debts}
             accounts={accounts}
-            totalSavedCentavos={financialHealth.totalSavedCentavos}
-            onAddDeposit={onAddDeposit}
-            onWithdraw={onWithdraw}
-            onCreateGoal={onCreateGoal}
-            onUpdateSkin={onUpdateSkin}
-            onUpdateGoal={onUpdateGoal}
-            onMarkGoalCompleted={onMarkGoalCompleted}
-            onOpenWallet={() => {
-              onSubTabChange('debt-wallet');
-              setDebtWalletPane('wallet');
-            }}
-            onOpenQuickDeposit={onOpenQuickDeposit}
+            targetFreeDateLabel={financialHealth.targetFreeDateLabel}
+            onLogPayment={onLogDebtPayment}
+            onCreateDebt={onCreateDebt}
+            onArchiveDebt={onArchiveDebt}
+            onUpdateDebt={onUpdateDebt}
+            onUnarchiveDebt={onUnarchiveDebt}
+            onDeletePayment={onDeleteDebtPayment}
           />
-        </NotebookPage>
-      )}
-
-      {activeSubTab === 'debt-wallet' && (
-        <NotebookPage boxed className="space-y-5">
-          <StitchSegmented<'debts' | 'wallet'>
-            ariaLabel="Debt and wallet"
-            value={debtWalletPane}
-            onValueChange={setDebtWalletPane}
-            options={[
-              {
-                value: 'debts',
-                label: `Debts (${debts.filter((d) => !d.isArchived && d.status !== 'paid').length})`,
-              },
-              {
-                value: 'wallet',
-                label: `Wallet and accounts (${accounts.filter((a) => !a.isArchived).length})`,
-              },
-            ]}
+        ) : (
+          <WalletView
+            switcher={debtWalletSwitcher}
+            accounts={accounts}
+            savingsGoals={savingsGoals}
+            categories={categories}
+            onAddAccount={onAddAccount}
+            onUpdateBalance={onUpdateBalance}
+            onImportMessage={onImportMessage}
+            onLinkGoalBackingAccount={onLinkGoalBackingAccount}
           />
-
-          {debtWalletPane === 'debts' ? (
-            <DebtView
-              debts={debts}
-              accounts={accounts}
-              targetFreeDateLabel={financialHealth.targetFreeDateLabel}
-              onLogPayment={onLogDebtPayment}
-              onCreateDebt={onCreateDebt}
-              onArchiveDebt={onArchiveDebt}
-              onUpdateDebt={onUpdateDebt}
-              onUnarchiveDebt={onUnarchiveDebt}
-              onDeletePayment={onDeleteDebtPayment}
-            />
-          ) : (
-            <WalletView
-              accounts={accounts}
-              savingsGoals={savingsGoals}
-              categories={categories}
-              onAddAccount={onAddAccount}
-              onUpdateBalance={onUpdateBalance}
-              onImportMessage={onImportMessage}
-              onLinkGoalBackingAccount={onLinkGoalBackingAccount}
-            />
-          )}
-        </NotebookPage>
-      )}
+        ))}
     </Notebook>
   );
 };

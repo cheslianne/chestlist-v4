@@ -178,8 +178,11 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Primitive & Motion Stack (`ADR-025`):**
   - **`shadcn/ui`** (Radix UI accessible primitives: Dialog, Tabs, Select, Switch, Tooltip, Popover) styled strictly with Chestlist's `--c-*` Stitch tokens.
   - **`Animate UI`** (`animate-ui.com`, open-source copy-paste animated React primitives & Lucide icons powered by our existing `motion` `^12.23.24` dependency — smooth gliding active tab/sidebar pills, tactile checkboxes, animated number counters, subtle spring popovers).
-- **Open notebook parts (`ADR-081`, `packages/design-system/layers/notebook.css`):** Budget and Planner Today are full spreads. Other Planner and Finances tabs sit on one notebook page until they are redrawn.
+- **Open notebook parts (`ADR-081`, `packages/design-system/layers/notebook.css`):** Budget and Planner Today are full spreads. The other Planner and Finances tabs follow (`ADR-082`), except the inside of the calendar.
   - `Notebook`, `NotebookPage`: the page, its paper tabs, and two facing pages with rings on laptops. Phones show one page with punched holes.
+  - `NotebookPage wide`: one sheet across both pages, for wide tables. Pages are direct children of the spread, so put dialogs and toasts after them.
+  - `PencilSquares`: progress as ten squares. Decorative, so write the percent beside it.
+  - `.nb-figure`: the one large amount on a page. `.nb-sticky`: a sticky note for the one thing due next.
   - `--nb-desk`: the coloured desk behind the notebook, one colour per theme. Quiet text on it must pass `4.5:1`, so `--c-muted` is darker than before.
   - `.nb-hand`: the user's own words in Patrick Hand. Labels, buttons and numbers stay in Poppins or Fraunces.
   - `.nb-write`, `.nb-line`: write on a dashed line instead of in a box. `InkCheck`: an ink tick box.

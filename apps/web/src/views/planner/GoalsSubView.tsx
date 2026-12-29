@@ -7,9 +7,11 @@ import {
   ErrorNote,
   FormDialog,
   FormDialogActions,
+  InkCheck,
+  NotebookPage,
+  PencilSquares,
   StitchButton,
   StitchSegmented,
-  TactileCheckButton,
 } from '../../components/ui';
 import { friendlyDate } from '@chestlist/domain/dates';
 import { COMPASS_DIMENSIONS, computeGoalProgress, LIFE_AREAS_ORDER } from '@chestlist/domain/goals';
@@ -244,478 +246,443 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
   const compassItems = data?.compassItems ?? [];
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onChangeYear(year - 1)}
-            aria-label={`Previous year, ${year - 1}`}
-            className="chest-icon-action"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <span
-            aria-live="polite"
-            className="min-w-14 text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
-          >
-            {year}
-          </span>
-          <button
-            type="button"
-            onClick={() => onChangeYear(year + 1)}
-            aria-label={`Next year, ${year + 1}`}
-            className="chest-icon-action"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
+    <>
+      <NotebookPage className="space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onChangeYear(year - 1)}
+              aria-label={`Previous year, ${year - 1}`}
+              className="chest-icon-action"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <span
+              aria-live="polite"
+              className="min-w-14 text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
+            >
+              {year}
+            </span>
+            <button
+              type="button"
+              onClick={() => onChangeYear(year + 1)}
+              aria-label={`Next year, ${year + 1}`}
+              className="chest-icon-action"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <StitchButton onClick={openGoalForm}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New goal
+          </StitchButton>
         </div>
-        <StitchButton onClick={openGoalForm}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          New goal
-        </StitchButton>
-      </div>
 
-      <section
-        aria-labelledby="word-heading"
-        className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
-      >
-        <div className="min-w-0">
-          <div className="flex items-start justify-between gap-3">
-            <h2 id="word-heading" className="pt-1.5 text-[14px] font-bold text-[var(--c-muted)]">
-              Word of {year}
-            </h2>
-            {data?.visionYear?.wordOfYear && (
-              <button
-                type="button"
-                onClick={openWordForm}
-                aria-label="Edit word and focus"
-                title="Edit word and focus"
-                className="chest-icon-action shrink-0"
-              >
-                <Pencil className="h-4 w-4" aria-hidden="true" />
-              </button>
+        <section aria-labelledby="word-heading" className="space-y-6">
+          <div className="min-w-0">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="word-heading" className="nb-title">
+                Word of {year}
+              </h2>
+              {data?.visionYear?.wordOfYear && (
+                <button
+                  type="button"
+                  onClick={openWordForm}
+                  aria-label="Edit word and focus"
+                  title="Edit word and focus"
+                  className="chest-icon-action shrink-0"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {data?.visionYear?.wordOfYear ? (
+              <>
+                <p className="mt-2 font-hand text-[52px] leading-[1.05] text-[var(--c-tertiary)] [overflow-wrap:anywhere] sm:text-[72px]">
+                  {data.visionYear.wordOfYear}
+                </p>
+                {data.visionYear.yearlyFocus && (
+                  <p className="mt-3 max-w-[52ch] font-hand text-[19px] leading-snug text-[var(--c-tertiary)]">
+                    {data.visionYear.yearlyFocus}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="mt-2 max-w-[44ch] text-[15px] font-medium leading-relaxed text-[var(--c-tertiary)]">
+                  Pick one word to come back to all year, like “steady” or “brave”.
+                </p>
+                <StitchButton variant="outlined" onClick={openWordForm} className="mt-4">
+                  Choose a word
+                </StitchButton>
+              </>
             )}
           </div>
-          {data?.visionYear?.wordOfYear ? (
-            <>
-              <p className="font-hand text-[52px] leading-[1.05] text-[var(--c-tertiary)] [overflow-wrap:anywhere] sm:text-[72px]">
-                {data.visionYear.wordOfYear}
-              </p>
-              {data.visionYear.yearlyFocus && (
-                <p className="mt-3 max-w-[52ch] font-hand text-[19px] leading-snug text-[var(--c-tertiary)]">
-                  {data.visionYear.yearlyFocus}
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <p className="mt-2 max-w-[44ch] text-[15px] font-medium leading-relaxed text-[var(--c-tertiary)]">
-                Pick one word to come back to all year, like “steady” or “brave”.
-              </p>
-              <StitchButton variant="outlined" onClick={openWordForm} className="mt-4">
-                Choose a word
-              </StitchButton>
-            </>
-          )}
-        </div>
 
-        <div className="border-[var(--c-border)] max-lg:border-t max-lg:pt-5 lg:border-s lg:ps-10">
-          <p className="text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular">
-            {donut.achieved}
-            <span className="ms-2 text-[15px] font-bold tracking-normal text-[var(--c-muted)]">
-              of {donut.total} {donut.total === 1 ? 'goal' : 'goals'} reached
+          <p className="text-[16px] font-medium leading-relaxed text-[var(--c-tertiary)] tabular">
+            <span className="nb-mark font-semibold">
+              {donut.achieved} of {donut.total} {donut.total === 1 ? 'goal' : 'goals'} reached
             </span>
+            , {donut.inProgress} in progress and {donut.notStarted} not started.
           </p>
-          <div className="chest-meter mt-5 flex !h-4 gap-0.5" aria-hidden="true">
-            <div
-              className="h-full bg-[var(--c-secondary)]"
-              style={{ width: `${donut.achievedPct}%` }}
-            />
-            <div
-              className="h-full bg-[var(--c-primary)]"
-              style={{ width: `${donut.inProgressPct}%` }}
-            />
-          </div>
-          <dl className="mt-4 space-y-1.5 text-[13px] font-semibold text-[var(--c-tertiary)]">
-            {[
-              { label: 'Reached', value: donut.achieved, dot: 'bg-[var(--c-secondary)]' },
-              { label: 'In progress', value: donut.inProgress, dot: 'bg-[var(--c-primary)]' },
-              {
-                label: 'Not started',
-                value: donut.notStarted,
-                dot: 'border border-[var(--c-border-strong)] bg-[var(--c-soft)]',
-              },
-            ].map((row) => (
-              <div key={row.label} className="flex items-center gap-2">
-                <dt className="flex flex-1 items-center gap-2">
-                  <span className={cn('h-2.5 w-2.5 rounded-full', row.dot)} aria-hidden="true" />
-                  {row.label}
-                </dt>
-                <dd className="font-bold tabular">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="goals-heading">
-        <h2 id="goals-heading" className="chest-section-title mb-4">
-          {areaName ? `${areaName} goals` : 'Your goals'}
-        </h2>
-
-        {/* The six areas show their progress and filter the goals below. */}
-        <div
-          role="group"
-          aria-label="Show goals from one life area"
-          className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6"
-        >
-          {(data?.sixAreaSummary ?? []).map((area) => {
-            const on = goalAreaFilter === area.lifeArea;
-            return (
-              <button
-                key={area.lifeArea}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setGoalAreaFilter(on ? 'all' : area.lifeArea)}
-                className={cn(
-                  'rounded-[16px] border px-3.5 py-3 text-start cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-                  on
-                    ? 'border-[var(--c-tertiary)] bg-[var(--c-card-pure)]'
-                    : 'border-[var(--c-border)] bg-[var(--c-card)] hover:bg-[var(--c-card-pure)]'
-                )}
-              >
-                <span className="flex items-center gap-2 text-[13px] font-bold text-[var(--c-tertiary)]">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: area.color }}
-                    aria-hidden="true"
-                  />
-                  {area.label}
-                </span>
-                <span className="mt-1 block text-[12px] font-medium text-[var(--c-muted)] tabular">
-                  {area.totalGoals === 0
-                    ? 'No goals yet'
-                    : `${area.totalGoals} ${area.totalGoals === 1 ? 'goal' : 'goals'}, ${area.progressPct}%`}
-                </span>
-                <span className="chest-meter mt-2 block !h-1.5" aria-hidden="true">
-                  <span
-                    className="chest-meter__fill block bg-[var(--c-secondary)]"
-                    style={{ width: `${area.progressPct}%` }}
-                  />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {filteredGoals.length === 0 ? (
-          <EmptyState
-            icon="glowing-star"
-            title={areaName ? `No ${areaName} goals yet` : `What do you want from ${year}?`}
-            as="h3"
-            action={
-              <StitchButton onClick={openGoalForm}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                New goal
-              </StitchButton>
-            }
-          >
-            Add a goal, then break it into steps small enough to tick off.
-          </EmptyState>
-        ) : (
-          <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-            {filteredGoals.map((goal) => {
-              const prog = computeGoalProgress(goal, goal.subgoals);
-              const areaMeta = LIFE_AREA_META[goal.lifeArea];
-              const goalProjects = projects.filter((p) => p.goalId === goal.id);
+        {/* The six areas show their progress and filter the goals. */}
+        <section aria-labelledby="areas-heading">
+          <h3 id="areas-heading" className="chest-section-title nb-section">
+            Six areas of life
+          </h3>
+          <div role="group" aria-label="Show goals from one life area">
+            {(data?.sixAreaSummary ?? []).map((area) => {
+              const on = goalAreaFilter === area.lifeArea;
               return (
-                <li key={goal.id} className="chest-card p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="font-display text-[20px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                        {goal.title}
-                      </h3>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-[var(--c-muted)]">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: areaMeta.color }}
-                          aria-hidden="true"
-                        />
-                        {areaMeta.label},{' '}
-                        {goal.targetDate
-                          ? `by ${friendlyDate(goal.targetDate, 'short')}`
-                          : goal.month
-                            ? `${MONTH_LABELS_SHORT[goal.month - 1]} ${goal.year}`
-                            : `all of ${goal.year}`}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDeleting({ kind: 'goal', id: goal.id, title: goal.title })}
-                      aria-label={`Delete goal ${goal.title}`}
-                      title="Delete goal"
-                      className="chest-icon-action shrink-0"
-                      data-tone="danger"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
+                <button
+                  key={area.lifeArea}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setGoalAreaFilter(on ? 'all' : area.lifeArea)}
+                  className={cn(
+                    'nb-rule grid min-h-11 w-full cursor-pointer grid-cols-[108px_minmax(0,1fr)_84px] items-center gap-3 text-start outline-none hover:bg-[var(--c-soft)]/60 focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] sm:grid-cols-[136px_minmax(0,1fr)_100px]',
+                    on && 'bg-[var(--c-soft)]'
+                  )}
+                >
+                  <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+                    <span className={cn(on && 'nb-mark')}>{area.label}</span>
+                  </span>
+                  <PencilSquares percent={area.progressPct} color={area.color} />
+                  <span className="text-end text-[12px] font-medium text-[var(--c-muted)] tabular">
+                    {area.totalGoals === 0
+                      ? 'No goals yet'
+                      : `${area.totalGoals} ${area.totalGoals === 1 ? 'goal' : 'goals'}, ${area.progressPct}%`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </NotebookPage>
 
-                  <div className="mt-4 flex items-center gap-3">
-                    <div className="chest-meter flex-1" aria-hidden="true">
-                      <div
-                        className="chest-meter__fill chest-fill-in bg-[var(--c-secondary)]"
-                        style={{ width: `${prog.percentage}%` }}
-                      />
-                    </div>
-                    <span className="text-[14px] font-extrabold text-[var(--c-tertiary)] tabular">
-                      {prog.percentage}%
-                    </span>
-                    <select
-                      value={goal.status}
-                      aria-label={`Status for ${goal.title}`}
-                      onChange={(e) =>
-                        void change(
-                          () => updateLifeGoal(goal.id, { status: e.target.value as GoalStatus }),
-                          'Could not update that goal.'
-                        )
-                      }
-                      className="chest-input h-9 px-2 text-[13px] font-semibold pointer-coarse:h-11"
-                    >
-                      <option value="not_started">Not started</option>
-                      <option value="in_progress">In progress</option>
-                      <option value="achieved">Reached</option>
-                    </select>
-                  </div>
+      <NotebookPage>
+        <section aria-labelledby="goals-heading">
+          <h2 id="goals-heading" className="nb-title mb-1">
+            {areaName ? `${areaName} goals` : 'Your goals'}
+          </h2>
 
-                  {goalProjects.length > 0 && (
-                    <ul className="mt-4 space-y-1.5" aria-label={`Projects for ${goal.title}`}>
-                      {goalProjects.map((p) => (
-                        <li
-                          key={p.id}
-                          className="flex items-center gap-2 rounded-[10px] bg-[var(--c-soft)] px-3 py-2 text-[13px]"
-                        >
-                          <FolderKanban
-                            className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
+          {filteredGoals.length === 0 ? (
+            <EmptyState
+              icon="glowing-star"
+              title={areaName ? `No ${areaName} goals yet` : `What do you want from ${year}?`}
+              as="h3"
+              action={
+                <StitchButton onClick={openGoalForm}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  New goal
+                </StitchButton>
+              }
+            >
+              Add a goal, then break it into steps small enough to tick off.
+            </EmptyState>
+          ) : (
+            <ul>
+              {filteredGoals.map((goal) => {
+                const prog = computeGoalProgress(goal, goal.subgoals);
+                const areaMeta = LIFE_AREA_META[goal.lifeArea];
+                const goalProjects = projects.filter((p) => p.goalId === goal.id);
+                return (
+                  <li key={goal.id} className="nb-rule py-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="nb-hand text-[24px] text-[var(--c-tertiary)]">
+                          {goal.title}
+                        </h3>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-[var(--c-muted)]">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: areaMeta.color }}
                             aria-hidden="true"
                           />
-                          <span className="min-w-0 flex-1 font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                            {p.title}
-                          </span>
-                          <span className="font-semibold text-[var(--c-muted)] tabular">
-                            {p.progress.doneTasks} of {p.progress.totalTasks} tasks
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                          {areaMeta.label},{' '}
+                          {goal.targetDate
+                            ? `by ${friendlyDate(goal.targetDate, 'short')}`
+                            : goal.month
+                              ? `${MONTH_LABELS_SHORT[goal.month - 1]} ${goal.year}`
+                              : `all of ${goal.year}`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeleting({ kind: 'goal', id: goal.id, title: goal.title })
+                        }
+                        aria-label={`Delete goal ${goal.title}`}
+                        title="Delete goal"
+                        className="chest-icon-action shrink-0"
+                        data-tone="danger"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
 
-                  {goal.subgoals.length > 0 && (
-                    <ul className="mt-3 divide-y divide-[var(--c-border)]">
-                      {goal.subgoals.map((sub) => (
-                        <li key={sub.id} className="flex items-center gap-3 py-1.5">
-                          <TactileCheckButton
-                            size="sm"
-                            checked={sub.completed}
-                            onCheckedChange={() =>
-                              void change(
-                                () => toggleLifeSubgoal(sub.id, !sub.completed),
-                                'Could not update that step.'
-                              )
-                            }
-                            label={`${sub.completed ? 'Mark not done' : 'Mark done'}: ${sub.title}`}
-                          />
-                          <span
-                            className={cn(
-                              'min-w-0 flex-1 text-[14px] font-semibold [overflow-wrap:anywhere]',
-                              sub.completed
-                                ? 'text-[var(--c-muted)] line-through'
-                                : 'text-[var(--c-tertiary)]'
-                            )}
-                          >
-                            {sub.title}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void change(
-                                () => deleteLifeSubgoal(sub.id),
-                                'Could not remove that step.'
-                              )
-                            }
-                            aria-label={`Remove step ${sub.title}`}
-                            title="Remove step"
-                            className="chest-icon-action"
-                          >
-                            <X className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                    <div className="mt-4 flex items-center gap-3">
+                      <PencilSquares
+                        className="flex-1"
+                        percent={prog.percentage}
+                        color={areaMeta.color}
+                      />
+                      <span className="text-[14px] font-extrabold text-[var(--c-tertiary)] tabular">
+                        {prog.percentage}%
+                      </span>
+                      <select
+                        value={goal.status}
+                        aria-label={`Status for ${goal.title}`}
+                        onChange={(e) =>
+                          void change(
+                            () => updateLifeGoal(goal.id, { status: e.target.value as GoalStatus }),
+                            'Could not update that goal.'
+                          )
+                        }
+                        className="nb-line nb-line--small"
+                      >
+                        <option value="not_started">Not started</option>
+                        <option value="in_progress">In progress</option>
+                        <option value="achieved">Reached</option>
+                      </select>
+                    </div>
 
-                  <form
-                    className="mt-3 flex gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void handleAddSubgoal(goal.id);
+                    {goalProjects.length > 0 && (
+                      <ul className="mt-4 space-y-1.5" aria-label={`Projects for ${goal.title}`}>
+                        {goalProjects.map((p) => (
+                          <li
+                            key={p.id}
+                            className="flex items-center gap-2 rounded-[10px] bg-[var(--c-soft)] px-3 py-2 text-[13px]"
+                          >
+                            <FolderKanban
+                              className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0 flex-1 font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                              {p.title}
+                            </span>
+                            <span className="font-semibold text-[var(--c-muted)] tabular">
+                              {p.progress.doneTasks} of {p.progress.totalTasks} tasks
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {goal.subgoals.length > 0 && (
+                      <ul className="mt-3">
+                        {goal.subgoals.map((sub) => (
+                          <li key={sub.id} className="flex items-center gap-2 py-0.5">
+                            <InkCheck
+                              checked={sub.completed}
+                              onCheckedChange={() =>
+                                void change(
+                                  () => toggleLifeSubgoal(sub.id, !sub.completed),
+                                  'Could not update that step.'
+                                )
+                              }
+                              label={`${sub.completed ? 'Mark not done' : 'Mark done'}: ${sub.title}`}
+                            />
+                            <span
+                              className={cn(
+                                'nb-hand min-w-0 flex-1 text-[19px]',
+                                sub.completed
+                                  ? 'text-[var(--c-muted)] line-through'
+                                  : 'text-[var(--c-tertiary)]'
+                              )}
+                            >
+                              {sub.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void change(
+                                  () => deleteLifeSubgoal(sub.id),
+                                  'Could not remove that step.'
+                                )
+                              }
+                              aria-label={`Remove step ${sub.title}`}
+                              title="Remove step"
+                              className="chest-icon-action"
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <form
+                      className="mt-3 flex gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleAddSubgoal(goal.id);
+                      }}
+                    >
+                      <input
+                        value={subgoalDrafts[goal.id] ?? ''}
+                        onChange={(e) =>
+                          setSubgoalDrafts((prev) => ({ ...prev, [goal.id]: e.target.value }))
+                        }
+                        autoComplete="off"
+                        placeholder="Add a step"
+                        aria-label={`Add a step to ${goal.title}`}
+                        className="nb-line nb-line--hand min-w-0 flex-1 text-[19px]"
+                      />
+                      <StitchButton
+                        type="submit"
+                        variant="outlined"
+                        disabled={!(subgoalDrafts[goal.id] ?? '').trim()}
+                        aria-label={`Add step to ${goal.title}`}
+                        className="h-10 pointer-coarse:h-11"
+                      >
+                        Add
+                      </StitchButton>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </NotebookPage>
+
+      <NotebookPage className="space-y-10">
+        <section aria-labelledby="compass-heading">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="compass-heading" className="chest-section-title">
+                Life compass
+              </h2>
+              <p className="mt-1 max-w-[56ch] text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
+                Where each part of your life is now, and where you want it to go.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {compassItems.length > 0 && (
+                <StitchSegmented<'board' | 'table'>
+                  ariaLabel="Compass layout"
+                  value={compassLayout}
+                  onValueChange={setCompassLayout}
+                  options={[
+                    { value: 'board', label: 'Board' },
+                    { value: 'table', label: 'Table' },
+                  ]}
+                />
+              )}
+              <StitchButton variant="outlined" onClick={() => openCompassForm()}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add a note
+              </StitchButton>
+            </div>
+          </div>
+
+          {compassLayout === 'board' || compassItems.length === 0 ? (
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {LIFE_AREAS_ORDER.map((area) => {
+                const items = compassItems.filter((c) => c.lifeArea === area);
+                const meta = LIFE_AREA_META[area];
+                return (
+                  <div
+                    key={area}
+                    className="rounded-[4px] p-4"
+                    style={{
+                      // Pastel area wash (Dec 22): a light tint of the area colour.
+                      backgroundColor: `color-mix(in srgb, ${meta.color} 11%, var(--c-card-pure))`,
                     }}
                   >
-                    <input
-                      value={subgoalDrafts[goal.id] ?? ''}
-                      onChange={(e) =>
-                        setSubgoalDrafts((prev) => ({ ...prev, [goal.id]: e.target.value }))
-                      }
-                      autoComplete="off"
-                      placeholder="Add a step"
-                      aria-label={`Add a step to ${goal.title}`}
-                      className="chest-input min-h-10 min-w-0 flex-1 px-3 py-2 text-[14px] pointer-coarse:min-h-11"
-                    />
-                    <StitchButton
-                      type="submit"
-                      variant="outlined"
-                      disabled={!(subgoalDrafts[goal.id] ?? '').trim()}
-                      aria-label={`Add step to ${goal.title}`}
-                      className="h-10 pointer-coarse:h-11"
-                    >
-                      Add
-                    </StitchButton>
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="compass-heading" className="chest-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="compass-heading" className="chest-section-title">
-              Life compass
-            </h2>
-            <p className="mt-1 max-w-[56ch] text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
-              Where each part of your life is now, and where you want it to go.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {compassItems.length > 0 && (
-              <StitchSegmented<'board' | 'table'>
-                ariaLabel="Compass layout"
-                value={compassLayout}
-                onValueChange={setCompassLayout}
-                options={[
-                  { value: 'board', label: 'Board' },
-                  { value: 'table', label: 'Table' },
-                ]}
-              />
-            )}
-            <StitchButton variant="outlined" onClick={() => openCompassForm()}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add a note
-            </StitchButton>
-          </div>
-        </div>
-
-        {compassLayout === 'board' || compassItems.length === 0 ? (
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {LIFE_AREAS_ORDER.map((area) => {
-              const items = compassItems.filter((c) => c.lifeArea === area);
-              const meta = LIFE_AREA_META[area];
-              return (
-                <div
-                  key={area}
-                  className="rounded-[18px] p-4"
-                  style={{
-                    // Pastel area wash (Dec 22): a light tint of the area colour.
-                    backgroundColor: `color-mix(in srgb, ${meta.color} 11%, var(--c-card-pure))`,
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[14px] font-bold text-[var(--c-tertiary)]">{meta.label}</h3>
-                    <button
-                      type="button"
-                      onClick={() => openCompassForm(area)}
-                      aria-label={`Add a note to ${meta.label}`}
-                      title="Add a note"
-                      className="chest-icon-action -my-1.5 -me-1.5"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                  {items.length > 0 && (
-                    <ul className="mt-2 divide-y divide-[color-mix(in_srgb,var(--c-tertiary)_14%,transparent)]">
-                      {items.map((item) => (
-                        <li key={item.id} className="flex items-start gap-2 py-2.5">
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-semibold text-[var(--c-tertiary)] opacity-80">
-                              {dimensionLabel(item.dimension)}
-                            </p>
-                            <p className="text-[14px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                              {item.title}
-                            </p>
-                            {item.description && (
-                              <p className="mt-0.5 text-[13px] font-medium leading-relaxed text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                                {item.description}
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[14px] font-bold text-[var(--c-tertiary)]">
+                        {meta.label}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => openCompassForm(area)}
+                        aria-label={`Add a note to ${meta.label}`}
+                        title="Add a note"
+                        className="chest-icon-action -my-1.5 -me-1.5"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    {items.length > 0 && (
+                      <ul className="mt-2 divide-y divide-[color-mix(in_srgb,var(--c-tertiary)_14%,transparent)]">
+                        {items.map((item) => (
+                          <li key={item.id} className="flex items-start gap-2 py-2.5">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[12px] font-semibold text-[var(--c-tertiary)] opacity-80">
+                                {dimensionLabel(item.dimension)}
                               </p>
-                            )}
-                          </div>
-                          {deleteNoteButton(item)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <table className="chest-ledger mt-5">
-            <caption className="sr-only">Life compass notes</caption>
-            <thead className="max-sm:sr-only">
-              <tr>
-                <th scope="col">Note</th>
-                <th scope="col" className="max-sm:hidden">
-                  Area
-                </th>
-                <th scope="col" className="max-sm:hidden">
-                  Kind
-                </th>
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {compassItems.map((item) => (
-                <tr key={item.id} className="chest-ledger__row text-[var(--c-tertiary)]">
-                  <td>
-                    <p className="text-[14px] font-bold [overflow-wrap:anywhere]">{item.title}</p>
-                    {item.description && (
-                      <p className="text-[13px] font-medium text-[var(--c-muted)]">
-                        {item.description}
-                      </p>
+                              <p className="text-[14px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                                {item.title}
+                              </p>
+                              {item.description && (
+                                <p className="mt-0.5 text-[13px] font-medium leading-relaxed text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                            {deleteNoteButton(item)}
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                    <p className="text-[13px] font-medium text-[var(--c-muted)] sm:hidden">
-                      {LIFE_AREA_META[item.lifeArea].label}, {dimensionLabel(item.dimension)}
-                    </p>
-                  </td>
-                  <td className="text-[13px] font-semibold max-sm:hidden">
-                    {LIFE_AREA_META[item.lifeArea].label}
-                  </td>
-                  <td className="text-[13px] font-medium max-sm:hidden">
-                    {dimensionLabel(item.dimension)}
-                  </td>
-                  <td className="w-11">{deleteNoteButton(item)}</td>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <table className="chest-ledger mt-5">
+              <caption className="sr-only">Life compass notes</caption>
+              <thead className="max-sm:sr-only">
+                <tr>
+                  <th scope="col">Note</th>
+                  <th scope="col" className="max-sm:hidden">
+                    Area
+                  </th>
+                  <th scope="col" className="max-sm:hidden">
+                    Kind
+                  </th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+              </thead>
+              <tbody>
+                {compassItems.map((item) => (
+                  <tr key={item.id} className="chest-ledger__row text-[var(--c-tertiary)]">
+                    <td>
+                      <p className="text-[14px] font-bold [overflow-wrap:anywhere]">{item.title}</p>
+                      {item.description && (
+                        <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                          {item.description}
+                        </p>
+                      )}
+                      <p className="text-[13px] font-medium text-[var(--c-muted)] sm:hidden">
+                        {LIFE_AREA_META[item.lifeArea].label}, {dimensionLabel(item.dimension)}
+                      </p>
+                    </td>
+                    <td className="text-[13px] font-semibold max-sm:hidden">
+                      {LIFE_AREA_META[item.lifeArea].label}
+                    </td>
+                    <td className="text-[13px] font-medium max-sm:hidden">
+                      {dimensionLabel(item.dimension)}
+                    </td>
+                    <td className="w-11">{deleteNoteButton(item)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
 
-      <FutureLetterCard year={year} showToast={showToast} />
+        <div className="nb-flat">
+          <FutureLetterCard year={year} showToast={showToast} />
+        </div>
+      </NotebookPage>
 
       <FormDialog
         open={openForm === 'goal'}
@@ -914,6 +881,6 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
         busy={deletingBusy}
         onConfirm={() => void confirmDelete()}
       />
-    </div>
+    </>
   );
 };

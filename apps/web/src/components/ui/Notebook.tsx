@@ -64,13 +64,17 @@ export const Notebook: React.FC<NotebookProps> = ({
   </div>
 );
 
-/** One page. `boxed` is for sections that still hold cards: they become plain drawn boxes. */
+/**
+ * One page. `boxed` is for sections that still hold cards: they become plain drawn boxes. `wide`
+ * runs across the whole spread, for a table that needs both pages; pages after it sit side by side.
+ */
 export const NotebookPage: React.FC<{
   boxed?: boolean;
+  wide?: boolean;
   className?: string;
   children: React.ReactNode;
-}> = ({ boxed, className, children }) => (
-  <div className={cn('nb-page', boxed && 'nb-page--boxed', className)}>
+}> = ({ boxed, wide, className, children }) => (
+  <div className={cn('nb-page', boxed && 'nb-page--boxed', wide && 'nb-page--wide', className)}>
     <span className="nb-holes" aria-hidden="true" />
     {children}
   </div>

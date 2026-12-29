@@ -6,8 +6,9 @@ import {
   EmptyState,
   ErrorNote,
   FormDialog,
+  InkCheck,
   StitchButton,
-  TactileCheckButton,
+  NotebookPage,
   WeekStrip,
 } from '../../components/ui';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
@@ -111,11 +112,11 @@ export const MealsView: React.FC<{
   const plannedCount = cells.flat().filter((c) => c.planned || c.eaten.length > 0).length;
 
   return (
-    <div className="space-y-7">
-      <section aria-labelledby="meals-week-heading" className="chest-panel-lead p-5 sm:p-7">
+    <NotebookPage wide className="space-y-10">
+      <section aria-labelledby="meals-week-heading">
         <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="min-w-0">
-            <h2 id="meals-week-heading" className="chest-section-title">
+            <h2 id="meals-week-heading" className="nb-title">
               This week&rsquo;s meals
             </h2>
             <p className="mt-1 max-w-[56ch] text-[13px] font-medium leading-relaxed text-[var(--c-muted)]">
@@ -123,7 +124,7 @@ export const MealsView: React.FC<{
             </p>
           </div>
           <p className="text-[13px] font-semibold text-[var(--c-muted)] sm:text-end">
-            <span className="block text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
+            <span className="block font-display text-[34px] font-medium leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
               {money(spent)}
             </span>
             <span className="mt-1.5 block">
@@ -149,11 +150,11 @@ export const MealsView: React.FC<{
               openCount={() => 0}
               className="-mx-3 mb-3"
             />
-            <ul className="divide-y divide-[var(--c-border)]">
+            <ul>
               {dayMeals.map((cell) => (
                 <li
                   key={cell.slot}
-                  className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-3 py-2"
+                  className="nb-rule grid grid-cols-[84px_minmax(0,1fr)] items-center gap-3 py-1"
                 >
                   <span className="text-[13px] font-bold text-[var(--c-tertiary)]">
                     {MEAL_SLOT_LABEL[cell.slot]}
@@ -170,11 +171,11 @@ export const MealsView: React.FC<{
             tabIndex={0}
             className="-mx-2 overflow-x-auto px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
-            <table className="w-full min-w-[820px] table-fixed border-separate border-spacing-1.5">
+            <table className="w-full min-w-[820px] table-fixed border-collapse">
               <caption className="sr-only">Meals planned and logged this week</caption>
               <thead>
                 <tr>
-                  <td className="w-[84px]" />
+                  <td className="w-[92px] border-b-2 border-[var(--c-tertiary)]" />
                   {cells.map((day) => {
                     const on = day[0].date === selectedDate;
                     return (
@@ -183,11 +184,13 @@ export const MealsView: React.FC<{
                         scope="col"
                         aria-current={on ? 'date' : undefined}
                         className={cn(
-                          'rounded-[10px] px-2.5 py-1.5 text-start text-[13px] font-bold',
-                          on ? 'bg-[var(--c-primary-btn)] text-white' : 'text-[var(--c-muted)]'
+                          'border-b-2 border-[var(--c-tertiary)] px-1 pb-2 text-start text-[13px] font-semibold',
+                          on ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
                         )}
                       >
-                        {dayLabel(day[0].date)}
+                        <span className={cn('inline-block px-2 py-1', on && 'nb-circled')}>
+                          {dayLabel(day[0].date)}
+                        </span>
                       </th>
                     );
                   })}
@@ -198,12 +201,15 @@ export const MealsView: React.FC<{
                   <tr key={slot}>
                     <th
                       scope="row"
-                      className="pt-3 align-top text-start text-[13px] font-bold text-[var(--c-tertiary)]"
+                      className="nb-rule py-3 pe-2 text-start text-[13px] font-semibold text-[var(--c-tertiary)]"
                     >
                       {MEAL_SLOT_LABEL[slot]}
                     </th>
                     {cells.map((day) => (
-                      <td key={day[si].date} className="h-px align-top">
+                      <td
+                        key={day[si].date}
+                        className="nb-rule h-px border-s border-[var(--c-border)] align-top"
+                      >
                         <MealCellView cell={day[si]} money={money} onEdit={startEdit} />
                       </td>
                     ))}
@@ -274,7 +280,7 @@ export const MealsView: React.FC<{
           </form>
         )}
       </FormDialog>
-    </div>
+    </NotebookPage>
   );
 };
 
@@ -301,22 +307,18 @@ const MealCellView: React.FC<{
               .join('; ')}. Edit the plan`
       }
       className={cn(
-        'group flex h-full min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-[12px] px-2.5 py-2 text-start cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] md:min-h-[60px]',
+        'group flex h-full min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-[4px] px-2.5 py-2 text-start cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] md:min-h-[60px]',
         empty
-          ? 'bg-[var(--c-soft)]/55 text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
+          ? 'text-[var(--c-muted)] hover:bg-[var(--c-soft)]'
           : eaten
             ? 'bg-[var(--c-primary-soft)] text-[var(--c-tertiary)]'
-            : 'border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)]'
+            : 'text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
       )}
     >
       {empty && (
         <Plus className="mx-auto h-4 w-4 opacity-70 group-hover:opacity-100" aria-hidden="true" />
       )}
-      {cell.planned && (
-        <span className="text-[13px] font-bold leading-snug [overflow-wrap:anywhere]">
-          {cell.planned.title}
-        </span>
-      )}
+      {cell.planned && <span className="nb-hand text-[19px]">{cell.planned.title}</span>}
       {cell.eaten.map((e, i) => (
         <span key={i} className="text-[13px] leading-snug [overflow-wrap:anywhere]">
           {cell.planned?.title !== e.title && <span className="font-bold">{e.title} </span>}
@@ -358,145 +360,152 @@ const GroceryList: React.FC<{
   };
 
   return (
-    <section aria-labelledby="grocery-heading" className="chest-card p-5 sm:p-6">
-      <h2 id="grocery-heading" className="chest-section-title">
-        Grocery list
-      </h2>
-      <p className="mt-1 text-[13px] font-medium text-[var(--c-muted)]">
-        Tick what you bought, then log it all as one Groceries expense, or scan the receipt.
-      </p>
-      {onLogReceipt && (
-        <div className="mt-3">
-          <ReceiptScanButton
-            accounts={accounts}
-            money={money}
-            onLogReceipt={onLogReceipt}
-            showToast={showToast}
-          />
-        </div>
-      )}
+    <section
+      aria-labelledby="grocery-heading"
+      className="grid grid-cols-1 gap-x-14 gap-y-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+    >
+      <div>
+        <h2 id="grocery-heading" className="nb-title">
+          Grocery list
+        </h2>
+        <p className="mt-1 text-[13px] font-medium text-[var(--c-muted)]">
+          Tick what you bought, then log it all as one Groceries expense, or scan the receipt.
+        </p>
+        {onLogReceipt && (
+          <div className="mt-3">
+            <ReceiptScanButton
+              accounts={accounts}
+              money={money}
+              onLogReceipt={onLogReceipt}
+              showToast={showToast}
+            />
+          </div>
+        )}
 
-      <form
-        className="mt-4 flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const n = name.trim();
-          if (!n) return;
-          const cents = price.trim() ? parsePesoToCentavos(price) : 0;
-          void run(async () => {
-            await addGroceryItem(n, Math.max(0, cents));
-            setName('');
-            setPrice('');
-          }, 'Could not add that item.');
-        }}
-      >
-        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
-          Item
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={60}
-            autoComplete="off"
-            placeholder="Eggs, 1 tray"
-            className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-2 text-[14px]"
-          />
-        </label>
-        <label className="flex w-[130px] flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
-          Price (optional)
-          <input
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="₱0"
-            className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-2 text-[14px] tabular-numbers"
-          />
-        </label>
-        <StitchButton type="submit" disabled={busy || !name.trim()}>
-          Add
-        </StitchButton>
-      </form>
-
-      {items.length === 0 ? (
-        <EmptyState icon="shopping-cart" title="Your list is empty" as="h3" className="mt-6">
-          Add what you need above, then tick it off at the store.
-        </EmptyState>
-      ) : (
-        <ul className="mt-4 divide-y divide-[var(--c-border)]">
-          <AnimatePresence initial={false}>
-            {items.map((g) => (
-              <motion.li
-                key={g.id}
-                layout
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="flex min-h-12 items-center gap-3 py-1.5"
-              >
-                <TactileCheckButton
-                  checked={g.bought}
-                  onCheckedChange={() =>
-                    void run(
-                      () => updateGroceryItem(g.id, { bought: !g.bought }),
-                      'Could not update that item.'
-                    )
-                  }
-                  label={`${g.bought ? 'Not bought' : 'Bought'}: ${g.name}`}
-                />
-                <span
-                  className={cn(
-                    'flex-1 text-[14px] font-bold',
-                    g.bought ? 'text-[var(--c-muted)] line-through' : 'text-[var(--c-tertiary)]'
-                  )}
-                >
-                  {g.name}
-                </span>
-                <span className="text-[13px] font-bold text-[var(--c-muted)] tabular">
-                  {g.priceCentavos ? money(g.priceCentavos) : ''}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void run(() => deleteGroceryItem(g.id), 'Could not remove that item.')
-                  }
-                  aria-label={`Remove ${g.name}`}
-                  className="chest-icon-action"
-                  data-tone="danger"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-
-      {bought.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c-border)] pt-4">
-          <p className="text-[14px] font-bold text-[var(--c-tertiary)]">
-            Bought: {bought.length} item{bought.length === 1 ? '' : 's'}, {money(boughtTotal)}
-          </p>
-          <StitchButton
-            disabled={busy || boughtTotal === 0}
-            onClick={() =>
-              void run(async () => {
-                await onLogGroceries({
-                  title: `Groceries: ${bought.map((g) => g.name).join(', ')}`.slice(0, 120),
-                  amountCentavos: boughtTotal,
-                });
-                await clearBoughtGroceries();
-              }, 'Could not log the groceries. Your list is unchanged.')
-            }
-          >
-            Log {money(boughtTotal)} as Groceries
+        <form
+          className="mt-4 flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = name.trim();
+            if (!n) return;
+            const cents = price.trim() ? parsePesoToCentavos(price) : 0;
+            void run(async () => {
+              await addGroceryItem(n, Math.max(0, cents));
+              setName('');
+              setPrice('');
+            }, 'Could not add that item.');
+          }}
+        >
+          <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
+            Item
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={60}
+              autoComplete="off"
+              placeholder="Eggs, 1 tray"
+              className="nb-line nb-line--hand"
+            />
+          </label>
+          <label className="flex w-[116px] flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
+            Price (optional)
+            <input
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="₱0"
+              className="nb-line w-full text-[18px] font-semibold tabular"
+            />
+          </label>
+          <StitchButton type="submit" disabled={busy || !name.trim()}>
+            Add
           </StitchButton>
-          {boughtTotal === 0 && (
-            <p className="w-full text-[12px] font-semibold text-[var(--c-muted)]">
-              Add prices to the ticked items to log them as an expense.
+        </form>
+      </div>
+
+      <div>
+        {items.length === 0 ? (
+          <EmptyState icon="shopping-cart" title="Your list is empty" as="h3" className="mt-6">
+            Write down what you need, then tick it off at the store.
+          </EmptyState>
+        ) : (
+          <ul className="mt-2">
+            <AnimatePresence initial={false}>
+              {items.map((g) => (
+                <motion.li
+                  key={g.id}
+                  layout
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="nb-rule flex min-h-12 items-center gap-2 py-1"
+                >
+                  <InkCheck
+                    checked={g.bought}
+                    onCheckedChange={() =>
+                      void run(
+                        () => updateGroceryItem(g.id, { bought: !g.bought }),
+                        'Could not update that item.'
+                      )
+                    }
+                    label={`${g.bought ? 'Not bought' : 'Bought'}: ${g.name}`}
+                  />
+                  <span
+                    className={cn(
+                      'nb-hand min-w-0 flex-1',
+                      g.bought ? 'text-[var(--c-muted)] line-through' : 'text-[var(--c-tertiary)]'
+                    )}
+                  >
+                    {g.name}
+                  </span>
+                  <span className="text-[13px] font-bold text-[var(--c-muted)] tabular">
+                    {g.priceCentavos ? money(g.priceCentavos) : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void run(() => deleteGroceryItem(g.id), 'Could not remove that item.')
+                    }
+                    aria-label={`Remove ${g.name}`}
+                    className="chest-icon-action"
+                    data-tone="danger"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+
+        {bought.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[14px] font-bold text-[var(--c-tertiary)]">
+              Bought: {bought.length} item{bought.length === 1 ? '' : 's'}, {money(boughtTotal)}
             </p>
-          )}
-        </div>
-      )}
+            <StitchButton
+              disabled={busy || boughtTotal === 0}
+              onClick={() =>
+                void run(async () => {
+                  await onLogGroceries({
+                    title: `Groceries: ${bought.map((g) => g.name).join(', ')}`.slice(0, 120),
+                    amountCentavos: boughtTotal,
+                  });
+                  await clearBoughtGroceries();
+                }, 'Could not log the groceries. Your list is unchanged.')
+              }
+            >
+              Log {money(boughtTotal)} as Groceries
+            </StitchButton>
+            {boughtTotal === 0 && (
+              <p className="w-full text-[12px] font-semibold text-[var(--c-muted)]">
+                Add prices to the ticked items to log them as an expense.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 };

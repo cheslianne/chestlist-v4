@@ -1,6 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { EmptyState, ErrorNote, StitchButton, StitchSegmented } from '../components/ui';
+import {
+  EmptyState,
+  ErrorNote,
+  NotebookPage,
+  StitchButton,
+  StitchSegmented,
+} from '../components/ui';
 import { useCountUp } from '../hooks/useCountUp';
 import { cn } from '../lib/cn';
 import {
@@ -24,6 +30,8 @@ import { Plus, FileText, Eye, EyeOff, RefreshCw, AlertTriangle } from 'lucide-re
 import { friendlyDate } from '@chestlist/domain/dates';
 
 interface WalletViewProps {
+  /** Moves between debts and wallet; sits at the top of the left page. */
+  switcher: React.ReactNode;
   accounts: AccountWallet[];
   savingsGoals: SavingsGoal[];
   categories?: ExpenseCategory[];
@@ -51,6 +59,7 @@ interface WalletViewProps {
 }
 
 export const WalletView: React.FC<WalletViewProps> = ({
+  switcher,
   accounts,
   savingsGoals,
   categories,
@@ -172,79 +181,78 @@ export const WalletView: React.FC<WalletViewProps> = ({
   const linkableGoals = savingsGoals.filter((g) => g.backingAccount !== selected?.name);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <>
       {activeAccounts.length === 0 ? (
-        <EmptyState
-          icon="purse"
-          title="No accounts yet"
-          action={
-            <StitchButton onClick={() => setIsAddModalOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add account
-            </StitchButton>
-          }
-          className="mt-6"
-        >
-          Add your bank, GCash, Maya or cash stash yourself. Chestlist never asks for a bank login
-          or OTP.
-        </EmptyState>
-      ) : (
-        <>
-          <section
-            aria-label="Wallet summary"
-            className="chest-panel-lead flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between"
-          >
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold text-[var(--c-muted)]">In all accounts</p>
-              <p className="mt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
-                {formatPHP(Math.round(shownTotal))}
-              </p>
-              <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)]">
-                {activeAccounts.length} {activeAccounts.length === 1 ? 'account' : 'accounts'}, last
-                checked {lastUpdatedDateLabel}
-              </p>
-            </div>
-            <div className="flex gap-2 max-sm:flex-col">
-              <StitchButton variant="outlined" onClick={() => setIsPasteModalOpen(true)}>
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                Paste a message
-              </StitchButton>
+        <NotebookPage wide>
+          {switcher}
+          <EmptyState
+            icon="purse"
+            title="No accounts yet"
+            action={
               <StitchButton onClick={() => setIsAddModalOpen(true)}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add account
               </StitchButton>
-            </div>
-          </section>
-
-          {/* On Mondays, or when a balance is more than a week old */}
-          {showWeeklyPrompt && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[var(--c-sticky-border)] bg-[var(--c-warning-soft)] px-4 py-3 text-[var(--c-tertiary)]">
-              <p className="min-w-0 text-[14px] font-semibold [overflow-wrap:anywhere]">
-                {staleAccounts.length > 0
-                  ? `Not checked for over a week: ${staleAccounts.map((a) => a.name).join(', ')}.`
-                  : 'New week. Check that your balances still match.'}
+            }
+            className="mt-10"
+          >
+            Add your bank, GCash, Maya or cash stash yourself. Chestlist never asks for a bank login
+            or OTP.
+          </EmptyState>
+        </NotebookPage>
+      ) : (
+        <>
+          <NotebookPage>
+            {switcher}
+            <section aria-label="Wallet summary" className="mt-6">
+              <h2 className="nb-title">In all accounts</h2>
+              <p className="nb-figure mt-5 max-sm:text-[2.75rem]">
+                {formatPHP(Math.round(shownTotal))}
               </p>
-              <StitchButton
-                size="sm"
-                variant="outlined"
-                className="pointer-coarse:h-11"
-                onClick={() => {
-                  const target = staleAccounts[0] ?? activeAccounts[0];
-                  setSelectedAccountId(target.id);
-                  setBalanceModalAccount(target);
-                }}
-              >
-                Update {(staleAccounts[0] ?? activeAccounts[0]).name}
-              </StitchButton>
-            </div>
-          )}
+              <p className="mt-3 text-[14px] font-medium text-[var(--c-muted)]">
+                {activeAccounts.length} {activeAccounts.length === 1 ? 'account' : 'accounts'}, last
+                checked {lastUpdatedDateLabel}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <StitchButton onClick={() => setIsAddModalOpen(true)}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add account
+                </StitchButton>
+                <StitchButton variant="outlined" onClick={() => setIsPasteModalOpen(true)}>
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  Paste a message
+                </StitchButton>
+              </div>
+            </section>
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-8">
-            <section aria-labelledby="cards-heading" className="min-w-0">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="cards-heading" className="chest-section-title">
+            {/* On Mondays, or when a balance is more than a week old */}
+            {showWeeklyPrompt && (
+              <div className="nb-sticky mt-6 flex flex-wrap items-center justify-between gap-3 text-[var(--c-tertiary)]">
+                <p className="min-w-0 text-[14px] font-semibold [overflow-wrap:anywhere]">
+                  {staleAccounts.length > 0
+                    ? `Not checked for over a week: ${staleAccounts.map((a) => a.name).join(', ')}.`
+                    : 'New week. Check that your balances still match.'}
+                </p>
+                <StitchButton
+                  size="sm"
+                  variant="outlined"
+                  className="pointer-coarse:h-11"
+                  onClick={() => {
+                    const target = staleAccounts[0] ?? activeAccounts[0];
+                    setSelectedAccountId(target.id);
+                    setBalanceModalAccount(target);
+                  }}
+                >
+                  Update {(staleAccounts[0] ?? activeAccounts[0]).name}
+                </StitchButton>
+              </div>
+            )}
+
+            <section aria-labelledby="cards-heading" className="mt-8 min-w-0">
+              <div className="nb-section mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h3 id="cards-heading" className="chest-section-title">
                   Accounts
-                </h2>
+                </h3>
                 {activeAccounts.length > 1 && (
                   <StitchSegmented<'stack' | 'spread'>
                     ariaLabel="Card layout"
@@ -257,7 +265,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   />
                 )}
               </div>
-              <ul className="mx-auto max-w-[420px] lg:mx-0">
+              <ul className="mx-auto max-w-[420px]">
                 {orderedAccounts.map((acc, index) => (
                   <AccountCard
                     key={acc.id}
@@ -274,16 +282,14 @@ export const WalletView: React.FC<WalletViewProps> = ({
                 ))}
               </ul>
             </section>
+          </NotebookPage>
 
+          <NotebookPage>
             {selected && (
-              <section
-                ref={detailsRef}
-                aria-labelledby="account-heading"
-                className="chest-card min-w-0 p-5 sm:p-6 lg:sticky lg:top-6"
-              >
+              <section ref={detailsRef} aria-labelledby="account-heading" className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 id="account-heading" className="chest-section-title">
+                    <h2 id="account-heading" className="nb-title [overflow-wrap:anywhere]">
                       {selected.name}
                     </h2>
                     <p className="mt-0.5 text-[13px] font-semibold text-[var(--c-muted)]">
@@ -296,9 +302,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   </StitchButton>
                 </div>
 
-                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
-                  Recent activity
-                </h3>
+                <h3 className="chest-section-title nb-section mt-8">Recent activity</h3>
                 {selected.transactions?.length ? (
                   <table className="chest-ledger">
                     <caption className="sr-only">Recent activity in {selected.name}</caption>
@@ -342,15 +346,13 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   </p>
                 )}
 
-                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
-                  Savings goals kept here
-                </h3>
+                <h3 className="chest-section-title nb-section mt-8">Savings goals kept here</h3>
                 {linkedGoals.length > 0 ? (
-                  <ul className="divide-y divide-[var(--c-border)]">
+                  <ul>
                     {linkedGoals.map((g) => (
                       <li
                         key={g.id}
-                        className="flex items-center justify-between gap-3 py-2.5 text-[14px] font-bold text-[var(--c-tertiary)]"
+                        className="nb-rule flex items-center justify-between gap-3 py-2.5 text-[14px] font-semibold text-[var(--c-tertiary)]"
                       >
                         <span className="min-w-0 [overflow-wrap:anywhere]">{g.title}</span>
                         <span className="shrink-0 tabular">{formatPHP(g.savedCentavos)}</span>
@@ -369,7 +371,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                         setSelectedGoalToLink(e.target.value);
                         if (linkError) setLinkError(null);
                       }}
-                      className="chest-input min-h-[42px] min-w-0 flex-1 basis-48 cursor-pointer px-3 text-[14px] pointer-coarse:min-h-11"
+                      className="nb-line min-w-0 flex-1 basis-48 cursor-pointer text-[14px]"
                       aria-label={`Goal to keep in ${selected.name}`}
                     >
                       <option value="">Move a goal here…</option>
@@ -398,7 +400,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                 )}
               </section>
             )}
-          </div>
+          </NotebookPage>
         </>
       )}
 
@@ -423,7 +425,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
         categories={categories}
         onConfirmImport={onImportMessage}
       />
-    </div>
+    </>
   );
 };
 
