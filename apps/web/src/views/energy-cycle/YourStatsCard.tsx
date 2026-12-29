@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatedBarChart, Icon3D, StitchCard, type Icon3DName } from '../../components/ui';
+import { AnimatedBarChart, Icon3D, NotebookSection, StitchSegmented, type Icon3DName } from '../../components/ui';
 import { addCalendarDays } from '@chestlist/domain/dates';
 import type { DailyEnergyLog, EnergyLevel } from '@chestlist/domain/types';
-import { cn } from '../../lib/cn';
 
 type Metric = 'sleep' | 'energy' | 'steps';
 type Range = 7 | 30;
@@ -61,52 +60,39 @@ export const YourStatsCard: React.FC<{
   const sel = selected !== null && values[selected] !== null ? selected : null;
 
   return (
-    <StitchCard className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Icon3D name={m.icon} size={34} />
-          <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Your stats</h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <div role="group" aria-label="What to show" className="sk-well inline-flex rounded-[12px] p-1">
-            {(Object.keys(METRICS) as Metric[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={metric === k}
-                onClick={() => {
-                  setMetric(k);
-                  setSelected(null);
-                }}
-                className={cn(
-                  'rounded-[9px] px-3 py-1 text-[13px] font-extrabold cursor-pointer',
-                  metric === k ? 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] sk-elevated' : 'text-[var(--c-muted)]'
-                )}
-              >
-                {METRICS[k].label}
-              </button>
-            ))}
-          </div>
-          <div role="group" aria-label="How long" className="sk-well inline-flex rounded-[12px] p-1">
-            {([7, 30] as Range[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={range === r}
-                onClick={() => {
-                  setRange(r);
-                  setSelected(null);
-                }}
-                className={cn(
-                  'rounded-[9px] px-3 py-1 text-[13px] font-extrabold cursor-pointer',
-                  range === r ? 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] sk-elevated' : 'text-[var(--c-muted)]'
-                )}
-              >
-                {r === 7 ? 'Week' : 'Month'}
-              </button>
-            ))}
-          </div>
-        </div>
+    <NotebookSection
+      title="Your stats"
+      aside={
+        <StitchSegmented
+          value={String(range)}
+          onValueChange={(v) => {
+            setRange(Number(v) as Range);
+            setSelected(null);
+          }}
+          ariaLabel="How long"
+          options={[
+            { value: '7', label: 'Week' },
+            { value: '30', label: 'Month' },
+          ]}
+        />
+      }
+    >
+      <div role="group" aria-label="What to show" className="flex flex-wrap gap-2">
+        {(Object.keys(METRICS) as Metric[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={metric === k}
+            onClick={() => {
+              setMetric(k);
+              setSelected(null);
+            }}
+            className="nb-pick"
+          >
+            <Icon3D name={METRICS[k].icon} size={20} />
+            {METRICS[k].label}
+          </button>
+        ))}
       </div>
 
       <p className="text-[13px] font-semibold text-[var(--c-muted)]" aria-live="polite">
@@ -139,18 +125,18 @@ export const YourStatsCard: React.FC<{
         depth3d
       />
 
-      <div className="grid grid-cols-3 gap-3">
+      <dl className="nb-numbers">
         {[
           ['Average', avg !== null ? fmt(Math.round(avg * 10) / 10) : '—'],
           ['Best', best !== null ? fmt(best) : '—'],
-          [target ? 'Days on target' : 'Days logged', target ? `${onTarget}/${logged.length}` : String(logged.length)],
+          [target ? 'Days on target' : 'Days logged', target ? `${onTarget} of ${logged.length}` : String(logged.length)],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-[14px] sk-well px-3 py-2.5">
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">{k}</p>
-            <p className="text-[16px] font-extrabold text-[var(--c-tertiary)] tabular">{v}</p>
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
           </div>
         ))}
-      </div>
-    </StitchCard>
+      </dl>
+    </NotebookSection>
   );
 };

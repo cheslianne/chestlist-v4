@@ -9,7 +9,7 @@ export {
   stitchTabId,
   type AnimatedTabItem,
 } from './Tabs';
-export { Notebook, NotebookPage } from './Notebook';
+export { Notebook, NotebookPage, NotebookSection } from './Notebook';
 export { PencilSquares } from './PencilSquares';
 export { InkCheck } from './InkCheck';
 export {

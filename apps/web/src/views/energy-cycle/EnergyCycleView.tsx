@@ -1,22 +1,13 @@
 import React, { useRef, useState } from 'react';
 import {
-  Sparkles,
-  Moon,
   Upload,
   CheckCircle2,
   Trash2,
   ShieldCheck,
-  CloudSun,
-  Wand2,
-  TrendingUp,
   Loader2,
   AlertCircle,
-  Heart,
-  Clock,
   Info,
   ChevronDown,
-  ChevronUp,
-  Cloud,
   RefreshCw,
   Link2,
   Unlink,
@@ -25,11 +16,12 @@ import {
 import {
   AnimatedLineChart,
   MoodSticker,
-  StitchAnimatedTabs,
+  Notebook,
+  NotebookPage,
+  NotebookSection,
+  PhoneFold,
   StitchButton,
-  StitchCard,
-  StitchMedallion,
-  StitchTabPanel,
+  StitchSegmented,
 } from '../../components/ui';
 import { EMOTIONS } from '@chestlist/domain/checkins';
 import {
@@ -39,7 +31,6 @@ import {
   type DayPlanProposal,
 } from '@chestlist/domain/energy';
 import { CYCLE_NON_MEDICAL_DISCLAIMER } from '@chestlist/domain/cycle';
-import { formatMinuteOfDay } from '@chestlist/domain/planner';
 import {
   deleteCycleLog,
   disconnectHuaweiCloud,
@@ -68,6 +59,7 @@ import { cn } from '../../lib/cn';
 import { CycleCalendar } from './CycleCalendar';
 import { EnergyBattery, SleepDial } from './EnergyPieces';
 import { YourStatsCard } from './YourStatsCard';
+import { DayPlanSection } from './DayPlanSection';
 import { MoodMonth } from './MoodPieces';
 import {
   HuaweiExportPasswordError,
@@ -95,6 +87,11 @@ interface EnergyCycleViewProps {
   showToast?: (message: string) => void;
 }
 
+const ENERGY_TABS = [
+  { value: 'dashboard', label: 'Dashboard' },
+  { value: 'mood-patterns', label: 'Mood & Patterns' },
+  { value: 'trackers', label: 'Trackers' },
+];
 const ENERGY_CYCLE_PANEL_ID = 'energy-cycle-subtab-panel';
 
 
@@ -574,200 +571,58 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
   const cycleStatus = data?.cycleStatus;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Space Header + Horizontal Sub-Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]">
-        <div className="flex items-center gap-3.5">
-          <StitchMedallion className="hidden sm:inline-flex" tone="secondary" size="md">
-            <Sparkles className="w-5 h-5" strokeWidth={2.2} />
-          </StitchMedallion>
-          <div>
-            <h1 className="font-display text-[26px] leading-tight sm:text-[34px] text-[var(--c-tertiary)]">
-              Energy &amp; Cycle
-            </h1>
-          </div>
-        </div>
-
-        <StitchAnimatedTabs
-          value={activeSubTab}
-          onValueChange={(v) => onSubTabChange(v as EnergyCycleSubTab)}
-          ariaLabel="Energy & Cycle sections"
-          panelId={ENERGY_CYCLE_PANEL_ID}
-          layoutId="energy-cycle-subtabs"
-          items={[
-            { value: 'dashboard', label: 'Dashboard' },
-            { value: 'mood-patterns', label: 'Mood & Patterns' },
-            { value: 'trackers', label: 'Trackers' },
-          ]}
-        />
-      </div>
-
-      {/* Mandatory Non-Medical Wellness Disclaimer */}
-      <div className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] px-3 sm:px-3.5 py-2 sm:py-2.5 flex items-center gap-2 text-[12px] font-semibold sm:font-bold text-[var(--c-muted)]">
-        <Info className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0" aria-hidden="true" />
-        {/* Phones get the short form; it keeps every required part (ADR-020, ADR-061). */}
-        <span className="sm:hidden">Not medical advice, diagnosis, or contraception.</span>
-        <span className="hidden sm:inline">{CYCLE_NON_MEDICAL_DISCLAIMER}</span>
-      </div>
-
-      <StitchTabPanel panelId={ENERGY_CYCLE_PANEL_ID} activeValue={activeSubTab}>
+    <Notebook
+      title="Energy & Cycle"
+      tabs={ENERGY_TABS}
+      activeTab={activeSubTab}
+      onTabChange={(v) => onSubTabChange(v as EnergyCycleSubTab)}
+      tabsLabel="Energy & Cycle sections"
+      panelId={ENERGY_CYCLE_PANEL_ID}
+      spread
+      notice={
+        <p className="mb-3 flex items-center gap-2 px-1.5 text-[12px] font-semibold text-[var(--c-tertiary)] sm:px-9">
+          <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {/* Phones get the short form; it keeps every required part (ADR-020, ADR-061). */}
+          <span className="sm:hidden">Not medical advice, diagnosis, or contraception.</span>
+          <span className="hidden sm:inline">{CYCLE_NON_MEDICAL_DISCLAIMER}</span>
+        </p>
+      }
+    >
       {activeSubTab === 'trackers' ? (
         <TrackersView />
       ) : activeSubTab === 'dashboard' ? (
-        <div className="space-y-6">
-          {/* Row 1: Energy Scrubber + Sleep & Huawei Import */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Energy Scrubber & Gentle Capacity */}
-            <StitchCard className="lg:col-span-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                    {friendlyDate(selectedDate)}
-                  </p>
-                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)] mt-0.5">
-                    Daily Energy Battery
-                  </h2>
-                </div>
-                <div className="text-right">
-                  <span className="text-[12px] font-extrabold text-[var(--c-muted)] block">
-                    Focus budget
-                  </span>
-                  <span className="text-xl font-extrabold tabular-numbers text-[var(--c-secondary-ink)]">
-                    {formatSleepDuration(data?.recommendedCapacityMinutes ?? 180)}
-                  </span>
-                </div>
-              </div>
+        <>
+        <NotebookPage>
+          <p className="text-[13px] font-semibold text-[var(--c-primary-ink)]">{friendlyDate(selectedDate)}</p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <h2 className="nb-title">Your energy today</h2>
+            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
+              Focus budget{' '}
+              <span className="font-display text-[22px] font-medium text-[var(--c-tertiary)]">
+                {formatSleepDuration(data?.recommendedCapacityMinutes ?? 180)}
+              </span>
+            </p>
+          </div>
+          <div className="mt-5">
+            <EnergyBattery value={activeEnergy} onChange={(lvl) => void handleSelectEnergy(lvl)} />
+          </div>
 
-              {/* Centres the battery in the height the Sleep card sets, so no empty gap sits under it. */}
-              <div className="flex flex-1 flex-col justify-center">
-                <EnergyBattery value={activeEnergy} onChange={(lvl) => void handleSelectEnergy(lvl)} />
-              </div>
-            </StitchCard>
-
-            {/* Sleep Log + Color-Coded Guide + Huawei Health Screenshot Import */}
-            <StitchCard className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="primary" size="sm">
-                    <Moon className="w-4 h-4" />
-                  </StitchMedallion>
-                  <div>
-                    <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                      Sleep Log &amp; Huawei Health Import
-                    </h2>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      Enter hours manually, upload a Huawei sleep screenshot, or import your Huawei data export (ZIP)
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => void handleScreenshotSelected(e)}
-                    className="hidden"
-                  />
-                  <input
-                    ref={jsonInputRef}
-                    type="file"
-                    accept=".zip,.json,application/zip,application/json"
-                    multiple
-                    onChange={(e) => void handleJsonExportSelected(e)}
-                    className="hidden"
-                  />
-                  <StitchButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={extractingScreenshot || importingJson}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {extractingScreenshot ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Reading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="w-4 h-4 shrink-0" />
-                        <span>Huawei Screenshot</span>
-                      </>
-                    )}
-                  </StitchButton>
-                  <StitchButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={importingJson || extractingScreenshot}
-                    onClick={() => jsonInputRef.current?.click()}
-                  >
-                    {importingJson ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>
-                          {exportProgress && exportProgress.total > 0
-                            ? `Reading ${exportProgress.done}/${exportProgress.total}...`
-                            : 'Importing...'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <FileJson className="w-4 h-4 shrink-0" />
-                        <span>Huawei Export</span>
-                      </>
-                    )}
-                  </StitchButton>
-                </div>
-              </div>
-
-              {pendingExportFiles && (
-                <form
-                  onSubmit={(e) => void handleSubmitExportPassword(e)}
-                  className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-3.5 space-y-2.5"
-                >
-                  <div>
-                    <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                      Enter your Huawei export password
-                    </p>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      It's the password you set when you requested your data. The ZIP is opened on
-                      this device and only a small daily summary of steps, sleep, and workouts is
-                      uploaded.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="sr-only" htmlFor="huawei-export-password">
-                      Huawei export password
-                    </label>
-                    <input
-                      id="huawei-export-password"
-                      type="password"
-                      autoComplete="off"
-                      value={exportPassword}
-                      onChange={(e) => setExportPassword(e.target.value)}
-                      disabled={importingJson}
-                      className="h-9 flex-1 min-w-[160px] rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card)] px-3 text-sm font-semibold text-[var(--c-tertiary)]"
-                      autoFocus
-                    />
-                    <StitchButton type="submit" size="sm" disabled={importingJson || !exportPassword}>
-                      {importingJson ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Import'}
-                    </StitchButton>
-                    <StitchButton
-                      variant="ghost"
-                      size="sm"
-                      disabled={importingJson}
-                      onClick={() => {
-                        setPendingExportFiles(null);
-                        setExportPassword('');
-                        setScreenshotError(null);
-                      }}
-                    >
-                      Cancel
-                    </StitchButton>
-                  </div>
-                </form>
-              )}
-
+          <NotebookSection title="Sleep" className="mt-7">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => void handleScreenshotSelected(e)}
+                className="hidden"
+              />
+              <input
+                ref={jsonInputRef}
+                type="file"
+                accept=".zip,.json,application/zip,application/json"
+                multiple
+                onChange={(e) => void handleJsonExportSelected(e)}
+                className="hidden"
+              />
               <div className="grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)] gap-4 items-center">
                 <SleepDial
                   bedtime={bedtime}
@@ -775,29 +630,22 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   minutes={sleepHours !== '' ? Number(sleepHours) * 60 + Number(sleepMins || 0) : null}
                 />
                 <div className="space-y-3 min-w-0">
-              {/* Color-Coded Sleep Quality Banner */}
               <div
                 className={cn(
-                  'rounded-[16px] p-3.5 border flex flex-wrap items-center justify-between gap-2',
+                  'border-l-4 pl-3',
                   sleepQuality?.tone === 'alert'
-                    ? 'bg-[var(--c-alert-soft)] border-[var(--c-alert)]/30'
+                    ? 'border-[var(--c-alert)]'
                     : sleepQuality?.tone === 'secondary'
-                      ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)]/30'
-                      : 'bg-[var(--c-card-pure)] border-[var(--c-border)]'
+                      ? 'border-[var(--c-secondary)]'
+                      : 'border-[var(--c-border-strong)]'
                 )}
               >
-                <div>
-                  <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                    {sleepQuality?.label || 'No sleep logged yet'}
-                  </p>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    {sleepQuality?.shortHint ||
-                      'Log your hours to unlock color-coded recovery pacing.'}
-                  </p>
-                </div>
-                <span className="text-lg font-extrabold tabular-numbers text-[var(--c-tertiary)]">
-                  {sleepQuality?.hoursFormatted || '—'}
-                </span>
+                <p className="text-[15px] font-semibold text-[var(--c-tertiary)]">
+                  {sleepQuality?.label || 'No sleep logged yet'}
+                </p>
+                <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                  {sleepQuality?.shortHint || 'Log your hours to pace your day by how you slept.'}
+                </p>
               </div>
               {data?.dailyLog?.source === 'huawei_api' &&
                 data.dailyLog.sleepMinutes != null &&
@@ -810,73 +658,9 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               </div>
 
-              {screenshotError && (
-                <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3 py-2 text-xs font-bold text-[var(--c-alert)] flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{screenshotError}</span>
-                </div>
-              )}
-
-              {/* Huawei Vision Extraction Confirmation Card */}
-              {huaweiProposal && (
-                <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-primary-btn)] p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-extrabold text-[var(--c-primary-ink)]">
-                        Huawei Health preview · confirm before saving
-                      </p>
-                      <p className="text-sm font-extrabold text-[var(--c-tertiary)] mt-1">
-                        {formatSleepDuration(huaweiProposal.sleepMinutes)}
-                        {huaweiProposal.sleepScore != null
-                          ? ` · Sleep Score ${huaweiProposal.sleepScore}`
-                          : ''}
-                      </p>
-                      <p className="text-xs font-semibold text-[var(--c-muted)] mt-0.5">
-                        {huaweiProposal.summary}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-[12px] font-bold text-[var(--c-tertiary)]">
-                    {huaweiProposal.bedtime && (
-                      <span className="px-2.5 py-1 rounded-full bg-[var(--c-card-pure)]">
-                        Bedtime {huaweiProposal.bedtime}
-                      </span>
-                    )}
-                    {huaweiProposal.wakeTime && (
-                      <span className="px-2.5 py-1 rounded-full bg-[var(--c-card-pure)]">
-                        Wake {huaweiProposal.wakeTime}
-                      </span>
-                    )}
-                    {huaweiProposal.sleepStages?.deepMin != null && (
-                      <span className="px-2.5 py-1 rounded-full bg-[var(--c-card-pure)]">
-                        Deep {huaweiProposal.sleepStages.deepMin}m
-                      </span>
-                    )}
-                    {huaweiProposal.sleepStages?.remMin != null && (
-                      <span className="px-2.5 py-1 rounded-full bg-[var(--c-card-pure)]">
-                        REM {huaweiProposal.sleepStages.remMin}m
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StitchButton size="sm" onClick={() => void handleConfirmHuaweiProposal()}>
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Confirm &amp; Save to {friendlyDate(selectedDate, 'short')}</span>
-                    </StitchButton>
-                    <StitchButton
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setHuaweiProposal(null)}
-                    >
-                      Discard
-                    </StitchButton>
-                  </div>
-                </div>
-              )}
-
               {/* Manual Sleep Form */}
-              <form onSubmit={handleSaveSleep} className="space-y-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+              <form onSubmit={handleSaveSleep} className="nb-fields space-y-3">
+                <div className="grid grid-cols-2 items-end gap-x-4 gap-y-2.5 sm:grid-cols-4">
                   <label className="space-y-1 min-w-0">
                     <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Hours</span>
                     <input
@@ -910,7 +694,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         setBedtime(e.target.value);
                         fillSleepFromTimes(e.target.value, wakeTime);
                       }}
-                      className="w-full min-w-[120px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                      className="w-full min-w-0 chest-input px-2.5 py-2 text-xs tabular-numbers"
                     />
                   </label>
                   <label className="space-y-1 min-w-0">
@@ -922,7 +706,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         setWakeTime(e.target.value);
                         fillSleepFromTimes(bedtime, e.target.value);
                       }}
-                      className="w-full min-w-[120px] chest-input px-2.5 py-2 text-xs tabular-numbers"
+                      className="w-full min-w-0 chest-input px-2.5 py-2 text-xs tabular-numbers"
                     />
                   </label>
                 </div>
@@ -933,15 +717,170 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               </form>
 
+              <PhoneFold kind="more" label="Bring in Huawei data">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-[13px] font-semibold text-[var(--c-tertiary)]">Or bring it in from</span>
+                  <StitchButton
+                    variant="outlined"
+                    size="sm"
+                    disabled={extractingScreenshot || importingJson}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {extractingScreenshot ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                    <span>{extractingScreenshot ? 'Reading...' : 'Huawei Screenshot'}</span>
+                  </StitchButton>
+                  <StitchButton
+                    variant="outlined"
+                    size="sm"
+                    disabled={importingJson || extractingScreenshot}
+                    onClick={() => jsonInputRef.current?.click()}
+                  >
+                    {importingJson ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileJson className="h-4 w-4" />}
+                    <span>
+                      {!importingJson
+                        ? 'Huawei Export'
+                        : exportProgress && exportProgress.total > 0
+                          ? `Reading ${exportProgress.done}/${exportProgress.total}...`
+                          : 'Importing...'}
+                    </span>
+                  </StitchButton>
+                </div>
+              {pendingExportFiles && (
+                <form
+                  onSubmit={(e) => void handleSubmitExportPassword(e)}
+                  className="nb-slip nb-fields space-y-2.5"
+                >
+                  <div>
+                    <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                      Enter your Huawei export password
+                    </p>
+                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                      It's the password you set when you requested your data. The ZIP is opened on
+                      this device and only a small daily summary of steps, sleep, and workouts is
+                      uploaded.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="sr-only" htmlFor="huawei-export-password">
+                      Huawei export password
+                    </label>
+                    <input
+                      id="huawei-export-password"
+                      type="password"
+                      autoComplete="off"
+                      value={exportPassword}
+                      onChange={(e) => setExportPassword(e.target.value)}
+                      disabled={importingJson}
+                      className="chest-input min-w-[160px] flex-1"
+                      autoFocus
+                    />
+                    <StitchButton type="submit" size="sm" disabled={importingJson || !exportPassword}>
+                      {importingJson ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Import'}
+                    </StitchButton>
+                    <StitchButton
+                      variant="ghost"
+                      size="sm"
+                      disabled={importingJson}
+                      onClick={() => {
+                        setPendingExportFiles(null);
+                        setExportPassword('');
+                        setScreenshotError(null);
+                      }}
+                    >
+                      Cancel
+                    </StitchButton>
+                  </div>
+                </form>
+              )}
+
+              {screenshotError && (
+                <div role="alert" className="rounded-[8px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3 py-2 text-xs font-bold text-[var(--c-alert)] flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{screenshotError}</span>
+                </div>
+              )}
+
+              {/* Huawei Vision Extraction Confirmation Card */}
+              {huaweiProposal && (
+                <div className="nb-slip space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-extrabold text-[var(--c-primary-ink)]">
+                        Huawei Health preview · confirm before saving
+                      </p>
+                      <p className="text-sm font-extrabold text-[var(--c-tertiary)] mt-1">
+                        {formatSleepDuration(huaweiProposal.sleepMinutes)}
+                        {huaweiProposal.sleepScore != null
+                          ? ` · Sleep Score ${huaweiProposal.sleepScore}`
+                          : ''}
+                      </p>
+                      <p className="text-xs font-semibold text-[var(--c-muted)] mt-0.5">
+                        {huaweiProposal.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-[12px] font-bold text-[var(--c-tertiary)]">
+                    {huaweiProposal.bedtime && (
+                      <span className="font-semibold">
+                        Bedtime {huaweiProposal.bedtime}
+                      </span>
+                    )}
+                    {huaweiProposal.wakeTime && (
+                      <span className="font-semibold">
+                        Wake {huaweiProposal.wakeTime}
+                      </span>
+                    )}
+                    {huaweiProposal.sleepStages?.deepMin != null && (
+                      <span className="font-semibold">
+                        Deep {huaweiProposal.sleepStages.deepMin}m
+                      </span>
+                    )}
+                    {huaweiProposal.sleepStages?.remMin != null && (
+                      <span className="font-semibold">
+                        REM {huaweiProposal.sleepStages.remMin}m
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StitchButton size="sm" onClick={() => void handleConfirmHuaweiProposal()}>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Confirm &amp; Save to {friendlyDate(selectedDate, 'short')}</span>
+                    </StitchButton>
+                    <StitchButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setHuaweiProposal(null)}
+                    >
+                      Discard
+                    </StitchButton>
+                  </div>
+                </div>
+              )}
+
               <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[var(--c-secondary-ink)] shrink-0" />
                 <span>
                   Screenshots are read strictly in memory and discarded immediately — never stored. Get the export ZIP from Huawei Health → Me → Profile Picture → Privacy Center → Request Your Data → Health; it's opened on this device and only a daily summary is uploaded.
                 </span>
               </p>
-            </StitchCard>
-          </div>
+              </div>
+              </PhoneFold>
+          </NotebookSection>
 
+          <div className="mt-9">
+          <DayPlanSection
+            plan={dayPlan}
+            loading={loadingDayPlan}
+            applying={applyingPlan}
+            onGenerate={() => void handleGenerateDayPlan()}
+            onApply={() => void handleApplyPlan()}
+            onOpenPatterns={() => onSubTabChange('mood-patterns')}
+          />
+          </div>
+        </NotebookPage>
+
+        <NotebookPage className="space-y-9">
           {data && (
             <YourStatsCard
               logs={data.recentLogs ?? []}
@@ -965,138 +904,27 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
           {/* Row 1a+: Today's movement from Huawei Health (ADR-047) */}
           <MovementCard date={selectedDate} refreshKey={data} />
 
-          {/* Row 1b: AI Day Recommendation (Energy Day Coach right on Dashboard!) */}
-          <StitchCard className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <StitchMedallion tone="primary" size="md">
-                  <Wand2 className="w-5 h-5" />
-                </StitchMedallion>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-[19px] sm:text-[21px] text-[var(--c-tertiary)]">
-                      AI Day Recommendation
-                    </h2>
-                    {dayPlan && (
-                      <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
-                        {dayPlan.source === 'deterministic' ? 'Smart pacing' : 'AI coach'}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Turns today’s sleep, energy level, and open tasks into a calm, realistic schedule
-                  </p>
-                </div>
-              </div>
-              <StitchButton
-                size="sm"
-                disabled={loadingDayPlan}
-                onClick={() => void handleGenerateDayPlan()}
-              >
-                {loadingDayPlan ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Planning...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" />
-                    <span>{dayPlan ? 'Refresh Plan' : 'Plan My Day'}</span>
-                  </>
-                )}
-              </StitchButton>
-            </div>
-
-            {dayPlan ? (
-              <div className="space-y-3.5">
-                <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] p-3.5 space-y-1">
-                  <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                    {dayPlan.energyContext} · {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
-                  </p>
-                  <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
-                    {dayPlan.summary}
-                  </p>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Gentle habit cue: {dayPlan.gentleHabitFocus}
-                  </p>
-                </div>
-
-                {dayPlan.suggestedBlocks.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {dayPlan.suggestedBlocks.map((b, idx) => (
-                      <div
-                        key={`dash-block-${b.title}-${idx}`}
-                        className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                      >
-                        <span className="font-extrabold text-[var(--c-tertiary)] truncate">
-                          {b.title}
-                        </span>
-                        <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers shrink-0">
-                          {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <StitchButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={applyingPlan}
-                    onClick={() => void handleApplyPlan()}
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[var(--c-secondary-ink)]" />
-                    <span>{applyingPlan ? 'Applying...' : 'Apply to Planner → Today'}</span>
-                  </StitchButton>
-                  <button
-                    type="button"
-                    onClick={() => onSubTabChange('mood-patterns')}
-                    className="text-xs font-extrabold text-[var(--c-primary-ink)] hover:underline cursor-pointer px-2"
-                  >
-                    View 14–60 day patterns →
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                Tap <strong>Plan My Day</strong> to get a tailored focus budget, gentle time blocks, and task pacing based on your sleep and energy today — nothing changes in your Planner until you click Apply.
-              </p>
-            )}
-          </StitchCard>
 
           {/* Row 2: Opt-In Menstrual Cycle Tracking (RA 10173 SPI) */}
-          <StitchCard className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <StitchMedallion tone="primary" size="md">
-                  <Heart className="w-5 h-5" />
-                </StitchMedallion>
-                <div>
-                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                    Menstrual Cycle &amp; Phase Pacing
-                  </h2>
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Optional private wellness tracker — encrypted notes, hidden under Discrete Mode on Overview.
-                  </p>
-                </div>
-              </div>
-
-              {cycleSettings?.trackingEnabled && (
-                <StitchButton
-                  variant="secondary"
-                  size="sm"
+          <NotebookSection
+            title="Menstrual cycle"
+            hint="Optional and private. Notes are encrypted, and Discrete Mode hides the phases."
+            aside={
+              cycleSettings?.trackingEnabled && (
+                <button
+                  type="button"
+                  className="nb-link"
                   disabled={savingCycleSettings}
                   onClick={() => void handleToggleCycleTracking(false)}
                 >
-                  Pause Cycle Tracking
-                </StitchButton>
-              )}
-            </div>
-
+                  Pause tracking
+                </button>
+              )
+            }
+          >
             {!cycleSettings?.trackingEnabled ? (
               /* Opt-in Consent Gate (RA 10173 SPI) */
-              <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-5 space-y-4">
+              <div className="nb-slip space-y-4">
                 <div className="space-y-1.5">
                   <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
                     Turn on private cycle phase pacing?
@@ -1126,11 +954,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </StitchButton>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="space-y-7">
                 {/* Left: Status + Log Period + Settings */}
-                <div className="lg:col-span-6 space-y-4">
+                <div className="space-y-5">
                   {/* Phase Summary Banner */}
-                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-4 space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
@@ -1166,7 +994,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   {/* Log a Period Start/End */}
                   <form
                     onSubmit={handleAddCycleLog}
-                    className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-3"
+                    className="nb-fields space-y-3"
                   >
                     <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
                       Log Period Dates
@@ -1214,7 +1042,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   </form>
 
                   {/* Cycle & Period Length Tuning */}
-                  <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex flex-wrap items-end gap-3">
+                  <div className="nb-fields flex flex-wrap items-end gap-3">
                     <label className="space-y-1 flex-1 min-w-[110px]">
                       <span className="text-[12px] font-bold text-[var(--c-muted)]">
                         Avg cycle (20–45d)
@@ -1253,8 +1081,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
 
                 {/* Right: Monthly Phase Calendar + Recent Logs */}
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="rounded-[18px] sk-card p-4">
+                <div className="space-y-5">
+                  <div>
                     <CycleCalendar
                       today={selectedDate}
                       settings={cycleSettings}
@@ -1277,7 +1105,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       {(data?.cycleLogs ?? []).slice(0, 5).map((log) => (
                         <div
                           key={log.id}
-                          className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                          className="nb-rule flex items-center justify-between gap-2 py-2 text-[13px]"
                         >
                           <div className="min-w-0">
                             <p className="font-extrabold text-[var(--c-tertiary)] tabular-numbers">
@@ -1308,56 +1136,42 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               </div>
             )}
-          </StitchCard>
+          </NotebookSection>
 
-          {/* Row 5: Tier 3 Direct Huawei Health Kit Cloud OAuth (ADR-018, ADR-020) */}
-          <StitchCard className="space-y-4">
-            <button
-              type="button"
-              onClick={() => void handleToggleHuaweiCloud()}
-              aria-expanded={huaweiCloudOpen}
-              className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <StitchMedallion tone="primary" size="md">
-                  <Cloud className="w-5 h-5" />
-                </StitchMedallion>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Huawei Health sync
-                    </h2>
-                    <span
-                      className={cn(
-                        'text-[12px] font-extrabold px-2 py-0.5 rounded-full',
-                        huaweiCloudStatus?.status === 'connected'
-                          ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
-                          : huaweiCloudStatus?.status === 'reconnect_required'
-                            ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-                            : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
-                      )}
-                    >
-                      {huaweiCloudStatus?.status === 'connected'
-                        ? 'Connected'
-                        : huaweiCloudStatus?.status === 'reconnect_required'
-                          ? 'Reconnect needed'
-                          : 'Not connected'}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Once connected, steps, distance, calories, active time, goals and workouts sync each time you open Chestlist, starting from the day you connect. Sleep, resting heart rate and stress come from your Huawei export, and period dates from your cycle log.
-                  </p>
-                </div>
-              </div>
-              {huaweiCloudOpen ? (
-                <ChevronUp className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
-              ) : (
-                <ChevronDown className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
-              )}
-            </button>
+        </NotebookPage>
+
+        <NotebookPage>
+          {/* Huawei Health sync */}
+          <section aria-labelledby="huawei-sync-title">
+            <h2 id="huawei-sync-title">
+              <button
+                type="button"
+                onClick={() => void handleToggleHuaweiCloud()}
+                aria-expanded={huaweiCloudOpen}
+                className="nb-section flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left"
+              >
+                <span className="font-display text-[1.375rem] font-normal leading-tight text-[var(--c-tertiary)]">
+                  Huawei Health sync
+                </span>
+                <span className="flex shrink-0 items-center gap-2 text-[13px] font-semibold text-[var(--c-muted)]">
+                  {huaweiCloudStatus?.status === 'connected'
+                    ? 'Connected'
+                    : huaweiCloudStatus?.status === 'reconnect_required'
+                      ? 'Reconnect needed'
+                      : 'Not connected'}
+                  <ChevronDown
+                    className={cn('h-5 w-5 transition-transform motion-reduce:transition-none', huaweiCloudOpen && 'rotate-180')}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            </h2>
 
             {huaweiCloudOpen && (
-              <div className="pt-3 border-t border-[var(--c-border)] space-y-4">
+              <div className="space-y-4 pt-3">
+                <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                  Once connected, steps, distance, calories, active time, goals and workouts sync each time you open Chestlist, starting from the day you connect. Sleep, resting heart rate and stress come from your Huawei export, and period dates from your cycle log.
+                </p>
                 {huaweiCloudError && (
                   <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3.5 py-2.5 text-xs font-bold text-[var(--c-alert)] flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1365,7 +1179,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   </div>
                 )}
 
-                <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div className="space-y-0.5">
                     <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
                       {huaweiCloudStatus?.status === 'connected'
@@ -1427,7 +1241,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
 
                 {/* Other ways in, while cloud sync is unavailable */}
-                <div className="rounded-[16px] bg-[var(--c-soft)]/60 border border-[var(--c-border)] p-4 space-y-2">
+                <div className="space-y-2">
                   <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
                     Other ways to bring in Huawei data
                   </p>
@@ -1445,28 +1259,15 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               </div>
             )}
-          </StitchCard>
-        </div>
+          </section>
+        </NotebookPage>
+        </>
       ) : (
-        /* Mood & Patterns Sub-Tab */
-        <div className="space-y-6">
-          {/* Mood & Weather Check-in + One-Way Privacy Notice */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <StitchCard className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <StitchMedallion tone="primary" size="sm">
-                  <CloudSun className="w-4 h-4" />
-                </StitchMedallion>
-                <div>
-                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                    Mood, Weather &amp; Note
-                  </h2>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Moods are logged once, in the night check-in on Overview.
-                  </p>
-                </div>
-              </div>
-
+        <>
+          <NotebookPage>
+            <p className="text-[13px] font-semibold text-[var(--c-primary-ink)]">{friendlyDate(selectedDate)}</p>
+            <h2 className="nb-title mt-1">How today feels</h2>
+            <div className="nb-fields mt-5 space-y-6">
               <div className="space-y-2">
                 <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
                   Moods from your night check-in
@@ -1511,12 +1312,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         type="button"
                         onClick={() => setSelectedWeather(w)}
                         aria-pressed={active}
-                        className={cn(
-                          'px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer',
-                          active
-                            ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border-transparent'
-                            : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
-                        )}
+                        className="nb-pick"
                       >
                         {w}
                       </button>
@@ -1535,169 +1331,48 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   onChange={(e) => setMoodReflection(e.target.value)}
                   placeholder="One calm line about how today feels..."
                   maxLength={600}
-                  className="w-full chest-input px-3.5 py-2.5 text-xs resize-none"
+                  className="chest-input nb-hand w-full resize-none px-1 py-1"
                 />
               </label>
 
               <StitchButton size="sm" disabled={savingMood} onClick={() => void handleSaveMoodWeather()}>
                 {savingMood ? 'Saving...' : 'Save Weather & Note'}
               </StitchButton>
-            </StitchCard>
+            </div>
+          </NotebookPage>
 
-            {/* 30-Day Mood & Weather Overview */}
-            <StitchCard className="lg:col-span-5 space-y-4">
-              <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                Your moods this month
-              </h2>
+          <NotebookPage>
+            <NotebookSection title="Your moods this month">
               <MoodMonth date={selectedDate} moodsByDate={data?.moodsByDate ?? {}} />
-            </StitchCard>
-          </div>
+            </NotebookSection>
+          </NotebookPage>
 
-          {/* Row 2: Gemini Energy Day Coach + 14-60 Day Pattern Insights */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Energy Day Coach */}
-            <StitchCard className="lg:col-span-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="primary" size="sm">
-                    <Wand2 className="w-4 h-4" />
-                  </StitchMedallion>
-                  <div>
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Energy Day Coach
-                    </h2>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      Matches your Planner tasks to today’s real energy budget
-                    </p>
-                  </div>
-                </div>
-                <StitchButton
-                  size="sm"
-                  disabled={loadingDayPlan}
-                  onClick={() => void handleGenerateDayPlan()}
-                >
-                  {loadingDayPlan ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Planning...</span>
-                    </>
-                  ) : (
-                    <span>Plan My Day</span>
-                  )}
-                </StitchButton>
-              </div>
+          <NotebookPage className="space-y-9">
+          <DayPlanSection
+            plan={dayPlan}
+            loading={loadingDayPlan}
+            applying={applyingPlan}
+            onGenerate={() => void handleGenerateDayPlan()}
+            onApply={() => void handleApplyPlan()}
+          />
 
-              {dayPlan ? (
-                <div className="space-y-3.5">
-                  <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] p-3.5 space-y-1">
-                    <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                      {dayPlan.energyContext} · {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
-                    </p>
-                    <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
-                      {dayPlan.summary}
-                    </p>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      Gentle habit cue: {dayPlan.gentleHabitFocus}
-                    </p>
-                  </div>
-
-                  {dayPlan.suggestedBlocks.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)] flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>Suggested Gentle Blocks</span>
-                      </p>
-                      {dayPlan.suggestedBlocks.map((b, idx) => (
-                        <div
-                          key={`${b.title}-${idx}`}
-                          className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between text-xs"
-                        >
-                          <span className="font-extrabold text-[var(--c-tertiary)] truncate">
-                            {b.title}
-                          </span>
-                          <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers shrink-0">
-                            {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {dayPlan.suggestedDeferrals.length > 0 && (
-                    <div className="space-y-1">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                        Okay to slide to a stronger day
-                      </p>
-                      {dayPlan.suggestedDeferrals.map((d) => (
-                        <p key={d.taskId} className="text-xs font-semibold text-[var(--c-muted)]">
-                          • <span className="font-bold text-[var(--c-tertiary)]">{d.title}</span> →{' '}
-                          {friendlyDate(d.suggestedDate, 'short')} ({d.reason})
-                        </p>
-                      ))}
-                    </div>
-                  )}
-
-                  <StitchButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={applyingPlan}
-                    onClick={() => void handleApplyPlan()}
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[var(--c-secondary-ink)]" />
-                    <span>{applyingPlan ? 'Applying...' : 'Apply to Planner → Today'}</span>
+            <NotebookSection
+              title="Your patterns"
+              hint="What your own logs show. Not medical advice."
+              aside={
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StitchSegmented
+                    value={String(patternDays)}
+                    onValueChange={(v) => setPatternDays(Number(v) as typeof patternDays)}
+                    ariaLabel="Days to look at"
+                    options={[14, 30, 60].map((d) => ({ value: String(d), label: `${d} days` }))}
+                  />
+                  <StitchButton size="sm" disabled={loadingPatterns} onClick={() => void handleGeneratePatterns()}>
+                    {loadingPatterns ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Analyze'}
                   </StitchButton>
                 </div>
-              ) : (
-                <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                  Click <strong>Plan My Day</strong> anytime to turn your sleep, energy level, and open tasks into a calm, realistic schedule — nothing changes until you click Apply.
-                </p>
-              )}
-            </StitchCard>
-
-            {/* 14–60 Day Personal Pattern Insights */}
-            <StitchCard className="lg:col-span-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="secondary" size="sm">
-                    <TrendingUp className="w-4 h-4" />
-                  </StitchMedallion>
-                  <div>
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Personal Rhythm Patterns
-                    </h2>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      14–60 day non-medical insights from your logs
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  {([14, 30, 60] as const).map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setPatternDays(d)}
-                      className={cn(
-                        'px-2.5 py-1 rounded-[9px] text-[12px] font-extrabold border cursor-pointer',
-                        patternDays === d
-                          ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border-transparent'
-                          : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)]'
-                      )}
-                    >
-                      {d}d
-                    </button>
-                  ))}
-                  <StitchButton
-                    size="sm"
-                    variant="secondary"
-                    disabled={loadingPatterns}
-                    onClick={() => void handleGeneratePatterns()}
-                  >
-                    {loadingPatterns ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Analyze'}
-                  </StitchButton>
-                </div>
-              </div>
-
+              }
+            >
               {sleepLine.length >= 2 && (
                 <div className="space-y-1">
                   <p className="text-[13px] font-bold text-[var(--c-muted)]">
@@ -1716,7 +1391,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
               {patternReport ? (
                 <div className="space-y-3">
-                  <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed rounded-[14px] bg-[var(--c-secondary-soft)] p-3.5">
+                  <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
                     {patternReport.summary}
                   </p>
                   <div className="space-y-1.5">
@@ -1749,11 +1424,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   Pick a 14, 30, or 60-day window and tap <strong>Analyze</strong> to spot how your sleep hours, weather, moods, and cycle rhythm line up with your strongest days.
                 </p>
               )}
-            </StitchCard>
-          </div>
-        </div>
+            </NotebookSection>
+          </NotebookPage>
+        </>
       )}
-      </StitchTabPanel>
-    </div>
+    </Notebook>
   );
 };

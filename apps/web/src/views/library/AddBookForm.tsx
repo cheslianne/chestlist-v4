@@ -94,7 +94,7 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
   return (
     <form
       aria-label="Add a book"
-      className="sk-card flex flex-wrap items-end gap-3 rounded-[24px] border bg-[var(--c-card)] p-5"
+      className="nb-fields flex flex-wrap items-end gap-x-4 gap-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (!typed || busy) return;
@@ -113,7 +113,6 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
         });
       }}
     >
-      <h3 className="w-full font-display text-[18px] text-[var(--c-tertiary)]">Add a book</h3>
       <div className="flex w-full items-end gap-3">
         {(link.coverId || link.coverUrl) && <BookCover title={title} {...link} className="h-[72px] w-12" />}
         <label className={cn(field, 'min-w-0 flex-1')}>
@@ -153,7 +152,7 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
               maxLength={140}
               autoComplete="off"
               placeholder="Search a title, or type your own"
-              className="chest-input w-full py-2 pl-9 pr-3 text-[14px]"
+              className="chest-input nb-search w-full"
             />
           </span>
         </label>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 import { motion, useReducedMotion } from 'motion/react';
-import { Icon3D, StitchButton, StitchCard, type Icon3DName } from '../../components/ui';
+import { EmptyState, Icon3D, NotebookPage, NotebookSection, StitchButton, type Icon3DName } from '../../components/ui';
 import { springPop } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import { getManilaDateString } from '@chestlist/domain/dates';
@@ -56,7 +56,7 @@ const shortDay = (date: string) =>
 const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void }> = ({ items, onPick }) => {
   const reduce = useReducedMotion();
   return (
-    <div className="relative overflow-x-auto">
+    <div className="relative overflow-x-auto" role="group" aria-label="Trophies, scrolls sideways" tabIndex={0}>
       <div className="sk-shelf absolute left-0 right-0 top-[84px] min-w-full" aria-hidden="true" />
       <ul className="relative flex items-start gap-4 sm:gap-6 px-3 pt-2 pb-1" aria-label="Trophy shelf">
         {items.map((a, i) => (
@@ -97,8 +97,7 @@ const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void
   );
 };
 
-const inputClass =
-  'h-9 w-full min-w-0 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-sm font-semibold text-[var(--c-tertiary)]';
+const inputClass = 'chest-input w-full min-w-0';
 
 function emptyDraft(): AchievementDraft {
   return {
@@ -196,12 +195,7 @@ const AchievementForm: React.FC<{
               type="button"
               aria-pressed={draft.kind === k.key}
               onClick={() => setDraft({ ...draft, kind: k.key })}
-              className={cn(
-                'h-9 rounded-full px-3 text-xs font-extrabold border cursor-pointer',
-                draft.kind === k.key
-                  ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent'
-                  : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
-              )}
+              className="nb-pick"
             >
               <span aria-hidden="true">{k.emoji}</span> {k.label}
             </button>
@@ -245,7 +239,7 @@ const AchievementForm: React.FC<{
           id="ach-note"
           rows={2}
           maxLength={MAX_ACHIEVEMENT_NOTE}
-          className={cn(inputClass, 'h-auto py-2 resize-none')}
+          className={cn(inputClass, 'nb-hand resize-none px-1 py-1')}
           placeholder="How it felt, what it took…"
           value={draft.note}
           onChange={(e) => setDraft({ ...draft, note: e.target.value })}
@@ -397,15 +391,12 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
   };
 
   return (
-    <div className="space-y-5">
-      <StitchCard className="space-y-4">
+    <>
+      <NotebookPage className="space-y-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-[21px] text-[var(--c-tertiary)] flex items-center gap-2">
-              <Icon3D name="trophy" size={30} />
-              Achievements
-            </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <h2 className="nb-title">Achievements</h2>
+            <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)]">
               Certificates, courses and milestones. They all show up in your Wrapped.
             </p>
           </div>
@@ -417,7 +408,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
           )}
         </div>
         {mode && (
-          <div className="rounded-[14px] border border-[var(--c-border)] p-3">
+          <div className="nb-slip nb-fields">
             <AchievementForm
               key={mode.kind === 'edit' ? mode.item.id : 'new'}
               initial={
@@ -438,10 +429,8 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
             />
           </div>
         )}
-      </StitchCard>
 
       {current?.error ? (
-        <StitchCard>
           <div role="alert" className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-bold text-[var(--c-alert)]">{current.error}</p>
             <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
@@ -449,7 +438,6 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
               Try again
             </StitchButton>
           </div>
-        </StitchCard>
       ) : !list ? (
         <p
           role="status"
@@ -459,38 +447,53 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
           Loading your shelf…
         </p>
       ) : list.length === 0 ? (
-        <StitchCard>
-          <p className="text-sm font-semibold text-[var(--c-tertiary)]">
-            Your shelf is empty for now.
-          </p>
-          <p className="text-xs font-semibold text-[var(--c-muted)] mt-1">
-            Add your first one: a finished course, a certificate, or passing your capstone defense.
-          </p>
-        </StitchCard>
+        <EmptyState icon="trophy" title="Your shelf is empty for now" className="mt-8">
+          Add your first one: a finished course, a certificate, or passing your capstone defense.
+        </EmptyState>
       ) : (
         byYear.map(([year, items]) => (
-          <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
-            <h3 id={`ach-year-${year}`} className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-              {year} · {items.length} achievement{items.length === 1 ? '' : 's'}
-            </h3>
-            <StitchCard className="!pb-4">
-              <TrophyShelf
-                items={items}
-                onPick={(id) => {
-                  setHighlight(id);
-                  document.getElementById(`ach-${id}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-                  window.setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
-                }}
-              />
-            </StitchCard>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <NotebookSection
+            key={year}
+            title={year}
+            aside={
+              <span className="text-[13px] font-semibold text-[var(--c-muted)]">
+                {items.length} achievement{items.length === 1 ? '' : 's'}
+              </span>
+            }
+          >
+            <TrophyShelf
+              items={items}
+              onPick={(id) => {
+                setHighlight(id);
+                document.getElementById(`ach-${id}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+                window.setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
+              }}
+            />
+          </NotebookSection>
+        ))
+      )}
+      </NotebookPage>
+
+      <NotebookPage className="space-y-8">
+        <h2 className="nb-section font-display text-[1.375rem] leading-tight text-[var(--c-tertiary)]">The story behind each</h2>
+        {byYear.length === 0 && (
+          <p className="text-[13px] font-medium text-[var(--c-muted)]">
+            Dates, notes and proof photos are written here as you add them.
+          </p>
+        )}
+        {byYear.map(([year, items]) => (
+          <section key={year} aria-label={`Achievements in ${year}`}>
+            {byYear.length > 1 && (
+              <h3 className="font-display text-[1.125rem] text-[var(--c-tertiary)]">{year}</h3>
+            )}
+            <ul>
               {items.map((a) => {
                 const info = achievementKindInfo(a.kind);
                 return (
-                  <li key={a.id} id={`ach-${a.id}`} className="scroll-mt-24">
-                    <StitchCard
+                  <li key={a.id} id={`ach-${a.id}`} className="nb-rule scroll-mt-24">
+                    <div
                       className={cn(
-                        'h-full space-y-2 transition-shadow',
+                        'space-y-2 rounded-[8px] py-3 transition-shadow',
                         highlight === a.id && 'ring-2 ring-[var(--c-primary-btn)]'
                       )}
                     >
@@ -506,7 +509,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
                         </div>
                       </div>
                       {a.note && (
-                        <p className="text-xs font-semibold text-[var(--c-tertiary)] break-words">
+                        <p className="nb-hand break-words">
                           {a.note}
                         </p>
                       )}
@@ -580,14 +583,14 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
                           </>
                         )}
                       </div>
-                    </StitchCard>
+                    </div>
                   </li>
                 );
               })}
             </ul>
           </section>
-        ))
-      )}
-    </div>
+        ))}
+      </NotebookPage>
+    </>
   );
 };

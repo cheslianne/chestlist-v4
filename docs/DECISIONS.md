@@ -762,3 +762,15 @@ This log is the permanent record of every product and technical decision. Do not
   4. Habits, water, steps and sleep are written lines with pencil squares instead of tiles.
   5. The calendar is one wide sheet. Its dates sit on a tear-off strip with two pushpins and a perforated edge, and the days are ruled columns or squares with the chosen day circled in pen.
   6. Open tasks, priorities and projects share the two pages under the calendar.
+
+### ADR-084 — Energy & Cycle, Keepsakes, Library, Learning and Bucket List as Notebook Pages
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-081` to `ADR-083`)
+- **Context:** Five spaces still used v3's rounded cards, so moving between spaces felt like two different apps.
+- **Decision:**
+  1. All five become notebook pages with headings underlined in ink and written form lines. Every space in the app now shares one look.
+  2. Library, Learning and Bucket list have a single section, so their one tab is the page title and is not a button.
+  3. Energy & Cycle's dashboard starts with energy, sleep and the day plan. Stats, walking streak, movement and the menstrual cycle are on the facing page. Phones fold the Huawei import behind one button.
+  4. Keepsakes keeps the diary paper, the PIN gate, the cloth book spines, the wooden shelves, the photo frames and the page flip. Achievements put the shelf on the left page and the written list on the right.
+  5. Bucket list items are ticked on the left page and become Polaroids on the right page.
+  6. No data, privacy or API behaviour changes. The non-medical notice stays on every Energy & Cycle tab.

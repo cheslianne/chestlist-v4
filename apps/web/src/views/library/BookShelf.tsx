@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { LibraryBig, List } from 'lucide-react';
 import { bookPercent, type Book } from '@chestlist/domain/pursuits';
 import { springSoft, stagger } from '../../lib/motion';
-import { cn } from '../../lib/cn';
+import { StitchSegmented } from '../../components/ui';
 import { BookCover } from './BookPieces';
 
 export type LibraryLayout = 'list' | 'shelf';
@@ -32,28 +31,15 @@ export function useLibraryLayout(): [LibraryLayout, (l: LibraryLayout) => void] 
 }
 
 export const LayoutSwitch: React.FC<{ value: LibraryLayout; onChange: (l: LibraryLayout) => void }> = ({ value, onChange }) => (
-  <div role="group" aria-label="Show books as" className="inline-flex rounded-full bg-[var(--c-soft)] p-1">
-    {(
-      [
-        ['list', 'List', List],
-        ['shelf', 'Bookshelf', LibraryBig],
-      ] as const
-    ).map(([v, label, Icon]) => (
-      <button
-        key={v}
-        type="button"
-        aria-pressed={value === v}
-        onClick={() => onChange(v)}
-        className={cn(
-          'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-          value === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
-        )}
-      >
-        <Icon className="h-4 w-4" aria-hidden="true" />
-        {label}
-      </button>
-    ))}
-  </div>
+  <StitchSegmented
+    value={value}
+    onValueChange={onChange}
+    ariaLabel="Show books as"
+    options={[
+      { value: 'list', label: 'List' },
+      { value: 'shelf', label: 'Bookshelf' },
+    ]}
+  />
 );
 
 /** Real books aren't all one size; the same book always gets the same height. */

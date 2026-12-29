@@ -90,6 +90,7 @@ export const DiaryShelf: React.FC<DiaryShelfProps> = ({
               <li key={book.month} className="flex-1 min-w-0 h-full flex items-end">
                 <motion.button
                   type="button"
+                  data-dense
                   onClick={() => onOpenMonth(book.month)}
                   aria-label={`${book.name} ${year}, ${book.count === 1 ? '1 entry' : `${book.count} entries`}`}
                   initial={reduce ? false : { y: 24, opacity: 0 }}

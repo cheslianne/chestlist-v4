@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
 
-import { StitchButton, StitchCard } from '../../components/ui';
+import { NotebookPage, PhoneFold, StitchButton } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import {
@@ -106,12 +106,12 @@ export const TrackersView: React.FC = () => {
   const thisYear = Number(today.slice(0, 4));
 
   return (
-    <div className="space-y-5">
-      <StitchCard className="space-y-4">
+    <>
+      <NotebookPage>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Year in pixels</h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <h2 className="nb-title">Year in pixels</h2>
+            <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)]">
               Each box is one day, filled from your daily check-ins and Huawei Health.
             </p>
           </div>
@@ -142,12 +142,11 @@ export const TrackersView: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <PhoneFold kind="more" label={`Tracker: ${tracker.label}`} className="mt-5">
+        <div className="space-y-4">
           {GROUPS.map((g) => (
-            <div key={g} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-20 shrink-0 text-[12px] font-extrabold text-[var(--c-muted)]">
-                {g}
-              </span>
+            <div key={g} role="group" aria-label={g} className="flex flex-wrap items-center gap-1.5">
+              <span className="w-full text-[13px] font-semibold text-[var(--c-tertiary)]">{g}</span>
               {g === 'Habits' && !data?.habits.length && (
                 <span className="text-[12px] font-semibold text-[var(--c-muted)]">
                   Your Planner daily habits show here.
@@ -164,12 +163,7 @@ export const TrackersView: React.FC = () => {
                       setTrackerKey(t.key);
                       setSelected(null);
                     }}
-                    className={cn(
-                      'h-8 rounded-full px-3 text-xs font-extrabold border cursor-pointer',
-                      t.key === trackerKey
-                        ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent'
-                        : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
-                    )}
+                    className="nb-pick"
                   >
                     {t.label}
                     {t.auto ? ' · auto' : ''}
@@ -178,12 +172,13 @@ export const TrackersView: React.FC = () => {
             </div>
           ))}
         </div>
-      </StitchCard>
+        </PhoneFold>
+      </NotebookPage>
 
-      <StitchCard className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-            {tracker.label} · {year}
+      <NotebookPage className="space-y-4">
+        <div className="nb-section flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-display text-[1.375rem] leading-tight text-[var(--c-tertiary)]">
+            {tracker.label} in {year}
           </h3>
           {data && (
             <p className="text-xs font-bold text-[var(--c-muted)]">
@@ -219,7 +214,7 @@ export const TrackersView: React.FC = () => {
                   : 'Nothing here yet. Fill in your daily check-in on the Overview page and this grid colours in day by day.'}
               </p>
             )}
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto" role="group" aria-label="Year grid" tabIndex={0}>
               <table
                 className="border-separate border-spacing-[2px] mx-auto"
                 aria-label={`${tracker.label} for ${year}, by month and day`}
@@ -304,7 +299,7 @@ export const TrackersView: React.FC = () => {
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--c-border)] pt-3">
+            <div className="nb-fields flex flex-wrap items-center gap-3">
               <label
                 htmlFor="tracker-day"
                 className="text-xs font-extrabold text-[var(--c-tertiary)]"
@@ -318,7 +313,7 @@ export const TrackersView: React.FC = () => {
                 max={year === thisYear ? today : `${year}-12-31`}
                 value={selected ?? ''}
                 onChange={(e) => setSelected(e.target.value || null)}
-                className="h-9 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-sm font-semibold text-[var(--c-tertiary)]"
+                className="chest-input"
               />
               {selected && (
                 <p className="text-sm font-semibold text-[var(--c-tertiary)]" aria-live="polite">
@@ -330,7 +325,7 @@ export const TrackersView: React.FC = () => {
             </div>
           </>
         )}
-      </StitchCard>
-    </div>
+      </NotebookPage>
+    </>
   );
 };

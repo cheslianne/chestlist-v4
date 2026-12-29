@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Footprints } from 'lucide-react';
 
 import type { MovementRing } from '@chestlist/domain/huaweiMovement';
 import { fetchHuaweiMovement, type HuaweiMovementCard } from '../../services/energyCycle';
 import { motion } from 'motion/react';
-import { StitchCard } from '../../components/ui';
+import { NotebookSection } from '../../components/ui';
 import { drawIn } from '../../lib/motion';
 
 interface MovementCardProps {
@@ -106,12 +105,11 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
 
   if (failed) {
     return (
-      <StitchCard className="space-y-1">
-        <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Today&rsquo;s movement</h2>
+      <NotebookSection title="Today’s movement">
         <p role="status" className="text-xs font-semibold text-[var(--c-muted)]">
           Could not load your movement right now. It will show again after the next Huawei sync.
         </p>
-      </StitchCard>
+      </NotebookSection>
     );
   }
   if (!card?.day) return null;
@@ -120,30 +118,14 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
   const km = day.distanceMeters != null ? (day.distanceMeters / 1000).toFixed(1) : null;
 
   return (
-    <StitchCard className="space-y-4" aria-labelledby="movement-title">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0">
-            <Footprints className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="movement-title" className="font-display text-[21px] text-[var(--c-tertiary)]">
-              Today&rsquo;s movement
-            </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-              From Huawei Health · rings follow your own Huawei goals
-            </p>
-          </div>
-        </div>
-      </div>
-
+    <NotebookSection title="Today’s movement" hint="From Huawei Health. The rings follow your own Huawei goals.">
       <div className="grid grid-cols-3 gap-2">
         {card.rings.map((ring) => (
           <Ring key={ring.key} ring={ring} />
         ))}
       </div>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+      <dl className="nb-numbers">
         {[
           ['Distance', km != null ? `${km} km` : '—'],
           [
@@ -155,14 +137,9 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
           ['Walking', `${today.walkingKm.toFixed(1)} km`],
           ['Running', `${today.runningKm.toFixed(1)} km`],
         ].map(([label, value]) => (
-          <div
-            key={label}
-            className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-2 py-2"
-          >
-            <dt className="text-[12px] font-bold text-[var(--c-muted)]">{label}</dt>
-            <dd className="text-sm font-extrabold text-[var(--c-tertiary)] tabular-numbers">
-              {value}
-            </dd>
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>
@@ -171,6 +148,6 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
         {card.year.year} so far: {fmt(card.year.totalSteps)} steps · {card.year.totalKm} km ·{' '}
         {card.year.goalDays} goal day{card.year.goalDays === 1 ? '' : 's'}
       </p>
-    </StitchCard>
+    </NotebookSection>
   );
 };

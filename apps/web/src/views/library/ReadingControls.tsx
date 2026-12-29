@@ -101,11 +101,11 @@ export const ReadingControls: React.FC<{
 
   const pct = bookPercent({ ...book, currentPage: page });
   const stepBtn =
-    'flex h-11 w-11 items-center justify-center rounded-full sk-raised text-[var(--c-tertiary)] cursor-pointer select-none touch-none outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] active:scale-95 transition-transform';
+    'flex h-11 w-11 shrink-0 items-center justify-center rounded-full sk-raised text-[var(--c-tertiary)] cursor-pointer select-none touch-none outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] active:scale-95 transition-transform';
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           aria-label="One page back"
@@ -134,9 +134,9 @@ export const ReadingControls: React.FC<{
               queueSave(next);
             }}
             inputMode="numeric"
-            className="chest-input w-20 px-2 py-1.5 text-center font-display text-[22px] tabular-numbers text-[var(--c-tertiary)]"
+            className="chest-input w-16 px-1 py-1.5 sm:w-20 text-center font-display text-[22px] tabular-numbers text-[var(--c-tertiary)]"
           />
-          {book.totalPages ? <span className="tabular-numbers">of {book.totalPages}</span> : null}
+          {book.totalPages ? <span className="whitespace-nowrap tabular-numbers">of {book.totalPages}</span> : null}
         </label>
         <button
           type="button"

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react';
 import {
   BookOpen,
-  Calendar,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -17,7 +16,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { StitchButton, StitchCard, StitchMedallion } from '../../components/ui';
+import { NotebookPage, StitchButton, StitchSegmented } from '../../components/ui';
 import {
   BOOK_SPINE_COLORS,
   BOOK_SPINE_PATTERNS,
@@ -527,27 +526,16 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
   const currentDayPhotos = selectedDayRecord?.photos ?? [];
 
   return (
-    <div className="space-y-6">
+    <>
+    <NotebookPage className="space-y-10">
       {/* SECTION 1: SHELF OF YEARS (Collectible Monthly Book Spines) */}
-      <StitchCard className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <StitchMedallion tone="secondary" size="md">
-              <BookOpen className="w-5 h-5" />
-            </StitchMedallion>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                  Shelf of {shelfYear}
-                </h2>
-                <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
-                  Private · no PIN
-                </span>
-              </div>
-              <p className="text-xs font-semibold text-[var(--c-muted)]">
-                Pick a month to open its photo book. Up to 5 photos a day.
-              </p>
-            </div>
+      <section aria-labelledby="shelf-title" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="shelf-title" className="nb-title">Shelf of {shelfYear}</h2>
+            <p className="mt-2 text-[13px] font-medium text-[var(--c-muted)]">
+              Pick a month to open its photo book. Up to 5 photos a day. Private to you, and it opens without the diary PIN.
+            </p>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -574,24 +562,19 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
         </div>
 
         {/* Year Counters */}
-        <dl className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+        <dl className="nb-numbers !grid-cols-4">
           {[
             { label: 'Books', long: 'Books started', value: `${yearStats.activeBooksCount}/12` },
             { label: 'Days', long: 'Days captured', value: String(yearStats.totalDaysCount) },
             { label: 'Photos', long: 'Photos', value: String(yearStats.totalPhotosCount) },
             { label: 'Starred', long: 'Starred days', value: String(yearStats.favoriteDaysCount) },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-[12px] sm:rounded-[14px] sk-well px-2 py-1.5 sm:px-3.5 sm:py-2.5 text-center sm:text-left"
-            >
-              <dt className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <div key={stat.label}>
+              <dt>
                 <span className="sm:hidden">{stat.label}</span>
                 <span className="hidden sm:inline">{stat.long}</span>
               </dt>
-              <dd className="text-base sm:text-lg font-extrabold tabular-numbers text-[var(--c-tertiary)]">
-                {stat.value}
-              </dd>
+              <dd>{stat.value}</dd>
             </div>
           ))}
         </dl>
@@ -680,27 +663,27 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
             </span>
           </p>
         </div>
-      </StitchCard>
+      </section>
 
       {/* SECTION 2: OPEN MONTHLY BOOK (Calendar View + Flip-Through Photo Book) */}
-      <StitchCard className="space-y-5">
+      <section aria-labelledby="month-book-title" className="space-y-5">
         {/* Book Header + View Switch */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[var(--c-border)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-x-4 gap-y-3 nb-section">
           <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <span
                 className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
                 style={{ backgroundColor: bookDetail?.book.spineColor || '#B85D43' }}
               />
-              <h2 className="font-display text-[23px] text-[var(--c-tertiary)] truncate">
+              <h2 id="month-book-title" className="font-display text-[1.375rem] leading-tight text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                 {bookDetail?.book.title || `${MONTH_FULL_NAMES[openMonth - 1]} ${shelfYear}`}
               </h2>
-              <span className="text-xs font-bold text-[var(--c-muted)] tabular-numbers">
+              <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[var(--c-muted)] tabular-numbers">
                 ({(bookDetail?.days ?? []).reduce((acc, d) => acc + d.photos.length, 0)} photos)
               </span>
             </div>
             {bookDetail?.book.favoriteQuote && (
-              <p className="text-xs font-semibold italic text-[var(--c-muted)] flex items-center gap-1.5">
+              <p className="nb-hand flex items-center gap-1.5">
                 <Quote className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0" />
                 <span>“{bookDetail.book.favoriteQuote}”</span>
               </p>
@@ -708,43 +691,25 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-[12px] bg-[var(--c-soft)] p-1 border border-[var(--c-border)]">
-              <button
-                type="button"
-                onClick={() => setBookViewMode('calendar')}
-                className={cn(
-                  'px-3 py-1.5 rounded-[9px] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors',
-                  bookViewMode === 'calendar'
-                    ? 'bg-[var(--c-primary-btn)] text-white'
-                    : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
-                )}
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Photo Calendar</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookViewMode('flipbook')}
-                className={cn(
-                  'px-3 py-1.5 rounded-[9px] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors',
-                  bookViewMode === 'flipbook'
-                    ? 'bg-[var(--c-primary-btn)] text-white'
-                    : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
-                )}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Flip Book</span>
-              </button>
-            </div>
+            <StitchSegmented<'calendar' | 'flipbook'>
+              value={bookViewMode}
+              onValueChange={setBookViewMode}
+              ariaLabel="Show the month as"
+              options={[
+                { value: 'calendar', label: 'Photo calendar' },
+                { value: 'flipbook', label: 'Flip book' },
+              ]}
+            />
 
             <StitchButton
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outlined"
+              aria-expanded={customizeOpen}
               onClick={() => setCustomizeOpen((prev) => !prev)}
             >
               <Palette className="w-3.5 h-3.5" />
-              <span>{customizeOpen ? 'Close Spine' : 'Customize Book'}</span>
+              <span>{customizeOpen ? 'Close' : 'Change cover'}</span>
             </StitchButton>
           </div>
         </div>
@@ -753,12 +718,12 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
         {customizeOpen && (
           <form
             onSubmit={handleSaveBookMeta}
-            className="rounded-[18px] bg-[var(--c-soft)]/70 border border-[var(--c-border-strong)] p-4 space-y-4"
+            className="nb-slip nb-fields space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="space-y-1">
                 <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                  Book Title
+                  Book title
                 </span>
                 <input
                   type="text"
@@ -771,7 +736,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
               </label>
               <label className="space-y-1">
                 <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                  Favorite Quote for {MONTH_FULL_NAMES[openMonth - 1]}
+                  Favorite quote for {MONTH_FULL_NAMES[openMonth - 1]}
                 </span>
                 <input
                   type="text"
@@ -787,7 +752,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <span className="text-[12px] font-extrabold text-[var(--c-muted)] block">
-                  Spine Color
+                  Spine color
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {BOOK_SPINE_COLORS.map((swatch) => (
@@ -811,20 +776,16 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
 
               <div className="space-y-1.5">
                 <span className="text-[12px] font-extrabold text-[var(--c-muted)] block">
-                  Spine Texture
+                  Spine texture
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {BOOK_SPINE_PATTERNS.map((pat) => (
                     <button
                       key={pat.id}
                       type="button"
+                      aria-pressed={bookSpinePatternDraft === pat.id}
                       onClick={() => setBookSpinePatternDraft(pat.id)}
-                      className={cn(
-                        'px-2.5 py-1 rounded-[9px] text-[12px] font-bold border cursor-pointer',
-                        bookSpinePatternDraft === pat.id
-                          ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-tertiary)]'
-                          : 'bg-[var(--c-card-pure)] border-[var(--c-border)] text-[var(--c-muted)]'
-                      )}
+                      className="nb-pick"
                     >
                       {pat.label}
                     </button>
@@ -857,7 +818,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {calendarCells.map((cell, idx) => {
                   if (!cell.date || cell.dayNum == null) {
                     return (
@@ -883,6 +844,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     <button
                       key={date}
                       type="button"
+                      data-dense
                       onClick={() => {
                         setSelectedDayDate(date);
                         setConfirmDeleteDay(false);
@@ -966,7 +928,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
             </div>
 
             {/* Right 5 Cols: Selected Day Memory Editor (Up to 5 Photos/Day) */}
-            <div className="lg:col-span-5 rounded-[20px] sk-card p-4 sm:p-5 space-y-4">
+            <div className="space-y-4 lg:col-span-5 lg:border-l lg:border-[var(--c-border-strong)] lg:pl-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[12px] font-bold text-[var(--c-primary-ink)]">
@@ -1086,7 +1048,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
               )}
 
               {/* Day Frame Style, Sticker, Accent & Caption Form */}
-              <form onSubmit={handleSaveDay} className="space-y-3.5 pt-2 border-t border-[var(--c-border)]">
+              <form onSubmit={handleSaveDay} className="nb-fields space-y-4 pt-2">
                 <div className="space-y-1.5">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Frame style</span>
@@ -1101,13 +1063,9 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                       <button
                         key={frame.id}
                         type="button"
+                        aria-pressed={dayFrameStyle === frame.id}
                         onClick={() => setDayFrameStyle(frame.id)}
-                        className={cn(
-                          'px-2 py-1.5 rounded-[10px] text-[12px] font-bold border transition-colors cursor-pointer',
-                          dayFrameStyle === frame.id
-                            ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-tertiary)]'
-                            : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
-                        )}
+                        className="nb-pick !px-1.5"
                       >
                         {frame.label}
                       </button>
@@ -1117,21 +1075,18 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
 
                 <div className="space-y-1.5">
                   <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                    Calendar Sticker
+                    Calendar sticker
                   </span>
                   <div className="grid grid-cols-5 gap-1.5">
                     {MEMORY_STICKERS.map((sticker) => (
                       <button
                         key={sticker.key || 'none'}
                         type="button"
+                        aria-pressed={dayStickerKey === sticker.key}
+                        aria-label={sticker.label}
                         onClick={() => setDayStickerKey(sticker.key)}
                         title={sticker.label}
-                        className={cn(
-                          'py-1.5 rounded-[9px] text-xs font-bold border cursor-pointer flex items-center justify-center',
-                          dayStickerKey === sticker.key
-                            ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)] text-[var(--c-tertiary)]'
-                            : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
-                        )}
+                        className="nb-pick !px-1"
                       >
                         {sticker.glyph}
                       </button>
@@ -1141,7 +1096,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
 
                 <div className="space-y-1.5">
                   <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                    Day Accent
+                    Day color
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {BOOK_SPINE_COLORS.slice(0, 6).map((swatch) => (
@@ -1164,7 +1119,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
 
                 <label className="block space-y-1">
                   <span className="text-[12px] font-extrabold text-[var(--c-muted)] flex items-center justify-between">
-                    <span>Little Caption</span>
+                    <span>Little caption</span>
                     <span className="tabular-numbers">
                       {dayCaption.length}/{MAX_MEMORY_CAPTION_LENGTH}
                     </span>
@@ -1175,7 +1130,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                     onChange={(e) => setDayCaption(e.target.value)}
                     maxLength={MAX_MEMORY_CAPTION_LENGTH}
                     placeholder="What made today worth remembering?"
-                    className="w-full chest-input px-3 py-2 text-xs resize-none"
+                    className="chest-input nb-hand w-full resize-none px-1 py-1"
                   />
                 </label>
 
@@ -1242,12 +1197,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                 type="button"
                 onClick={() => setFavoritesOnly((prev) => !prev)}
                 aria-pressed={favoritesOnly}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border cursor-pointer transition-colors',
-                  favoritesOnly
-                    ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-primary-ink)]'
-                    : 'bg-[var(--c-card-pure)] border-[var(--c-border)] text-[var(--c-muted)]'
-                )}
+                className="nb-pick"
               >
                 <Heart className={cn('w-3.5 h-3.5', favoritesOnly ? 'fill-current' : '')} />
                 <span>{favoritesOnly ? 'Favorites Only' : 'Show All Days'}</span>
@@ -1316,7 +1266,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                             }}
                             className="text-[13px] font-extrabold text-[var(--c-primary-ink)] hover:underline cursor-pointer shrink-0"
                           >
-                            Edit day →
+                            Edit day
                           </button>
                         </div>
                         {day.photos.length > 0 && (
@@ -1355,7 +1305,8 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
             )}
           </div>
         )}
-      </StitchCard>
+      </section>
+    </NotebookPage>
 
       {/* Full-Size Photo Lightbox Modal */}
       {lightboxState && lightboxState.photos[lightboxState.index] && (
@@ -1458,6 +1409,6 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

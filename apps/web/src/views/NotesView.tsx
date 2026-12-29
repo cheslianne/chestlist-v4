@@ -761,23 +761,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* PRIVATE DIARY HEADER (Separated from unlocked Checklist per ADR-013 / ADR-025) */}
       <div
         className={cn(
-          'flex-row items-center justify-between gap-3 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]',
+          'nb-section flex-row items-end justify-between gap-3 sm:gap-4',
           // Phones: hidden while locked so the whole keypad fits on one screen (ADR-061).
           isDiaryUnlocked ? 'flex' : 'hidden sm:flex'
         )}
       >
-        <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[var(--c-tertiary)] flex items-center justify-center text-[var(--c-on-tertiary)] shadow-xs shrink-0">
-            <Lock className="w-4 h-4" strokeWidth={2.2} />
-          </div>
-          <div className="min-w-0">
-            <h2 className="font-display text-[21px] sm:text-[30px] text-[var(--c-tertiary)]">
-              Private Diary
-            </h2>
-            <p className="hidden sm:block text-xs sm:text-sm font-semibold text-[var(--c-muted)]">
-              PIN-locked encrypted reflections — completely separate from your unlocked Checklist
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h2 className="nb-title">Private diary</h2>
+          <p className="mt-2 hidden text-[13px] font-medium text-[var(--c-muted)] sm:block">
+            Encrypted, and locked with your PIN.
+          </p>
         </div>
 
         {/* Lock Now button while unlocked */}
@@ -873,7 +866,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               ) : (
                 <div className="space-y-2.5 pt-1">
                   {/* Segmented bar */}
-                  <div className="h-3.5 w-full rounded-full overflow-hidden flex sk-well">
+                  <div aria-hidden="true" className="h-3.5 w-full rounded-full overflow-hidden flex sk-well">
                     {weekMoodSlices.map(({ moodKey, count, pct }) => {
                       const cfg = api.MOOD_CONFIGS[moodKey as DiaryMood] || api.MOOD_CONFIGS.Calm;
                       return (
@@ -882,7 +875,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           style={{ width: `${pct}%`, backgroundColor: cfg.bg }}
                           className="h-full border-r border-white/50 first:rounded-l-full last:rounded-r-full transition-all"
                           title={`${cfg.label}: ${count} (${pct}%)`}
-                          aria-label={`${cfg.label} ${pct}%`}
                         />
                       );
                     })}
@@ -928,10 +920,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
               {/* Mood Filter Dropdown */}
               <div className="flex items-center gap-2">
-                <label className="text-[12px] text-[var(--color-muted)] shrink-0 font-medium">
+                <label htmlFor="diary-mood-filter" className="text-[12px] text-[var(--color-muted)] shrink-0 font-medium">
                   Mood:
                 </label>
                 <select
+                  id="diary-mood-filter"
                   value={selectedMoodFilter}
                   onChange={(e) => setSelectedMoodFilter(e.target.value)}
                   className="chest-input flex-1 px-2.5 py-1.5 text-xs bg-[var(--c-card-pure)] cursor-pointer"
@@ -962,9 +955,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     Your day, campus thoughts, or small wins
                   </span>
                 </span>
-              </span>
-              <span aria-hidden="true" className="text-sm font-extrabold text-[var(--c-primary-ink)] group-hover:translate-x-1 transition-transform">
-                →
               </span>
             </button>
 
@@ -1220,6 +1210,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <Calendar className="w-4 h-4 text-[var(--c-primary-ink)] shrink-0" />
                     <input
                       type="date"
+                      aria-label="Entry date"
                       value={editorDate}
                       onChange={(e) => setEditorDate(e.target.value)}
                       className="w-auto max-w-[148px] text-sm font-bold text-[var(--color-text)] bg-transparent border-none outline-none focus:ring-1 focus:ring-[var(--color-primary)] rounded px-1 tabular-numbers"
@@ -1482,7 +1473,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <span>😊</span>
-                      <span className="hidden sm:inline">Emoji</span>
+                      <span className="sr-only sm:not-sr-only">Emoji</span>
                     </button>
 
                     {isEmojiPickerOpen && (
@@ -1509,7 +1500,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[var(--c-sticky-muted)]" />
-                      <span className="hidden sm:inline">Sticker</span>
+                      <span className="sr-only sm:not-sr-only">Sticker</span>
                     </button>
 
                     {isStickerPickerOpen && (

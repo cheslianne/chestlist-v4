@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Watch } from 'lucide-react';
-import { StitchButton, StitchCard } from '../../components/ui';
+import { RefreshCw } from 'lucide-react';
+import { NotebookSection, StitchButton } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import {
   fetchIntervalsStatus,
@@ -59,43 +59,26 @@ export const IntervalsSyncCard: React.FC<IntervalsSyncCardProps> = ({ onSynced, 
   };
 
   return (
-    <StitchCard className="space-y-3" aria-labelledby="watch-sync-title">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] flex items-center justify-center shrink-0">
-            <Watch className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="watch-sync-title" className="font-display text-[21px] text-[var(--c-tertiary)]">
-              Watch sync
-            </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-              Sleep, sleep score, resting heart rate, steps and workouts from Huawei Health, through
-              Intervals.icu. Syncs when you open Chestlist. Sleep you typed yourself stays as it is.
-            </p>
-            {status.lastSyncedAt && (
-              <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                Last sync: {new Date(status.lastSyncedAt).toLocaleString()}
-              </p>
-            )}
-          </div>
-        </div>
-        <StitchButton
-          type="button"
-          size="sm"
-          className="shrink-0 self-start sm:self-center"
-          disabled={syncing}
-          onClick={() => void handleSync()}
-        >
-          <RefreshCw className={cn('w-3.5 h-3.5', syncing && 'animate-spin')} aria-hidden="true" />
+    <NotebookSection
+      title="Watch sync"
+      hint="Sleep, sleep score, resting heart rate, steps and workouts from Huawei Health, through Intervals.icu. Syncs when you open Chestlist. Sleep you typed yourself stays as it is."
+      aside={
+        <StitchButton type="button" size="sm" variant="outlined" disabled={syncing} onClick={() => void handleSync()}>
+          <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} aria-hidden="true" />
           <span>{syncing ? 'Syncing...' : 'Sync now'}</span>
         </StitchButton>
-      </div>
+      }
+    >
+      {status.lastSyncedAt && (
+        <p className="text-[13px] font-medium text-[var(--c-muted)]">
+          Last sync: {new Date(status.lastSyncedAt).toLocaleString()}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
           {error}
         </p>
       )}
-    </StitchCard>
+    </NotebookSection>
   );
 };

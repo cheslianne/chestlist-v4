@@ -18,7 +18,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
                                                                                  ├── Finances       [Budget | Savings | Debt & Wallet | Cravings]
                                                                                  ├── Keepsakes      [Diary 🔒 (PIN Gate) | Bookshelf | Achievements]
                                                                                  ├── Library        (Reading now + Add a book + Quotes)
-                                                                                 ├── Learning       (Courses: cards or table)
+                                                                                 ├── Learning       (Courses: pages or table)
                                                                                  └── Bucket list    (Still to do + Done polaroids)
 ```
 
@@ -89,6 +89,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
 
 ### Flow 5 — Energy & Cycle (`Dashboard` | `Mood & Patterns`)
 1. User clicks **Energy & Cycle** → opens the unified **`Dashboard`** displaying Sleep + Energy Arc Scrubber + Opt-In Cycle Phases + Huawei Import in one view, with **`Mood & Patterns`** beside it.
+   - **Notebook pages (`ADR-084`):** energy, sleep and the day plan are on the left page; stats, walking streak, movement and the menstrual cycle on the right. Phones fold the Huawei import and the tracker picker behind one button each.
 2. **`Dashboard` Tab:**
    - Log bedtime, wake-up time, and sleep hours (color-coded sleep guide updates live), OR tap **"Import Huawei Health Screenshot"** (from Huawei Health on Android) → upload screenshot → Gemini Vision extracts sleep hours, stages, and sleep score → confirm with one tap.
    - Slide Energy selector (`Rest`, `30%`, `50%`, `100%`) → updates recommended daily focus hours immediately.
@@ -116,6 +117,7 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
 - **Savings, Debt & Wallet and Cravings layout (`ADR-080`):** each opens on its total (saved, still owed, kept by saying no), and add, pay, withdraw and balance forms open in dialogs.
 
 ### Flow 7 — Keepsakes (`Diary 🔒` | `Bookshelf`)
+> **Notebook pages (`ADR-084`):** the diary paper, PIN gate, cloth books and page flip are unchanged. Achievements show the shelf on the left page and the written list on the right.
 1. **`Diary 🔒` Tab (Server PIN-Locked, Separate from Checklist):**
    - Selecting `Diary 🔒` while locked renders `NotesPinGate` (4-digit PIN verified server-side, 5-attempt escalating lockout `60s/300s/900s`, Forgot PIN password re-auth preserving encrypted entries, 10-minute inactivity auto-lock + `"Lock Diary"`).
    - Unlocked view offers chronological journal entries, subtle paper composer (`"What happened today?"`), draggable stickers, 10-mood AI/manual tag pill (optionally pre-filled from `Energy & Cycle` without ever leaking back out `R-50`), Weekly Emotional Weather chart (`R-26`), and 6 verified song suggestions (Gemini → Deezer → Spotify Search) with visual spinning vinyl & 30s preview / optional Spotify embed (zero background audio `C6`).
@@ -126,8 +128,9 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
 - **Loading / Failure:** Upload progress bar per photo; clear inline message if >5 photos selected for a day or upload fails (with per-photo Retry).
 
 ### Flow 8 — Library, Learning & Bucket list (`ADR-064`)
+> **Notebook pages (`ADR-084`):** each space has one label tab. Library and Bucket list fold their add form behind one button on phones, and finished bucket list items sit on the right page as Polaroids.
 1. **Library:** type a title to search Open Library and pick a match, or fill in the details by hand (author, pages, genres, shelf; `ADR-065`) → it shows under Reading now → move the bookmark with − / + or type the page. The pages gained are logged to that day; the last page finishes the book and asks for a rating and one sentence. Shelves can be filtered by genre. Pressing a cover opens a larger preview with what the book is about, its details, saved quotes, the page counter and the shelf menu. Switch between List and Bookshelf at the top. Save quotes and set a yearly goal.
-2. **Learning:** add a course (link must be `https://`) → tick modules → log study time (+15m / +30m / +1h). Switch between cards and a sortable table.
+2. **Learning:** add a course (link must be `https://`) → tick modules → log study time (+15m / +30m / +1h). Switch between pages and a sortable table.
 3. **Bucket list:** add an item (category, year, optional cost and savings jar) → tick it off → add a photo; done items show as polaroids.
 - **Empty States:** one short line and the add form or button.
 
