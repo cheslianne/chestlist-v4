@@ -7,11 +7,13 @@ export const InkCheck: React.FC<{
   onCheckedChange: (next: boolean) => void;
   /** Names what is being checked, e.g. "Mark done: Buy milk". */
   label: string;
-}> = ({ checked, onCheckedChange, label }) => (
+  disabled?: boolean;
+}> = ({ checked, onCheckedChange, label, disabled }) => (
   <button
     type="button"
     aria-pressed={checked}
     aria-label={label}
+    disabled={disabled}
     onClick={() => onCheckedChange(!checked)}
     className="nb-check"
   >

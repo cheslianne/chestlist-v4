@@ -749,4 +749,16 @@ This log is the permanent record of every product and technical decision. Do not
   3. Progress on these pages is ten pencil squares (`PencilSquares`), the same as the weekly limits. The number is always written beside it.
   4. Fields on a page are written lines. Longer forms stay in dialogs.
   5. The stacked account cards keep their look (`ADR-081`).
-  6. The inside of the Planner calendar is not redrawn yet.
+  6. The inside of the Planner calendar is not redrawn yet (done in `ADR-083`).
+
+### ADR-083 — Overview and the Planner Calendar as Notebook Pages
+- **Date:** 2026-12-29
+- **Status:** Accepted (Extends `ADR-081` and `ADR-082`; keeps the pinned header of `ADR-077`)
+- **Context:** Overview still used the rounded cards of v3, and the Planner calendar kept its old layout on a notebook page.
+- **Decision:**
+  1. Overview is a notebook with two paper tabs, `Today` and the year in numbers. Everything that was on it stays.
+  2. `Today` has the greeting, glance row, check-in, week and day on the left page. The affirmation, money, today's figures and Chesty are on the right page. Energy and cycle sits under the day.
+  3. The vision board hangs above the notebook on laptops and stays below the day's figures on phones (`ADR-075`).
+  4. Habits, water, steps and sleep are written lines with pencil squares instead of tiles.
+  5. The calendar is one wide sheet. Its dates sit on a tear-off strip with two pushpins and a perforated edge, and the days are ruled columns or squares with the chosen day circled in pen.
+  6. Open tasks, priorities and projects share the two pages under the calendar.

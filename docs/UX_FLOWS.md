@@ -41,6 +41,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
 
 ### Flow 2 — Unified Overview Dashboard & Discrete Mode
 1. Authenticated user lands on **Overview** (or the space in the address, `ADR-044`).
+   - **Notebook pages (`ADR-083`):** paper tabs switch between `Today` and the year in numbers. On `Today` the greeting, glance row, check-in, week and day are on the left page, and the affirmation, money, today's figures and Chesty are on the right. Phones show the same order in one column.
 2. Top greeting shows `Asia/Manila` date and the interactive **7-day Week Strip**. The **Sunday Reset** button sits in the header Fri–Sun only; Mon–Thu it is a small "Weekly reset" link under the week strip (`R-38`).
 3. **Daily check-in** is collapsed to one line ("Not started yet", "Morning ✓ · Night not done yet", or "All done") with one button for the next part. It opens on that button, on the "+" Daily check-in shortcut, or on Chesty's evening Say Hi. Its night review keeps "Priorities done" and habit ticks, because they feed the trackers and Wrapped.
 4. Layout: left column Today's Priorities, Time Blocks, Habit Tree; right column **Money Pulse first**, then Energy & Cycle (with the walking-streak chip), the daily affirmation, and Chesty. Priority badges ("Top 3", priority level) show only when they differ between the listed tasks. The task line reads "Today's tasks · 2 of 6 done" (the day's tasks only, ADR-046) and opens Planner › Today. The priorities list shows the day's open tasks, starred first, then overdue ones.
@@ -72,6 +73,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
    - Manage custom color-coded **Time Blocks**, set **Daily Affirmation**, tap **Hydration** cups to fill water intake, and log **End-of-Day** notes (Win, Gratitude, Tomorrow's Plan).
    - *(Phase D)* Use the **compact optional Focus Timer** (`Start / Pause / Reset`) tucked below Hydration + review **Planned vs. Actual** calmly.
 3. **`Calendar` Tab:**
+   - **Notebook sheet (`ADR-083`):** the dates and arrows sit on a pinned tear-off strip above a ruled week or month. Open tasks, priorities and projects follow on the pages below.
    - Switch between 7-day Weekly time-blocked grid (Sunday marked Reset Day) and Monthly Calendar populated with dated tasks, **4 Priority Buckets**, **Smart Queues & Projects** (`Today`, `Yesterday`, `Overdue`, `Inbox`, Project Manager), and optional toggleable soft markers for **Finances Debt due dates & Savings goal deadlines** (`ADR-022`).
    - *(Phase D)* Upload a lightweight **`.ics` timetable file** (`<= 1 MB`) to populate recurring school/work blocks.
 4. **`Habits` Tab (Phase C — Monthly Grid, Growing Habit Tree & Yearly Overview):**

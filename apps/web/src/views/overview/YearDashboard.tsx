@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -59,43 +59,37 @@ const Card: React.FC<{
   children: React.ReactNode;
 }> = ({ title, index, className, action, children }) => (
   <motion.section
-    initial={{ opacity: 0, y: 16 }}
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ ...springSoft, delay: stagger(index, 0.06) }}
-    className={cn('sk-card min-w-0 rounded-[24px] border bg-[var(--c-card)] p-5', className)}
+    className={cn('min-w-0', className)}
     aria-label={title}
   >
-    <header className="mb-5 flex items-center justify-between gap-2">
-      <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">{title}</h2>
+    <header className="nb-section mb-2 flex min-h-10 flex-wrap items-end justify-between gap-x-3 gap-y-1">
+      <h2 className="chest-section-title">{title}</h2>
       {action}
     </header>
-    {children}
+    <div className="pt-4">{children}</div>
   </motion.section>
 );
 
-const NumberTile: React.FC<{
+const NumberLine: React.FC<{
   icon: Icon3DName;
   label: string;
   value: number;
   format?: (n: number) => string;
-  index: number;
-}> = ({ icon, label, value, format = (n) => Math.round(n).toLocaleString('en-PH'), index }) => {
+}> = ({ icon, label, value, format = (n) => Math.round(n).toLocaleString('en-PH') }) => {
   const v = useCountUp(value, 1100);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...springSoft, delay: 0.1 + index * 0.06 }}
-      className="sk-card flex min-w-0 flex-col justify-between rounded-[20px] border bg-[var(--c-card)] p-4"
-    >
-      <Icon3D name={icon} size={34} />
-      <div className="mt-3">
-        <p className="truncate text-[24px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+    <li className="nb-rule flex min-w-0 items-center gap-3 py-3">
+      <Icon3D name={icon} size={28} />
+      <p className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
+        <span className="text-[14px] font-medium text-[var(--c-muted)]">{label}</span>
+        <span className="font-display text-[24px] leading-none text-[var(--c-tertiary)] tabular">
           {format(v)}
-        </p>
-        <p className="mt-1 text-[12px] font-semibold text-[var(--c-muted)]">{label}</p>
-      </div>
-    </motion.div>
+        </span>
+      </p>
+    </li>
   );
 };
 
@@ -109,9 +103,9 @@ export interface YearDashboardProps {
 }
 
 /**
- * Overview › "2026 in numbers" (ADR-054): word of the year, six count-up tiles, this week's
+ * Overview › "2026 in numbers" (ADR-054): word of the year, six written figures, this week's
  * tasks as 3D bars, habits over 16 weeks as a line, life balance ring, goals by area, energy
- * by month and a day-by-day grid. Everything animates in each time the tab opens.
+ * by month and a day-by-day grid. Sections sit on one notebook page (ADR-083).
  */
 export const YearDashboard: React.FC<YearDashboardProps> = ({
   year,
@@ -157,12 +151,20 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
       ? 'var(--c-soft)'
       : `color-mix(in srgb, var(--c-secondary) ${[0, 30, 52, 74, 100][level]}%, var(--c-card-pure))`;
 
+  // On phones the grid scrolls sideways, so open it at today instead of January.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const todayColumn = Math.max(
+    0,
+    cells.findIndex((c) => c?.date === today)
+  );
+  useEffect(() => {
+    const el = gridRef.current;
+    if (el) el.scrollLeft = (todayColumn / cells.length) * el.scrollWidth - el.clientWidth / 2;
+  }, [todayColumn, cells.length]);
+
   if (checkins.isError) {
     return (
-      <p
-        role="alert"
-        className="sk-card rounded-[20px] border bg-[var(--c-card)] p-5 text-[14px] font-semibold text-[var(--c-alert)]"
-      >
+      <p role="alert" className="text-[14px] font-semibold text-[var(--c-alert)]">
         Couldn&rsquo;t load your year.{' '}
         <button
           type="button"
@@ -177,7 +179,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
 
   return (
     <div
-      className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-5"
+      className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-9 lg:grid-cols-12"
       aria-busy={checkins.isLoading}
     >
       {/* Word of the year on ruled paper */}
@@ -210,25 +212,19 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         </TactilePaper>
       </motion.div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
-        <NumberTile
-          index={0}
-          icon="spiral-calendar"
-          label="days checked in"
-          value={nums.daysCheckedIn}
-        />
-        <NumberTile index={1} icon="check-mark-button" label="tasks done" value={nums.tasksDone} />
-        <NumberTile index={2} icon="seedling" label="habit check-offs" value={nums.habitTicks} />
-        <NumberTile index={3} icon="droplet" label="glasses of water" value={nums.waterGlasses} />
-        <NumberTile index={4} icon="running-shoe" label="steps" value={nums.steps} />
-        <NumberTile
-          index={5}
+      <ul className="grid grid-cols-1 content-center gap-x-10 sm:grid-cols-2 lg:col-span-8">
+        <NumberLine icon="spiral-calendar" label="days checked in" value={nums.daysCheckedIn} />
+        <NumberLine icon="check-mark-button" label="tasks done" value={nums.tasksDone} />
+        <NumberLine icon="seedling" label="habit check-offs" value={nums.habitTicks} />
+        <NumberLine icon="droplet" label="glasses of water" value={nums.waterGlasses} />
+        <NumberLine icon="running-shoe" label="steps" value={nums.steps} />
+        <NumberLine
           icon="coin"
           label="in your alkansya"
           value={savedCentavos}
           format={(n) => formatPHP(Math.round(n), { discrete: discreteMode })}
         />
-      </div>
+      </ul>
 
       <Card
         index={2}
@@ -295,11 +291,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         title="Life balance"
         className="lg:col-span-4"
         action={
-          <button
-            type="button"
-            onClick={() => onOpenSpace('planner', 'goals')}
-            className="text-[13px] font-extrabold text-[var(--c-primary-ink)] cursor-pointer"
-          >
+          <button type="button" onClick={() => onOpenSpace('planner', 'goals')} className="nb-link">
             Goals
           </button>
         }
@@ -356,40 +348,6 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         </ul>
       </Card>
 
-      <Card
-        index={6}
-        title="Your year by month"
-        className="lg:col-span-12"
-        action={
-          <span className="text-[12px] font-semibold text-[var(--c-muted)]">
-            Darker means more of that month&rsquo;s goals done
-          </span>
-        }
-      >
-        <ol className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 lg:grid-cols-12">
-          {monthBoxes.map((b, i) => (
-            <motion.li
-              key={b.month}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ ...springSoft, delay: stagger(i, 0.03) }}
-              aria-label={`${MONTHS_LONG[i]}: ${
-                b.total ? `${b.done} of ${b.total} monthly goals done` : 'no monthly goals yet'
-              }`}
-              className={cn(
-                'flex min-h-[84px] flex-col justify-between rounded-[14px] border p-2.5',
-                MONTH_LEVEL_CLASS[b.level]
-              )}
-            >
-              <span className="text-[12px] font-bold">{MONTHS_LONG[i]}</span>
-              <span className="font-display text-[22px] leading-none tabular">
-                {b.total ? `${b.done}/${b.total}` : '–'}
-              </span>
-            </motion.li>
-          ))}
-        </ol>
-      </Card>
-
       <Card index={6} title="Energy by month" className="lg:col-span-4">
         <AnimatedBarChart
           label="Average energy per month, 1 to 5"
@@ -407,9 +365,49 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         />
       </Card>
 
+      <Card
+        index={6}
+        title="Your year by month"
+        className="lg:col-span-12"
+        action={
+          <span className="text-[12px] font-semibold text-[var(--c-muted)]">
+            Darker means more of that month&rsquo;s goals done
+          </span>
+        }
+      >
+        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+          {monthBoxes.map((b, i) => (
+            <motion.li
+              key={b.month}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ ...springSoft, delay: stagger(i, 0.03) }}
+              aria-label={`${MONTHS_LONG[i]}: ${
+                b.total ? `${b.done} of ${b.total} monthly goals done` : 'no monthly goals yet'
+              }`}
+              className={cn(
+                'flex min-h-[84px] flex-col justify-between rounded-[4px] border p-2.5',
+                MONTH_LEVEL_CLASS[b.level]
+              )}
+            >
+              <span className="text-[12px] font-bold">{MONTHS_LONG[i]}</span>
+              <span className="font-display text-[22px] leading-none tabular">
+                {b.total ? `${b.done}/${b.total}` : '–'}
+              </span>
+            </motion.li>
+          ))}
+        </ol>
+      </Card>
+
       {/* Day-by-day grid */}
       <Card index={7} title={`${year}, day by day`} className="lg:col-span-12">
-        <div className="overflow-x-auto pb-1">
+        <div
+          ref={gridRef}
+          role="group"
+          aria-label={`${year}, day by day`}
+          tabIndex={0}
+          className="relative overflow-x-auto rounded-[4px] p-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+        >
           <div
             className="grid min-w-[640px] gap-[3px]"
             style={{

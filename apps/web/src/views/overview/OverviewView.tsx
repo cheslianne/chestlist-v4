@@ -1,12 +1,16 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { CalendarCheck2, ChevronDown, ShieldCheck } from 'lucide-react';
-import { Icon3D, StitchButton, WeekStrip } from '../../components/ui';
+import { CalendarCheck2, ShieldCheck } from 'lucide-react';
+import { Icon3D, Notebook, NotebookPage, StitchButton, WeekStrip } from '../../components/ui';
 import { ChestyClosetModal } from '../../components/ChestyClosetModal';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { FitnessStreakChip } from '../../components/FitnessStreakChip';
 import { checkinCompanion, fetchCompanionDashboard } from '../../services/companion';
-import { getManilaDateString, getManilaHour, getManilaWeekBounds } from '@chestlist/domain/dates';
+import {
+  friendlyDate,
+  getManilaDateString,
+  getManilaHour,
+  getManilaWeekBounds,
+} from '@chestlist/domain/dates';
 import { isEveningHour } from '@chestlist/domain/checkins';
 import { formatPHP } from '@chestlist/domain/money';
 import { splitTaskList } from '@chestlist/domain/taskList';
@@ -31,7 +35,6 @@ import { TodayTiles } from './TodayTiles';
 import { ChestyStrip } from './ChestyStrip';
 import { VisionBoard } from './VisionBoard';
 import { YearDashboard } from './YearDashboard';
-import { cn } from '../../lib/cn';
 import { isHabitDueOn } from '@chestlist/domain/habits';
 import { BELOW_LAPTOP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -203,381 +206,288 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   // Phones open on the greeting and the day, so the board waits further down (ADR-075).
   const visionBoard = <VisionBoard year={Number(selectedDate.slice(0, 4))} showToast={showToast} />;
 
+  const weeklyResetDue = isSunday && !plannerData?.sundayResetCompleted;
+  const yearLabel = selectedDate.slice(0, 4);
+  const glance = [
+    {
+      label: 'Left this week',
+      value: discreteMode ? '₱••••' : formatPHP(financialHealth.budgetLeftCentavos),
+      open: () => onOpenSpace('finances', 'budget'),
+    },
+    {
+      label: 'Today’s plan',
+      value: `${taskSplit.day.filter((t) => t.status === 'done').length}/${taskSplit.day.length} done`,
+      open: () => onOpenSpace('planner', 'today'),
+    },
+    ...(habitsTile
+      ? [
+          {
+            label: 'Daily habits',
+            value: `${habitsTile.done}/${habitsTile.total} ticked`,
+            open: () => onOpenSpace('planner', 'habits'),
+          },
+        ]
+      : []),
+    {
+      label: 'Energy & rhythm',
+      value: activeEnergy ? `Energy ${activeEnergy}%` : cycleBadgeText,
+      open: () => onOpenSpace('energy-cycle', 'dashboard'),
+    },
+  ];
+
   return (
-    <div className="space-y-4 lg:space-y-5">
-      {/* The corkboard photo sits above everything on laptops (ADR-051) */}
-      {!isBelowLaptop && visionBoard}
-
-      <header className="space-y-3.5">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] font-bold text-[var(--c-primary-ink)]">
-              {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-              })}
-              {isSunday ? ' · Reset day' : ''}
-            </p>
-            <h1 className="font-display chest-hero-display mt-0.5 text-[var(--c-tertiary)]">
-              {greeting}
-              {userName ? `, ${userName.split(' ')[0]}` : ''}
-            </h1>
-          </div>
-          <StitchButton
-            id="sunday-reset-button"
-            variant={isSunday && !plannerData?.sundayResetCompleted ? 'primary' : 'outlined'}
-            size="sm"
-            onClick={() => setIsSundayModalOpen(true)}
-            className="shrink-0"
-          >
-            <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
-            <span>{plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}</span>
-          </StitchButton>
-        </div>
-
-        {/* Chestlist v4 Live Rhythm Glance Ribbon (scroll-fade affordance, 1-click space jump) */}
-        <div
-          className="chest-scroll-fade-x flex items-center gap-2.5 pb-1"
-          aria-label="Daily rhythm at a glance"
-        >
-          <button
-            type="button"
-            onClick={() => onOpenSpace('finances', 'budget')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <Icon3D name="purse" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
-                Left this week
-              </span>
-              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
-                {discreteMode ? '₱••••' : formatPHP(financialHealth.budgetLeftCentavos)}
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenSpace('planner', 'today')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <Icon3D name="spiral-calendar" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
-                Today&apos;s plan
-              </span>
-              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
-                {taskSplit.day.filter((t) => t.status === 'done').length}/{taskSplit.day.length}{' '}
-                done
-              </span>
-            </span>
-          </button>
-
-          {habitsTile && (
-            <button
-              type="button"
-              onClick={() => onOpenSpace('planner', 'habits')}
-              className="chest-rhythm-pill shrink-0"
-            >
-              <Icon3D name="seedling" size={22} />
-              <span className="text-left leading-tight">
-                <span className="block text-[11px] font-bold text-[var(--c-muted)]">
-                  Daily habits
-                </span>
-                <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
-                  {habitsTile.done}/{habitsTile.total} ticked
-                </span>
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <Icon3D name="high-voltage" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
-                Energy &amp; rhythm
-              </span>
-              <span className="block text-[13px] font-extrabold text-[var(--c-tertiary)] max-w-[160px] truncate">
-                {activeEnergy ? `Energy ${activeEnergy}%` : cycleBadgeText}
-              </span>
-            </span>
-          </button>
-        </div>
-      </header>
-
-      {/* Today / year switch (ADR-054) */}
-      <div
-        role="tablist"
-        aria-label="Overview view"
-        className="sk-well relative isolate inline-flex rounded-[16px] p-1.5"
+    <>
+      <Notebook
+        title="Overview"
+        tabs={[
+          { value: 'today', label: 'Today' },
+          { value: 'year', label: `${yearLabel} in numbers` },
+        ]}
+        activeTab={view}
+        onTabChange={(v) => setView(v === 'year' ? 'year' : 'today')}
+        tabsLabel="Overview view"
+        panelId="overview-panel"
+        spread
+        // The corkboard photo hangs above the notebook on laptops (ADR-051)
+        notice={!isBelowLaptop && <div className="mb-7">{visionBoard}</div>}
       >
-        {(
-          [
-            ['today', 'Today'],
-            ['year', `${selectedDate.slice(0, 4)} in numbers`],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`overview-tab-${id}`}
-            aria-selected={view === id}
-            aria-controls="overview-panel"
-            onClick={() => setView(id)}
-            className={cn(
-              'relative rounded-[11px] px-4 py-2 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-              view === id ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
-            )}
-          >
-            {view === id && (
-              <motion.span
-                layoutId="overview-view-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                className="absolute inset-0 -z-10 rounded-[11px] border border-[var(--c-border)] bg-[var(--c-card-pure)] sk-elevated"
-              />
-            )}
-            <span className="relative">{label}</span>
-          </button>
-        ))}
-      </div>
-
-      {view === 'year' ? (
-        <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab-year">
-          <YearDashboard
-            year={Number(selectedDate.slice(0, 4))}
-            today={todayStr}
-            tasks={plannerData?.tasks ?? []}
-            savedCentavos={financialHealth.totalSavedCentavos}
-            discreteMode={discreteMode}
-            onOpenSpace={onOpenSpace}
-          />
-        </div>
-      ) : (
-        <div
-          id="overview-panel"
-          role="tabpanel"
-          aria-labelledby="overview-tab-today"
-          className="space-y-4 lg:space-y-5"
-        >
-          {/* New Year nudge: goals + letter to future me (ADR-032), Dec 26 – Jan 14 only */}
-          <NewYearCard
-            onOpenGoals={(year) => {
-              onOpenGoalsForYear?.(year);
-              onOpenSpace('planner', 'goals');
-            }}
-            showToast={showToast}
-          />
-
-          {isSunday && !plannerData?.sundayResetCompleted && (
-            <section className="sk-card flex items-center gap-3 rounded-[24px] border bg-[var(--c-primary-soft)] p-4">
-              <Icon3D name="bubbles" size={44} />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Sunday Reset</h2>
-                <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                  Carry or let go of this week&rsquo;s open tasks.
-                </p>
-              </div>
-              <StitchButton
-                size="sm"
-                onClick={() => setIsSundayModalOpen(true)}
-                className="shrink-0"
-              >
-                Start
-              </StitchButton>
-            </section>
-          )}
-
-          {/* Daily check-in (morning + night) — Trackers & Wrapped (ADR-030). Sits above the day (Dec 22 redesign). */}
-          <div
-            ref={checkinRef}
-            id="daily-checkin"
-            tabIndex={-1}
-            onFocus={(e) => {
-              if (e.target === e.currentTarget) setCheckinExpandSignal((n) => n + 1);
-            }}
-            className="scroll-mt-4 outline-none"
-          >
-            <DailyCheckinCard
-              date={selectedDate}
-              openNightSignal={nightSignal}
-              expandSignal={checkinExpandSignal}
-              habits={dailyHabits.map((h) => ({
-                id: h.id,
-                title: h.title,
-                color: h.color,
-                done: habitDone(h.id),
-              }))}
-              onToggleHabit={onQuickTickHabit}
-              onAddHabit={onQuickAddHabit}
-              showToast={showToast}
-              onStarsAwarded={() => {
-                void refreshCompanion();
-              }}
-              onOpenTrackers={() => onOpenSpace('energy-cycle', 'trackers')}
-              syncKey={checkinSyncKey}
-              onSaved={() => {
-                void onRefreshAll();
-              }}
+        {view === 'year' ? (
+          <NotebookPage wide>
+            <YearDashboard
+              year={Number(yearLabel)}
+              today={todayStr}
+              tasks={plannerData?.tasks ?? []}
+              savedCentavos={financialHealth.totalSavedCentavos}
+              discreteMode={discreteMode}
+              onOpenSpace={onOpenSpace}
             />
-          </div>
-
-          <WeekStrip
-            selectedDate={selectedDate}
-            todayDate={todayStr}
-            onSelectDate={onSelectDate}
-            openCount={(date) =>
-              (plannerData?.tasks ?? []).filter(
-                (t) => t.scheduledDate === date && t.status !== 'done'
-              ).length
-            }
-          />
-
-          {/* Phone: one column in this order. Laptop: day + check-in left, tiles + Chesty right. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-            <div className="contents lg:block lg:col-span-7 lg:space-y-5">
-              <div className="max-lg:order-1">
-                <DayTimeline
-                  selectedDate={selectedDate}
-                  todayDate={todayStr}
-                  blocks={plannerData ? plannerData.todayBlocks : null}
-                  dayTasks={taskSplit.day}
-                  overdueTasks={taskSplit.overdue}
-                  onToggleTask={onToggleTaskDone}
-                  onToggleBlock={handleToggleBlock}
-                  onAddTask={onQuickAddTask}
-                  onOpenPlanner={() => onOpenSpace('planner', 'today')}
-                />
-              </div>
-
-              {/* Everything else for today, folded so the phone page stays short */}
-              <details className="group max-lg:order-5 sk-card rounded-[24px] border bg-[var(--c-card)]">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                  <Icon3D name="sparkles" size={30} />
-                  <span className="flex-1 text-[15px] font-extrabold text-[var(--c-tertiary)]">
-                    More for today
-                  </span>
-                  <ChevronDown
-                    className="w-5 h-5 text-[var(--c-muted)] transition-transform group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="space-y-4 px-4 pb-4">
-                  <div className="rounded-[18px] sk-well p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Icon3D name="cherry-blossom" size={26} />
-                        <div className="min-w-0">
-                          <p className="text-[14px] font-extrabold text-[var(--c-tertiary)]">
-                            Energy &amp; cycle
-                          </p>
-                          <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
-                            {cycleBadgeText}
-                          </p>
-                        </div>
-                      </div>
-                      <StitchButton
-                        variant="outlined"
-                        size="sm"
-                        onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
-                      >
-                        Open
-                      </StitchButton>
-                    </div>
-                    <p className="mt-2 text-[12px] font-semibold text-[var(--c-muted)]">
-                      Focus budget today:{' '}
-                      <span className="font-extrabold text-[var(--c-secondary-ink)] tabular">
-                        {formatSleepDuration(energyData?.recommendedCapacityMinutes ?? 180)}
-                      </span>
+          </NotebookPage>
+        ) : (
+          <>
+            <NotebookPage className="space-y-7">
+              <header className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-[var(--c-muted)]">
+                      {friendlyDate(selectedDate)}
+                      {isSunday ? ', reset day' : ''}
                     </p>
-                    {energyData?.fitness && (
-                      <div className="mt-2">
-                        <FitnessStreakChip
-                          streak={energyData.fitness.streak}
-                          onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
-                        />
-                      </div>
-                    )}
+                    <h2 className="nb-title mt-1">
+                      {greeting}
+                      {userName ? `, ${userName.split(' ')[0]}` : ''}
+                    </h2>
                   </div>
+                  <StitchButton
+                    id="sunday-reset-button"
+                    variant={weeklyResetDue ? 'primary' : 'outlined'}
+                    size="sm"
+                    onClick={() => setIsSundayModalOpen(true)}
+                    className="shrink-0"
+                  >
+                    <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
+                    <span>{plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}</span>
+                  </StitchButton>
+                </div>
 
-                  {discreteMode && (
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--c-secondary-ink)]">
-                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Discrete Mode is on: amounts and cycle labels stay hidden.</span>
+                <ul className="nb-glance" aria-label="Daily rhythm at a glance">
+                  {glance.map((g) => (
+                    <li key={g.label}>
+                      <button type="button" onClick={g.open}>
+                        <span className="block text-[12px] font-medium text-[var(--c-muted)]">
+                          {g.label}
+                        </span>{' '}
+                        <span className="block text-[14px] font-semibold text-[var(--c-tertiary)] tabular [overflow-wrap:anywhere]">
+                          {g.value}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </header>
+
+              {weeklyResetDue && (
+                <section className="nb-sticky flex items-center gap-3">
+                  <Icon3D name="bubbles" size={40} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-[19px] text-[var(--c-tertiary)]">
+                      Sunday Reset
+                    </h3>
+                    <p className="text-[13px] font-medium text-[var(--c-tertiary)]">
+                      Carry or let go of this week&rsquo;s open tasks.
                     </p>
-                  )}
-                </div>
-              </details>
-            </div>
-
-            <div className="contents lg:block lg:col-span-5 lg:space-y-5">
-              {/* Daily affirmation sits beside Your day (Dec 22); on phones it follows it. */}
-              {isBelowLaptop && <div className="order-3">{visionBoard}</div>}
-              <div className="max-lg:order-1">
-                <AffirmationStickyNote
-                  selectedDate={selectedDate}
-                  affirmation={plannerData?.dailyPlan?.affirmation ?? ''}
-                  onSaved={onRefreshAll}
-                  showToast={showToast}
-                />
-              </div>
-              <div className="max-lg:order-2">
-                <TodayTiles
-                  financialHealth={financialHealth}
-                  discreteMode={discreteMode}
-                  habits={habitsTile}
-                  water={
-                    plannerData
-                      ? {
-                          cups: plannerData.dailyPlan.hydrationCups,
-                          target: plannerData.dailyPlan.hydrationTarget,
-                        }
-                      : null
-                  }
-                  steps={
-                    energyData
-                      ? {
-                          steps: energyData.dailyLog?.steps ?? null,
-                          goal: energyData.fitness?.settings.dailyStepGoal ?? 8000,
-                        }
-                      : null
-                  }
-                  sleep={
-                    energyData
-                      ? {
-                          minutes: energyData.dailyLog?.sleepMinutes ?? null,
-                          quality: energyData.dailyLog?.sleepMinutes
-                            ? energyData.sleepQuality.label || null
-                            : null,
-                          energy: activeEnergy,
-                        }
-                      : null
-                  }
-                  onOpenSpace={onOpenSpace}
-                  onOpenQuickDeposit={onOpenQuickDeposit}
-                />
-              </div>
-
-              {companionData && (
-                <div className="max-lg:order-4">
-                  <ChestyStrip
-                    data={companionData}
-                    checkingIn={checkingIn}
-                    sayHiLabel={sayHiOpensNight ? 'Night check-in (+5 ★)' : 'Say hi (+5 ★)'}
-                    onSayHi={() => void handleChestyCheckin()}
-                    onOpenCloset={() => setIsClosetOpen(true)}
-                  />
-                </div>
+                  </div>
+                  <StitchButton
+                    size="sm"
+                    onClick={() => setIsSundayModalOpen(true)}
+                    className="shrink-0"
+                  >
+                    Start
+                  </StitchButton>
+                </section>
               )}
-            </div>
-          </div>
-        </div>
-      )}
+
+              {/* Daily check-in, morning and night (ADR-030). It comes before the day. */}
+              <div
+                ref={checkinRef}
+                id="daily-checkin"
+                tabIndex={-1}
+                onFocus={(e) => {
+                  if (e.target === e.currentTarget) setCheckinExpandSignal((n) => n + 1);
+                }}
+                className="nb-flat scroll-mt-4 outline-none"
+              >
+                <DailyCheckinCard
+                  date={selectedDate}
+                  openNightSignal={nightSignal}
+                  expandSignal={checkinExpandSignal}
+                  habits={dailyHabits.map((h) => ({
+                    id: h.id,
+                    title: h.title,
+                    color: h.color,
+                    done: habitDone(h.id),
+                  }))}
+                  onToggleHabit={onQuickTickHabit}
+                  onAddHabit={onQuickAddHabit}
+                  showToast={showToast}
+                  onStarsAwarded={() => {
+                    void refreshCompanion();
+                  }}
+                  onOpenTrackers={() => onOpenSpace('energy-cycle', 'trackers')}
+                  syncKey={checkinSyncKey}
+                  onSaved={() => {
+                    void onRefreshAll();
+                  }}
+                />
+              </div>
+
+              <WeekStrip
+                selectedDate={selectedDate}
+                todayDate={todayStr}
+                onSelectDate={onSelectDate}
+                openCount={(date) =>
+                  (plannerData?.tasks ?? []).filter(
+                    (t) => t.scheduledDate === date && t.status !== 'done'
+                  ).length
+                }
+              />
+
+              <DayTimeline
+                selectedDate={selectedDate}
+                todayDate={todayStr}
+                blocks={plannerData ? plannerData.todayBlocks : null}
+                dayTasks={taskSplit.day}
+                overdueTasks={taskSplit.overdue}
+                onToggleTask={onToggleTaskDone}
+                onToggleBlock={handleToggleBlock}
+                onAddTask={onQuickAddTask}
+                onOpenPlanner={() => onOpenSpace('planner', 'today')}
+              />
+            </NotebookPage>
+
+            <NotebookPage className="space-y-8">
+              <AffirmationStickyNote
+                selectedDate={selectedDate}
+                affirmation={plannerData?.dailyPlan?.affirmation ?? ''}
+                onSaved={onRefreshAll}
+                showToast={showToast}
+              />
+              <TodayTiles
+                financialHealth={financialHealth}
+                discreteMode={discreteMode}
+                habits={habitsTile}
+                water={
+                  plannerData
+                    ? {
+                        cups: plannerData.dailyPlan.hydrationCups,
+                        target: plannerData.dailyPlan.hydrationTarget,
+                      }
+                    : null
+                }
+                steps={
+                  energyData
+                    ? {
+                        steps: energyData.dailyLog?.steps ?? null,
+                        goal: energyData.fitness?.settings.dailyStepGoal ?? 8000,
+                      }
+                    : null
+                }
+                sleep={
+                  energyData
+                    ? {
+                        minutes: energyData.dailyLog?.sleepMinutes ?? null,
+                        quality: energyData.dailyLog?.sleepMinutes
+                          ? energyData.sleepQuality.label || null
+                          : null,
+                        energy: activeEnergy,
+                      }
+                    : null
+                }
+                onOpenSpace={onOpenSpace}
+                onOpenQuickDeposit={onOpenQuickDeposit}
+              />
+              {/* New Year nudge: goals + letter to future me (ADR-032), Dec 26 – Jan 14 only */}
+              <NewYearCard
+                onOpenGoals={(year) => {
+                  onOpenGoalsForYear?.(year);
+                  onOpenSpace('planner', 'goals');
+                }}
+                showToast={showToast}
+              />
+
+              {isBelowLaptop && visionBoard}
+              {companionData && (
+                <ChestyStrip
+                  data={companionData}
+                  checkingIn={checkingIn}
+                  sayHiLabel={sayHiOpensNight ? 'Night check-in (+5 ★)' : 'Say hi (+5 ★)'}
+                  onSayHi={() => void handleChestyCheckin()}
+                  onOpenCloset={() => setIsClosetOpen(true)}
+                />
+              )}
+            </NotebookPage>
+
+            <NotebookPage>
+              <section aria-labelledby="overview-energy-heading">
+                <div className="nb-section flex items-end justify-between gap-3">
+                  <h3 id="overview-energy-heading" className="chest-section-title">
+                    Energy &amp; cycle
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
+                    className="nb-link"
+                  >
+                    Open<span className="sr-only"> Energy &amp; Cycle</span>
+                  </button>
+                </div>
+                <p className="mt-3 text-[14px] font-medium text-[var(--c-tertiary)]">
+                  {cycleBadgeText}
+                </p>
+                <p className="mt-1 text-[14px] font-medium text-[var(--c-muted)]">
+                  Focus budget today:{' '}
+                  <span className="font-semibold text-[var(--c-tertiary)] tabular">
+                    {formatSleepDuration(energyData?.recommendedCapacityMinutes ?? 180)}
+                  </span>
+                </p>
+                {energyData?.fitness && (
+                  <div className="mt-3">
+                    <FitnessStreakChip
+                      streak={energyData.fitness.streak}
+                      onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
+                    />
+                  </div>
+                )}
+                {discreteMode && (
+                  <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-[var(--c-secondary-ink)]">
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Discrete Mode is on: amounts and cycle labels stay hidden.</span>
+                  </p>
+                )}
+              </section>
+            </NotebookPage>
+          </>
+        )}
+      </Notebook>
 
       <SundayResetModal
         open={isSundayModalOpen}
@@ -599,6 +509,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           showToast={showToast}
         />
       )}
-    </div>
+    </>
   );
 };

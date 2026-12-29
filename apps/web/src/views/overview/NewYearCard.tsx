@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PartyPopper, Target } from 'lucide-react';
 
-import { StitchButton, StitchCard } from '../../components/ui';
+import { StitchButton } from '../../components/ui';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import { newYearNudgeYear } from '@chestlist/domain/achievementsCravings';
 import { fetchLetter } from '../../services/extras';
@@ -33,26 +33,32 @@ export const NewYearCard: React.FC<{
   if (!year || dismissed || letterWritten !== false) return null;
 
   return (
-    <StitchCard tone="primarySoft" className="space-y-3">
+    <section className="nb-sticky nb-flat space-y-4" aria-label={`Hello, ${year}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
-          <PartyPopper className="w-5 h-5 text-[var(--c-primary-ink)] shrink-0" aria-hidden="true" />
+          <PartyPopper
+            className="w-5 h-5 text-[var(--c-primary-ink)] shrink-0"
+            aria-hidden="true"
+          />
           <div className="min-w-0">
-            <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Hello, {year}!</h2>
-            <p className="text-[12px] font-semibold text-[var(--c-tertiary)]">
+            <h3 className="font-display text-[20px] text-[var(--c-tertiary)]">Hello, {year}!</h3>
+            <p className="text-[14px] font-medium text-[var(--c-tertiary)]">
               Two things to start the year: set your {year} goals, and write a letter that opens
               with your Wrapped on December 1.
             </p>
           </div>
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {' '}
+        <StitchButton size="sm" variant="outlined" onClick={() => onOpenGoals(year)}>
+          <Target className="w-3.5 h-3.5" aria-hidden="true" />
+          Set my {year} goals
+        </StitchButton>
         <StitchButton size="sm" variant="ghost" onClick={() => setDismissed(true)}>
           Later
         </StitchButton>
       </div>
-      <StitchButton size="sm" variant="outlined" onClick={() => onOpenGoals(year)}>
-        <Target className="w-3.5 h-3.5" aria-hidden="true" />
-        Set my {year} goals
-      </StitchButton>
       <FutureLetterCard
         year={year}
         showToast={(m) => {
@@ -60,6 +66,6 @@ export const NewYearCard: React.FC<{
           setLetterWritten(true);
         }}
       />
-    </StitchCard>
+    </section>
   );
 };

@@ -649,6 +649,173 @@
     }
   }
 
+  .nb-figure--small {
+    font-size: 2.75rem;
+  }
+
+  /* Overview: four quick answers between two ruled lines, each opening its space */
+  .nb-glance {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--c-border-strong);
+
+    & button {
+      inline-size: 100%;
+      min-block-size: 52px;
+      padding: 8px 6px;
+      border-radius: 6px;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    }
+
+    @media (hover: hover) {
+      & button:hover {
+        background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
+      }
+    }
+  }
+
+  /* Overview: one line of the day, with its ten squares */
+  .nb-day-line {
+    display: grid;
+    grid-template-columns: 26px 52px minmax(0, 1fr) minmax(74px, auto);
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    min-block-size: 50px;
+    padding-block: 8px;
+    text-align: start;
+    cursor: pointer;
+
+    @media (min-width: 640px) {
+      grid-template-columns: 28px 64px minmax(0, 1fr) 84px;
+      gap: 14px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
+      }
+    }
+  }
+
+  /* Calendar: the pinned tear-off strip that holds the dates, with a perforated edge */
+  .nb-tearoff {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-block-start: 6px;
+    padding: 16px 12px 14px 16px;
+    border-radius: 6px 6px 0 0;
+
+    @media (max-width: 639.98px) {
+      gap: 0;
+      padding-inline: 12px 4px;
+    }
+
+    background-color: color-mix(in oklab, var(--nb-desk) 55%, var(--c-card-pure));
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 10px 4px;
+      block-size: 3px;
+      background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--c-tertiary) 45%, transparent) 1.2px,
+          transparent 1.5px
+        )
+        0 0 / 9px 3px repeat-x;
+      pointer-events: none;
+    }
+  }
+
+  /* Calendar: a week written in seven ruled columns, stacked day by day on phones */
+  .nb-week {
+    border-block-start: 2px solid var(--c-tertiary);
+
+    @media (min-width: 768px) {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      min-block-size: 260px;
+      border-block-end: 1px solid var(--c-border-strong);
+    }
+  }
+
+  .nb-week__day {
+    min-inline-size: 0;
+
+    @media (max-width: 767.98px) {
+      display: flex;
+      gap: 12px;
+      padding-block: 8px;
+      border-block-end: 1px solid var(--c-border-strong);
+    }
+
+    @media (min-width: 768px) {
+      padding: 10px 8px 14px;
+
+      & + & {
+        border-inline-start: 1px solid var(--c-border-strong);
+      }
+    }
+  }
+
+  .nb-week__day--reset,
+  .nb-month__day--reset {
+    background-color: color-mix(in oklab, var(--c-secondary-soft) 45%, transparent);
+  }
+
+  .nb-month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-block-start: 2px solid var(--c-tertiary);
+    border-inline-start: 1px solid var(--c-border-strong);
+  }
+
+  .nb-month__day {
+    min-inline-size: 0;
+    min-block-size: 58px;
+    padding: 4px;
+    border-block-end: 1px solid var(--c-border-strong);
+    border-inline-end: 1px solid var(--c-border-strong);
+
+    @media (min-width: 640px) {
+      min-block-size: 96px;
+      padding: 6px 8px;
+    }
+
+    @media (hover: hover) {
+      &:is(button):hover {
+        background-color: color-mix(in oklab, var(--nb-marker) 16%, transparent);
+      }
+    }
+  }
+
+  /* A quiet way out to the full page, on the same line as a section title */
+  .nb-link {
+    flex-shrink: 0;
+    min-block-size: 32px;
+    padding-inline: 6px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--c-primary-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+
+    @media (pointer: coarse) {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+  }
+
   /* A sticky note stuck on the page, for the one thing that is due next */
   .nb-sticky {
     position: relative;

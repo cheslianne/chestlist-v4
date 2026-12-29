@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageUp, Maximize2 } from 'lucide-react';
 import {
-  Icon3D,
   StitchButton,
   StitchDialog,
   StitchDialogContent,
@@ -75,15 +74,11 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={springSoft}
-      className="sk-card rounded-[20px] sm:rounded-[24px] border bg-[var(--c-card)] p-2.5 sm:p-4"
     >
-      <div className="mb-2 sm:mb-3 flex items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2.5">
-          <Icon3D name="framed-picture" size={26} />
-          <h2 id="vision-heading" className="font-display text-[19px] text-[var(--c-tertiary)]">
-            {year} vision
-          </h2>
-        </div>
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <h2 id="vision-heading" className="font-display text-[20px] text-[var(--c-tertiary)]">
+          {year} vision
+        </h2>
         <div className="flex items-center gap-2">
           {photo && (
             <StitchButton
@@ -121,15 +116,13 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
 
       {/* Wooden frame around the cork or the photo */}
       <div
-        className="relative overflow-hidden rounded-[18px] p-2.5"
+        className="relative overflow-hidden rounded-[8px] p-2.5"
         style={{
           background: 'linear-gradient(180deg, var(--sk-wood), var(--sk-wood-edge))',
           boxShadow: 'var(--sk-card-shadow)',
         }}
       >
-        <div
-          className="sk-cork relative flex items-center justify-center overflow-hidden rounded-[10px] min-h-[72px] sm:min-h-[140px]"
-        >
+        <div className="sk-cork relative flex items-center justify-center overflow-hidden rounded-[3px] min-h-[72px]">
           {vision.isLoading ? (
             <p role="status" className="py-12 text-[13px] font-semibold text-[var(--c-tertiary)]">
               Loading your vision board…
@@ -155,22 +148,24 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
               </span>
             </button>
           ) : (
-            <div className="flex flex-row sm:flex-col items-center gap-3 sm:gap-2 px-4 sm:px-6 py-3 sm:py-8 text-left sm:text-center w-full sm:w-auto justify-between sm:justify-center">
+            <div className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left sm:justify-center sm:gap-8 sm:py-6">
               <TactilePushpin className="hidden sm:block absolute left-6 top-4" />
-              <TactilePushpin className="hidden sm:block absolute right-8 top-6" tone="var(--c-secondary)" />
-              <span className="hidden sm:block">
-                <Icon3D name="pushpin" size={44} />
-              </span>
+              <TactilePushpin
+                className="hidden sm:block absolute right-8 top-6"
+                tone="var(--c-secondary)"
+              />
               <span className="min-w-0">
                 <span className="block text-[14px] sm:text-[15px] font-extrabold text-[var(--c-tertiary)]">
                   Add your vision board
                 </span>
-                <span className="block max-w-xs text-[12px] font-semibold text-[var(--c-tertiary)]/80">
+                <span className="block max-w-md text-[12px] font-semibold text-[var(--c-tertiary)]/80">
                   <span className="sm:hidden">Only you can see it.</span>
-                  <span className="hidden sm:inline">Upload a photo of your corkboard. Only you can see it.</span>
+                  <span className="hidden sm:inline">
+                    Upload a photo of your corkboard. Only you can see it.
+                  </span>
                 </span>
               </span>
-              <StitchButton size="sm" onClick={pick} disabled={busy} className="mt-0 sm:mt-1 shrink-0">
+              <StitchButton size="sm" onClick={pick} disabled={busy} className="shrink-0">
                 {busy ? 'Uploading…' : 'Choose a photo'}
               </StitchButton>
             </div>

@@ -350,8 +350,7 @@ const HabitsSection: React.FC<{
   );
 };
 
-const inputClass =
-  'h-9 w-full min-w-0 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-sm font-semibold text-[var(--c-tertiary)]';
+const inputClass = 'nb-line nb-line--hand w-full';
 
 /* ---------- forms ---------- */
 
@@ -629,10 +628,10 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
     <StitchCard className="space-y-4" aria-busy={!data && !loadError}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-[20px] text-[var(--c-tertiary)]">
+          <h3 className="chest-section-title">
             {isToday ? 'Daily check-in' : `Check-in for ${friendlyDate(date)}`}
-          </h2>
-          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+          </h3>
+          <p className="text-[13px] font-medium text-[var(--c-muted)]">
             A minute a day for your trackers and your year-end Wrapped.
           </p>
           {data?.offline && (
@@ -744,12 +743,14 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
               {part === 'morning' ? (
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
                   {/* Morning summary (Dec 22): dots for the scales, a short list for priorities */}
-                  <div className="space-y-2.5 rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5">
+                  <div className="space-y-2.5">
                     <DotMeter label="Sleep quality" value={checkin.sleepQuality} />
                     <DotMeter label="Energy" value={checkin.energy} />
                   </div>
-                  <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5">
-                    <p className="text-[12px] font-bold text-[var(--c-muted)]">Top priorities today</p>
+                  <div>
+                    <p className="text-[12px] font-bold text-[var(--c-muted)]">
+                      Top priorities today
+                    </p>
                     {checkin.priorities.length === 0 ? (
                       <p className="mt-1.5 text-[13px] font-semibold text-[var(--c-muted)]">
                         None written yet.
@@ -771,7 +772,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                             </span>
                             <span
                               className={cn(
-                                'text-[14px] font-semibold break-words',
+                                'nb-hand break-words',
                                 p.done
                                   ? 'text-[var(--c-muted)] line-through'
                                   : 'text-[var(--c-tertiary)]'
@@ -1163,7 +1164,9 @@ const DotMeter: React.FC<{ label: string; value: number | null | undefined }> = 
   <div>
     <p className="flex items-baseline justify-between text-[12px] font-bold text-[var(--c-muted)]">
       <span>{label}</span>
-      <span className="text-[var(--c-tertiary)] tabular">{value != null ? `${value}/5` : 'Not set'}</span>
+      <span className="text-[var(--c-tertiary)] tabular">
+        {value != null ? `${value}/5` : 'Not set'}
+      </span>
     </p>
     <span className="mt-1 flex gap-1.5" aria-hidden="true">
       {[1, 2, 3, 4, 5].map((n) => (

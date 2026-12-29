@@ -30,10 +30,7 @@ export const ChestyStrip: React.FC<ChestyStripProps> = ({
       : 'Golden Hearth reached';
 
   return (
-    <section
-      aria-labelledby="chesty-heading"
-      className="sk-card rounded-[24px] border bg-[var(--c-card)] p-4"
-    >
+    <section aria-labelledby="chesty-heading">
       <div className="flex items-center gap-3">
         <motion.div
           animate={data.checkedInToday ? { y: [0, -5, 0] } : { y: 0 }}
@@ -49,14 +46,14 @@ export const ChestyStrip: React.FC<ChestyStripProps> = ({
           />
         </motion.div>
         <div className="min-w-0 flex-1">
-          <h2
+          <h3
             id="chesty-heading"
             className="font-display text-[19px] text-[var(--c-tertiary)] truncate"
           >
             {data.companion.name}
-          </h2>
-          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            {data.stageInfo.name} · {data.companion.currentStreak}-day streak
+          </h3>
+          <p className="text-[13px] font-medium text-[var(--c-muted)]">
+            {data.stageInfo.name}, {data.companion.currentStreak}-day streak
           </p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-primary-soft)] px-2.5 py-1 text-[13px] font-extrabold text-[var(--c-primary-ink)] tabular">

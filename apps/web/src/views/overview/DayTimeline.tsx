@@ -1,13 +1,7 @@
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Plus, Timer } from 'lucide-react';
-import {
-  ClayIcon,
-  Icon3D,
-  TactileCheckButton,
-  StitchButton,
-  type ClayIconName,
-} from '../../components/ui';
+import { Plus, Timer } from 'lucide-react';
+import { ClayIcon, InkCheck, StitchButton, type ClayIconName } from '../../components/ui';
 import {
   breakLabel,
   buildDayTimeline,
@@ -148,33 +142,23 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
   let rowIndex = 0;
 
   return (
-    <section
-      aria-labelledby="your-day-heading"
-      className="sk-card rounded-[24px] border bg-[var(--c-card)] p-4 sm:p-5"
-    >
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Icon3D name="spiral-calendar" size={34} />
-          <div className="min-w-0">
-            <h2
-              id="your-day-heading"
-              className="font-display text-[22px] text-[var(--c-tertiary)] leading-tight"
-            >
-              Your day
-            </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)] tabular">
-              {loading
-                ? 'Loading…'
-                : totalCount > 0
-                  ? `${doneCount} of ${totalCount} done`
-                  : 'Nothing planned yet'}
-            </p>
-          </div>
+    <section aria-labelledby="your-day-heading">
+      <header className="nb-section flex items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <h3 id="your-day-heading" className="chest-section-title">
+            Your day
+          </h3>
+          <p className="text-[13px] font-medium text-[var(--c-muted)] tabular">
+            {loading
+              ? 'Loading…'
+              : totalCount > 0
+                ? `${doneCount} of ${totalCount} done`
+                : 'Nothing planned yet'}
+          </p>
         </div>
-        <StitchButton variant="outlined" size="sm" onClick={onOpenPlanner} className="shrink-0">
-          <span>Planner</span>
-          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </StitchButton>
+        <button type="button" onClick={onOpenPlanner} className="nb-link">
+          Planner
+        </button>
       </header>
 
       {loading && (
@@ -184,10 +168,9 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
       )}
 
       {empty && (
-        <div className="mt-4 flex flex-col items-center gap-2 rounded-[18px] sk-well px-4 py-5 text-center">
-          <Icon3D name="sparkles" size={44} />
-          <p className="text-[14px] font-bold text-[var(--c-tertiary)]">A free day so far</p>
-          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+        <div className="mt-4">
+          <p className="nb-hand text-[var(--c-tertiary)]">A free day so far</p>
+          <p className="mt-1 text-[14px] font-medium text-[var(--c-muted)]">
             Add a task below, or plan time blocks in Planner.
           </p>
         </div>
@@ -208,7 +191,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 >
                   <span />
                   <span className="flex justify-center" aria-hidden="true">
-                    <span className="w-0 h-12 border-l-2 border-dashed border-[var(--c-border-strong)]" />
+                    <span className="w-0 h-9 border-l-2 border-dashed border-[var(--c-border-strong)]" />
                   </span>
                   <p className="self-center flex items-center gap-1.5 text-[13px] font-semibold text-[var(--c-muted)]">
                     <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -285,7 +268,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                   )}
                   <p
                     className={cn(
-                      'text-[15px] font-extrabold leading-snug [overflow-wrap:anywhere]',
+                      'nb-hand',
                       done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
                     )}
                   >
@@ -298,10 +281,8 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 </div>
 
                 <div className="pt-2">
-                  <TactileCheckButton
-                    shape="round"
-                    size="sm"
-                    checked={done}
+                  <InkCheck
+                    checked={Boolean(done)}
                     disabled={busy !== null}
                     onCheckedChange={() =>
                       void run(b.id, () =>
@@ -318,13 +299,13 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
       )}
 
       {(anytime.length > 0 || overdueTasks.length > 0) && (
-        <div className={cn(rows.length > 0 && 'mt-2 pt-4 border-t border-[var(--c-border)]')}>
+        <div className={cn(rows.length > 0 ? 'mt-2' : 'mt-4')}>
           {anytime.length > 0 && (
             <>
-              <h3 className="text-[13px] font-extrabold text-[var(--c-muted)] mb-2">
+              <h4 className="mb-1 text-[14px] font-semibold text-[var(--c-tertiary)]">
                 Anytime today
-              </h3>
-              <ul className="space-y-2">
+              </h4>
+              <ul>
                 <AnimatePresence initial={false}>
                   {visibleAnytime.map((t, i) => (
                     <TaskRowCompact
@@ -360,7 +341,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                     {showDone ? 'Hide done' : `Done (${anytimeDone.length})`}
                   </button>
                   {showDone && (
-                    <ul className="space-y-2">
+                    <ul>
                       <AnimatePresence initial={false}>
                         {anytimeDone.map((t, i) => (
                           <TaskRowCompact
@@ -382,10 +363,10 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
           )}
           {overdueTasks.length > 0 && (
             <>
-              <h3 className="text-[13px] font-extrabold text-[var(--c-muted)] mt-4 mb-2">
+              <h4 className="mt-5 mb-1 text-[14px] font-semibold text-[var(--c-tertiary)]">
                 From earlier days
-              </h3>
-              <ul className="space-y-2">
+              </h4>
+              <ul>
                 {overdueTasks.slice(0, 3).map((t, i) => (
                   <TaskRowCompact
                     key={t.id}
@@ -402,7 +383,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
         </div>
       )}
 
-      <form onSubmit={submit} className="mt-4 flex items-center gap-2">
+      <form onSubmit={submit} className="mt-3 flex items-end gap-3">
         <label htmlFor="your-day-add" className="sr-only">
           Add a task for today
         </label>
@@ -413,7 +394,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Add a task…"
           autoComplete="off"
-          className="chest-input min-w-0 flex-1 px-3.5 py-2.5 text-[14px]"
+          className="nb-line nb-line--hand min-w-0 flex-1"
         />
         <StitchButton
           type="submit"
@@ -447,18 +428,18 @@ const TaskRowCompact: React.FC<{
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ ...springSoft, delay: stagger(index, 0.03) }}
-      className="flex items-center gap-3 rounded-[16px] bg-[var(--c-card-pure)] px-3 py-2.5 sk-elevated"
+      className="nb-rule flex items-center gap-2 py-1.5"
     >
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full sk-well"
-        aria-hidden="true"
-      >
-        <ClayIcon name={iconForActivity(`${task.category} ${task.title}`)} size={22} />
-      </span>
+      <InkCheck
+        checked={done}
+        disabled={busy}
+        onCheckedChange={onToggle}
+        label={`Mark ${task.title} ${done ? 'not done' : 'done'}`}
+      />
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            'text-[14px] font-bold leading-snug [overflow-wrap:anywhere]',
+            'nb-hand',
             done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
           )}
         >
@@ -473,14 +454,6 @@ const TaskRowCompact: React.FC<{
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">From {shortDate(note)}</p>
         )}
       </div>
-      <TactileCheckButton
-        shape="round"
-        size="sm"
-        checked={done}
-        disabled={busy}
-        onCheckedChange={onToggle}
-        label={`Mark ${task.title} ${done ? 'not done' : 'done'}`}
-      />
     </motion.li>
   );
 };
