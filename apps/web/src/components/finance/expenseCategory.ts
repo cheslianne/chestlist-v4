@@ -1,4 +1,5 @@
 import { resolveExpenseCategory } from '../../api';
+import { expenseColor } from '@chestlist/domain/categoryHues';
 import type { Expense, ExpenseCategory } from '@chestlist/domain/types';
 
 /** The category an expense belongs to, matched by id first and then by its saved name. */
@@ -33,7 +34,7 @@ export function totalsByCategory(
         id: cat.id,
         label: cat.label,
         icon: cat.icon || '📦',
-        color: cat.color || 'var(--c-border-strong)',
+        color: expenseColor(cat.label, cat.color),
         amountCentavos: e.amountCentavos,
       });
   }

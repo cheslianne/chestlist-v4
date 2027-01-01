@@ -6,6 +6,7 @@ import { formatMinuteOfDay } from '@chestlist/domain/planner';
 import type { ExternalCalendarEvent, TimeBlock } from '@chestlist/domain/types';
 import { iconForActivity } from '../overview/DayTimeline';
 import { springSoft, stagger } from '../../lib/motion';
+import { activityHue } from '@chestlist/domain/categoryHues';
 import { cn } from '../../lib/cn';
 
 const PX_PER_MIN = 1.1;
@@ -67,7 +68,7 @@ export const TimeGrid: React.FC<{
         title: b.title,
         startMinute: b.startMinute,
         endMinute: b.endMinute,
-        color: b.color || 'var(--c-primary)',
+        color: `var(--hue-${activityHue(b.category, b.title)})`,
         done: b.isCompleted,
         google: false,
         block: b,

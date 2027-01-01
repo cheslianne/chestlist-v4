@@ -1,3 +1,4 @@
+import { expenseColor } from '@chestlist/domain/categoryHues';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AccountWallet,
@@ -201,7 +202,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             id: matched.id,
             label: matched.label,
             icon: matched.icon || '📦',
-            color: matched.color || '#D3D3D8',
+            color: expenseColor(matched.label, matched.color),
           },
           amountCentavos: e.amountCentavos,
         });
@@ -272,8 +273,8 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
         percentage: catTotal > 0 ? Math.round((amountCentavos / catTotal) * 100) : 0,
         color:
           idx === 0
-            ? chosenCat.color
-            : CATEGORY_PASTEL_SWATCHES[(idx + 2) % CATEGORY_PASTEL_SWATCHES.length],
+            ? expenseColor(chosenCat.label, chosenCat.color)
+            : `color-mix(in oklab, ${expenseColor(chosenCat.label, chosenCat.color)} ${Math.max(28, 100 - idx * 18)}%, var(--c-card))`,
       }));
 
     return { donutSlices: slices, chartTotalCentavos: catTotal };

@@ -11,6 +11,7 @@ import {
   StitchDialogTitle,
 } from './ui/Dialog';
 import { AlertTriangle, AlertOctagon, Plus } from 'lucide-react';
+import { expenseColor } from '@chestlist/domain/categoryHues';
 import { cn } from '../lib/cn';
 
 interface CategoryWithUsage extends CategoryConfig {
@@ -197,7 +198,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                         width: `${Math.max(5, used)}%`,
                         backgroundColor: isOver
                           ? 'var(--c-alert)'
-                          : `color-mix(in oklab, ${cat.color || 'var(--c-primary)'} 82%, var(--c-tertiary))`,
+                          : expenseColor(cat.name, cat.color),
                       }}
                     />
                   )}

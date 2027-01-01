@@ -11,6 +11,7 @@ import {
 import { formatMinuteOfDay } from '@chestlist/domain/planner';
 import type { PlannerTask, TimeBlock } from '@chestlist/domain/types';
 import { springSoft, stagger } from '../../lib/motion';
+import { activityHue } from '@chestlist/domain/categoryHues';
 import { cn } from '../../lib/cn';
 
 /** Picks a clay icon from a block or task's category / title words. */
@@ -218,7 +219,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
             const done = blockDone(b);
             const start = timeParts(b.startMinute);
             const h = capsuleHeight(row.durationMinutes);
-            const color = b.color || 'var(--c-primary)';
+            const color = `var(--hue-${activityHue(b.category, b.title)})`;
             const filled = done ? 1 : row.progress;
             const isLast = i === rows.length - 1;
             return (

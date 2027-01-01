@@ -49,6 +49,21 @@
     --cat-health: #f8d9bf; /* apricot */
     --cat-other: #e6dad3; /* oat */
 
+    --hue-coral: #d8595b;
+    --hue-tangerine: #fb8a45;
+    --hue-butter: #d2b201;
+    --hue-olive: #82a002;
+    --hue-sage: #318646;
+    --hue-teal: #0190a2;
+    --hue-sky: #4fabed;
+    --hue-denim: #2460ad;
+    --hue-lilac: #9871dd;
+    --hue-plum: #803f90;
+    --hue-peony: #ee85bf;
+    --hue-berry: #a72b48;
+    --hue-cocoa: #89602a;
+    --hue-stone: #a4988e;
+
     /* Older names, kept so every view reads the same palette */
     --color-primary: var(--c-primary-btn);
     --color-primary-hover: var(--c-primary-hover);
@@ -101,6 +116,20 @@
     --cat-fun: #33564f;
     --cat-health: #694833;
     --cat-other: #50443f;
+    --hue-coral: #fa787a;
+    --hue-tangerine: #e89301;
+    --hue-butter: #ebc571;
+    --hue-olive: #9bc446;
+    --hue-sage: #5ca35b;
+    --hue-teal: #01abb9;
+    --hue-sky: #6cc5ff;
+    --hue-denim: #5a87e1;
+    --hue-lilac: #b995fb;
+    --hue-plum: #ab63b9;
+    --hue-peony: #ffabd4;
+    --hue-berry: #ca4d67;
+    --hue-cocoa: #a47c51;
+    --hue-stone: #b1a6a4;
     --color-on-danger: var(--c-canvas); /* the dark-mode red is pale, so its text is dark */
     --color-warning: #e89f54;
   }
