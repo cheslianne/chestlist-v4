@@ -1,4 +1,3 @@
-import { expenseColor } from '@chestlist/domain/categoryHues';
 import React, { useState } from 'react';
 import {
   AccountWallet,
@@ -109,7 +108,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       categoryBuckets.set(matched.id, {
         label: matched.label,
         icon: matched.icon || '📦',
-        color: expenseColor(matched.label, matched.color),
+        color: matched.color || '#D3D3D8',
         amountCentavos: e.amountCentavos,
       });
     }

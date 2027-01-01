@@ -300,7 +300,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                             style={
                               {
                                 width: `${slice.percentage}%`,
-                                backgroundColor: slice.color,
+                                backgroundColor: `color-mix(in oklab, ${slice.color} 82%, var(--c-tertiary))`,
                                 '--i': i,
                               } as React.CSSProperties
                             }

@@ -501,10 +501,10 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    border: 1px solid color-mix(in srgb, var(--tape) 62%, var(--c-thread));
+    border: 1px solid color-mix(in srgb, var(--tape) var(--block-edge), var(--c-tertiary));
     border-inline-start-width: 5px;
     border-radius: 11px;
-    background-color: color-mix(in srgb, var(--tape, var(--c-primary)) 30%, var(--c-card-pure));
+    background-color: color-mix(in srgb, var(--tape, var(--c-primary)) var(--block-fill), var(--block-base));
     box-shadow: var(--sk-elevated);
   }
 

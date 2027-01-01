@@ -100,6 +100,8 @@ Existing v3 profiles map seamlessly without breaking user accounts:
 | Health (apricot) | `--cat-health` | `#F8D9BF` | `#694833` |
 | Other (oat) | `--cat-other` | `#E6DAD3` | `#50443F` |
 
+Planner activities use `--hue-*` (`ADR-084`): Meals coral, School and Study lilac, Work denim, Skincare peony, Walk olive, Workout rose, Reading mint, Church butter, Chores cocoa, Errands sky, Self-care orchid, Family & friends tangerine, Money sage, General stone. They match the Finances chart pastels and are for fills only, never text.
+
 ### 3.4 Warm Dark Mode (Shipped — Phase D)
 Warm dark variants for all 4 themes (never pure `#000000`) live under `[data-mode="dark"]`. Always build with CSS custom properties (`var(--c-*)`), never hardcoded light hexes.
 

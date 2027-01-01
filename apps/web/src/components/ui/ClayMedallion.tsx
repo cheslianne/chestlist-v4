@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { expenseHue } from '@chestlist/domain/categoryHues';
 import { cn } from '../../lib/cn';
 import { CategoryIcon } from './CategoryIcon';
 import { ClayIcon, type ClayIconName, type ClayTone } from './ClayIcon';
@@ -28,9 +27,22 @@ export const ClayMedallion: React.FC<MedallionProps & { icon: ClayIconName; tone
   </span>
 );
 
+/** Category names whose medallion has its own theme token. Anything else keeps its saved color. */
+const TOKEN_BY_NAME: ReadonlyArray<[RegExp, string]> = [
+  [/^grocer/i, 'groceries'],
+  [/^food/i, 'food'],
+  [/^transport/i, 'transport'],
+  [/^(education|school)/i, 'school'],
+  [/^(load|bills|utilit)/i, 'bills'],
+  [/^(beauty|personal care)/i, 'care'],
+  [/^(culture|fun|entertainment)/i, 'fun'],
+  [/^health/i, 'health'],
+  [/^other/i, 'other'],
+];
+
 const categoryColor = (name: string, saved?: string) => {
-  const hue = expenseHue(name);
-  return hue ? `color-mix(in oklab, var(--hue-${hue}) 38%, var(--c-card-pure))` : saved;
+  const token = TOKEN_BY_NAME.find(([pattern]) => pattern.test(name))?.[1];
+  return token ? `var(--cat-${token})` : saved;
 };
 
 /** An expense category's medallion. The name is always written beside it. */
