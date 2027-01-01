@@ -42,28 +42,28 @@
 @layer tokens {
   :root {
     /* Typography Families (ADR-049, ADR-063) */
-    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-    --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Chestlist Figures', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-hand: 'Patrick Hand', 'Poppins', cursive;
 
     /* Type Scale — Minimum readable 12px (exception: 11px compact phone dock) */
-    --text-dock: 0.6875rem;   /* 11px */
-    --text-xs: 0.75rem;       /* 12px */
-    --text-body: 0.84375rem;  /* 13.5px */
-    --text-md: 0.9375rem;     /* 15px */
-    --text-section: 1.25rem;  /* 20px */
-    --text-page: 1.625rem;    /* 26px */
-    --text-hero: 2rem;        /* 32px */
+    --text-dock: 0.6875rem; /* 11px */
+    --text-xs: 0.75rem; /* 12px */
+    --text-body: 0.84375rem; /* 13.5px */
+    --text-md: 0.9375rem; /* 15px */
+    --text-section: 1.25rem; /* 20px */
+    --text-page: 1.625rem; /* 26px */
+    --text-hero: 2rem; /* 32px */
 
     /* 4px / 8px Spacing Grid */
-    --space-1: 0.25rem;  /* 4px */
-    --space-2: 0.5rem;   /* 8px */
-    --space-3: 0.75rem;  /* 12px */
-    --space-4: 1rem;     /* 16px */
-    --space-5: 1.25rem;  /* 20px */
-    --space-6: 1.5rem;   /* 24px */
-    --space-8: 2rem;     /* 32px */
-    --space-12: 3rem;    /* 48px */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-12: 3rem; /* 48px */
 
     /* Stitch Radii */
     --radius-shell: 28px;
@@ -92,37 +92,5 @@
     --dur-base: 220ms;
     --dur-slow: 360ms;
     --dur-ritual: 520ms;
-  }
-
-  body {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: var(--text-body);
-    line-height: 1.6;
-    background-color: var(--c-canvas);
-    color: var(--c-tertiary);
-    min-block-size: 100dvh;
-  }
-
-  .font-display {
-    font-family: var(--font-display);
-    font-variation-settings: "SOFT" 50, "WONK" 0;
-    letter-spacing: -0.02em;
-  }
-
-  .font-hand {
-    font-family: var(--font-hand);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-  }
-
-  .tabular-numbers {
-    font-variant-numeric: tabular-nums lining-nums;
-    font-weight: 800;
-  }
-
-  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--ring-focus);
-    outline-offset: 2px;
   }
 }

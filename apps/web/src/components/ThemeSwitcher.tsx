@@ -32,10 +32,7 @@ interface PopoverCoords {
   openUpward: boolean;
 }
 
-export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
-  currentTheme,
-  onThemeChange,
-}) => {
+export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ currentTheme, onThemeChange }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [coords, setCoords] = useState<PopoverCoords>({
     bottom: 72,
@@ -130,12 +127,12 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
         ref={triggerRef}
         type="button"
         onClick={handleToggle}
-        className="w-10 h-10 rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+        className="h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 rounded-[12px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
         aria-label="Switch color theme"
         title="Switch color theme"
         aria-expanded={isOpen}
       >
-        <Palette className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={2.2} />
+        <Palette className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={1.75} />
       </button>
 
       {isOpen &&
@@ -154,10 +151,10 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                 : { top: `${coords.top}px` }),
               maxHeight: `calc(100vh - ${VIEWPORT_MARGIN * 2}px)`,
             }}
-            className="overflow-y-auto p-3.5 bg-[var(--c-card-pure)] rounded-[22px] shadow-2xl border border-[var(--c-border-strong)] z-[80] animate-in fade-in zoom-in-95 duration-150"
+            className="overflow-y-auto p-3.5 bg-[var(--c-card-pure)] rounded-[22px] sk-elevated z-[80] animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="text-[12px] font-extrabold text-[var(--c-muted)] px-1 mb-2.5">
-              Color Theme
+            <div className="text-[12px] font-medium text-[var(--c-muted)] px-1 mb-2.5">
+              Color theme
             </div>
 
             <div className="space-y-1.5">
@@ -167,38 +164,37 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                   <button
                     key={theme.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       onThemeChange(theme.id);
                       setIsOpen(false);
                       triggerRef.current?.focus();
                     }}
-                    className={`w-full flex items-center justify-between gap-2.5 p-2.5 rounded-[12px] border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-[var(--c-primary-btn)] bg-[var(--c-primary-soft)]'
-                        : 'border-[var(--c-border)] bg-[var(--c-card)] hover:bg-[var(--c-soft)]'
+                    className={`w-full flex items-center justify-between gap-2.5 min-h-[46px] p-2.5 rounded-[14px] text-left transition-all cursor-pointer ${
+                      isSelected ? 'sk-well' : 'hover:bg-[var(--c-soft)]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="inline-flex items-center shrink-0" aria-hidden="true">
                         <span
-                          className="w-4 h-4 rounded-full border border-black/15"
-                          style={{ backgroundColor: theme.primary }}
+                          className="w-5 h-5 rounded-full sk-enamel"
+                          style={{ '--enamel': theme.primary } as React.CSSProperties}
                         />
                         <span
-                          className="w-4 h-4 -ml-1.5 rounded-full border border-black/15"
-                          style={{ backgroundColor: theme.secondary }}
+                          className="w-5 h-5 -ml-1.5 rounded-full sk-enamel"
+                          style={{ '--enamel': theme.secondary } as React.CSSProperties}
                         />
                         <span
-                          className="w-4 h-4 -ml-1.5 rounded-full border border-black/15"
-                          style={{ backgroundColor: theme.tertiary }}
+                          className="w-5 h-5 -ml-1.5 rounded-full sk-enamel"
+                          style={{ '--enamel': theme.tertiary } as React.CSSProperties}
                         />
                       </span>
-                      <span className="text-xs font-bold text-[var(--c-tertiary)] truncate">
+                      <span className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                         {theme.label}
                       </span>
                     </div>
                     {isSelected && (
-                      <span className="w-5 h-5 rounded-full bg-[var(--c-primary-btn)] text-white flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" strokeWidth={3} />
                       </span>
                     )}
@@ -212,4 +208,3 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
     </div>
   );
 };
-

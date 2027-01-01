@@ -4,7 +4,7 @@ import { formatPHP, getUserSafeErrorMessage } from '../api';
 import { Archive } from 'lucide-react';
 import {
   ErrorNote,
-  Icon3D,
+  ClayIcon,
   StitchButton,
   StitchDialog,
   StitchDialogContent,
@@ -49,7 +49,7 @@ export const DebtCompletionModal: React.FC<DebtCompletionModalProps> = ({
     <StitchDialog open onOpenChange={(open) => !open && onClose()}>
       <StitchDialogContent className="w-[min(92vw,400px)] text-center">
         <div className="relative mx-auto mb-5 mt-2 flex h-28 w-full items-center justify-center">
-          <Icon3D name="trophy" size={88} />
+          <ClayIcon name="trophy" size={88} />
           <PaidStamp />
         </div>
         <StitchDialogTitle className="font-display text-[26px] leading-tight text-[var(--c-tertiary)] text-balance">

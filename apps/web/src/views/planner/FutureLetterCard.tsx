@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Lock, Mail } from 'lucide-react';
 
-import { ErrorNote, Icon3D, StitchButton } from '../../components/ui';
+import { ErrorNote, ClayIcon, StitchButton } from '../../components/ui';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import {
   canWriteLetterFor,
@@ -84,7 +84,7 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
   return (
     <section aria-labelledby="letter-heading" className="chest-card space-y-4 p-5 sm:p-6">
       <div className="flex items-start gap-4">
-        <Icon3D name="love-letter" size={48} />
+        <ClayIcon name="letter" size={48} />
         <div className="min-w-0">
           <h2 id="letter-heading" className="chest-section-title">
             Letter to future me, {year}
@@ -109,7 +109,7 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
       ) : status.isOpen ? (
         status.written ? (
           <div className="space-y-2">
-            <p className="text-[12px] font-bold text-[var(--c-muted)]">
+            <p className="text-[12px] font-medium text-[var(--c-muted)]">
               Written on {longDate(status.writtenOn!)}, {status.wordCount} words
             </p>
             <div className="rounded-[14px] bg-[var(--c-primary-soft)] p-5 font-hand text-[19px] text-[var(--c-tertiary)] whitespace-pre-wrap break-words leading-relaxed">
@@ -139,7 +139,7 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
             placeholder={`Dear December me,\n\nRight now I'm…\nThis year I hope…\nI'm scared of…\nI want you to remember…`}
             className="chest-input w-full min-w-0 resize-y px-4 py-3 font-hand text-[18px] leading-relaxed"
           />
-          <p className="text-[12px] font-bold text-[var(--c-muted)]">
+          <p className="text-[12px] font-medium text-[var(--c-muted)]">
             {countWords(draft)} words, {draft.length} of {MAX_LETTER_LENGTH} characters
           </p>
           {confirming ? (
@@ -186,7 +186,7 @@ export const FutureLetterCard: React.FC<{ year: number; showToast?: (m: string) 
         </div>
       ) : status.written ? (
         <div className="space-y-2">
-          <p className="text-[14px] font-bold text-[var(--c-tertiary)] flex items-center gap-1.5">
+          <p className="text-[14px] font-semibold text-[var(--c-tertiary)] flex items-center gap-1.5">
             <Lock className="w-4 h-4 text-[var(--c-secondary-ink)]" aria-hidden="true" />
             Sealed on {longDate(status.writtenOn!)}
           </p>

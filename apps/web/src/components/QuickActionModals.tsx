@@ -11,7 +11,7 @@ import {
   getChannelDisplayLabel,
 } from '../api';
 import { AccountType, DebtItem, DebtPayment, LifeNote, SavingsGoal } from '@chestlist/domain/types';
-import { X, Check, PiggyBank, CreditCard, StickyNote, AlertCircle, AlertTriangle } from 'lucide-react';
+import { X, PiggyBank, CreditCard, StickyNote, AlertCircle, AlertTriangle } from 'lucide-react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 // Modal for adding savings deposit
@@ -66,14 +66,19 @@ export const AddSavingsModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150">
+      <div
+        ref={dialogRef}
+        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
+      >
         <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <PiggyBank className="w-4 h-4" />
             </div>
-            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Add Savings</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
+              Add Savings
+            </h3>
           </div>
           <button
             onClick={onClose}
@@ -106,7 +111,7 @@ export const AddSavingsModal: React.FC<{
               Deposit Amount (PHP)
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
                 ₱
               </span>
               <input
@@ -125,12 +130,15 @@ export const AddSavingsModal: React.FC<{
                   }
                 }}
                 className={`chest-input w-full pl-7 pr-3 py-2 text-sm tabular-numbers font-medium ${
-                  error ? 'border-[#A84255] focus:border-[#A84255]' : ''
+                  error ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
                 }`}
               />
             </div>
             {error && (
-              <div className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in" role="alert">
+              <div
+                className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in"
+                role="alert"
+              >
                 <div className="flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{error}</span>
@@ -140,7 +148,7 @@ export const AddSavingsModal: React.FC<{
                     type="button"
                     onClick={performDeposit}
                     disabled={isSubmitting}
-                    className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0 disabled:opacity-50"
+                    className="px-2 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold hover:brightness-95 cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     Retry
                   </button>
@@ -153,14 +161,14 @@ export const AddSavingsModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
+              className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="chest-button-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="sk-btn px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
             >
               Deposit
             </button>
@@ -203,7 +211,10 @@ export const LogPaymentModal: React.FC<{
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   React.useEffect(() => {
-    if (activeDebts.length > 0 && (!selectedDebtId || !activeDebts.some((d) => d.id === selectedDebtId))) {
+    if (
+      activeDebts.length > 0 &&
+      (!selectedDebtId || !activeDebts.some((d) => d.id === selectedDebtId))
+    ) {
       setSelectedDebtId(activeDebts[0].id);
       setAmountStr((activeDebts[0].remainingCentavos / 100).toString());
     }
@@ -291,14 +302,19 @@ export const LogPaymentModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150">
+      <div
+        ref={dialogRef}
+        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-sm w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
+      >
         <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <CreditCard className="w-4 h-4" />
             </div>
-            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">Log Debt Payment</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
+              Log Debt Payment
+            </h3>
           </div>
           <button
             onClick={onClose}
@@ -352,7 +368,7 @@ export const LogPaymentModal: React.FC<{
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
                 ₱
               </span>
               <input
@@ -374,12 +390,15 @@ export const LogPaymentModal: React.FC<{
                   }
                 }}
                 className={`chest-input w-full pl-7 pr-3 py-2 text-sm tabular-numbers font-medium ${
-                  error ? 'border-[#A84255] focus:border-[#A84255]' : ''
+                  error ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
                 }`}
               />
             </div>
             {error && (
-              <div className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in" role="alert">
+              <div
+                className="mt-1.5 text-xs text-[var(--c-alert)] flex items-center justify-between gap-2 font-medium animate-in fade-in"
+                role="alert"
+              >
                 <div className="flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{error}</span>
@@ -389,7 +408,7 @@ export const LogPaymentModal: React.FC<{
                     type="button"
                     onClick={performPayment}
                     disabled={isSubmitting}
-                    className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0 disabled:opacity-50"
+                    className="px-2 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold hover:brightness-95 cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     Retry
                   </button>
@@ -427,7 +446,7 @@ export const LogPaymentModal: React.FC<{
                 }
               }}
               className={`chest-input w-full px-3 py-2 text-xs ${
-                channelMismatchError ? 'border-[#A84255] focus:border-[#A84255]' : ''
+                channelMismatchError ? 'border-[var(--c-alert)] focus:border-[var(--c-alert)]' : ''
               }`}
             >
               <option value="GCash">GCash</option>
@@ -490,7 +509,8 @@ export const LogPaymentModal: React.FC<{
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0 mt-0.5" />
                   <span>
-                    This is more than the balance in {selectedAccountObj.name}. You can still save it, but you may want to update your balance.
+                    This is more than the balance in {selectedAccountObj.name}. You can still save
+                    it, but you may want to update your balance.
                   </span>
                 </p>
               )}
@@ -505,7 +525,7 @@ export const LogPaymentModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
+              className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
@@ -516,7 +536,7 @@ export const LogPaymentModal: React.FC<{
                 Boolean(channelMismatchError) ||
                 Boolean(error && error !== GENERIC_USER_ERROR)
               }
-              className="chest-button-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sk-btn px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Log Payment
             </button>
@@ -527,7 +547,7 @@ export const LogPaymentModal: React.FC<{
       {/* Confirm Recording Payment Without an Account Modal */}
       {isNoAccountConfirmOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-no-account-confirm-title"
@@ -556,7 +576,8 @@ export const LogPaymentModal: React.FC<{
               Record without an account?
             </h3>
             <p className="text-xs text-[var(--color-muted)] mt-2 leading-relaxed">
-              No account is selected, so this payment won't change any account balance in Chestlist. Record it anyway?
+              No account is selected, so this payment won't change any account balance in Chestlist.
+              Record it anyway?
             </p>
 
             <div className="mt-5 flex items-center justify-end gap-2.5">
@@ -566,7 +587,7 @@ export const LogPaymentModal: React.FC<{
                 autoFocus
                 disabled={isSubmitting}
                 onClick={() => setIsNoAccountConfirmOpen(false)}
-                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-secondary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 sk-raised sk-press px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Go back
               </button>
@@ -574,7 +595,7 @@ export const LogPaymentModal: React.FC<{
                 type="button"
                 disabled={isSubmitting}
                 onClick={performPayment}
-                className="min-h-[40px] pointer-coarse:min-h-11 chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="min-h-[40px] pointer-coarse:min-h-11 sk-btn px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 {isSubmitting ? 'Recording...' : 'Record payment'}
               </button>
@@ -590,12 +611,7 @@ export const LogPaymentModal: React.FC<{
 export const AddNoteModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
-  onAddNote: (note: {
-    title: string;
-    body: string;
-    category?: any;
-    date?: string;
-  }) => Promise<any>;
+  onAddNote: (note: { title: string; body: string; category?: any; date?: string }) => Promise<any>;
 }> = ({ isOpen, onClose, onAddNote }) => {
   const dialogRef = useDialogA11y(isOpen, onClose);
   const [title, setTitle] = useState('');
@@ -633,14 +649,19 @@ export const AddNoteModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150">
+      <div
+        ref={dialogRef}
+        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
+      >
         <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
               <StickyNote className="w-4 h-4" />
             </div>
-            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">New Journal Note</h3>
+            <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
+              New Journal Note
+            </h3>
           </div>
           <button
             onClick={onClose}
@@ -708,7 +729,7 @@ export const AddNoteModal: React.FC<{
                 type="button"
                 onClick={performAddNote}
                 disabled={isSubmitting}
-                className="px-2 py-0.5 rounded-[6px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] cursor-pointer shrink-0 disabled:opacity-50"
+                className="px-2 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold hover:brightness-95 cursor-pointer shrink-0 disabled:opacity-50"
               >
                 Retry
               </button>
@@ -719,14 +740,14 @@ export const AddNoteModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
+              className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !title.trim() || !body.trim()}
-              className="chest-button-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="sk-btn px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
             >
               Save Note
             </button>

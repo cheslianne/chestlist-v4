@@ -99,9 +99,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [previewSeconds, setPreviewSeconds] = useState(initialClipStart);
-  const [durationSeconds, setDurationSeconds] = useState(
-    isSpotifyClip ? fullSongDurationSec : 30
-  );
+  const [durationSeconds, setDurationSeconds] = useState(isSpotifyClip ? fullSongDurationSec : 30);
   const [audioFailed, setAudioFailed] = useState(false);
   const [artworkBroken, setArtworkBroken] = useState(false);
 
@@ -368,12 +366,12 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
             <div className="min-w-0">
               <div className="flex items-center justify-center sm:justify-start gap-1.5 min-w-0">
                 <Music2 className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0" />
-                <h4 className="text-sm sm:text-base font-extrabold text-[var(--c-tertiary)] truncate">
+                <h4 className="text-sm sm:text-base font-semibold text-[var(--c-tertiary)] truncate">
                   {song.title}
                 </h4>
               </div>
               <p className="text-xs text-[var(--c-muted)] font-semibold truncate mt-0.5">
-                {song.artist} <span className="opacity-60">·</span> {song.album}
+                {song.artist}, {song.album}
               </p>
             </div>
 
@@ -383,7 +381,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
                 <button
                   type="button"
                   onClick={onEditLyric}
-                  className="px-2.5 py-1 rounded-full text-[12px] font-bold text-[var(--c-secondary-ink)] bg-[var(--c-secondary-soft)] hover:bg-[var(--c-secondary)] hover:text-[var(--c-on-secondary)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-full text-[12px] font-semibold text-[var(--c-secondary-ink)] bg-[var(--c-secondary-soft)] hover:bg-[var(--c-secondary)] hover:text-[var(--c-on-secondary)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                   title="Slide and choose the exact audio clip part you want"
                 >
                   <SlidersHorizontal className="w-3 h-3 shrink-0" />
@@ -394,7 +392,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
                 href={fullSongUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 rounded-full text-[12px] font-bold text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)] hover:bg-[var(--c-primary-btn)] hover:text-white transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                className="px-2.5 py-1 rounded-full text-[12px] font-semibold text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)] hover:bg-[var(--c-primary-btn)] hover:text-[var(--c-on-primary)] transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                 title="Open full song in music app"
               >
                 <ExternalLink className="w-3 h-3 shrink-0" />
@@ -403,7 +401,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
               <button
                 type="button"
                 onClick={onChangeSong}
-                className="px-2.5 py-1 rounded-full text-[12px] font-bold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1 rounded-full text-[12px] font-medium text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 title="Choose another song"
               >
                 <RefreshCw className="w-3 h-3 shrink-0" />
@@ -412,7 +410,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
               <button
                 type="button"
                 onClick={onRemoveSong}
-                className="px-2.5 py-1 rounded-full text-[12px] font-bold text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1 rounded-full text-[12px] font-medium text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 title="Remove attached song"
               >
                 <Trash2 className="w-3 h-3 shrink-0" />
@@ -426,11 +424,11 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
             <div className="rounded-[12px] bg-[var(--c-primary-soft)]/70 border border-[var(--c-border)] px-3 py-2 text-left flex items-start gap-2">
               <Quote className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold italic text-[var(--c-tertiary)] leading-snug">
+                <p className="text-xs font-semibold italic text-[var(--c-tertiary)] leading-snug">
                   “{song.relatableLyric}”
                 </p>
                 {song.lyricTimestampSec !== null && song.lyricTimestampSec !== undefined && (
-                  <span className="inline-block text-[12px] font-extrabold text-[var(--c-muted)] tabular-numbers mt-0.5">
+                  <span className="inline-block text-[12px] font-semibold text-[var(--c-muted)] tabular-numbers mt-0.5">
                     at {formatLyricTimestamp(song.lyricTimestampSec)} in full song
                   </span>
                 )}
@@ -456,7 +454,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
                       ? `Play full-song Spotify clip of ${song.title}`
                       : `Play 30-second preview of ${song.title}`
               }
-              className="w-10 h-10 rounded-full bg-[var(--c-primary-btn)] text-white hover:opacity-95 active:scale-95 transition-all flex items-center justify-center shadow-xs shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+              className="w-10 h-10 rounded-full bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] hover:opacity-95 active:scale-95 transition-all flex items-center justify-center shadow-xs shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
             >
               {isPlaying ? (
                 <Pause className="w-4 h-4 fill-current" />
@@ -494,12 +492,12 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
               </div>
               <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--c-muted)] tabular-numbers min-w-0">
                 <span className="shrink-0">{formatSeconds(previewSeconds)}</span>
-                <span className="font-bold text-[12px] text-[var(--c-primary-ink)] truncate">
+                <span className="font-semibold text-[12px] text-[var(--c-primary-ink)] truncate">
                   {isSpotifyClip
                     ? hasCustomClip
                       ? isPlaying
                         ? `${playsInSpotifyApp ? 'In Spotify app' : 'Spotify Clip'} (${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit ?? effectiveDuration)})`
-                        : `Spotify Full Song · ${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit ?? effectiveDuration)}`
+                        : `Spotify Full Song, ${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit ?? effectiveDuration)}`
                       : playsInSpotifyApp
                         ? isPlaying
                           ? 'Playing in your Spotify app'
@@ -511,13 +509,13 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
                       ? hasCustomClip && clipEndLimit !== null
                         ? isPlaying
                           ? `Playing Clip (${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit)})`
-                          : `Selected Clip · ${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit)}`
+                          : `Selected Clip, ${formatSeconds(initialClipStart)}–${formatSeconds(clipEndLimit)}`
                         : isPlaying
                           ? 'Playing 30s Preview'
                           : '30s Audio Preview'
                       : resolvingPreview
                         ? 'Finding Preview...'
-                        : 'No preview · tap Open full'}
+                        : 'No preview, tap Open full'}
                 </span>
                 <span className="shrink-0">{formatSeconds(effectiveDuration)}</span>
               </div>
@@ -525,7 +523,7 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
           </div>
 
           {spotifyError && (
-            <p className="text-[12px] font-bold text-[var(--c-alert)] leading-snug">
+            <p className="text-[12px] font-semibold text-[var(--c-alert)] leading-snug">
               {spotifyError}
             </p>
           )}
@@ -533,12 +531,12 @@ const AttachedSongPlayerInner: React.FC<AttachedSongPlayerProps> = ({
           {/* Informational Muted Note */}
           <p className="text-[12px] text-[var(--c-muted)] leading-relaxed text-center sm:text-left">
             {isSpotifyClip
-              ? 'Spotify Premium connected · Plays your exact chosen part of the full song right here.'
+              ? 'Spotify Premium connected, Plays your exact chosen part of the full song right here.'
               : hasRealAudio
-                ? '30-second audio preview plays right here · Tap "Pick part" to slide your clip or connect Spotify Premium for the full song.'
+                ? '30-second audio preview plays right here, Tap "Pick part" to slide your clip or connect Spotify Premium for the full song.'
                 : resolvingPreview
                   ? 'Finding a 30-second studio audio preview for this song…'
-                  : 'Audio preview unavailable right now · Tap "Pick part" to connect Spotify Premium or "Open full" to listen.'}
+                  : 'Audio preview unavailable right now, Tap "Pick part" to connect Spotify Premium or "Open full" to listen.'}
           </p>
         </div>
       </div>

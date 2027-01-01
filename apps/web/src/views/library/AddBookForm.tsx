@@ -1,8 +1,18 @@
 import React, { useEffect, useId, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
-import { WORK_KEY_RE, findSameBook, type BookGenre, type BookSearchResult } from '@chestlist/domain/books';
-import { BOOK_STATUSES, BOOK_STATUS_LABEL, type Book, type BookStatus } from '@chestlist/domain/pursuits';
+import {
+  WORK_KEY_RE,
+  findSameBook,
+  type BookGenre,
+  type BookSearchResult,
+} from '@chestlist/domain/books';
+import {
+  BOOK_STATUSES,
+  BOOK_STATUS_LABEL,
+  type Book,
+  type BookStatus,
+} from '@chestlist/domain/pursuits';
 import { StitchButton } from '../../components/ui';
 import { searchBooks, type BookDraft } from '../../services/pursuits';
 import { cn } from '../../lib/cn';
@@ -26,7 +36,10 @@ function useDebounced(value: string, ms: number): string {
  * Add a book (ADR-065). Typing a title looks it up in Open Library and Hardcover; picking a match fills in the
  * rest. Everything can also be typed by hand, so a missing book or a failed search never blocks her.
  */
-export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) => Promise<boolean> }> = ({ books, onAdd }) => {
+export const AddBookForm: React.FC<{
+  books: Book[];
+  onAdd: (draft: BookDraft) => Promise<boolean>;
+}> = ({ books, onAdd }) => {
   const listId = useId();
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
@@ -90,7 +103,7 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
     setActive(-1);
   };
 
-  const field = 'flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]';
+  const field = 'flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]';
   return (
     <form
       aria-label="Add a book"
@@ -115,17 +128,24 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
     >
       <h3 className="w-full font-display text-[18px] text-[var(--c-tertiary)]">Add a book</h3>
       <div className="flex w-full items-end gap-3">
-        {(link.coverId || link.coverUrl) && <BookCover title={title} {...link} className="h-[72px] w-12" />}
+        {(link.coverId || link.coverUrl) && (
+          <BookCover title={title} {...link} className="h-[72px] w-12" />
+        )}
         <label className={cn(field, 'min-w-0 flex-1')}>
           Title
           <span className="relative block">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--c-muted)]" />
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--c-muted)]"
+            />
             <input
               role="combobox"
               aria-expanded={results.length > 0}
               aria-controls={listId}
               aria-autocomplete="list"
-              aria-activedescendant={active >= 0 && results[active] ? `${listId}-${active}` : undefined}
+              aria-activedescendant={
+                active >= 0 && results[active] ? `${listId}-${active}` : undefined
+              }
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -141,7 +161,11 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
                 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                   e.preventDefault();
                   const step = e.key === 'ArrowDown' ? 1 : -1;
-                  setActive((a) => (a < 0 && step < 0 ? results.length - 1 : (a + step + results.length) % results.length));
+                  setActive((a) =>
+                    a < 0 && step < 0
+                      ? results.length - 1
+                      : (a + step + results.length) % results.length
+                  );
                 } else if (e.key === 'Enter' && results[active]) {
                   e.preventDefault();
                   pick(results[active]);
@@ -179,16 +203,30 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
                 aria-selected={i === active}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(r)}
-                className={cn('flex min-h-[72px] cursor-pointer items-center gap-3 px-3 py-2 hover:bg-[var(--c-soft)]', i === active && 'bg-[var(--c-soft)]')}
+                className={cn(
+                  'flex min-h-[72px] cursor-pointer items-center gap-3 px-3 py-2 hover:bg-[var(--c-soft)]',
+                  i === active && 'bg-[var(--c-soft)]'
+                )}
               >
-                <BookCover title={r.title} coverId={r.coverId} coverUrl={r.coverUrl} className="h-14 w-10" />
+                <BookCover
+                  title={r.title}
+                  coverId={r.coverId}
+                  coverUrl={r.coverUrl}
+                  className="h-14 w-10"
+                />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-bold leading-snug text-[var(--c-tertiary)] line-clamp-2">{r.title}</span>{' '}
+                  <span className="block text-[14px] font-semibold leading-snug text-[var(--c-tertiary)] line-clamp-2">
+                    {r.title}
+                  </span>{' '}
                   <span className="block truncate text-[12px] font-semibold text-[var(--c-muted)]">
-                    {[r.author, r.year, r.totalPages ? `${r.totalPages} pages` : null].filter(Boolean).join(' · ')}
+                    {[r.author, r.year, r.totalPages ? `${r.totalPages} pages` : null]
+                      .filter(Boolean)
+                      .join(', ')}
                   </span>{' '}
                   {mine ? (
-                    <span className="block text-[12px] font-semibold text-[var(--c-secondary-ink)]">On your {BOOK_STATUS_LABEL[mine.status]} shelf</span>
+                    <span className="block text-[12px] font-semibold text-[var(--c-secondary-ink)]">
+                      On your {BOOK_STATUS_LABEL[mine.status]} shelf
+                    </span>
                   ) : (
                     <GenreTags genres={r.genres} className="mt-1" />
                   )}
@@ -197,19 +235,40 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
             );
           })}
         </ul>
-        {results.length > 0 && <p className="mt-1 text-[12px] font-semibold text-[var(--c-muted)]">Book details from {results.some((r) => r.hardcoverId) ? 'Open Library and Hardcover' : 'Open Library'}</p>}
+        {results.length > 0 && (
+          <p className="mt-1 text-[12px] font-semibold text-[var(--c-muted)]">
+            Book details from{' '}
+            {results.some((r) => r.hardcoverId) ? 'Open Library and Hardcover' : 'Open Library'}
+          </p>
+        )}
       </div>
       <label className={cn(field, 'min-w-[140px] flex-1')}>
         Author (optional)
-        <input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={100} autoComplete="off" className="chest-input px-3 py-2 text-[14px]" />
+        <input
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+          maxLength={100}
+          autoComplete="off"
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
       <label className={cn(field, 'w-[96px]')}>
         Pages
-        <input value={pages} onChange={(e) => setPages(e.target.value)} inputMode="numeric" autoComplete="off" className="chest-input px-3 py-2 text-[14px] tabular-numbers" />
+        <input
+          value={pages}
+          onChange={(e) => setPages(e.target.value)}
+          inputMode="numeric"
+          autoComplete="off"
+          className="chest-input px-3 py-2 text-[14px] tabular-numbers"
+        />
       </label>
       <label className={cn(field, 'w-[150px]')}>
         Shelf
-        <select value={status} onChange={(e) => setStatus(e.target.value as BookStatus)} className="chest-input px-3 py-2 text-[14px]">
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as BookStatus)}
+          className="chest-input px-3 py-2 text-[14px]"
+        >
           {BOOK_STATUSES.map((s) => (
             <option key={s} value={s}>
               {BOOK_STATUS_LABEL[s]}
@@ -218,7 +277,13 @@ export const AddBookForm: React.FC<{ books: Book[]; onAdd: (draft: BookDraft) =>
         </select>
       </label>
       <GenrePicker value={genres} onChange={setGenres} />
-      <p role="status" className={cn('w-full text-[13px] font-bold text-[var(--c-secondary-ink)]', (!same || showing) && 'sr-only')}>
+      <p
+        role="status"
+        className={cn(
+          'w-full text-[13px] font-semibold text-[var(--c-secondary-ink)]',
+          (!same || showing) && 'sr-only'
+        )}
+      >
         {same && !showing ? `This is already on your ${BOOK_STATUS_LABEL[same.status]} shelf.` : ''}
       </p>
       <StitchButton type="submit" disabled={busy || !typed}>

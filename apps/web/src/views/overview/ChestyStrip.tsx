@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Check, Shirt, Star } from 'lucide-react';
-import { Icon3D, StitchButton } from '../../components/ui';
+import { ClayIcon, StitchButton } from '../../components/ui';
 import { ChestyIllustration } from '../../components/ChestyIllustration';
 import type { CompanionDashboardPayload } from '@chestlist/domain/types';
 
@@ -56,10 +56,10 @@ export const ChestyStrip: React.FC<ChestyStripProps> = ({
             {data.companion.name}
           </h2>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            {data.stageInfo.name} · {data.companion.currentStreak}-day streak
+            {data.stageInfo.name}, {data.companion.currentStreak}-day streak
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-primary-soft)] px-2.5 py-1 text-[13px] font-extrabold text-[var(--c-primary-ink)] tabular">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-primary-soft)] px-2.5 py-1 text-[13px] font-semibold text-[var(--c-primary-ink)] tabular">
           <Star className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
           {data.starsBalance}
           <span className="sr-only">stars</span>
@@ -94,14 +94,16 @@ export const ChestyStrip: React.FC<ChestyStripProps> = ({
           <ChestyIllustration stage={data.stageInfo.stage} happy size="sm" className="!h-7 !w-7" />
         </motion.span>
         <span className="absolute right-0 top-1/2 -translate-y-1/2" aria-hidden="true">
-          <Icon3D name="glowing-star" size={28} />
+          <ClayIcon name="star" size={28} />
         </span>
       </div>
-      <p className="text-right text-[12px] font-bold text-[var(--c-muted)] tabular">{nextLabel}</p>
+      <p className="text-right text-[12px] font-medium text-[var(--c-muted)] tabular">
+        {nextLabel}
+      </p>
 
       <div className="mt-3 flex items-center gap-2">
         {data.checkedInToday ? (
-          <p className="flex flex-1 items-center justify-center gap-1.5 rounded-[12px] sk-well py-2.5 text-[13px] font-extrabold text-[var(--c-secondary-ink)]">
+          <p className="flex flex-1 items-center justify-center gap-1.5 rounded-[12px] sk-well py-2.5 text-[13px] font-semibold text-[var(--c-secondary-ink)]">
             <Check className="w-4 h-4" strokeWidth={2.8} aria-hidden="true" />
             Said hi today
           </p>

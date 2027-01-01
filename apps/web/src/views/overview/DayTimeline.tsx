@@ -1,13 +1,7 @@
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Plus, Timer } from 'lucide-react';
-import {
-  ClayIcon,
-  Icon3D,
-  TactileCheckButton,
-  StitchButton,
-  type ClayIconName,
-} from '../../components/ui';
+import { ClayIcon, TactileCheckButton, StitchButton, type ClayIconName } from '../../components/ui';
 import {
   breakLabel,
   buildDayTimeline,
@@ -154,7 +148,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
     >
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Icon3D name="spiral-calendar" size={34} />
+          <ClayIcon name="calendar" size={34} />
           <div className="min-w-0">
             <h2
               id="your-day-heading"
@@ -185,8 +179,8 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
 
       {empty && (
         <div className="mt-4 flex flex-col items-center gap-2 rounded-[18px] sk-well px-4 py-5 text-center">
-          <Icon3D name="sparkles" size={44} />
-          <p className="text-[14px] font-bold text-[var(--c-tertiary)]">A free day so far</p>
+          <ClayIcon name="star" size={44} />
+          <p className="text-[14px] font-semibold text-[var(--c-tertiary)]">A free day so far</p>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
             Add a task below, or plan time blocks in Planner.
           </p>
@@ -213,7 +207,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                   <p className="self-center flex items-center gap-1.5 text-[13px] font-semibold text-[var(--c-muted)]">
                     <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {row.isNow && (
-                      <span className="font-extrabold text-[var(--c-primary-ink)]">Free now ·</span>
+                      <span className="font-semibold text-[var(--c-primary-ink)]">Free now.</span>
                     )}
                     <span>{breakLabel(row.minutes)}</span>
                   </p>
@@ -241,7 +235,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                     row.state === 'now' ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
                   )}
                 >
-                  <span className="block text-[13px] font-bold">{start.time}</span>
+                  <span className="block text-[13px] font-semibold">{start.time}</span>
                   <span className="block text-[11px] font-semibold">{start.suffix}</span>
                 </p>
 
@@ -276,23 +270,23 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
 
                 <div className="min-w-0 pt-2 pb-4">
                   {row.state === 'now' && !done && row.minutesLeft !== null && (
-                    <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)] tabular">
+                    <p className="text-[12px] font-semibold text-[var(--c-primary-ink)] tabular">
                       {formatDurationShort(row.minutesLeft)} remaining
                     </p>
                   )}
                   {row.state === 'next' && !done && (
-                    <p className="text-[12px] font-extrabold text-[var(--c-secondary-ink)]">Next</p>
+                    <p className="text-[12px] font-semibold text-[var(--c-secondary-ink)]">Next</p>
                   )}
                   <p
                     className={cn(
-                      'text-[15px] font-extrabold leading-snug [overflow-wrap:anywhere]',
+                      'text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]',
                       done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
                     )}
                   >
                     {b.title}
                   </p>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)] tabular">
-                    {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)} ·{' '}
+                    {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)},{' '}
                     {formatDurationShort(row.durationMinutes)}
                   </p>
                 </div>
@@ -321,7 +315,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
         <div className={cn(rows.length > 0 && 'mt-2 pt-4 border-t border-[var(--c-border)]')}>
           {anytime.length > 0 && (
             <>
-              <h3 className="text-[13px] font-extrabold text-[var(--c-muted)] mb-2">
+              <h3 className="text-[13px] font-semibold text-[var(--c-muted)] mb-2">
                 Anytime today
               </h3>
               <ul className="space-y-2">
@@ -344,7 +338,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAllTasks((v) => !v)}
-                  className="mt-2 min-h-10 pointer-coarse:min-h-11 px-1 text-[13px] font-extrabold text-[var(--c-primary-ink)] cursor-pointer"
+                  className="mt-2 min-h-10 pointer-coarse:min-h-11 px-1 text-[13px] font-semibold text-[var(--c-primary-ink)] cursor-pointer"
                 >
                   {showAllTasks ? 'Show less' : `Show ${anytimeOpen.length - 4} more`}
                 </button>
@@ -355,7 +349,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                     type="button"
                     aria-expanded={showDone}
                     onClick={() => setShowDone((v) => !v)}
-                    className="mt-2 flex min-h-10 pointer-coarse:min-h-11 items-center gap-1 px-1 text-[13px] font-extrabold text-[var(--c-muted)] cursor-pointer"
+                    className="mt-2 flex min-h-10 pointer-coarse:min-h-11 items-center gap-1 px-1 text-[13px] font-semibold text-[var(--c-muted)] cursor-pointer"
                   >
                     {showDone ? 'Hide done' : `Done (${anytimeDone.length})`}
                   </button>
@@ -382,7 +376,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
           )}
           {overdueTasks.length > 0 && (
             <>
-              <h3 className="text-[13px] font-extrabold text-[var(--c-muted)] mt-4 mb-2">
+              <h3 className="text-[13px] font-semibold text-[var(--c-muted)] mt-4 mb-2">
                 From earlier days
               </h3>
               <ul className="space-y-2">
@@ -458,7 +452,7 @@ const TaskRowCompact: React.FC<{
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            'text-[14px] font-bold leading-snug [overflow-wrap:anywhere]',
+            'text-[14px] font-semibold leading-snug [overflow-wrap:anywhere]',
             done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
           )}
         >

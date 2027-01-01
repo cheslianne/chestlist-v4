@@ -116,7 +116,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Account Name */}
         <div>
-          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
             Account Name <span className="text-[var(--c-alert)]">*</span>
           </label>
           <input
@@ -146,7 +146,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
         {/* Nickname & Type Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
               Nickname (Optional)
             </label>
             <input
@@ -159,7 +159,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
               Account Type <span className="text-[var(--c-alert)]">*</span>
             </label>
             <select
@@ -181,7 +181,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
           <div>
             <label
               htmlFor="account-number-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Account or Mobile No.
             </label>
@@ -214,7 +214,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
           <div>
             <label
               htmlFor="account-last4-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Last 4 Digits
             </label>
@@ -245,11 +245,11 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
 
         {/* Starting Balance */}
         <div>
-          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
             Starting Balance (PHP) <span className="text-[var(--c-alert)]">*</span>
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
               ₱
             </span>
             <input
@@ -297,7 +297,7 @@ export const AddAccountModal: React.FC<AddAccountModalProps> = ({
                   onClick={() => setSelectedColorIndex(idx)}
                   className={`h-9 rounded-[10px] border flex items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'ring-2 ring-slate-800 scale-105 border-slate-700'
+                      ? 'ring-2 ring-[var(--c-tertiary)] scale-105 border-[var(--c-tertiary)]'
                       : 'border-[var(--c-border-strong)] hover:scale-102'
                   }`}
                   style={{ backgroundColor: swatch.bg }}

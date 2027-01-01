@@ -23,10 +23,7 @@ function extractDigitFromKeyboardEvent(e: KeyboardEvent): string | null {
   return null;
 }
 
-export const NotesPinGate: React.FC<NotesPinGateProps> = ({
-  onUnlock,
-  onBackToDashboard,
-}) => {
+export const NotesPinGate: React.FC<NotesPinGateProps> = ({ onUnlock, onBackToDashboard }) => {
   const [pinState, setPinState] = useState<NotesPinState | null>(null);
   const [digits, setDigits] = useState<string[]>([]);
   const [isShaking, setIsShaking] = useState(false);
@@ -398,7 +395,10 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
         <h2 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
           {headerSubtitle}
         </h2>
-        <p id="diary-pin-hint" className="text-[13px] font-semibold text-[var(--c-muted)] mt-1 max-w-[280px]">
+        <p
+          id="diary-pin-hint"
+          className="text-[13px] font-semibold text-[var(--c-muted)] mt-1 max-w-[280px]"
+        >
           {isLocked
             ? 'The keypad opens again when the countdown ends.'
             : hasFinePointer
@@ -423,7 +423,8 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
                 key={index}
                 className={cn(
                   'relative w-4 h-4 rounded-full sk-well transition-shadow',
-                  isNext && 'ring-2 ring-offset-2 ring-offset-[var(--c-canvas)] ring-[var(--c-primary-btn)]/60'
+                  isNext &&
+                    'ring-2 ring-offset-2 ring-offset-[var(--c-canvas)] ring-[var(--c-primary-btn)]/60'
                 )}
               >
                 <AnimatePresence>
@@ -432,7 +433,9 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
                       initial={{ scale: 0 }}
                       animate={{ scale: tone === 'success' ? [1, 1.35, 1] : 1 }}
                       exit={{ scale: 0 }}
-                      transition={tone === 'success' ? { duration: 0.35, delay: index * 0.05 } : springPop}
+                      transition={
+                        tone === 'success' ? { duration: 0.35, delay: index * 0.05 } : springPop
+                      }
                       className="absolute inset-0 rounded-full"
                       style={{
                         backgroundColor:
@@ -467,14 +470,16 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
                 <div className="flex items-center gap-2 min-w-0 text-left">
                   <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
-                    {isLocked ? `Locked for now. Try again in ${remainingLockoutSec}s.` : errorMessage}
+                    {isLocked
+                      ? `Locked for now. Try again in ${remainingLockoutSec}s.`
+                      : errorMessage}
                   </span>
                 </div>
                 {!isLocked && retryAction && (
                   <button
                     type="button"
                     onClick={retryAction}
-                    className="px-2.5 py-1 rounded-[8px] sk-raised font-bold cursor-pointer shrink-0 inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-[8px] sk-raised font-semibold cursor-pointer shrink-0 inline-flex items-center gap-1"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     <span>Retry</span>
@@ -486,7 +491,11 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
         </AnimatePresence>
 
         {/* Keypad: raised keys that press down, staggered in */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-[280px]" role="group" aria-label="PIN keypad">
+        <div
+          className="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-[280px]"
+          role="group"
+          aria-label="PIN keypad"
+        >
           {keys.map((k, i) =>
             k === '' ? (
               <span key="blank" aria-hidden="true" />
@@ -497,14 +506,18 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
                 initial={reduce ? false : { opacity: 0, y: 10, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ ...springPop, delay: stagger(i, 0.03, 0.05) }}
-                whileTap={keyDisabled || (k === 'del' && digits.length === 0) ? undefined : { scale: 0.9, y: 2 }}
+                whileTap={
+                  keyDisabled || (k === 'del' && digits.length === 0)
+                    ? undefined
+                    : { scale: 0.9, y: 2 }
+                }
                 disabled={k === 'del' ? isLocked || digits.length === 0 : keyDisabled}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (k === 'del' ? popDigit() : pushDigit(k))}
                 aria-label={k === 'del' ? 'Delete last digit' : undefined}
                 className={cn(
                   'h-14 sm:h-16 rounded-[18px] sk-raised flex items-center justify-center cursor-pointer',
-                  'text-[var(--c-tertiary)] font-extrabold text-2xl tabular',
+                  'text-[var(--c-tertiary)] font-semibold text-2xl tabular',
                   'outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                   'disabled:opacity-40 disabled:cursor-not-allowed',
                   k === 'del' && 'text-[var(--c-muted)]'
@@ -551,4 +564,3 @@ export const NotesPinGate: React.FC<NotesPinGateProps> = ({
     </div>
   );
 };
-

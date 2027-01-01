@@ -38,7 +38,6 @@ import { cn } from '../../lib/cn';
 import { friendlyDate } from '@chestlist/domain/dates';
 const SUNDAY_RESET_PANEL_ID = 'sunday-reset-tab-panel';
 
-
 interface SundayResetModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -163,7 +162,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                 <CalendarCheck2 className="w-5 h-5" />
               </span>
               <div>
-                <StitchDialogTitle className="text-xl font-extrabold text-[var(--c-tertiary)]">
+                <StitchDialogTitle className="text-xl font-semibold text-[var(--c-tertiary)]">
                   Sunday Reset &amp; Weekly History
                 </StitchDialogTitle>
                 <StitchDialogDescription className="text-xs font-semibold text-[var(--c-muted)] mt-0.5">
@@ -187,7 +186,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                   label: 'Past Resets',
                   badge:
                     history.length > 0 ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[var(--c-primary-soft)] text-[12px] font-extrabold text-[var(--c-primary-ink)]">
+                      <span className="px-1.5 py-0.5 rounded-full bg-[var(--c-primary-soft)] text-[12px] font-semibold text-[var(--c-primary-ink)]">
                         {history.length}
                       </span>
                     ) : undefined,
@@ -205,10 +204,10 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center text-[var(--c-muted)] gap-2">
               <Loader2 className="w-5 h-5 animate-spin text-[var(--c-primary-ink)]" />
-              <p className="text-xs font-bold">Gathering your week...</p>
+              <p className="text-xs font-semibold">Gathering your week...</p>
             </div>
           ) : error ? (
-            <div className="rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 p-3.5 text-xs font-bold text-[var(--c-alert)]">
+            <div className="rounded-[14px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 p-3.5 text-xs font-semibold text-[var(--c-alert)]">
               {error}
             </div>
           ) : modalTab === 'reset' && preview ? (
@@ -221,141 +220,145 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                 habitCompletionPct={habitCompletionPct}
               />
 
-            {/* Sunday 23:59:59 Timing Safety Callout (ADR-014) */}
-            <div className="rounded-[14px] bg-[var(--c-secondary-soft)] border border-[var(--c-border-strong)] px-3.5 py-2.5 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0 mt-0.5" />
-              <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
-                {preview.financeTimingNote}
-              </p>
-            </div>
+              {/* Sunday 23:59:59 Timing Safety Callout (ADR-014) */}
+              <div className="rounded-[14px] bg-[var(--c-secondary-soft)] border border-[var(--c-border-strong)] px-3.5 py-2.5 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0 mt-0.5" />
+                <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
+                  {preview.financeTimingNote}
+                </p>
+              </div>
 
-            {/* Step 1: Unaccomplished Tasks Triage */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-                    Unfinished Tasks ({preview.unaccomplishedTasks.length})
-                  </h3>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Choose what happens to each item — we save a permanent snapshot in your weekly history.
-                  </p>
+              {/* Step 1: Unaccomplished Tasks Triage */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
+                      Unfinished Tasks ({preview.unaccomplishedTasks.length})
+                    </h3>
+                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                      Choose what happens to each item — we save a permanent snapshot in your weekly
+                      history.
+                    </p>
+                  </div>
+                  {preview.unaccomplishedTasks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSetAllDispositions('moved_next_week')}
+                      className="text-[12px] font-semibold text-[var(--c-primary-ink)] hover:underline cursor-pointer"
+                    >
+                      Carry all to next week
+                    </button>
+                  )}
                 </div>
-                {preview.unaccomplishedTasks.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleSetAllDispositions('moved_next_week')}
-                    className="text-[12px] font-extrabold text-[var(--c-primary-ink)] hover:underline cursor-pointer"
-                  >
-                    Carry all to next week
-                  </button>
+
+                {preview.unaccomplishedTasks.length === 0 ? (
+                  <div className="rounded-[16px] bg-[var(--c-card)] border border-[var(--c-border)] p-4 text-center">
+                    <p className="text-xs font-semibold text-[var(--c-secondary-ink)]">
+                      Zero unfinished tasks for this week — you wrapped everything cleanly!
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {preview.unaccomplishedTasks.map((task) => {
+                      const current = dispositions[task.id] ?? 'moved_next_week';
+                      const pMeta = PRIORITY_META[task.priority];
+                      return (
+                        <div
+                          key={task.id}
+                          className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] p-3 space-y-2.5"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-start gap-2">
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0 mt-1.5"
+                                style={{ backgroundColor: pMeta.dotColor }}
+                              />
+                              <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-snug">
+                                {task.title}
+                              </p>
+                            </div>
+                            <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-0.5 pl-4">
+                              {pMeta.shortLabel}
+                              {task.scheduledDate
+                                ? `, Scheduled ${friendlyDate(task.scheduledDate, 'short')}`
+                                : ''}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 pl-4">
+                            {DISPOSITION_OPTIONS.map((opt) => {
+                              const Icon = opt.icon;
+                              const active = current === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() =>
+                                    setDispositions((prev) => ({ ...prev, [task.id]: opt.value }))
+                                  }
+                                  className={cn(
+                                    'px-2.5 py-1.5 rounded-[10px] text-[12px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap',
+                                    active
+                                      ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
+                                      : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)] hover:text-[var(--c-tertiary)]'
+                                  )}
+                                >
+                                  <Icon className="w-3 h-3 shrink-0" />
+                                  <span>{opt.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
 
-              {preview.unaccomplishedTasks.length === 0 ? (
-                <div className="rounded-[16px] bg-[var(--c-card)] border border-[var(--c-border)] p-4 text-center">
-                  <p className="text-xs font-bold text-[var(--c-secondary-ink)]">
-                    Zero unfinished tasks for this week — you wrapped everything cleanly!
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  {preview.unaccomplishedTasks.map((task) => {
-                    const current = dispositions[task.id] ?? 'moved_next_week';
-                    const pMeta = PRIORITY_META[task.priority];
-                    return (
-                      <div
-                        key={task.id}
-                        className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] p-3 space-y-2.5"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-start gap-2">
-                            <span
-                              className="w-2 h-2 rounded-full shrink-0 mt-1.5"
-                              style={{ backgroundColor: pMeta.dotColor }}
-                            />
-                            <p className="text-xs font-extrabold text-[var(--c-tertiary)] leading-snug">
-                              {task.title}
-                            </p>
-                          </div>
-                          <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-0.5 pl-4">
-                            {pMeta.shortLabel}
-                            {task.scheduledDate ? ` · Scheduled ${friendlyDate(task.scheduledDate, 'short')}` : ''}
-                          </p>
-                        </div>
+              {/* Step 2: Next Week's Focus & Reflection */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-[var(--c-tertiary)]">
+                    Main Focus for Next Week ({preview.nextWeekStart})
+                  </span>
+                  <input
+                    type="text"
+                    value={nextWeekFocus}
+                    onChange={(e) => setNextWeekFocus(e.target.value)}
+                    placeholder="e.g., Finish midterm slides calmly"
+                    maxLength={300}
+                    className="w-full chest-input px-3 py-2.5 text-xs"
+                  />
+                </label>
 
-                        <div className="flex flex-wrap items-center gap-1.5 pl-4">
-                          {DISPOSITION_OPTIONS.map((opt) => {
-                            const Icon = opt.icon;
-                            const active = current === opt.value;
-                            return (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() =>
-                                  setDispositions((prev) => ({ ...prev, [task.id]: opt.value }))
-                                }
-                                className={cn(
-                                  'px-2.5 py-1.5 rounded-[10px] text-[12px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap',
-                                  active
-                                    ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
-                                    : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)] hover:text-[var(--c-tertiary)]'
-                                )}
-                              >
-                                <Icon className="w-3 h-3 shrink-0" />
-                                <span>{opt.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-[var(--c-tertiary)]">
+                    Quick Reflection Note (Optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={reflectionNote}
+                    onChange={(e) => setReflectionNote(e.target.value)}
+                    placeholder="What felt good or heavy this week?"
+                    maxLength={1500}
+                    className="w-full chest-input px-3 py-2.5 text-xs"
+                  />
+                </label>
+              </div>
             </div>
-
-            {/* Step 2: Next Week's Focus & Reflection */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block space-y-1">
-                <span className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                  Main Focus for Next Week ({preview.nextWeekStart})
-                </span>
-                <input
-                  type="text"
-                  value={nextWeekFocus}
-                  onChange={(e) => setNextWeekFocus(e.target.value)}
-                  placeholder="e.g., Finish midterm slides calmly"
-                  maxLength={300}
-                  className="w-full chest-input px-3 py-2.5 text-xs"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                  Quick Reflection Note (Optional)
-                </span>
-                <input
-                  type="text"
-                  value={reflectionNote}
-                  onChange={(e) => setReflectionNote(e.target.value)}
-                  placeholder="What felt good or heavy this week?"
-                  maxLength={1500}
-                  className="w-full chest-input px-3 py-2.5 text-xs"
-                />
-              </label>
-            </div>
-          </div>
           ) : (
             /* Past Weekly Resets & Unaccomplished History */
             <div className="space-y-3">
               {history.length === 0 ? (
                 <div className="rounded-[18px] bg-[var(--c-card)] border border-[var(--c-border)] p-6 text-center space-y-1.5">
                   <History className="w-6 h-6 text-[var(--c-muted)] mx-auto" />
-                  <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <p className="text-sm font-semibold text-[var(--c-tertiary)]">
                     No saved weekly resets yet
                   </p>
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    When you finish a Sunday Reset, your wins and unfinished items are recorded here.
+                    When you finish a Sunday Reset, your wins and unfinished items are recorded
+                    here.
                   </p>
                 </div>
               ) : (
@@ -366,8 +369,9 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
-                          {friendlyDate(rev.weekStart, 'short')} to {friendlyDate(rev.resetDate, 'short')}
+                        <p className="text-sm font-semibold text-[var(--c-tertiary)]">
+                          {friendlyDate(rev.weekStart, 'short')} to{' '}
+                          {friendlyDate(rev.resetDate, 'short')}
                         </p>
                         {rev.nextWeekFocus && (
                           <p className="text-xs font-semibold text-[var(--c-primary-ink)] mt-0.5">
@@ -375,7 +379,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-[12px] font-extrabold">
+                      <div className="flex items-center gap-2 text-[12px] font-semibold">
                         <span className="px-2.5 py-1 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
                           {rev.tasksCompletedCount} done
                         </span>
@@ -393,7 +397,7 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
 
                     {rev.unaccomplishedItems.length > 0 && (
                       <div className="space-y-1.5 pt-2 border-t border-[var(--c-border)]">
-                        <p className="text-[12px] font-extrabold text-[var(--c-muted)] flex items-center gap-1">
+                        <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           <span>Unaccomplished items snapshot</span>
                         </p>
@@ -403,10 +407,10 @@ export const SundayResetModal: React.FC<SundayResetModalProps> = ({
                               key={`${rev.id}-${item.taskId}`}
                               className="flex items-center justify-between gap-2 text-xs bg-[var(--c-card-pure)] rounded-[10px] px-3 py-1.5 border border-[var(--c-border)]"
                             >
-                              <span className="font-bold text-[var(--c-tertiary)] truncate">
+                              <span className="font-semibold text-[var(--c-tertiary)] truncate">
                                 {item.title}
                               </span>
-                              <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--c-muted)] shrink-0">
+                              <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--c-muted)] shrink-0">
                                 {item.disposition === 'moved_next_week'
                                   ? 'Carried next week'
                                   : item.disposition === 'inbox'
@@ -470,7 +474,9 @@ const WeekWrappedCard: React.FC<{
     { value: `${done}`, note: total ? `tasks done, out of ${total}` : 'tasks done' },
     {
       value: top ? top[0] : 'Nothing yet',
-      note: top ? `your top category, ${top[1]} time${top[1] === 1 ? '' : 's'}` : 'tick tasks to see one',
+      note: top
+        ? `your top category, ${top[1]} time${top[1] === 1 ? '' : 's'}`
+        : 'tick tasks to see one',
     },
     {
       value: formatPHP(financialHealth.budgetSpentCentavos, { discrete: discreteMode }),
@@ -481,7 +487,7 @@ const WeekWrappedCard: React.FC<{
     },
     {
       value: formatSleepDuration(preview.energySummary.avgSleepMinutes),
-      note: `average sleep · habits ${Math.round(habitCompletionPct)}% done`,
+      note: `average sleep, habits ${Math.round(habitCompletionPct)}% done`,
     },
   ];
   return (
@@ -489,7 +495,7 @@ const WeekWrappedCard: React.FC<{
       aria-labelledby="week-wrapped-heading"
       className="rounded-[22px] bg-[var(--c-tertiary)] p-5 text-[var(--c-on-tertiary)]"
     >
-      <p className="text-[12px] font-bold opacity-80">
+      <p className="text-[12px] font-semibold opacity-80">
         {friendlyDate(preview.weekStart, 'short')} to {friendlyDate(preview.resetDate, 'short')}
       </p>
       <h3 id="week-wrapped-heading" className="font-display mt-1 text-[24px]">
@@ -498,7 +504,7 @@ const WeekWrappedCard: React.FC<{
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map((t) => (
           <div key={t.note} className="rounded-[16px] bg-white/10 p-3.5">
-            <p className="text-[24px] font-extrabold leading-tight tabular-numbers [overflow-wrap:anywhere]">
+            <p className="text-[24px] font-semibold leading-tight tabular-numbers [overflow-wrap:anywhere]">
               {t.value}
             </p>
             <p className="mt-0.5 text-[12px] font-semibold opacity-85">{t.note}</p>

@@ -128,14 +128,14 @@ export const TimeGrid: React.FC<{
                 <>
                   <span
                     aria-hidden="true"
-                    className="nb-washi"
+                    className="at-block"
                     style={{ '--tape': it.color } as React.CSSProperties}
                   />
                   <span className="flex min-w-0 items-center gap-1.5">
                     {!short && <ClayIcon name={iconForActivity(it.title)} size={18} />}
                     <span
                       className={cn(
-                        'truncate font-hand text-[19px] leading-[1.15]',
+                        'truncate text-[14px] font-semibold leading-tight',
                         it.done && 'line-through'
                       )}
                     >
@@ -143,7 +143,7 @@ export const TimeGrid: React.FC<{
                     </span>
                   </span>{' '}
                   {!short && (
-                    <span className="block truncate text-[12px] font-medium text-[var(--c-tertiary)] tabular">
+                    <span className="block truncate text-[12px] text-[var(--c-tertiary)] tabular">
                       {formatMinuteOfDay(shownStart)} – {formatMinuteOfDay(shownEnd)}
                     </span>
                   )}

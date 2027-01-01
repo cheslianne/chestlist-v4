@@ -35,8 +35,7 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
     const activeDaysCount = values.filter((v) => v > 0).length;
     const totalSum = values.reduce((sum, v) => sum + v, 0);
     const dailyAvg = activeDaysCount > 0 ? Math.round(totalSum / activeDaysCount) : 0;
-    const dailyTarget =
-      weeklyBudgetCentavos > 0 ? Math.round(weeklyBudgetCentavos / 7) : 0;
+    const dailyTarget = weeklyBudgetCentavos > 0 ? Math.round(weeklyBudgetCentavos / 7) : 0;
 
     // Ensure bars and daily target line fit cleanly inside chart height
     const scale = Math.max(peak, dailyTarget, 100000);
@@ -50,8 +49,7 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
   }, [expenses, weekDays, weeklyBudgetCentavos]);
 
   const inspectedDateStr = hoveredDateStr ?? selectedDateStr ?? todayStr;
-  const inspectedDay =
-    weekDays.find((d) => d.dateStr === inspectedDateStr) || weekDays[0];
+  const inspectedDay = weekDays.find((d) => d.dateStr === inspectedDateStr) || weekDays[0];
   const inspectedAmount = inspectedDay ? dayTotals[inspectedDay.dateStr] || 0 : 0;
   const isInspectingToday = inspectedDay?.dateStr === todayStr;
 
@@ -67,20 +65,14 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
           <h3 className="font-display text-[19px] leading-snug text-[var(--color-text)]">
             Daily spending (Mon–Sun)
           </h3>
-          <p className="text-[12px] text-[var(--color-muted)]">
-            Tap or focus a day to inspect
-          </p>
+          <p className="text-[12px] text-[var(--color-muted)]">Tap or focus a day to inspect</p>
         </div>
 
-        <div
-          className="text-right"
-          aria-live="polite"
-          aria-atomic="true"
-        >
+        <div className="text-right" aria-live="polite" aria-atomic="true">
           <span className="block text-[12px] text-[var(--color-muted)] font-medium">
-            {isInspectingToday ? `Today · ${inspectedDay.formatted}` : inspectedDay.formatted}
+            {isInspectingToday ? `Today, ${inspectedDay.formatted}` : inspectedDay.formatted}
           </span>
-          <span className="text-sm font-bold text-[var(--c-primary-ink)] tabular-numbers">
+          <span className="text-sm font-semibold text-[var(--c-primary-ink)] tabular-numbers">
             {formatPHP(inspectedAmount)}
           </span>
         </div>
@@ -122,22 +114,22 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
               onMouseLeave={() => setHoveredDateStr(null)}
               onFocus={() => setHoveredDateStr(d.dateStr)}
               onBlur={() => setHoveredDateStr(null)}
-              onClick={() =>
-                setSelectedDateStr((prev) => (prev === d.dateStr ? null : d.dateStr))
-              }
+              onClick={() => setSelectedDateStr((prev) => (prev === d.dateStr ? null : d.dateStr))}
             >
               <div className="w-full flex-1 flex items-end">
                 <div
                   className={`w-full rounded-t-[8px] transition-[height,background-color,opacity] duration-200 ${
-                    isActive ? 'opacity-100 ring-2 ring-[var(--color-primary)]/35' : 'opacity-90 group-hover:opacity-100'
+                    isActive
+                      ? 'opacity-100 ring-2 ring-[var(--color-primary)]/35'
+                      : 'opacity-90 group-hover:opacity-100'
                   }`}
                   style={{
                     height: `${heightPercent}%`,
                     backgroundColor: isHighest
                       ? 'var(--color-primary)'
                       : amount > 0
-                      ? 'var(--color-soft-accent)'
-                      : 'var(--color-border)',
+                        ? 'var(--color-soft-accent)'
+                        : 'var(--color-border)',
                   }}
                 />
               </div>
@@ -145,10 +137,10 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
               <span
                 className={`text-[12px] sm:text-[12px] mt-2 whitespace-nowrap text-center leading-tight ${
                   isToday
-                    ? 'font-bold text-[var(--c-primary-ink)]'
+                    ? 'font-semibold text-[var(--c-primary-ink)]'
                     : amount > 0
-                    ? 'font-medium text-[var(--color-text)]'
-                    : 'font-medium text-[var(--color-muted)]'
+                      ? 'font-medium text-[var(--color-text)]'
+                      : 'font-medium text-[var(--color-muted)]'
                 }`}
               >
                 <span className="sm:hidden">{d.dayLabel.slice(0, 3)}</span>
@@ -167,10 +159,14 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
 
       <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[12px] text-[var(--color-muted)] tabular-numbers">
         <span>
-          Active-day avg: <strong className="text-[var(--color-text)] font-semibold">{formatPHP(dailyAvgCentavos)}</strong>
+          Active-day avg:{' '}
+          <strong className="text-[var(--color-text)] font-semibold">
+            {formatPHP(dailyAvgCentavos)}
+          </strong>
         </span>
         <span>
-          Peak day: <strong className="text-[var(--color-text)] font-semibold">{formatPHP(peakSpend)}</strong>
+          Peak day:{' '}
+          <strong className="text-[var(--color-text)] font-semibold">{formatPHP(peakSpend)}</strong>
         </span>
       </div>
     </div>

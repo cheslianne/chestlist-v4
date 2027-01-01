@@ -175,7 +175,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300">
       {activeAccounts.length === 0 ? (
         <EmptyState
-          icon="purse"
+          icon="wallet"
           title="No accounts yet"
           action={
             <StitchButton onClick={() => setIsAddModalOpen(true)}>
@@ -195,8 +195,8 @@ export const WalletView: React.FC<WalletViewProps> = ({
             className="chest-panel-lead flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between"
           >
             <div className="min-w-0">
-              <p className="text-[14px] font-bold text-[var(--c-muted)]">In all accounts</p>
-              <p className="mt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+              <p className="text-[14px] font-medium text-[var(--c-muted)]">In all accounts</p>
+              <p className="mt-1.5 text-[42px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
                 {formatPHP(Math.round(shownTotal))}
               </p>
               <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)]">
@@ -296,7 +296,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   </StitchButton>
                 </div>
 
-                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
+                <h3 className="mb-1 mt-6 text-[14px] font-semibold text-[var(--c-tertiary)]">
                   Recent activity
                 </h3>
                 {selected.transactions?.length ? (
@@ -313,7 +313,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                         const inflow = tx.direction === 'inflow';
                         return (
                           <tr key={tx.id} className="chest-ledger__row">
-                            <td className="!ps-0 text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                            <td className="!ps-0 text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                               {tx.description}
                               <span className="mt-0.5 block text-[12px] font-semibold text-[var(--c-muted)]">
                                 {friendlyDate(tx.date, 'short')},{' '}
@@ -322,7 +322,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                             </td>
                             <td
                               className={cn(
-                                'chest-ledger__num !pe-0 text-[14px] font-bold',
+                                'chest-ledger__num !pe-0 text-[14px] font-semibold',
                                 inflow
                                   ? 'text-[var(--c-secondary-ink)]'
                                   : 'text-[var(--c-tertiary)]'
@@ -342,7 +342,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                   </p>
                 )}
 
-                <h3 className="mb-1 mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">
+                <h3 className="mb-1 mt-6 text-[14px] font-semibold text-[var(--c-tertiary)]">
                   Savings goals kept here
                 </h3>
                 {linkedGoals.length > 0 ? (
@@ -350,7 +350,7 @@ export const WalletView: React.FC<WalletViewProps> = ({
                     {linkedGoals.map((g) => (
                       <li
                         key={g.id}
-                        className="flex items-center justify-between gap-3 py-2.5 text-[14px] font-bold text-[var(--c-tertiary)]"
+                        className="flex items-center justify-between gap-3 py-2.5 text-[14px] font-semibold text-[var(--c-tertiary)]"
                       >
                         <span className="min-w-0 [overflow-wrap:anywhere]">{g.title}</span>
                         <span className="shrink-0 tabular">{formatPHP(g.savedCentavos)}</span>
@@ -463,7 +463,7 @@ const AccountCard: React.FC<{
           type="button"
           aria-pressed={selected}
           onClick={onSelect}
-          className="min-w-0 cursor-pointer text-left text-[16px] font-extrabold leading-6 tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:ring-[3px] focus-visible:after:ring-inset focus-visible:after:ring-current"
+          className="min-w-0 cursor-pointer text-left text-[16px] font-semibold leading-6 tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:ring-[3px] focus-visible:after:ring-inset focus-visible:after:ring-current"
         >
           <span className="line-clamp-1">{account.name}</span>
           {account.nickname && (
@@ -472,7 +472,7 @@ const AccountCard: React.FC<{
             </span>
           )}
         </button>
-        <span className="shrink-0 text-[20px] font-extrabold leading-6 tracking-[-0.02em] tabular">
+        <span className="shrink-0 text-[20px] font-semibold leading-6 tracking-[-0.02em] tabular">
           {formatPHP(account.balanceCentavos)}
         </span>
       </div>
@@ -501,7 +501,7 @@ const AccountCard: React.FC<{
                   ? `Hide ${account.name} number`
                   : `Show ${account.name} number for 10 seconds`
               }
-              className="relative z-10 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-black/10 pointer-coarse:h-11 pointer-coarse:w-11"
+              className="relative z-10 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--c-tertiary)]/10 pointer-coarse:h-11 pointer-coarse:w-11"
             >
               {revealed ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -511,7 +511,7 @@ const AccountCard: React.FC<{
             </button>
           )}
         </span>
-        <span className="shrink-0 text-right text-[12px] font-bold">
+        <span className="shrink-0 text-right text-[12px] font-semibold">
           {account.isStale && (
             <span className="mb-1 flex items-center justify-end gap-1">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />

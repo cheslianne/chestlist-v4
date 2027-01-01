@@ -167,7 +167,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
   ) => (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p id={`${id}-label`} className="text-sm font-extrabold text-[var(--c-tertiary)]">
+        <p id={`${id}-label`} className="text-sm font-semibold text-[var(--c-tertiary)]">
           {label}
         </p>
         <p className="text-[12px] font-semibold text-[var(--c-muted)]">{hint}</p>
@@ -187,7 +187,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
         <span
           aria-hidden="true"
           className={cn(
-            'absolute left-0 top-1 w-5 h-5 rounded-full bg-white shadow-xs transition-transform motion-reduce:transition-none',
+            'absolute left-0 top-1 w-5 h-5 rounded-full bg-[var(--c-card-pure)] shadow-xs transition-transform motion-reduce:transition-none',
             draft?.[key] ? 'translate-x-6' : 'translate-x-1'
           )}
         />
@@ -197,7 +197,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--c-scrim)]"
       onClick={onClose}
     >
       <div
@@ -359,9 +359,9 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
                         aria-pressed={on}
                         onClick={() => toggleBillDay(o.days)}
                         className={cn(
-                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold border cursor-pointer',
+                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold border cursor-pointer',
                           on
-                            ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
+                            ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)]'
                         )}
                       >
@@ -390,7 +390,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
                   <p
                     role={message.kind === 'error' ? 'alert' : undefined}
                     className={cn(
-                      'text-xs font-bold',
+                      'text-xs font-semibold',
                       message.kind === 'error'
                         ? 'text-[var(--c-alert)]'
                         : 'text-[var(--c-secondary-ink)]'

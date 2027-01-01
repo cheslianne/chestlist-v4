@@ -28,7 +28,6 @@ import {
   ClayIcon,
   ConfirmDialog,
   EmptyState,
-  Icon3D,
   PhoneFold,
   StitchButton,
   StitchSegmented,
@@ -323,12 +322,12 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               <ClayIcon name={iconForActivity(habit.title)} size={26} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              <p className="text-[15px] font-semibold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                 {habit.title}
               </p>
               {streak > 0 ? (
                 <p className="flex items-center gap-1 text-[13px] font-semibold text-[var(--c-sticky-muted)]">
-                  <Icon3D name="fire" size={15} />
+                  <ClayIcon name="flame" size={15} />
                   {streak} {streak === 1 ? 'day' : 'days'}
                 </p>
               ) : (
@@ -354,7 +353,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   >
                     <span
                       className={cn(
-                        'text-[12px] font-bold leading-none sm:hidden',
+                        'text-[12px] font-semibold leading-none sm:hidden',
                         d === todayStr
                           ? 'text-[var(--c-tertiary)] underline underline-offset-2'
                           : 'text-[var(--c-muted)]'
@@ -371,7 +370,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                             : { width: 10, height: 10, borderRadius: 10 }
                         }
                         transition={{ type: 'spring', stiffness: 500, damping: 24 }}
-                        className="flex items-center justify-center overflow-hidden text-white"
+                        className="flex items-center justify-center overflow-hidden text-[var(--c-on-primary)]"
                         style={{
                           backgroundColor: done
                             ? inkSafeFill(habit.color)
@@ -450,7 +449,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               </button>
               <span
                 aria-live="polite"
-                className="min-w-[7.5rem] text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
+                className="min-w-[7.5rem] text-center text-[14px] font-semibold text-[var(--c-tertiary)] tabular"
               >
                 {stepLabel}
               </span>
@@ -511,7 +510,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
               {activeDailyHabits.length === 0 ? (
                 <EmptyState
-                  icon="seedling"
+                  icon="sprout"
                   title="Plant your first habit"
                   as="h3"
                   className="my-6"
@@ -534,7 +533,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                       <span
                         key={d}
                         className={cn(
-                          'w-9 pointer-coarse:w-11 text-center text-[12px] font-bold',
+                          'w-9 pointer-coarse:w-11 text-center text-[12px] font-semibold',
                           d === todayStr
                             ? 'rounded-[8px] bg-[var(--c-soft)] text-[var(--c-tertiary)]'
                             : 'text-[var(--c-muted)]'
@@ -555,7 +554,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 >
                   <table className="w-full border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[var(--c-border-strong)] text-[12px] font-extrabold text-[var(--c-muted)]">
+                      <tr className="border-b border-[var(--c-border-strong)] text-[12px] font-semibold text-[var(--c-muted)]">
                         <th className="sticky left-0 z-10 bg-[var(--c-card-pure)] text-left py-2 pr-3 min-w-[200px]">
                           Habit
                         </th>
@@ -580,7 +579,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                               key={d}
                               className={cn(
                                 'px-0.5 py-2 text-center tabular-numbers min-w-[26px]',
-                                isToday ? 'text-[var(--c-primary-ink)] font-extrabold' : ''
+                                isToday ? 'text-[var(--c-primary-ink)] font-semibold' : ''
                               )}
                             >
                               {d}
@@ -607,7 +606,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                   style={{ backgroundColor: habit.color }}
                                 />
                                 <div className="min-w-0">
-                                  <p className="max-w-[150px] font-bold text-[var(--c-tertiary)] sm:max-w-[190px]">
+                                  <p className="max-w-[150px] font-semibold text-[var(--c-tertiary)] sm:max-w-[190px]">
                                     {habit.title}
                                   </p>
                                   <p className="text-[12px] font-semibold text-[var(--c-muted)] tabular-numbers">
@@ -625,7 +624,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
                             <td className="px-2 py-2">
                               <div className="flex flex-col items-center gap-1">
-                                <span className="text-[12px] font-extrabold tabular-numbers text-[var(--c-tertiary)]">
+                                <span className="text-[12px] font-semibold tabular-numbers text-[var(--c-tertiary)]">
                                   {rowStats?.percentage ?? 0}%
                                 </span>
                                 <div className="w-12 h-1.5 rounded-full bg-[var(--c-soft)] overflow-hidden">
@@ -640,7 +639,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                               </div>
                             </td>
 
-                            <td className="px-1.5 py-2 text-center tabular-numbers font-extrabold text-[var(--c-primary-ink)]">
+                            <td className="px-1.5 py-2 text-center tabular-numbers font-semibold text-[var(--c-primary-ink)]">
                               {rowStats?.currentStreak ?? 0}d
                             </td>
 
@@ -689,7 +688,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                     className={cn(
                                       'w-6 h-6 rounded-[7px] border inline-flex items-center justify-center transition-all cursor-pointer',
                                       checked
-                                        ? 'text-white border-transparent scale-105'
+                                        ? 'text-[var(--c-on-primary)] border-transparent scale-105'
                                         : isToday
                                           ? 'bg-[var(--c-primary-soft)]/70 border-[var(--c-primary-btn)] hover:bg-[var(--c-primary-soft)]'
                                           : 'bg-[var(--c-card-pure)] border-[var(--c-border)] hover:border-[var(--c-border-strong)]'
@@ -744,7 +743,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   ].map((s) => (
                     <div key={s.label} className="flex flex-col-reverse">
                       <dt className="text-[12px] font-semibold text-[var(--c-muted)]">{s.label}</dt>
-                      <dd className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--c-tertiary)] tabular">
+                      <dd className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--c-tertiary)] tabular">
                         {s.value}%
                       </dd>
                     </div>
@@ -765,7 +764,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                     key={group.name}
                     className="grid grid-cols-1 gap-x-6 py-3 md:grid-cols-[88px_minmax(0,1fr)]"
                   >
-                    <h3 className="pt-2 text-[13px] font-bold text-[var(--c-muted)]">
+                    <h3 className="pt-2 text-[13px] font-medium text-[var(--c-muted)]">
                       {group.name}
                     </h3>
                     <ul>
@@ -779,7 +778,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                             style={{ backgroundColor: h.color }}
                             aria-hidden="true"
                           />
-                          <p className="min-w-0 flex-1 text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                          <p className="min-w-0 flex-1 text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                             {h.title}
                           </p>
                           <div
@@ -799,9 +798,9 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                                   aria-label={`${t.text}: ${h.title}, ${t.label}`}
                                   aria-pressed={done}
                                   className={cn(
-                                    'inline-flex h-9 min-w-10 items-center justify-center gap-1 rounded-[10px] border px-2 text-[12px] font-bold cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:h-11 pointer-coarse:min-w-11 max-sm:grow',
+                                    'inline-flex h-9 min-w-10 items-center justify-center gap-1 rounded-[10px] border px-2 text-[12px] font-semibold cursor-pointer outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] pointer-coarse:h-11 pointer-coarse:min-w-11 max-sm:grow',
                                     done
-                                      ? 'border-transparent bg-[var(--c-primary-btn)] text-white'
+                                      ? 'border-transparent bg-[var(--c-primary-btn)] text-[var(--c-on-primary)]'
                                       : 'border-[var(--c-border-strong)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
                                   )}
                                 >
@@ -888,7 +887,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                           <span
                             aria-hidden="true"
                             className={cn(
-                              'text-[12px] font-bold tabular',
+                              'text-[12px] font-semibold tabular',
                               isToday ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
                             )}
                           >
@@ -913,7 +912,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   <ol className="mt-4 space-y-3.5">
                     {(analytics?.topHabits ?? []).map((h, i) => (
                       <li key={h.habitId}>
-                        <p className="flex items-baseline justify-between gap-3 text-[14px] font-bold text-[var(--c-tertiary)]">
+                        <p className="flex items-baseline justify-between gap-3 text-[14px] font-semibold text-[var(--c-tertiary)]">
                           <span className="min-w-0 [overflow-wrap:anywhere]">{h.title}</span>
                           <span className="shrink-0 text-[13px] font-semibold text-[var(--c-muted)] tabular">
                             {h.doneDays} {h.doneDays === 1 ? 'day' : 'days'}
@@ -932,7 +931,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                 {bestWeek && bestWeek.percentage > 0 && (
                   <p className="mt-5 border-t border-[var(--c-border)] pt-4 text-[14px] font-medium text-[var(--c-tertiary)]">
                     Your best week was{' '}
-                    <strong className="font-extrabold">
+                    <strong className="font-semibold">
                       {MONTH_LABELS_SHORT[month - 1]} {bestWeek.startDay} to {bestWeek.endDay}
                     </strong>
                     , with {bestWeek.percentage}% done.
@@ -960,7 +959,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
                   <div>
                     <label
                       htmlFor="habit-reflection"
-                      className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                      className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                     >
                       How the month went
                     </label>
@@ -1008,7 +1007,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
 
       {innerView === 'archive' &&
         (archivedHabits.length === 0 ? (
-          <EmptyState icon="herb" title="Nothing archived" className="my-6">
+          <EmptyState icon="leaf" title="Nothing archived" className="my-6">
             Archive a habit when you finish it or need a break. Its history stays here.
           </EmptyState>
         ) : (
@@ -1020,7 +1019,7 @@ export const HabitsSubView: React.FC<HabitsSubViewProps> = ({
               {archivedHabits.map((h) => (
                 <li key={h.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                    <p className="text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                       {h.title}
                     </p>
                     <p className="text-[13px] font-medium text-[var(--c-muted)]">
@@ -1109,7 +1108,10 @@ const NoteList: React.FC<{
   };
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
+      >
         {label}
       </label>
       {items.length > 0 && (

@@ -134,7 +134,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
         <div>
           <label
             htmlFor="goal-title-input"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Goal Name
           </label>
@@ -169,12 +169,12 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
           <div>
             <label
               htmlFor="goal-target-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Target Amount (PHP)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
                 ₱
               </span>
               <input
@@ -212,7 +212,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
           <div>
             <label
               htmlFor="goal-deadline-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Deadline
             </label>
@@ -249,7 +249,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
         <div>
           <label
             htmlFor="goal-backing-account"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Backing Account
           </label>
@@ -293,7 +293,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
                   <div className="w-16 h-16 flex items-center justify-center my-1 pointer-events-none">
                     <AlkansyaJar skin={s.id} percentage={45} size={52} />
                   </div>
-                  <span className="text-xs font-bold text-[var(--color-text)] capitalize mt-1">
+                  <span className="text-xs font-semibold text-[var(--color-text)] capitalize mt-1">
                     {s.label}
                   </span>
                   <span className="text-[12px] text-[var(--color-muted)] line-clamp-1">
@@ -309,7 +309,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
         <div>
           <label
             htmlFor="goal-note-input"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Inspiration Note (optional)
           </label>

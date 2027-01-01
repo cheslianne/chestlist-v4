@@ -123,27 +123,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     color: bucket.color,
   }));
 
-  const topSpendingSlice = [...donutSlices].sort((a, b) => b.amountCentavos - a.amountCentavos)[0] || null;
+  const topSpendingSlice =
+    [...donutSlices].sort((a, b) => b.amountCentavos - a.amountCentavos)[0] || null;
 
   const budgetProgressPercent =
     financialHealth.weeklyBudgetCentavos > 0
       ? Math.min(
           100,
-          Math.round((financialHealth.budgetSpentCentavos / financialHealth.weeklyBudgetCentavos) * 100)
+          Math.round(
+            (financialHealth.budgetSpentCentavos / financialHealth.weeklyBudgetCentavos) * 100
+          )
         )
       : 0;
 
-  const primaryReminder = (financialHealth.activeReminders && financialHealth.activeReminders.length > 0)
-    ? financialHealth.activeReminders[0]
-    : (financialHealth.dueSoonDebt
-      ? {
-          debt: financialHealth.dueSoonDebt,
-          type: (financialHealth.dueSoonDebt.daysLeft === 0 ? 'due_today' : 'due_soon') as 'due_today' | 'due_soon',
-          message: financialHealth.dueSoonDebt.daysLeft === 0
-            ? `Due today: ${financialHealth.dueSoonDebt.title}.`
-            : `Reminder: ${financialHealth.dueSoonDebt.title} (${formatPHP(financialHealth.dueSoonDebt.remainingCentavos)}) is due in ${financialHealth.dueSoonDebt.daysLeft} days.`,
-        }
-      : null);
+  const primaryReminder =
+    financialHealth.activeReminders && financialHealth.activeReminders.length > 0
+      ? financialHealth.activeReminders[0]
+      : financialHealth.dueSoonDebt
+        ? {
+            debt: financialHealth.dueSoonDebt,
+            type: (financialHealth.dueSoonDebt.daysLeft === 0 ? 'due_today' : 'due_soon') as
+              'due_today' | 'due_soon',
+            message:
+              financialHealth.dueSoonDebt.daysLeft === 0
+                ? `Due today: ${financialHealth.dueSoonDebt.title}.`
+                : `Reminder: ${financialHealth.dueSoonDebt.title} (${formatPHP(financialHealth.dueSoonDebt.remainingCentavos)}) is due in ${financialHealth.dueSoonDebt.daysLeft} days.`,
+          }
+        : null;
 
   const firstName = userName?.trim() ? userName.trim().split(' ')[0] : 'there';
 
@@ -159,7 +165,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Good day, {firstName}.
           </h1>
           <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-0.5">
-            Week of <span className="font-semibold text-[var(--color-text)]">{financialHealth.weekRangeLabel}</span>
+            Week of{' '}
+            <span className="font-semibold text-[var(--color-text)]">
+              {financialHealth.weekRangeLabel}
+            </span>
           </p>
         </div>
       </div>
@@ -187,9 +196,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <AlertTriangle className="w-4 h-4" strokeWidth={2} />
             </div>
             <div>
-              <p className="text-xs sm:text-sm font-semibold">
-                {primaryReminder.message}
-              </p>
+              <p className="text-xs sm:text-sm font-semibold">{primaryReminder.message}</p>
               <p className="text-[12px] opacity-80 hidden sm:block">
                 {primaryReminder.type === 'due_today'
                   ? 'Due today. Settle early to maintain an active zero-fee student balance rating.'
@@ -201,9 +208,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => onQuickAction('logPayment')}
-              className={`px-3 py-1.5 rounded-[10px] text-white text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[10px] text-[var(--c-on-primary)] text-xs font-semibold transition-colors cursor-pointer ${
                 primaryReminder.type === 'due_today'
-                  ? 'bg-[#A84255] hover:bg-[#8e3244]'
+                  ? 'bg-[var(--c-alert)] hover:bg-[#8e3244]'
                   : 'bg-[var(--c-primary-btn)] hover:bg-[var(--c-primary-hover)]'
               }`}
             >
@@ -211,7 +218,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
             <button
               onClick={() => setIsWarningDismissed(true)}
-              className="w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-[var(--c-tertiary)]/10 transition-colors cursor-pointer"
               aria-label="Dismiss reminder banner"
             >
               <X className="w-4 h-4" />
@@ -232,9 +239,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Financial Health Overview
             </h2>
           </div>
-          <span className="text-xs text-[var(--color-muted)] font-medium">
-            Active Week Plan
-          </span>
+          <span className="text-xs text-[var(--color-muted)] font-medium">Active Week Plan</span>
         </div>
 
         {/* 3 Stats Grid */}
@@ -245,11 +250,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="text-xs font-semibold text-[var(--color-muted)] block">
                 Budget left
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)] mt-1 tracking-tight">
+              <div className="text-2xl sm:text-3xl font-semibold text-[var(--color-text)] mt-1 tracking-tight">
                 <CountUpNumber centavos={financialHealth.budgetLeftCentavos} />
               </div>
               <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                of <span className="font-semibold text-[var(--color-text)]">{formatPHP(financialHealth.weeklyBudgetCentavos)}</span> weekly allowance
+                of{' '}
+                <span className="font-semibold text-[var(--color-text)]">
+                  {formatPHP(financialHealth.weeklyBudgetCentavos)}
+                </span>{' '}
+                weekly allowance
               </p>
             </div>
 
@@ -273,18 +282,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="text-xs font-semibold text-[var(--color-muted)] block">
                 Total saved
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold text-[var(--c-secondary-ink)] mt-1 tracking-tight">
+              <div className="text-2xl sm:text-3xl font-semibold text-[var(--c-secondary-ink)] mt-1 tracking-tight">
                 <CountUpNumber centavos={financialHealth.totalSavedCentavos} />
               </div>
               <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                across <span className="font-semibold text-[var(--color-text)]">{financialHealth.savingsGoalsCount} goals</span>
+                across{' '}
+                <span className="font-semibold text-[var(--color-text)]">
+                  {financialHealth.savingsGoalsCount} goals
+                </span>
               </p>
             </div>
 
             <div className="mt-4 pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-xs">
               <span className="text-[var(--color-muted)]">Nearest goal:</span>
               <span className="font-semibold text-[var(--color-text)]">
-                {nearestGoal ? `${nearestGoal.emoji || '✨'} ${goalPercent}% ready` : 'No goals yet'}
+                {nearestGoal
+                  ? `${nearestGoal.emoji || '✨'} ${goalPercent}% ready`
+                  : 'No goals yet'}
               </span>
             </div>
           </div>
@@ -295,11 +309,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="text-xs font-semibold text-[var(--color-muted)] block">
                 Total debt remaining
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold text-[var(--c-alert)] mt-1 tracking-tight">
+              <div className="text-2xl sm:text-3xl font-semibold text-[var(--c-alert)] mt-1 tracking-tight">
                 <CountUpNumber centavos={financialHealth.totalDebtCentavos} />
               </div>
               <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                <span className="font-semibold text-[var(--color-text)]">{financialHealth.activeDebtsCount} active debts</span> (PayLater & credit)
+                <span className="font-semibold text-[var(--color-text)]">
+                  {financialHealth.activeDebtsCount} active debts
+                </span>{' '}
+                (PayLater & credit)
               </p>
             </div>
 
@@ -322,7 +339,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div>
               <span className="text-xs text-[var(--color-muted)] block">Liquid balances</span>
-              <span className="text-base font-bold text-[var(--color-text)]">
+              <span className="text-base font-semibold text-[var(--color-text)]">
                 All accounts: <CountUpNumber centavos={financialHealth.allAccountsTotalCentavos} />
               </span>
             </div>
@@ -330,7 +347,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <button
             onClick={onOpenWallet}
-            className="chest-button-secondary px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer self-start sm:self-auto"
+            className="sk-raised sk-press px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer self-start sm:self-auto"
           >
             <Wallet className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={1.75} />
             <span>Open wallet</span>
@@ -340,9 +357,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* 4. Quick Actions (2x2 Grid) */}
       <div className="space-y-2.5 animate-in fade-up duration-300" style={staggerStyle(3)}>
-        <h3 className="text-xs font-bold text-[var(--color-muted)]">
-          Quick Actions
-        </h3>
+        <h3 className="text-xs font-semibold text-[var(--color-muted)]">Quick Actions</h3>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Add expense */}
           <button
@@ -353,7 +368,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <PlusCircle className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <p className="text-sm font-bold text-[var(--color-text)]">Add expense</p>
+              <p className="text-sm font-semibold text-[var(--color-text)]">Add expense</p>
               <p className="text-[12px] text-[var(--color-muted)]">Log snack, fare, or load</p>
             </div>
           </button>
@@ -367,7 +382,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <PiggyBank className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <p className="text-sm font-bold text-[var(--color-text)]">Add savings</p>
+              <p className="text-sm font-semibold text-[var(--color-text)]">Add savings</p>
               <p className="text-[12px] text-[var(--color-muted)]">Deposit to fund goal</p>
             </div>
           </button>
@@ -381,7 +396,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <CreditCard className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <p className="text-sm font-bold text-[var(--color-text)]">Log payment</p>
+              <p className="text-sm font-semibold text-[var(--color-text)]">Log payment</p>
               <p className="text-[12px] text-[var(--color-muted)]">Settle PayLater bill</p>
             </div>
           </button>
@@ -395,7 +410,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <StickyNote className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <p className="text-sm font-bold text-[var(--color-text)]">New note</p>
+              <p className="text-sm font-semibold text-[var(--color-text)]">New note</p>
               <p className="text-[12px] text-[var(--color-muted)]">Reflection or tip</p>
             </div>
           </button>
@@ -410,7 +425,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Widget 1: Spending Donut mini preview */}
         <div className="chest-card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-            <span className="text-xs font-bold text-[var(--color-muted)]">
+            <span className="text-xs font-semibold text-[var(--color-muted)]">
               Spending Breakdown
             </span>
             <button
@@ -442,7 +457,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Widget 2: Nearest Savings Goal */}
         <div className="chest-card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-            <span className="text-xs font-bold text-[var(--color-muted)]">
+            <span className="text-xs font-semibold text-[var(--color-muted)]">
               Nearest Savings Goal
             </span>
             <button
@@ -461,16 +476,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {nearestGoal.emoji || '✨'}
                   </span>
                   <div>
-                    <h4 className="text-base font-bold text-[var(--color-text)]">{nearestGoal.title}</h4>
+                    <h4 className="text-base font-semibold text-[var(--color-text)]">
+                      {nearestGoal.title}
+                    </h4>
                     <p className="text-xs text-[var(--color-muted)]">
-                      Deadline: {nearestGoal.deadline ? formatPrettyDate(nearestGoal.deadline) : 'Not set'}
+                      Deadline:{' '}
+                      {nearestGoal.deadline ? formatPrettyDate(nearestGoal.deadline) : 'Not set'}
                     </p>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-baseline justify-between text-xs mb-1.5">
-                    <span className="font-bold text-[var(--c-secondary-ink)] tabular-numbers">
+                    <span className="font-semibold text-[var(--c-secondary-ink)] tabular-numbers">
                       {formatPHP(nearestGoal.savedCentavos)}
                     </span>
                     <span className="text-[var(--color-muted)] tabular-numbers">
@@ -502,7 +520,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <PiggyBank className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[var(--color-text)]">No savings goals yet</p>
+                <p className="text-sm font-semibold text-[var(--color-text)]">
+                  No savings goals yet
+                </p>
                 <p className="text-xs text-[var(--color-muted)] mt-0.5">
                   Start an Alkansya or target fund to track your pace.
                 </p>
@@ -539,7 +559,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" />
-                <span className="text-xs font-bold text-[var(--color-muted)]">
+                <span className="text-xs font-semibold text-[var(--color-muted)]">
                   Today's Checklist
                 </span>
               </div>
@@ -551,15 +571,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Mini Mascot Preview with state mapping & caption */}
             <div className="py-3 px-2 bg-[var(--c-soft)] rounded-[14px] mt-2.5 flex items-center gap-3 border border-[var(--color-border)]/50">
               <div className="shrink-0 pointer-events-none">
-                <ChecklistMascot
-                  progress={checklistProgress}
-                  size="sm"
-                  showProgressBar={false}
-                />
+                <ChecklistMascot progress={checklistProgress} size="sm" showProgressBar={false} />
               </div>
               <div className="flex-1 min-w-0 pr-1">
                 <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-[12px] font-bold text-[var(--color-text)]">
+                  <span className="text-[12px] font-semibold text-[var(--color-text)]">
                     Chest Mascot
                   </span>
                   <span className="text-[12px] font-semibold text-[var(--color-muted)]">
@@ -595,7 +611,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div
                       className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all shrink-0 ${
                         isDone
-                          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--c-on-primary)]'
                           : 'border-[var(--color-muted)]'
                       }`}
                     >

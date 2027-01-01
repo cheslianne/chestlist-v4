@@ -66,13 +66,16 @@ export const ChecklistCelebrationModal: React.FC<ChecklistCelebrationModalProps>
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="celebration-modal-title"
     >
       {/* Falling Confetti Pieces */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10" aria-hidden="true">
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10"
+        aria-hidden="true"
+      >
         {confetti.map((c) => (
           <div
             key={c.id}
@@ -143,14 +146,15 @@ export const ChecklistCelebrationModal: React.FC<ChecklistCelebrationModalProps>
           Congratulations!
         </h3>
         <p className="text-xs text-[var(--color-muted)] mt-1.5 max-w-xs mx-auto leading-relaxed">
-          You finished every task on your checklist. Take a breath, celebrate your momentum, and enjoy your day!
+          You finished every task on your checklist. Take a breath, celebrate your momentum, and
+          enjoy your day!
         </p>
 
         {/* Close button with 44px touch target */}
         <div className="mt-6">
           <button
             onClick={onClose}
-            className="w-full min-h-[44px] chest-button-primary py-2.5 px-6 text-sm font-semibold cursor-pointer shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+            className="w-full min-h-[44px] sk-btn py-2.5 px-6 text-sm font-semibold cursor-pointer shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Close</span>

@@ -242,7 +242,9 @@ export const AnimatedBarChart: React.FC<AnimatedBarChartProps> = ({
               <p className="truncate text-[12px] font-semibold" style={{ color: l.color }}>
                 {l.label}
               </p>
-              <p className="text-[13px] font-bold text-[var(--c-tertiary)] tabular">{l.total}</p>
+              <p className="text-[13px] font-semibold text-[var(--c-tertiary)] tabular">
+                {l.total}
+              </p>
             </div>
           ))}
         </figcaption>

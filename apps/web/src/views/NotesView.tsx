@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn';
+import { ClayMedallion } from '../components/ui';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Lock,
@@ -14,7 +15,6 @@ import {
   ChevronRight,
   RotateCw,
   X,
-  FileText,
   AlertCircle,
   Disc3,
   Loader2,
@@ -36,7 +36,6 @@ import { DiaryMonthHeader, DiaryShelf } from './keepsakes/DiaryShelf';
 import { AttachedSongPlayer } from '../components/AttachedSongPlayer';
 import { SongSuggestionsPanel } from '../components/SongSuggestionsPanel';
 import { SongLyricPicker } from '../components/SongLyricPicker';
-import { ChecklistTab } from '../components/ChecklistTab';
 import { diaryTimesLabel } from '@chestlist/domain/diaryTimes';
 import { NotesPinGate } from '../components/NotesPinGate';
 
@@ -51,13 +50,33 @@ function createDraftId(): string {
   });
 }
 
-const AVAILABLE_STICKERS = [
-  '🌸', '☕', '🌿', '🌟', '🎀', '✨', '🧸', '🐱', '📖', '☁️', '🥪', '🎨',
-];
+const AVAILABLE_STICKERS = ['🌸', '☕', '🌿', '🌟', '🎀', '✨', '🧸', '🐱', '📖', '☁️', '🥪', '🎨'];
 
 const EMOJI_PALETTE = [
-  '😊', '😌', '🥰', '🎉', '✨', '😴', '😰', '😢', '😠', '🥺', '💭', '🌿',
-  '☕', '🍵', '🥪', '🍛', '🧋', '🍰', '🌸', '🌻', '📚', '🎒', '🎧', '🌙',
+  '😊',
+  '😌',
+  '🥰',
+  '🎉',
+  '✨',
+  '😴',
+  '😰',
+  '😢',
+  '😠',
+  '🥺',
+  '💭',
+  '🌿',
+  '☕',
+  '🍵',
+  '🥪',
+  '🍛',
+  '🧋',
+  '🍰',
+  '🌸',
+  '🌻',
+  '📚',
+  '🎒',
+  '🎧',
+  '🌙',
 ];
 
 interface NotesViewProps {
@@ -102,13 +121,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
   const fetchChecklistSafe = () => {
     setNotesError(null);
-    api.getChecklist().then(setChecklist).catch((err) => {
-      console.error('[Chestlist][NotesView][getChecklist]', err);
-      setNotesError({
-        message: api.getUserSafeErrorMessage(err),
-        retry: fetchChecklistSafe,
+    api
+      .getChecklist()
+      .then(setChecklist)
+      .catch((err) => {
+        console.error('[Chestlist][NotesView][getChecklist]', err);
+        setNotesError({
+          message: api.getUserSafeErrorMessage(err),
+          retry: fetchChecklistSafe,
+        });
       });
-    });
   };
 
   useEffect(() => {
@@ -149,7 +171,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [editorContent, setEditorContent] = useState<string>('');
   const [editorMood, setEditorMood] = useState<DiaryMood>(prefillMood ?? 'Calm');
   const [moodSource, setMoodSource] = useState<DiaryMoodSource>('auto');
-  const [detectedLanguage, setDetectedLanguage] = useState<DiaryDetectedLanguage | undefined>(undefined);
+  const [detectedLanguage, setDetectedLanguage] = useState<DiaryDetectedLanguage | undefined>(
+    undefined
+  );
   const [aiSummary, setAiSummary] = useState<string | undefined>(undefined);
   const [aiEnergy, setAiEnergy] = useState<SongEnergy | undefined>(undefined);
   const [aiThemes, setAiThemes] = useState<string[] | undefined>(undefined);
@@ -186,7 +210,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const readingPromisesRef = useRef<Map<string, Promise<void>>>(new Map());
 
   const currentEditorEntryId = selectedEntryId || draftId;
-  const selectedEntryForTimes = selectedEntryId ? entries.find((e) => e.id === selectedEntryId) : undefined;
+  const selectedEntryForTimes = selectedEntryId
+    ? entries.find((e) => e.id === selectedEntryId)
+    : undefined;
   const selectedEntryTimes = selectedEntryForTimes
     ? diaryTimesLabel(selectedEntryForTimes.createdAt, selectedEntryForTimes.updatedAt)
     : null;
@@ -512,8 +538,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   // Filtered entries
   const filteredEntries = useMemo(() => {
     return entries.filter((e) => {
-      const matchesMood =
-        selectedMoodFilter === 'all' || e.mood === selectedMoodFilter;
+      const matchesMood = selectedMoodFilter === 'all' || e.mood === selectedMoodFilter;
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
@@ -548,7 +573,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
     const formatShort = (d: Date) =>
       d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const weekLabel = `${formatShort(monday)} – ${formatShort(sunday)}, ${monday.getFullYear()}`;
+    const weekLabel = `${formatShort(monday)} – ${formatShort(sunday)}, ${sunday.getFullYear()}`;
 
     const weekEntries = entries.filter((e) => {
       const [y, m, d] = e.date.split('-').map(Number);
@@ -660,14 +685,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
     const entryId = selectedEntryId || draftId;
     const currentHash = api.hashDiaryText(trimmed);
     const hasUpToDateReading = moodSource === 'ai' && analyzedHash === currentHash;
-    if (
-      !hasUpToDateReading &&
-      moodSource !== 'user' &&
-      api.countDiaryWords(trimmed) >= 3
-    ) {
-      const snapshot = selectedEntryId
-        ? entries.find((e) => e.id === selectedEntryId)
-        : undefined;
+    if (!hasUpToDateReading && moodSource !== 'user' && api.countDiaryWords(trimmed) >= 3) {
+      const snapshot = selectedEntryId ? entries.find((e) => e.id === selectedEntryId) : undefined;
       void runAiMoodReading({
         entryId,
         content: trimmed,
@@ -681,9 +700,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const handleManualReadEntry = () => {
     lastAutoReadAttemptHashRef.current = '';
     const entryId = selectedEntryId || draftId;
-    const snapshot = selectedEntryId
-      ? entries.find((e) => e.id === selectedEntryId)
-      : undefined;
+    const snapshot = selectedEntryId ? entries.find((e) => e.id === selectedEntryId) : undefined;
     if (moodSource === 'user') {
       setMoodSource('auto');
       moodSourceRef.current = 'auto';
@@ -731,8 +748,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const handlePaperMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!draggingStickerId || !paperRef.current) return;
     const rect = paperRef.current.getBoundingClientRect();
-    const xPct = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-    const yPct = Math.max(5, Math.min(95, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    const xPct = Math.max(
+      5,
+      Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100))
+    );
+    const yPct = Math.max(
+      5,
+      Math.min(95, Math.round(((e.clientY - rect.top) / rect.height) * 100))
+    );
 
     setEditorStickers((prev) =>
       prev.map((s) => (s.id === draggingStickerId ? { ...s, x: xPct, y: yPct } : s))
@@ -761,21 +784,19 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* PRIVATE DIARY HEADER (Separated from unlocked Checklist per ADR-013 / ADR-025) */}
       <div
         className={cn(
-          'flex-row items-center justify-between gap-3 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]',
+          'flex-row items-center justify-between gap-3 sm:gap-4 ',
           // Phones: hidden while locked so the whole keypad fits on one screen (ADR-061).
-          isDiaryUnlocked ? 'flex' : 'hidden sm:flex'
+          isDiaryUnlocked ? 'flex' : 'hidden'
         )}
       >
         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[var(--c-tertiary)] flex items-center justify-center text-[var(--c-on-tertiary)] shadow-xs shrink-0">
-            <Lock className="w-4 h-4" strokeWidth={2.2} />
-          </div>
+          <ClayMedallion icon="lock" size={44} className="hidden sm:inline-grid" />
           <div className="min-w-0">
-            <h2 className="font-display text-[21px] sm:text-[30px] text-[var(--c-tertiary)]">
-              Private Diary
+            <h2 className="font-display text-[21px] sm:text-[26px] text-[var(--c-tertiary)]">
+              Private diary
             </h2>
             <p className="hidden sm:block text-xs sm:text-sm font-semibold text-[var(--c-muted)]">
-              PIN-locked encrypted reflections — completely separate from your unlocked Checklist
+              Encrypted. Nothing here shows on your other pages.
             </p>
           </div>
         </div>
@@ -786,11 +807,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
             <button
               type="button"
               onClick={onLockNow}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-[11px] bg-[var(--c-card-pure)] border-[1.5px] border-[var(--c-border-strong)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] text-xs font-bold shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-[11px] bg-[var(--c-card-pure)] border-[1.5px] border-[var(--c-border-strong)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               title="Lock your diary"
             >
               <Lock className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" />
-              <span>Lock Diary</span>
+              <span>Lock diary</span>
             </button>
           )}
         </div>
@@ -803,7 +824,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span className="font-bold">{notesError.message}</span>
+            <span className="font-semibold">{notesError.message}</span>
           </div>
           <button
             type="button"
@@ -812,7 +833,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               setNotesError(null);
               fn();
             }}
-            className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-white font-bold transition-colors cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold transition-colors cursor-pointer shrink-0"
           >
             Retry
           </button>
@@ -821,10 +842,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
       {/* PRIVATE DIARY PIN GATE */}
       {!isDiaryUnlocked && (
-        <NotesPinGate
-          onUnlock={onUnlockDiary}
-          onBackToDashboard={onBackToDashboard}
-        />
+        <NotesPinGate onUnlock={onUnlockDiary} onBackToDashboard={onBackToDashboard} />
       )}
 
       {isDiaryUnlocked && (
@@ -834,7 +852,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             {/* 1. Weekly Mood Summary Card */}
             <div className="sk-card rounded-[20px] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-[var(--c-border)]/60">
-                <span className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                <span className="text-sm font-semibold text-[var(--c-tertiary)]">
                   Your week in moods
                 </span>
                 {/* Week switcher */}
@@ -848,7 +866,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <span className="text-[12px] font-medium text-[var(--color-muted)] px-1">
-                    {weekOffset === 0 ? 'This week' : weekOffset === -1 ? 'Last week' : `${weekOffset}w`}
+                    {weekOffset === 0
+                      ? 'This week'
+                      : weekOffset === -1
+                        ? 'Last week'
+                        : `${weekOffset}w`}
                   </span>
                   <button
                     onClick={() => setWeekOffset((prev) => Math.min(0, prev + 1))}
@@ -862,9 +884,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="text-[12px] text-[var(--color-muted)]">
-                {currentWeekLabel}
-              </div>
+              <div className="text-[12px] text-[var(--color-muted)]">{currentWeekLabel}</div>
 
               {totalWeekEntries === 0 ? (
                 <div className="py-4 text-center text-xs text-[var(--color-muted)]">
@@ -873,16 +893,18 @@ export const NotesView: React.FC<NotesViewProps> = ({
               ) : (
                 <div className="space-y-2.5 pt-1">
                   {/* Segmented bar */}
-                  <div className="h-3.5 w-full rounded-full overflow-hidden flex sk-well">
+                  <div
+                    aria-hidden="true"
+                    className="h-3.5 w-full rounded-full overflow-hidden flex sk-well"
+                  >
                     {weekMoodSlices.map(({ moodKey, count, pct }) => {
                       const cfg = api.MOOD_CONFIGS[moodKey as DiaryMood] || api.MOOD_CONFIGS.Calm;
                       return (
                         <div
                           key={moodKey}
                           style={{ width: `${pct}%`, backgroundColor: cfg.bg }}
-                          className="h-full border-r border-white/50 first:rounded-l-full last:rounded-r-full transition-all"
+                          className="h-full border-r border-[var(--c-card-pure)] first:rounded-l-full last:rounded-r-full transition-all"
                           title={`${cfg.label}: ${count} (${pct}%)`}
-                          aria-label={`${cfg.label} ${pct}%`}
                         />
                       );
                     })}
@@ -904,7 +926,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         >
                           <span>{cfg.emoji}</span>
                           <span>{cfg.label}</span>
-                          <span className="opacity-80">· {pct}%</span>
+                          <span className="opacity-80">{pct}%</span>
                         </span>
                       );
                     })}
@@ -919,6 +941,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 <Search className="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
+                  aria-label="Search diary entries"
                   placeholder="Search diary entries..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -928,10 +951,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
               {/* Mood Filter Dropdown */}
               <div className="flex items-center gap-2">
-                <label className="text-[12px] text-[var(--color-muted)] shrink-0 font-medium">
+                <label
+                  htmlFor="diary-mood-filter"
+                  className="text-[12px] text-[var(--color-muted)] shrink-0 font-medium"
+                >
                   Mood:
                 </label>
                 <select
+                  id="diary-mood-filter"
                   value={selectedMoodFilter}
                   onChange={(e) => setSelectedMoodFilter(e.target.value)}
                   className="chest-input flex-1 px-2.5 py-1.5 text-xs bg-[var(--c-card-pure)] cursor-pointer"
@@ -953,17 +980,22 @@ export const NotesView: React.FC<NotesViewProps> = ({
               className="sk-card sk-press w-full rounded-[20px] p-4 cursor-pointer group flex items-center justify-between text-left outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
             >
               <span className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-full sk-btn bg-[var(--c-primary-btn)] text-white flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
+                <span className="w-10 h-10 rounded-full sk-btn bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
                   <Plus className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block text-sm font-extrabold text-[var(--c-tertiary)]">Write a new entry</span>
+                  <span className="block text-sm font-semibold text-[var(--c-tertiary)]">
+                    Write a new entry
+                  </span>
                   <span className="block text-[13px] font-semibold text-[var(--c-muted)]">
                     Your day, campus thoughts, or small wins
                   </span>
                 </span>
               </span>
-              <span aria-hidden="true" className="text-sm font-extrabold text-[var(--c-primary-ink)] group-hover:translate-x-1 transition-transform">
+              <span
+                aria-hidden="true"
+                className="text-sm font-semibold text-[var(--c-primary-ink)] group-hover:translate-x-1 transition-transform"
+              >
                 →
               </span>
             </button>
@@ -1004,7 +1036,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 {listedEntries.length === 0 ? (
                   <div className="sk-card rounded-[20px] p-8 text-center">
                     <Smile className="w-7 h-7 text-[var(--color-muted)] mx-auto mb-2 opacity-50" />
-                    <h5 className="text-sm font-bold text-[var(--color-text)]">
+                    <h5 className="text-sm font-semibold text-[var(--color-text)]">
                       {searchActive
                         ? 'No entries match your search.'
                         : entries.length === 0
@@ -1017,7 +1049,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     <button
                       type="button"
                       onClick={handleStartNewDraft}
-                      className="chest-button-primary mt-3 px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      className="sk-btn mt-3 px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
                     >
                       Write first entry
                     </button>
@@ -1036,7 +1068,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           aria-label={`Open entry from ${entry.formattedDate}`}
                           onClick={() => handleSelectEntry(entry)}
                           onKeyDown={(e) => {
-                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                            if (
+                              e.target === e.currentTarget &&
+                              (e.key === 'Enter' || e.key === ' ')
+                            ) {
                               e.preventDefault();
                               handleSelectEntry(entry);
                             }
@@ -1047,7 +1082,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         >
                           <div className="flex items-start justify-between gap-2 mb-1.5">
                             <span className="min-w-0">
-                              <span className="block text-[13px] font-extrabold text-[var(--c-tertiary)]">
+                              <span className="block text-[13px] font-semibold text-[var(--c-tertiary)]">
                                 {entry.formattedDate}
                               </span>
                               {diaryTimesLabel(entry.createdAt, entry.updatedAt) && (
@@ -1098,7 +1133,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
                                   title={`Attached song: ${entry.attachedSong.title} by ${entry.attachedSong.artist}`}
                                 >
                                   <Disc3 className="w-3 h-3 spin-vinyl shrink-0" />
-                                  <span className="max-w-[70px] truncate">{entry.attachedSong.title}</span>
+                                  <span className="max-w-[70px] truncate">
+                                    {entry.attachedSong.title}
+                                  </span>
                                 </span>
                               )}
                               <span>{entry.wordCount} words</span>
@@ -1160,7 +1197,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
             >
               {/* Washi tape, margin line */}
               <span aria-hidden="true" className="sk-washi -top-2.5 -left-4 -rotate-[24deg]" />
-              <span aria-hidden="true" className="sk-washi -top-2.5 -right-4 rotate-[20deg]" />
+              <span
+                aria-hidden="true"
+                className="sk-washi -top-2.5 -right-4 rotate-[20deg] max-sm:right-0"
+              />
               <span
                 aria-hidden="true"
                 className="absolute top-0 bottom-0 left-8 sm:left-11 w-px"
@@ -1219,10 +1259,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
                     <Calendar className="w-4 h-4 text-[var(--c-primary-ink)] shrink-0" />
                     <input
+                      aria-label="Entry date"
                       type="date"
                       value={editorDate}
                       onChange={(e) => setEditorDate(e.target.value)}
-                      className="w-auto max-w-[148px] text-sm font-bold text-[var(--color-text)] bg-transparent border-none outline-none focus:ring-1 focus:ring-[var(--color-primary)] rounded px-1 tabular-numbers"
+                      className="w-auto max-w-[148px] text-sm font-semibold text-[var(--color-text)] bg-transparent border-none outline-none focus:ring-1 focus:ring-[var(--color-primary)] rounded px-1 tabular-numbers"
                     />
                     {selectedEntryTimes && (
                       <span className="text-[12px] font-semibold text-[var(--color-muted)] tabular-numbers">
@@ -1244,14 +1285,13 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                     {(() => {
                       const isReadingCurrent = readingEntryId === currentEditorEntryId;
-                      const cfg =
-                        api.MOOD_CONFIGS[editorMood] || api.MOOD_CONFIGS.Calm;
+                      const cfg = api.MOOD_CONFIGS[editorMood] || api.MOOD_CONFIGS.Calm;
                       const moodBadgeLabel =
                         moodSource === 'estimate'
                           ? 'estimate'
                           : moodSource === 'auto'
-                          ? 'default'
-                          : null;
+                            ? 'default'
+                            : null;
                       return (
                         <button
                           type="button"
@@ -1287,7 +1327,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     {/* Mood Picker Dropdown */}
                     {isMoodPickerOpen && (
                       <div className="absolute right-0 top-9 z-30 p-2 bg-[var(--c-card-pure)] rounded-[16px] shadow-xl border border-[var(--color-border)] w-48 space-y-1 animate-in zoom-in-95 duration-100">
-                        <span className="text-[12px] font-bold text-[var(--color-muted)] px-2">
+                        <span className="text-[12px] font-semibold text-[var(--color-muted)] px-2">
                           Select Mood
                         </span>
                         {(Object.keys(api.MOOD_CONFIGS) as DiaryMood[]).map((m) => {
@@ -1304,9 +1344,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                               className="w-full px-2 py-1.5 rounded-[8px] text-xs font-medium flex items-center gap-2 hover:bg-[var(--c-soft)] transition-colors cursor-pointer text-left"
                             >
                               <span>{cfg.emoji}</span>
-                              <span className="text-[var(--color-text)]">
-                                {cfg.label}
-                              </span>
+                              <span className="text-[var(--color-text)]">{cfg.label}</span>
                             </button>
                           );
                         })}
@@ -1358,7 +1396,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                             entrySnapshot: payload.snapshot,
                           });
                         }}
-                        className="px-2.5 py-1 rounded-[8px] bg-[#A84255] text-white font-semibold hover:bg-[#933446] transition-colors cursor-pointer shrink-0"
+                        className="px-2.5 py-1 rounded-[8px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0"
                       >
                         Retry
                       </button>
@@ -1407,10 +1445,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           type="button"
                           onClick={handleManualReadEntry}
                           disabled={
-                            readingEntryId === currentEditorEntryId ||
-                            !editorContent.trim()
+                            readingEntryId === currentEditorEntryId || !editorContent.trim()
                           }
-                          className="chest-button-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                          className="sk-raised sk-press px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                         >
                           <Sparkles className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" />
                           <span>Read my entry</span>
@@ -1423,7 +1460,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         type="button"
                         onClick={handleOpenSongSuggestions}
                         disabled={!editorContent.trim()}
-                        className="chest-button-primary px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                        className="sk-btn px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                         title={
                           !editorContent.trim()
                             ? 'Write something in your note first'
@@ -1437,11 +1474,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       <button
                         type="button"
                         onClick={handleManualReadEntry}
-                        disabled={
-                          readingEntryId === currentEditorEntryId ||
-                          !editorContent.trim()
-                        }
-                        className="chest-button-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                        disabled={readingEntryId === currentEditorEntryId || !editorContent.trim()}
+                        className="sk-raised sk-press px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-[var(--c-primary-ink)]" />
                         <span>Read my entry</span>
@@ -1478,6 +1512,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <div className="relative">
                     <button
                       type="button"
+                      aria-label="Emoji"
+                      aria-expanded={isEmojiPickerOpen}
                       onClick={() => setIsEmojiPickerOpen((prev) => !prev)}
                       className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
@@ -1505,6 +1541,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <div className="relative">
                     <button
                       type="button"
+                      aria-label="Sticker"
+                      aria-expanded={isStickerPickerOpen}
                       onClick={() => setIsStickerPickerOpen((prev) => !prev)}
                       className="px-2.5 py-1.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-xs font-medium text-[var(--color-text)] flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
@@ -1514,7 +1552,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                     {isStickerPickerOpen && (
                       <div className="absolute left-0 bottom-10 z-30 p-3 bg-[var(--c-card-pure)] rounded-[16px] shadow-xl border border-[var(--color-border)] w-60 animate-in zoom-in-95 duration-100">
-                        <span className="text-[12px] font-bold text-[var(--color-muted)] block mb-1.5">
+                        <span className="text-[12px] font-semibold text-[var(--color-muted)] block mb-1.5">
                           Drop a Sticker on Paper
                         </span>
                         <div className="grid grid-cols-4 gap-2">
@@ -1557,14 +1595,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     type="button"
                     onClick={handleSave}
                     disabled={isSaving || !editorContent.trim()}
-                    className="chest-button-primary px-5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="sk-btn px-5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>
-                      {isSaving
-                        ? 'Saving…'
-                        : selectedEntryId
-                        ? 'Update entry'
-                        : 'Save entry'}
+                      {isSaving ? 'Saving…' : selectedEntryId ? 'Update entry' : 'Save entry'}
                     </span>
                   </button>
                 </div>
@@ -1577,7 +1611,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* Delete Entry Confirmation Modal */}
       {isDiaryUnlocked && deletingEntryId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-diary-modal-title"
@@ -1608,7 +1642,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 autoFocus
                 disabled={isDeleting}
                 onClick={() => setDeletingEntryId(null)}
-                className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Cancel
               </button>
@@ -1648,7 +1682,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     setIsDeleting(false);
                   }
                 }}
-                className="px-4 py-2 rounded-[12px] bg-[#A84255] hover:bg-[#933446] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 rounded-[12px] bg-[var(--c-alert)] hover:brightness-95 text-[var(--c-card-pure)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isDeleting ? 'Deleting…' : 'Delete entry'}
               </button>
@@ -1676,7 +1710,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* Relatable Lyric & Clip Picker Drawer for already-attached song */}
       {isDiaryUnlocked && isLyricPickerOpen && editorAttachedSong && (
         <div
-          className="fixed inset-0 z-50 overflow-hidden bg-black/35 backdrop-blur-xs flex justify-end transition-opacity duration-250"
+          className="fixed inset-0 z-50 overflow-hidden bg-[var(--c-scrim)] backdrop-blur-xs flex justify-end transition-opacity duration-250"
           onClick={() => setIsLyricPickerOpen(false)}
         >
           <div
@@ -1697,8 +1731,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   prev
                     ? {
                         ...prev,
-                        provider:
-                          selection.clipSource === 'spotify' ? 'spotify' : prev.provider,
+                        provider: selection.clipSource === 'spotify' ? 'spotify' : prev.provider,
                         relatableLyric: selection.relatableLyric,
                         lyricTimestampSec: selection.lyricTimestampSec,
                         clipStartSec: selection.clipStartSec,

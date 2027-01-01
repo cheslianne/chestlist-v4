@@ -70,9 +70,8 @@ interface SongLyricPickerProps {
 
 // 42 tactile vertical bars mirroring the Instagram Stories music clip scrubber
 const WAVEFORM_BARS = [
-  28, 42, 64, 38, 56, 82, 70, 44, 60, 92, 84, 52, 36, 74,
-  96, 88, 62, 48, 78, 94, 100, 80, 58, 42, 68, 90, 76, 54,
-  66, 86, 94, 72, 48, 62, 84, 78, 56, 40, 68, 52, 38, 30,
+  28, 42, 64, 38, 56, 82, 70, 44, 60, 92, 84, 52, 36, 74, 96, 88, 62, 48, 78, 94, 100, 80, 58, 42,
+  68, 90, 76, 54, 66, 86, 94, 72, 48, 62, 84, 78, 56, 40, 68, 52, 38, 30,
 ];
 
 const CLIP_DURATIONS = [15, 10, 30] as const;
@@ -303,7 +302,14 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
       Math.floor(ratio * Math.min(syncedLines.length, 24))
     );
     return syncedLines[idx] ?? null;
-  }, [syncedLines, currentSec, isSpotifyFullSong, fullDurationSec, previewDuration, timelineDuration]);
+  }, [
+    syncedLines,
+    currentSec,
+    isSpotifyFullSong,
+    fullDurationSec,
+    previewDuration,
+    timelineDuration,
+  ]);
 
   const stopAllPlayback = () => {
     audioRef.current?.pause();
@@ -418,7 +424,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
     if (clickRatio >= winStartRatio && clickRatio <= winStartRatio + winWidthRatio) {
       dragOffsetRatioRef.current = clickRatio - winStartRatio;
     } else {
-      dragOffsetRatioRef.current = (effectiveClipLen / Math.max(1, timelineDuration)) / 2;
+      dragOffsetRatioRef.current = effectiveClipLen / Math.max(1, timelineDuration) / 2;
       const nextStart = computeStartFromClientX(e.clientX, false);
       applyClipStart(nextStart, false);
     }
@@ -448,13 +454,14 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
   const handleDone = () => {
     stopAllPlayback();
     const chosenLine =
-      clipStyle === 'minimal' ? null : activeSyncedLine?.text ?? song.relatableLyric ?? null;
+      clipStyle === 'minimal' ? null : (activeSyncedLine?.text ?? song.relatableLyric ?? null);
     onConfirm({
       relatableLyric: chosenLine ? chosenLine.slice(0, 220) : null,
       lyricTimestampSec:
         clipStyle === 'minimal'
           ? null
-          : activeSyncedLine?.timeSec ?? (isSpotifyFullSong ? Math.round(safeClipStart) : song.lyricTimestampSec ?? null),
+          : (activeSyncedLine?.timeSec ??
+            (isSpotifyFullSong ? Math.round(safeClipStart) : (song.lyricTimestampSec ?? null))),
       clipStartSec: Math.round(safeClipStart),
       clipEndSec: Math.round(clipEndSec),
       clipStyle,
@@ -467,11 +474,9 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
     });
   };
 
-  const rawWindowWidthPct =
-    timelineDuration > 0 ? (effectiveClipLen / timelineDuration) * 100 : 50;
+  const rawWindowWidthPct = timelineDuration > 0 ? (effectiveClipLen / timelineDuration) * 100 : 50;
   const visualWindowWidthPct = Math.max(12, Math.min(100, rawWindowWidthPct));
-  const rawWindowLeftPct =
-    timelineDuration > 0 ? (safeClipStart / timelineDuration) * 100 : 0;
+  const rawWindowLeftPct = timelineDuration > 0 ? (safeClipStart / timelineDuration) * 100 : 0;
   const windowLeftPct = Math.max(0, Math.min(100 - visualWindowWidthPct, rawWindowLeftPct));
   const innerProgressPct =
     effectiveClipLen > 0
@@ -527,22 +532,22 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
             stopAllPlayback();
             onCancel();
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{mode === 'attach' ? 'Back' : 'Cancel'}</span>
         </button>
 
         <div className="text-center">
-          <span className="block text-[12px] font-extrabold text-[var(--c-muted)]">
-            {isSpotifyFullSong ? 'Full Song · Spotify' : 'Choose Music Part'}
+          <span className="block text-[12px] font-semibold text-[var(--c-muted)]">
+            {isSpotifyFullSong ? 'Full Song, Spotify' : 'Choose Music Part'}
           </span>
         </div>
 
         <button
           type="button"
           onClick={handleDone}
-          className="px-4 py-1.5 rounded-full bg-[var(--c-primary-btn)] text-white text-xs font-extrabold hover:opacity-95 active:scale-95 transition-all inline-flex items-center gap-1 shadow-xs cursor-pointer"
+          className="px-4 py-1.5 rounded-full bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] text-xs font-semibold hover:opacity-95 active:scale-95 transition-all inline-flex items-center gap-1 shadow-xs cursor-pointer"
         >
           <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
           <span>Done</span>
@@ -577,14 +582,14 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                   <Music className="w-12 h-12 text-[var(--c-tertiary)]/55" />
                 )}
                 {isPlaying && (
-                  <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/65 text-white text-[12px] font-extrabold inline-flex items-center gap-1 backdrop-blur-xs">
+                  <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/65 text-white text-[12px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs">
                     <Volume2 className="w-3 h-3" />
                     <span>{isSpotifyFullSong ? 'Spotify' : 'Playing'}</span>
                   </span>
                 )}
               </div>
               <div className="space-y-0.5 max-w-full">
-                <h4 className="text-base font-extrabold text-[var(--c-tertiary)] truncate">
+                <h4 className="text-base font-semibold text-[var(--c-tertiary)] truncate">
                   {song.title}
                 </h4>
                 <p className="text-xs font-semibold text-[var(--c-muted)] truncate">
@@ -613,7 +618,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                   )}
                 </div>
                 <div className="text-left min-w-0">
-                  <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                  <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                     {song.title}
                   </p>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
@@ -621,7 +626,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                   </p>
                 </div>
               </div>
-              <p className="text-sm font-extrabold text-[var(--c-tertiary)] leading-relaxed min-h-[44px] flex items-center justify-center">
+              <p className="text-sm font-semibold text-[var(--c-tertiary)] leading-relaxed min-h-[44px] flex items-center justify-center">
                 {activeSyncedLine
                   ? `“${activeSyncedLine.text}”`
                   : 'Slide the waveform below to pick the exact part you feel.'}
@@ -634,9 +639,9 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
               <div className="w-14 h-14 rounded-full bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-[var(--c-primary-ink)] mx-auto flex items-center justify-center shadow-sm">
                 <Music className="w-6 h-6" />
               </div>
-              <p className="text-sm font-extrabold text-[var(--c-tertiary)]">Music only</p>
+              <p className="text-sm font-semibold text-[var(--c-tertiary)]">Music only</p>
               <p className="text-xs font-semibold text-[var(--c-muted)]">
-                {song.title} · {song.artist}
+                {song.title}, {song.artist}
               </p>
             </div>
           )}
@@ -663,9 +668,9 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                   role="radio"
                   aria-checked={active}
                   onClick={() => setClipStyle(opt.id)}
-                  className={`px-2.5 py-1.5 rounded-full text-[12px] font-extrabold border inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     active
-                      ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent shadow-sm scale-[1.03]'
+                      ? 'sk-btn border-transparent'
                       : 'bg-[var(--c-card)] text-[var(--c-muted)] border-[var(--c-border-strong)] hover:text-[var(--c-tertiary)]'
                   }`}
                 >
@@ -687,7 +692,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
             onClick={handleCycleDuration}
             title="Tap to change clip length (15s / 10s / 30s)"
             aria-label={`Clip duration ${effectiveClipLen} seconds — tap to change`}
-            className="w-9 h-9 rounded-full border-2 border-[var(--c-tertiary)] text-[var(--c-tertiary)] text-xs font-extrabold tabular-numbers flex items-center justify-center shrink-0 hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full border-2 border-[var(--c-tertiary)] text-[var(--c-tertiary)] text-xs font-semibold tabular-numbers flex items-center justify-center shrink-0 hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
           >
             {effectiveClipLen}
           </button>
@@ -703,7 +708,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                 }}
               />
             </div>
-            <div className="flex items-center justify-between gap-2 text-[12px] font-extrabold tabular-numbers text-[var(--c-muted)]">
+            <div className="flex items-center justify-between gap-2 text-[12px] font-semibold tabular-numbers text-[var(--c-muted)]">
               <span className="shrink-0">{formatLyricTimestamp(safeClipStart)}</span>
               <span className="text-[var(--c-primary-ink)] truncate inline-flex items-center gap-1">
                 {resolvingSpotify ? (
@@ -717,11 +722,11 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
                     <span>Loading 30s audio preview…</span>
                   </>
                 ) : isSpotifyFullSong ? (
-                  `Full song (${formatLyricTimestamp(timelineDuration)}) · ${formatLyricTimestamp(currentSec)}`
+                  `Full song (${formatLyricTimestamp(timelineDuration)}), ${formatLyricTimestamp(currentSec)}`
                 ) : hasPreview ? (
-                  `Drag box to pick your part · ${formatLyricTimestamp(currentSec)}`
+                  `Drag box to pick your part, ${formatLyricTimestamp(currentSec)}`
                 ) : (
-                  `Slide clip window · ${formatLyricTimestamp(safeClipStart)}–${formatLyricTimestamp(clipEndSec)}`
+                  `Slide clip window, ${formatLyricTimestamp(safeClipStart)}–${formatLyricTimestamp(clipEndSec)}`
                 )}
               </span>
               <span className="shrink-0">{formatLyricTimestamp(clipEndSec)}</span>
@@ -795,8 +800,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
               const barPct = (idx / WAVEFORM_BARS.length) * 100;
               const insideWindow =
                 barPct >= windowLeftPct && barPct <= windowLeftPct + visualWindowWidthPct;
-              const playedPct =
-                timelineDuration > 0 ? (currentSec / timelineDuration) * 100 : 0;
+              const playedPct = timelineDuration > 0 ? (currentSec / timelineDuration) * 100 : 0;
               const isPlayedBar = insideWindow && barPct <= playedPct;
 
               return (
@@ -840,7 +844,7 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
 
         {/* Spotify Playback Error notice if DRM/device error occurs */}
         {spotifyPlaybackError && (
-          <p className="text-[12px] font-bold text-[var(--c-alert)] leading-snug">
+          <p className="text-[12px] font-semibold text-[var(--c-alert)] leading-snug">
             {spotifyPlaybackError}
           </p>
         )}
@@ -853,13 +857,15 @@ export const SongLyricPicker: React.FC<SongLyricPickerProps> = ({
           <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--c-muted)]">
             <span className="inline-flex items-center gap-1 truncate">
               <VolumeX className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">30s preview unavailable — connect Spotify for full song</span>
+              <span className="truncate">
+                30s preview unavailable — connect Spotify for full song
+              </span>
             </span>
             <a
               href={fullSongUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-extrabold text-[var(--c-primary-ink)] hover:underline shrink-0"
+              className="inline-flex items-center gap-1 font-semibold text-[var(--c-primary-ink)] hover:underline shrink-0"
             >
               <span>Open full</span>
               <ExternalLink className="w-3 h-3" />

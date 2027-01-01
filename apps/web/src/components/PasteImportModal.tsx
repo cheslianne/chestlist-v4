@@ -139,7 +139,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
     >
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
             Paste your bank or e-wallet message here
           </label>
           <textarea
@@ -159,7 +159,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
             <button
               type="button"
               onClick={handleReadMessage}
-              className="chest-button-primary px-4 py-1.5 text-xs font-semibold cursor-pointer"
+              className="sk-btn px-4 py-1.5 text-xs font-semibold cursor-pointer"
             >
               Read message
             </button>
@@ -181,7 +181,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
         {parsedResult && (
           <div className="p-4 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 animate-in fade-in">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-              <span className="text-xs font-bold text-[var(--color-muted)] flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[var(--color-muted)] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]" />
                 <span>Parsed Transaction</span>
               </span>
@@ -274,7 +274,9 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-[var(--color-text)]">{editMerchant}</h4>
+                    <h4 className="text-sm font-semibold text-[var(--color-text)]">
+                      {editMerchant}
+                    </h4>
                     <p className="text-[12px] text-[var(--color-muted)] mt-0.5">
                       Account:{' '}
                       <span className="font-semibold text-[var(--color-text)]">
@@ -284,7 +286,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
                   </div>
                   <div className="text-right">
                     <div
-                      className={`text-base font-extrabold tabular-numbers flex items-center justify-end gap-1 ${
+                      className={`text-base font-semibold tabular-numbers flex items-center justify-end gap-1 ${
                         editDirection === 'credit'
                           ? 'text-[var(--c-secondary-ink)]'
                           : 'text-[var(--c-alert)]'
@@ -338,7 +340,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setParsedResult(null)}
-                className="chest-button-secondary px-3 py-1.5 text-xs font-medium cursor-pointer"
+                className="sk-raised sk-press px-3 py-1.5 text-xs font-medium cursor-pointer"
               >
                 Discard
               </button>
@@ -346,7 +348,7 @@ export const PasteImportModal: React.FC<PasteImportModalProps> = ({
                 type="button"
                 disabled={isSubmitting || parsedResult.isDuplicate}
                 onClick={handleConfirm}
-                className="chest-button-primary px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                className="sk-btn px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{editDirection === 'credit' ? 'Add as deposit' : 'Add as expense'}</span>

@@ -4,28 +4,29 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
 
 /**
- * 4 canonical Stitch UI Kit button variants (DESIGN_SYSTEM.md §7):
- * - primary:  WCAG AA `--c-primary-btn` fill, white Bold Poppins text
- * - secondary: contrasting `--c-secondary` fill, white Bold Poppins text
- * - inverted: `--c-tertiary` espresso/pine fill, white Bold Poppins text
- * - outlined: matte card fill with crisp `--c-border-strong` border
+ * Keycap buttons (ADR-082): 2px thick, and pressing collapses them. `--key` colors the edge.
+ * - primary, secondary, inverted: filled keycaps
+ * - outlined: a porcelain key
+ * - ghost: no key until pointed at
  */
 const stitchButtonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] font-bold tracking-[-0.01em] transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary-btn)]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[12px] font-semibold tracking-[-0.005em] cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary-btn)]',
   {
     variants: {
       variant: {
-        primary: 'bg-[var(--c-primary-btn)] text-white hover:brightness-95 sk-btn',
+        primary:
+          'sk-btn bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]',
         secondary:
-          'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] hover:brightness-95 sk-btn',
-        inverted: 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] hover:opacity-92 sk-btn',
+          'sk-btn [--key:var(--c-secondary)] bg-[var(--c-secondary)] text-[var(--c-on-secondary)] hover:brightness-95',
+        inverted:
+          'sk-btn [--key:var(--c-tertiary)] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] hover:brightness-95',
         outlined: 'sk-raised text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]',
-        ghost: 'bg-transparent text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]',
+        ghost: 'bg-transparent transition-colors text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]',
       },
       size: {
-        sm: 'h-9 px-3.5 text-xs',
-        md: 'h-11 px-4.5 text-[13px]',
-        lg: 'h-12 px-6 text-sm',
+        sm: 'h-9 px-3.5 text-[13px]',
+        md: 'h-11 px-4.5 text-[14px]',
+        lg: 'h-12 px-6 text-[15px]',
         icon: 'h-11 w-11 p-0 rounded-full',
       },
     },

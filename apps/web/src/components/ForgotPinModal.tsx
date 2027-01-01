@@ -9,11 +9,7 @@ interface ForgotPinModalProps {
   onSuccess: (newPin: string) => void;
 }
 
-export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
-  isOpen,
-  onClose,
-  onSuccess,
-}) => {
+export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const dialogRef = useDialogA11y(isOpen, onClose);
   const [password, setPassword] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -62,8 +58,11 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef} className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150">
+      <div
+        ref={dialogRef}
+        className="bg-[var(--c-card-pure)] rounded-[24px] max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150"
+      >
         <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[var(--color-container)] flex items-center justify-center text-[var(--c-primary-ink)]">
@@ -177,14 +176,14 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer"
+              className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="chest-button-primary px-5 py-2 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              className="sk-btn px-5 py-2 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>{isSubmitting ? 'Updating...' : 'Save new PIN'}</span>

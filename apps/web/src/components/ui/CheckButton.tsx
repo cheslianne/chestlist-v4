@@ -35,9 +35,9 @@ export const TactileCheckButton: React.FC<TactileCheckButtonProps> = ({
       aria-label={label}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        'sk-raised inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+        'inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
         shape === 'round' ? 'rounded-full' : 'rounded-[14px]',
-        checked && 'border-transparent bg-[var(--c-secondary)]',
+        checked ? 'sk-enamel [--enamel:var(--c-positive)]' : 'sk-well',
         box,
         className
       )}

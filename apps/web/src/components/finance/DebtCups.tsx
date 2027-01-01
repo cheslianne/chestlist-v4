@@ -87,7 +87,7 @@ export const DebtCups: React.FC<{
             </motion.li>
           ))}
           {paymentsMade > MAX_CUPS && (
-            <li className="self-center text-[12px] font-bold text-[var(--c-muted)]">
+            <li className="self-center text-[12px] font-medium text-[var(--c-muted)]">
               +{paymentsMade - MAX_CUPS}
             </li>
           )}
@@ -96,10 +96,10 @@ export const DebtCups: React.FC<{
           {remainingCentavos <= 0
             ? 'All paid'
             : exact
-              ? `${exactFilled} of ${installmentCount} installments · ${formatPHP(each)} each`
+              ? `${exactFilled} of ${installmentCount} installments, ${formatPHP(each)} each`
               : paymentsMade === 0
                 ? 'No payments logged yet'
-                : `${paymentsMade} paid · about ${estLeft} more at ${formatPHP(avg)} (estimate)`}
+                : `${paymentsMade} paid, about ${estLeft} more at ${formatPHP(avg)} (estimate)`}
         </p>
       </div>
 
@@ -120,7 +120,7 @@ export const DebtCups: React.FC<{
             transition={drawIn(0.2)}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-[12px] font-extrabold text-[var(--c-tertiary)] tabular">
+        <span className="absolute inset-0 flex items-center justify-center text-[12px] font-semibold text-[var(--c-tertiary)] tabular">
           {pct}%
         </span>
       </div>
@@ -135,7 +135,7 @@ export const PaidStamp: React.FC = () => (
     initial={{ scale: 2.2, opacity: 0, rotate: -24 }}
     animate={{ scale: 1, opacity: 0.9, rotate: -12 }}
     transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.2 }}
-    className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 rounded-[8px] border-[3px] border-[var(--c-secondary)] px-3 py-0.5 text-[22px] font-extrabold tracking-[0.2em] text-[var(--c-secondary)]"
+    className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 rounded-[8px] border-[3px] border-[var(--c-secondary)] px-3 py-0.5 text-[22px] font-semibold tracking-[0.2em] text-[var(--c-secondary)]"
   >
     PAID
   </motion.span>

@@ -75,7 +75,7 @@ const ScalePicker: React.FC<{
   highLabel: string;
 }> = ({ label, value, onChange, lowLabel, highLabel }) => (
   <fieldset className="space-y-1.5">
-    <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">{label}</legend>
+    <legend className="text-xs font-semibold text-[var(--c-tertiary)]">{label}</legend>
     <div className="flex items-center gap-1.5">
       {[1, 2, 3, 4, 5].map((n) => (
         <button
@@ -85,9 +85,9 @@ const ScalePicker: React.FC<{
           aria-label={`${label} ${n} of 5`}
           onClick={() => onChange(n)}
           className={cn(
-            'h-9 w-9 rounded-[10px] text-sm font-extrabold border cursor-pointer transition-colors',
+            'h-9 w-9 rounded-[10px] text-sm font-semibold border cursor-pointer transition-colors',
             value === n
-              ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
+              ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
               : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
           )}
         >
@@ -95,8 +95,8 @@ const ScalePicker: React.FC<{
         </button>
       ))}
     </div>
-    <p className="text-[12px] font-bold text-[var(--c-muted)]">
-      1 = {lowLabel} · 5 = {highLabel}
+    <p className="text-[12px] font-medium text-[var(--c-muted)]">
+      1 = {lowLabel}, 5 = {highLabel}
     </p>
   </fieldset>
 );
@@ -111,7 +111,7 @@ const Stepper: React.FC<{
   unit?: string;
 }> = ({ label, value, onChange, min = 0, max = 30, unit }) => (
   <div className="flex items-center justify-between gap-3">
-    <span className="text-xs font-extrabold text-[var(--c-tertiary)]">{label}</span>
+    <span className="text-xs font-semibold text-[var(--c-tertiary)]">{label}</span>
     <div className="flex items-center gap-1.5">
       <button
         type="button"
@@ -123,7 +123,7 @@ const Stepper: React.FC<{
         <Minus className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
       <span
-        className="min-w-[3.5rem] text-center text-sm font-extrabold tabular-nums"
+        className="min-w-[3.5rem] text-center text-sm font-semibold tabular-nums"
         aria-live="polite"
       >
         {value ?? '–'}
@@ -155,16 +155,16 @@ const ToggleChip: React.FC<{
     disabled={disabled}
     onClick={onToggle}
     className={cn(
-      'h-9 rounded-full px-3 text-xs font-extrabold border flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
+      'h-9 rounded-full px-3 text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
       pressed
-        ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent'
+        ? 'sk-btn border-transparent'
         : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
     )}
   >
     {color && (
       <span
         aria-hidden="true"
-        className="w-3 h-3 rounded-full border border-black/10 shrink-0"
+        className="w-3 h-3 rounded-full border border-[var(--c-border-strong)] shrink-0"
         style={{ backgroundColor: color }}
       />
     )}
@@ -214,7 +214,7 @@ const MoodTile: React.FC<{
       >
         <MoodSticker moodKey={moodKey} size={52} />
       </motion.span>
-      <span className="text-[12px] font-extrabold leading-tight text-[var(--c-tertiary)] text-center">
+      <span className="text-[12px] font-semibold leading-tight text-[var(--c-tertiary)] text-center">
         {label}
       </span>
       <AnimatePresence>
@@ -228,7 +228,7 @@ const MoodTile: React.FC<{
             className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full sk-btn"
             style={{ backgroundColor: 'var(--c-primary-btn)' }}
           >
-            <Check className="h-3 w-3 text-white" strokeWidth={3} />
+            <Check className="h-3 w-3 text-[var(--c-on-primary)]" strokeWidth={3} />
           </motion.span>
         )}
       </AnimatePresence>
@@ -270,7 +270,7 @@ const HabitsSection: React.FC<{
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">Habits</legend>
+      <legend className="text-xs font-semibold text-[var(--c-tertiary)]">Habits</legend>
       {!isToday ? (
         <p className="text-[12px] font-semibold text-[var(--c-muted)]">
           Tick habits for past days in Planner → Habits.
@@ -296,7 +296,7 @@ const HabitsSection: React.FC<{
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="h-9 rounded-full px-3 text-xs font-extrabold border border-dashed border-[var(--c-border-strong)] text-[var(--c-tertiary)] flex items-center gap-1 cursor-pointer hover:bg-[var(--c-soft)]"
+                className="h-9 rounded-full px-3 text-xs font-semibold border border-dashed border-[var(--c-border-strong)] text-[var(--c-tertiary)] flex items-center gap-1 cursor-pointer hover:bg-[var(--c-soft)]"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Add habit
@@ -336,13 +336,13 @@ const HabitsSection: React.FC<{
               </StitchButton>
             </div>
           )}
-          <p className="text-[12px] font-bold text-[var(--c-muted)]">
+          <p className="text-[12px] font-medium text-[var(--c-muted)]">
             Same habits as your Habit Tree. Saved when you save your check-in.
           </p>
         </>
       )}
       {error && (
-        <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+        <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
           {error}
         </p>
       )}
@@ -596,7 +596,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         showToast?.("Saved on this phone. It will sync when you're back online.");
       } else if (res.starsAwarded) {
         showToast?.(
-          `Night check-in done! Chesty earned +${res.starsAwarded} ★ · ${res.streak.current}-day streak.`
+          `Night check-in done! Chesty earned +${res.starsAwarded} ★, ${res.streak.current}-day streak.`
         );
         onStarsAwarded?.();
       } else {
@@ -620,9 +620,9 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         action: 'Open',
       }
     : morningDone && nightDone
-      ? { text: 'Morning ✓ · Night ✓ · All done for today.', action: 'View' }
+      ? { text: 'Morning ✓, Night ✓, All done for today.', action: 'View' }
       : morningDone
-        ? { text: 'Morning ✓ · Night not done yet.', action: 'Night check-in' }
+        ? { text: 'Morning ✓, Night not done yet.', action: 'Night check-in' }
         : { text: 'Not started yet. Takes about a minute.', action: 'Morning check-in' };
 
   return (
@@ -636,7 +636,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
             A minute a day for your trackers and your year-end Wrapped.
           </p>
           {data?.offline && (
-            <p role="status" className="text-[12px] font-bold text-[var(--c-primary-ink)] mt-1">
+            <p role="status" className="text-[12px] font-semibold text-[var(--c-primary-ink)] mt-1">
               You&apos;re offline. Check-ins save on this phone and sync when you&apos;re back
               online.
             </p>
@@ -644,7 +644,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {data && data.streak.current > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-primary-soft)] px-2.5 py-1 text-[12px] font-extrabold text-[var(--c-tertiary)] whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-primary-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--c-tertiary)] whitespace-nowrap">
               <CalendarCheck
                 className="w-3.5 h-3.5 text-[var(--c-primary-ink)]"
                 aria-hidden="true"
@@ -700,7 +700,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                     setSaveError(null);
                   }}
                   className={cn(
-                    'h-9 rounded-[11px] text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer',
+                    'h-9 rounded-[11px] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer',
                     part === p
                       ? 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] shadow-sm'
                       : 'text-[var(--c-muted)]'
@@ -725,7 +725,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
 
           {loadError ? (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold text-[var(--c-alert)]">{loadError}</p>
+              <p className="text-xs font-semibold text-[var(--c-alert)]">{loadError}</p>
               <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 Try again
@@ -749,7 +749,9 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                     <DotMeter label="Energy" value={checkin.energy} />
                   </div>
                   <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5">
-                    <p className="text-[12px] font-bold text-[var(--c-muted)]">Top priorities today</p>
+                    <p className="text-[12px] font-medium text-[var(--c-muted)]">
+                      Top priorities today
+                    </p>
                     {checkin.priorities.length === 0 ? (
                       <p className="mt-1.5 text-[13px] font-semibold text-[var(--c-muted)]">
                         None written yet.
@@ -761,7 +763,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                             <span
                               aria-hidden="true"
                               className={cn(
-                                'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold',
+                                'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
                                 p.done
                                   ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)]'
                                   : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
@@ -792,7 +794,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                     {checkin.emotions.map((k) => (
                       <span
                         key={k}
-                        className="inline-flex items-center gap-1.5 rounded-full sk-raised pl-1 pr-3 py-1 text-xs font-extrabold text-[var(--c-tertiary)]"
+                        className="inline-flex items-center gap-1.5 rounded-full sk-raised pl-1 pr-3 py-1 text-xs font-semibold text-[var(--c-tertiary)]"
                       >
                         <MoodSticker moodKey={k} size={26} />
                         {emotionInfo(k).label}
@@ -829,13 +831,13 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
           ) : part === 'morning' ? (
             <form onSubmit={submit} className="space-y-4">
               {(data.auto.sleepMinutes != null || data.auto.deepSleepMinutes != null) && (
-                <p className="text-[12px] font-bold text-[var(--c-muted)]">
+                <p className="text-[12px] font-medium text-[var(--c-muted)]">
                   From Huawei: slept{' '}
                   {data.auto.sleepMinutes != null
                     ? formatSleepDuration(data.auto.sleepMinutes)
                     : '—'}
                   {data.auto.deepSleepMinutes != null
-                    ? ` · deep sleep ${formatSleepDuration(data.auto.deepSleepMinutes)}`
+                    ? `, deep sleep ${formatSleepDuration(data.auto.deepSleepMinutes)}`
                     : ''}
                 </p>
               )}
@@ -856,7 +858,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                 />
               </div>
               <fieldset className="space-y-2">
-                <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                <legend className="text-xs font-semibold text-[var(--c-tertiary)]">
                   Top priorities today (up to 3)
                 </legend>
                 <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -887,7 +889,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                 ))}
               </fieldset>
               {saveError && (
-                <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+                <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
                   {saveError}
                 </p>
               )}
@@ -903,7 +905,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
           ) : (
             <form onSubmit={submit} className="space-y-5">
               <fieldset className="space-y-2">
-                <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                <legend className="text-xs font-semibold text-[var(--c-tertiary)]">
                   Today&apos;s mood: tick up to {MAX_EMOTIONS_PER_DAY}
                 </legend>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
@@ -925,7 +927,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
               </fieldset>
 
               <fieldset className="space-y-2">
-                <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                <legend className="text-xs font-semibold text-[var(--c-tertiary)]">
                   Did you cry today?
                 </legend>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -958,7 +960,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="daily-positive"
-                  className="text-xs font-extrabold text-[var(--c-tertiary)]"
+                  className="text-xs font-semibold text-[var(--c-tertiary)]"
                 >
                   One good thing today
                 </label>
@@ -982,7 +984,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
 
               {checkin.priorities.length > 0 && (
                 <fieldset className="space-y-2">
-                  <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                  <legend className="text-xs font-semibold text-[var(--c-tertiary)]">
                     Priorities done
                   </legend>
                   <div className="flex flex-wrap gap-1.5">
@@ -1024,10 +1026,10 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                   night.screenMinutes !== ''
                 }
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-extrabold text-[var(--c-tertiary)] [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold text-[var(--c-tertiary)] [&::-webkit-details-marker]:hidden">
                   <span>
                     More (optional)
-                    <span className="ml-1 font-bold text-[var(--c-muted)]">
+                    <span className="ml-1 font-medium text-[var(--c-muted)]">
                       moments, water, screen time, reading
                     </span>
                   </span>
@@ -1038,7 +1040,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                 </summary>
                 <div className="space-y-4 border-t border-[var(--c-border)] p-3">
                   <fieldset className="space-y-2">
-                    <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                    <legend className="text-xs font-semibold text-[var(--c-tertiary)]">
                       Moments
                     </legend>
                     <div className="flex flex-wrap gap-1.5">
@@ -1067,11 +1069,11 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                       value={night.water}
                       onChange={(v) => setNight({ ...night, water: v })}
                     />
-                    <p className="text-[12px] font-bold text-[var(--c-muted)]">
+                    <p className="text-[12px] font-medium text-[var(--c-muted)]">
                       Same count as your Hydration Tracker in Planner.
                     </p>
                     <fieldset className="flex flex-wrap items-center justify-between gap-2">
-                      <legend className="text-xs font-extrabold text-[var(--c-tertiary)] float-left">
+                      <legend className="text-xs font-semibold text-[var(--c-tertiary)] float-left">
                         Screen time
                       </legend>
                       <div className="flex items-center gap-1.5">
@@ -1089,7 +1091,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                           onChange={(e) => setNight({ ...night, screenHours: e.target.value })}
                           className={cn(inputClass, 'w-16 text-center')}
                         />
-                        <span className="text-xs font-bold text-[var(--c-muted)]">h</span>
+                        <span className="text-xs font-medium text-[var(--c-muted)]">h</span>
                         <label className="sr-only" htmlFor="screen-m">
                           Screen time minutes
                         </label>
@@ -1104,10 +1106,10 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                           onChange={(e) => setNight({ ...night, screenMinutes: e.target.value })}
                           className={cn(inputClass, 'w-16 text-center')}
                         />
-                        <span className="text-xs font-bold text-[var(--c-muted)]">m</span>
+                        <span className="text-xs font-medium text-[var(--c-muted)]">m</span>
                       </div>
                     </fieldset>
-                    <p className="text-[12px] font-bold text-[var(--c-muted)]">
+                    <p className="text-[12px] font-medium text-[var(--c-muted)]">
                       On your phone: Settings → Digital Wellbeing shows today&apos;s total.
                     </p>
                   </div>
@@ -1115,7 +1117,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="book-title"
-                      className="text-xs font-extrabold text-[var(--c-tertiary)]"
+                      className="text-xs font-semibold text-[var(--c-tertiary)]"
                     >
                       Currently reading
                     </label>
@@ -1127,7 +1129,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
                       value={night.bookTitle}
                       onChange={(e) => setNight({ ...night, bookTitle: e.target.value })}
                     />
-                    <p className="text-[12px] font-bold text-[var(--c-muted)]">
+                    <p className="text-[12px] font-medium text-[var(--c-muted)]">
                       Kept from last time. Clear it when you finish the book.
                     </p>
                   </div>
@@ -1135,7 +1137,7 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
               </details>
 
               {saveError && (
-                <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+                <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
                   {saveError}
                 </p>
               )}
@@ -1161,9 +1163,11 @@ const DotMeter: React.FC<{ label: string; value: number | null | undefined }> = 
   value,
 }) => (
   <div>
-    <p className="flex items-baseline justify-between text-[12px] font-bold text-[var(--c-muted)]">
+    <p className="flex items-baseline justify-between text-[12px] font-medium text-[var(--c-muted)]">
       <span>{label}</span>
-      <span className="text-[var(--c-tertiary)] tabular">{value != null ? `${value}/5` : 'Not set'}</span>
+      <span className="text-[var(--c-tertiary)] tabular">
+        {value != null ? `${value}/5` : 'Not set'}
+      </span>
     </p>
     <span className="mt-1 flex gap-1.5" aria-hidden="true">
       {[1, 2, 3, 4, 5].map((n) => (

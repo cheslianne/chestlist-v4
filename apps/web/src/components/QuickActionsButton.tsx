@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookHeart, ClipboardCheck, Plus, Wallet, X } from 'lucide-react';
-import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { cn } from '../lib/cn';
 
 export type QuickAction = 'expense' | 'checkin' | 'diary';
@@ -18,20 +17,18 @@ const ACTIONS: { id: QuickAction; label: string; icon: React.ElementType }[] = [
 export const QuickActionsButton: React.FC<{
   onSelect: (action: QuickAction) => void;
   /**
-   * 'floating' (laptop, md and up): bottom-right corner, slides away while scrolling down.
+   * 'rail' (laptop, md and up): a keycap in the sidebar, so it never sits on top of a row (ADR-082).
    * 'dock' (phone): a raised round button inside the bottom bar, so it never covers content (ADR-061).
    */
-  placement?: 'floating' | 'dock';
-}> = ({ onSelect, placement = 'floating' }) => {
+  placement?: 'rail' | 'dock';
+  /** Icon only, when the rail is folded. */
+  compact?: boolean;
+}> = ({ onSelect, placement = 'rail', compact = false }) => {
   const inDock = placement === 'dock';
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstItemRef = useRef<HTMLButtonElement>(null);
-  // Slides away while scrolling down so it never sits on a row; comes back on scroll up,
-  // at the top and bottom, and whenever it has keyboard focus.
-  const scrollHidden = useHideOnScroll();
-  const hidden = scrollHidden && !open && !inDock;
   const menuId = inDock ? 'quick-actions-menu-dock' : 'quick-actions-menu';
 
   useEffect(() => {
@@ -55,24 +52,16 @@ export const QuickActionsButton: React.FC<{
   }, [open]);
 
   return (
-    <div
-      ref={rootRef}
-      className={cn(
-        inDock
-          ? 'relative flex items-center justify-center'
-          : 'hidden md:flex fixed z-40 right-6 bottom-6 flex-col items-end gap-2',
-        !inDock &&
-          'transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
-        hidden && 'translate-y-[calc(100%+96px)] opacity-0 focus-within:translate-y-0 focus-within:opacity-100'
-      )}
-    >
+    <div ref={rootRef} className={cn('relative', inDock && 'flex items-center justify-center')}>
       {open && (
         <ul
           id={menuId}
           aria-label="Quick actions"
           className={cn(
-            'flex flex-col items-end gap-2',
-            inDock && 'absolute bottom-[calc(100%+14px)] right-0 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200'
+            'absolute z-50 flex w-max flex-col gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200',
+            inDock
+              ? 'bottom-[calc(100%+14px)] right-0 items-end'
+              : 'bottom-[calc(100%+8px)] left-0 items-start'
           )}
         >
           {ACTIONS.map(({ id, label, icon: Icon }, i) => (
@@ -84,9 +73,9 @@ export const QuickActionsButton: React.FC<{
                   setOpen(false);
                   onSelect(id);
                 }}
-                className="min-h-11 pl-3 pr-4 rounded-full bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-[0_8px_20px_-6px_var(--c-shadow)] text-sm font-extrabold text-[var(--c-tertiary)] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer hover:bg-[var(--c-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary)]"
+                className="min-h-11 pl-3 pr-4 rounded-full bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-[0_8px_20px_-6px_var(--c-shadow)] text-sm font-semibold text-[var(--c-tertiary)] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer hover:bg-[var(--c-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary)]"
               >
-                <Icon className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                <Icon className="w-4 h-4 shrink-0 text-[var(--c-primary-ink)]" aria-hidden="true" />
                 {label}
               </button>
             </li>
@@ -99,21 +88,20 @@ export const QuickActionsButton: React.FC<{
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={
-          open ? 'Close quick actions' : 'Quick actions: add expense, check-in, write diary'
-        }
+        aria-label={open ? 'Close quick add' : 'Quick add: expense, check-in or diary'}
         className={cn(
-          'rounded-full bg-[var(--c-primary-btn)] text-white grid place-items-center cursor-pointer active:scale-95 transition-transform motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary)]',
+          'sk-btn cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary)]',
           inDock
-            ? 'w-12 h-12 -mt-5 sk-btn ring-4 ring-[var(--c-card-pure)]'
-            : 'w-14 h-14 shadow-[0_12px_28px_-8px_var(--c-shadow)]'
+            ? '-mt-5 grid h-12 w-12 place-items-center rounded-full ring-4 ring-[var(--c-card-pure)]'
+            : 'flex min-h-11 w-full items-center justify-center gap-2 text-[14px] font-semibold'
         )}
       >
         {open ? (
-          <X className={inDock ? 'w-5 h-5' : 'w-6 h-6'} aria-hidden="true" />
+          <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Plus className={inDock ? 'w-5 h-5' : 'w-6 h-6'} aria-hidden="true" />
+          <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         )}
+        {!inDock && !compact && <span>{open ? 'Close' : 'Quick add'}</span>}
       </button>
     </div>
   );

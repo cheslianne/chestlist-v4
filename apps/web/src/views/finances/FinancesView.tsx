@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { EyeOff } from 'lucide-react';
-import { Notebook, NotebookPage, StitchCard, StitchSegmented } from '../../components/ui';
+import { SpacePage, StitchCard, StitchSegmented } from '../../components/ui';
 import { BudgetView } from '../BudgetView';
 import { SavingsView } from '../SavingsView';
 import { DebtView } from '../DebtView';
@@ -139,13 +139,13 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
   const [debtWalletPane, setDebtWalletPane] = useState<'debts' | 'wallet'>('debts');
 
   return (
-    <Notebook
+    <SpacePage
       title="Finances"
+      icon="wallet"
       activeTab={activeSubTab}
       onTabChange={(v) => onSubTabChange(v as FinancesSubTab)}
       tabsLabel="Finances sections"
       panelId={FINANCES_PANEL_ID}
-      spread={activeSubTab === 'budget'}
       tabs={[
         { value: 'budget', label: 'Budget' },
         { value: 'savings', label: 'Savings' },
@@ -162,7 +162,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             <div className="flex items-center gap-3">
               <EyeOff className="w-5 h-5 text-[var(--c-secondary-ink)] shrink-0" />
               <div>
-                <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                <p className="text-xs font-semibold text-[var(--c-tertiary)]">
                   Discrete Mode is hiding exact balances (
                   {formatPHP(financialHealth.allAccountsTotalCentavos, { discrete: true })})
                 </p>
@@ -174,7 +174,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             <button
               type="button"
               onClick={onToggleDiscreteMode}
-              className="text-xs font-extrabold text-[var(--c-secondary-ink)] underline cursor-pointer shrink-0"
+              className="text-xs font-semibold text-[var(--c-secondary-ink)] underline cursor-pointer shrink-0"
             >
               Reveal figures
             </button>
@@ -188,7 +188,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       }
     >
       {activeSubTab === 'cravings' && (
-        <NotebookPage boxed>
+        <div>
           <CravingsView
             showToast={showToast}
             discreteMode={discreteMode}
@@ -196,7 +196,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             accounts={accounts}
             onLogExpense={onAddExpense}
           />
-        </NotebookPage>
+        </div>
       )}
 
       {activeSubTab === 'budget' && (
@@ -220,7 +220,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       )}
 
       {activeSubTab === 'savings' && (
-        <NotebookPage boxed>
+        <div>
           <SavingsView
             savingsGoals={savingsGoals}
             accounts={accounts}
@@ -237,11 +237,11 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             }}
             onOpenQuickDeposit={onOpenQuickDeposit}
           />
-        </NotebookPage>
+        </div>
       )}
 
       {activeSubTab === 'debt-wallet' && (
-        <NotebookPage boxed className="space-y-5">
+        <div className="space-y-5">
           <StitchSegmented<'debts' | 'wallet'>
             ariaLabel="Debt and wallet"
             value={debtWalletPane}
@@ -281,8 +281,8 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
               onLinkGoalBackingAccount={onLinkGoalBackingAccount}
             />
           )}
-        </NotebookPage>
+        </div>
       )}
-    </Notebook>
+    </SpacePage>
   );
 };

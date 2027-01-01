@@ -5,9 +5,11 @@ import { springPop } from '../../lib/motion';
 import { MoodSticker } from '../../components/ui';
 
 /** Her bunny sticker for a mood (ADR-060). */
-export const MoodFace: React.FC<{ moodKey: string; size?: number; label?: string }> = ({ moodKey, size = 28, label }) => (
-  <MoodSticker moodKey={moodKey} size={size} label={label} />
-);
+export const MoodFace: React.FC<{ moodKey: string; size?: number; label?: string }> = ({
+  moodKey,
+  size = 28,
+  label,
+}) => <MoodSticker moodKey={moodKey} size={size} label={label} />;
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -16,10 +18,10 @@ const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
  * from that night's check-in, and a count per mood under it. Moods come from the check-in
  * only; Diary text and Diary moods never reach this view (ADR-021).
  */
-export const MoodMonth: React.FC<{ date: string; moodsByDate: Record<string, readonly string[]> }> = ({
-  date,
-  moodsByDate,
-}) => {
+export const MoodMonth: React.FC<{
+  date: string;
+  moodsByDate: Record<string, readonly string[]>;
+}> = ({ date, moodsByDate }) => {
   const y = Number(date.slice(0, 4));
   const m = Number(date.slice(5, 7));
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -41,7 +43,7 @@ export const MoodMonth: React.FC<{ date: string; moodsByDate: Record<string, rea
     <div className="space-y-3">
       <div className="grid grid-cols-7 gap-1 text-center" aria-hidden="true">
         {WEEKDAYS.map((w) => (
-          <span key={w} className="text-[12px] font-bold text-[var(--c-muted)]">
+          <span key={w} className="text-[12px] font-medium text-[var(--c-muted)]">
             {w}
           </span>
         ))}
@@ -68,7 +70,9 @@ export const MoodMonth: React.FC<{ date: string; moodsByDate: Record<string, rea
                   <MoodFace moodKey={k} size={32} />
                 </motion.span>
               ) : (
-                <span className="text-[12px] font-bold text-[var(--c-muted)] tabular">{i + 1}</span>
+                <span className="text-[12px] font-medium text-[var(--c-muted)] tabular">
+                  {i + 1}
+                </span>
               )}
             </li>
           );
@@ -83,10 +87,13 @@ export const MoodMonth: React.FC<{ date: string; moodsByDate: Record<string, rea
           {ranked.map(([k, n]) => {
             const label = EMOTIONS.find((e) => e.key === k)?.label ?? k;
             return (
-              <li key={k} className="sk-raised rounded-full pl-1 pr-3 py-1 inline-flex items-center gap-1.5">
+              <li
+                key={k}
+                className="sk-raised rounded-full pl-1 pr-3 py-1 inline-flex items-center gap-1.5"
+              >
                 <MoodFace moodKey={k} size={24} />
-                <span className="text-[13px] font-extrabold text-[var(--c-tertiary)]">{label}</span>
-                <span className="text-[13px] font-bold text-[var(--c-muted)] tabular">{n}</span>
+                <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">{label}</span>
+                <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">{n}</span>
               </li>
             );
           })}
