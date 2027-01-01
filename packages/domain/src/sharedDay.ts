@@ -3,6 +3,7 @@
  * Overview energy picker, the Planner Top 3 and the Planner End-of-Day win. Zero I/O.
  */
 
+import { placeOf } from './taskList.ts';
 import type { CheckinPriority, EnergyLevel, PlannerTask } from './types.ts';
 
 // -----------------------------------------------------------------------------
@@ -50,7 +51,7 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function top3ForDate(tasks: readonly PlannerTask[], date: string): Top3Item[] {
   return tasks
     .filter((t) => t.isTopThree && t.scheduledDate === date)
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt))
+    .sort((a, b) => placeOf(a) - placeOf(b) || a.createdAt.localeCompare(b.createdAt))
     .slice(0, MAX_TOP3)
     .map((t) => ({ id: t.id, title: t.title, done: t.status === 'done' }));
 }
