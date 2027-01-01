@@ -22,6 +22,10 @@ interface TaskRowProps {
   onToggleStar: (task: PlannerTask) => void;
   onSave: (task: PlannerTask, patch: TaskPatch) => Promise<boolean>;
   onDelete: (task: PlannerTask) => void;
+  /** Inside an arrangeable list the list item is drawn by the list, so this is only its content. */
+  bare?: boolean;
+  /** Shown in place of star, edit and delete while arranging. */
+  moveButtons?: React.ReactNode;
   /** Its place in the Top 3, written in the margin. */
   topNumber?: number;
   /** Overdue list: "Dec 15 · 1 day ago". */
@@ -40,6 +44,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   onToggleStar,
   onSave,
   onDelete,
+  bare,
+  moveButtons,
   topNumber,
   overdueText,
   onMoveToToday,
@@ -55,6 +61,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   const [day, setDay] = useState(taskDay(task) ?? '');
 
   const done = task.status === 'done';
+  const Root = bare ? 'div' : 'li';
   const pMeta = PRIORITY_META[task.priority];
 
   const startEdit = () => {
@@ -86,7 +93,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
   if (editing) {
     return (
-      <li className="at-rule bg-[var(--c-soft)]/60 px-3 py-3.5">
+      <Root className={cn('min-w-0 flex-1 bg-[var(--c-soft)]/60 px-3 py-3.5', !bare && 'at-rule')}>
         <form onSubmit={(e) => void save(e)} className="space-y-2">
           <input
             type="text"
@@ -154,7 +161,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
             </div>
           </div>
         </form>
-      </li>
+      </Root>
     );
   }
 
@@ -166,7 +173,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   ].filter(Boolean);
 
   return (
-    <li className="at-rule flex items-center gap-x-2 py-1.5">
+    <Root className={cn('flex min-w-0 flex-1 items-center gap-x-2 py-1.5', !bare && 'at-rule')}>
       <EnamelStamp
         checked={done}
         onCheckedChange={() => onToggleDone(task)}
@@ -197,44 +204,49 @@ export const TaskRow: React.FC<TaskRowProps> = ({
         )}
       </div>
 
-      <div className="-mr-2.5 flex shrink-0 items-center">
-        <button
-          type="button"
-          onClick={() => onToggleStar(task)}
-          aria-label={`${topNumber ? `${topNumber}, remove from Top 3` : task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}: ${task.title}`}
-          aria-pressed={task.isTopThree}
-          title={task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}
-          className={cn('chest-icon-action', task.isTopThree && '!text-[var(--c-secondary-ink)]')}
-        >
-          {topNumber ? (
-            <span
-              aria-hidden="true"
-              className="at-number sk-enamel"
-              style={{ '--enamel': 'var(--c-secondary)' } as React.CSSProperties}
-            >
-              {topNumber}
-            </span>
-          ) : (
-            <Star
-              className="w-4 h-4"
-              fill={task.isTopThree ? 'currentColor' : 'none'}
-              aria-hidden="true"
+      {moveButtons ?? (
+        <div className="-mr-2.5 flex shrink-0 items-center">
+          <button
+            type="button"
+            onClick={() => onToggleStar(task)}
+            aria-label={`${topNumber ? `${topNumber}, remove from Top 3` : task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}: ${task.title}`}
+            aria-pressed={task.isTopThree}
+            title={task.isTopThree ? 'Remove from Top 3' : 'Add to Top 3'}
+            className={cn('chest-icon-action', task.isTopThree && '!text-[var(--c-secondary-ink)]')}
+          >
+            {topNumber ? (
+              <span
+                aria-hidden="true"
+                className="at-number sk-enamel"
+                style={{ '--enamel': 'var(--c-secondary)' } as React.CSSProperties}
+              >
+                {topNumber}
+              </span>
+            ) : (
+              <Star
+                className="w-4 h-4"
+                fill={task.isTopThree ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={startEdit}
+            aria-label={`Edit task: ${task.title}`}
+            title="Edit task"
+            className="chest-icon-action"
+          >
+            <Pencil className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <span className="max-sm:hidden">
+            <ConfirmDeleteButton
+              itemLabel={`task: ${task.title}`}
+              onConfirm={() => onDelete(task)}
             />
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={startEdit}
-          aria-label={`Edit task: ${task.title}`}
-          title="Edit task"
-          className="chest-icon-action"
-        >
-          <Pencil className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <span className="max-sm:hidden">
-          <ConfirmDeleteButton itemLabel={`task: ${task.title}`} onConfirm={() => onDelete(task)} />
-        </span>
-      </div>
-    </li>
+          </span>
+        </div>
+      )}
+    </Root>
   );
 };

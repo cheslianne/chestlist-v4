@@ -16,6 +16,11 @@ import {
   detectUnaccomplishedWeekTasks,
   sortTimeBlocks,
 } from '@chestlist/domain/planner';
+import {
+  blockPatchFromTask,
+  taskFromBlock,
+  taskPatchFromBlock,
+} from '@chestlist/domain/taskBlocks';
 import type {
   Routine,
   GroceryItem,
@@ -396,10 +401,23 @@ export async function saveDailyPlan(
   return res.dailyPlan;
 }
 
-export async function createTimeBlock(input: Omit<TimeBlock, 'id'>): Promise<TimeBlock> {
+/** Demo store: adds a block's task and returns its id. */
+function addDemoTaskFor(state: DemoPlannerState, block: Omit<TimeBlock, 'id'>): string {
+  const now = new Date().toISOString();
+  const id = `demo-task-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+  state.tasks.unshift({ ...taskFromBlock(block, now), id, sortOrder: 0, createdAt: now });
+  return id;
+}
+
+/** `addToTasks` also lists the block under Tasks (ADR-083). */
+export async function createTimeBlock({
+  addToTasks = false,
+  ...input
+}: Omit<TimeBlock, 'id'> & { addToTasks?: boolean }): Promise<TimeBlock> {
   if (await shouldUseDevDemoStore()) {
     const state = loadDemoPlannerState();
-    const block: TimeBlock = { ...input, id: `demo-block-${Date.now()}` };
+    const taskId = addToTasks && !input.taskId ? addDemoTaskFor(state, input) : input.taskId;
+    const block: TimeBlock = { ...input, taskId, id: `demo-block-${Date.now()}` };
     state.timeBlocks.push(block);
     saveDemoPlannerState(state);
     return block;
@@ -407,9 +425,28 @@ export async function createTimeBlock(input: Omit<TimeBlock, 'id'>): Promise<Tim
 
   const res = await apiRequest<{ timeBlock: TimeBlock }>('/planner/time-blocks', {
     method: 'POST',
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, addToTasks }),
   });
   return res.timeBlock;
+}
+
+/** Lists an existing block under Tasks (ADR-083). */
+export async function addTimeBlockToTasks(id: string): Promise<void> {
+  if (await shouldUseDevDemoStore()) {
+    const state = loadDemoPlannerState();
+    const block = state.timeBlocks.find((b) => b.id === id);
+    if (!block) throw new Error('Time block not found.');
+    if (!state.tasks.some((t) => t.id === block.taskId)) {
+      block.taskId = addDemoTaskFor(state, block);
+      saveDemoPlannerState(state);
+    }
+    return;
+  }
+
+  await apiRequest<{ timeBlock: TimeBlock }>(
+    `/planner/time-blocks/${encodeURIComponent(id)}/task`,
+    { method: 'POST' }
+  );
 }
 
 export async function updateTimeBlock(
@@ -420,7 +457,15 @@ export async function updateTimeBlock(
     const state = loadDemoPlannerState();
     const idx = state.timeBlocks.findIndex((b) => b.id === id);
     if (idx < 0) throw new Error('Time block not found.');
-    state.timeBlocks[idx] = { ...state.timeBlocks[idx], ...patch };
+    const before = state.timeBlocks[idx];
+    const after = { ...before, ...patch };
+    state.timeBlocks[idx] = after;
+    const siblings = state.timeBlocks.filter((b) => b.taskId === before.taskId && b.id !== id);
+    state.tasks = state.tasks.map((t) =>
+      t.id === before.taskId
+        ? { ...t, ...taskPatchFromBlock(before, after, siblings, new Date().toISOString()) }
+        : t
+    );
     saveDemoPlannerState(state);
     return state.timeBlocks[idx];
   }
@@ -511,7 +556,12 @@ export async function updatePlannerTask(
     } else if (patch.status === 'not_started') {
       nextPatch.completedAt = null;
     }
-    state.tasks[idx] = { ...state.tasks[idx], ...nextPatch };
+    const before = state.tasks[idx];
+    const after = { ...before, ...nextPatch };
+    state.tasks[idx] = after;
+    state.timeBlocks = state.timeBlocks.map((b) =>
+      b.taskId === id ? { ...b, ...blockPatchFromTask(before, after, b) } : b
+    );
     saveDemoPlannerState(state);
     return state.tasks[idx];
   }
@@ -527,6 +577,7 @@ export async function deletePlannerTask(id: string): Promise<boolean> {
   if (await shouldUseDevDemoStore()) {
     const state = loadDemoPlannerState();
     state.tasks = state.tasks.filter((t) => t.id !== id);
+    state.timeBlocks = state.timeBlocks.map((b) => (b.taskId === id ? { ...b, taskId: null } : b));
     saveDemoPlannerState(state);
     return true;
   }
