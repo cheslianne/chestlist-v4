@@ -60,13 +60,19 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
         }
       }}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sk-paper rounded-[10px]" style={{ perspective: 2200 }}>
+      <div
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sk-paper rounded-[10px]"
+        style={{ perspective: 2200 }}
+      >
         {/* Left page: contents */}
         <div
           className="hidden lg:block relative p-6 rounded-l-[10px]"
-          style={{ background: 'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 55%, transparent), transparent 9%)' }}
+          style={{
+            background:
+              'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 55%, transparent), transparent 9%)',
+          }}
         >
-          <p className="font-hand text-[26px] leading-tight text-[var(--c-tertiary)]">{title}</p>
+          <p className="font-display text-[23px] leading-tight text-[var(--c-tertiary)]">{title}</p>
           <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-1">
             {pages.length === 1 ? '1 page' : `${pages.length} pages`}
           </p>
@@ -82,10 +88,19 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
                     i === safeIndex ? 'bg-[var(--c-primary-soft)]' : 'hover:bg-[var(--c-soft)]'
                   )}
                 >
-                  <span className="font-hand text-[18px] text-[var(--c-tertiary)]">{p.label}</span>
-                  {p.starred && <span aria-label="starred" className="text-[var(--c-sticky-border)]">★</span>}
-                  <span aria-hidden="true" className="flex-1 border-b border-dotted border-[var(--c-border-strong)] translate-y-[-4px]" />
-                  <span className="text-[12px] font-bold tabular text-[var(--c-muted)]">{i + 1}</span>
+                  <span className="text-[14px] text-[var(--c-tertiary)]">{p.label}</span>
+                  {p.starred && (
+                    <span aria-label="starred" className="text-[var(--c-sticky-border)]">
+                      ★
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="flex-1 border-b border-dotted border-[var(--c-border-strong)] translate-y-[-4px]"
+                  />
+                  <span className="text-[12px] font-medium tabular text-[var(--c-muted)]">
+                    {i + 1}
+                  </span>
                 </button>
               </li>
             ))}
@@ -98,15 +113,27 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
           <span
             aria-hidden="true"
             className="absolute inset-y-0 left-0 w-10 z-30 pointer-events-none hidden lg:block"
-            style={{ background: 'linear-gradient(to right, color-mix(in srgb, var(--c-shadow) 70%, transparent), transparent)' }}
+            style={{
+              background:
+                'linear-gradient(to right, color-mix(in srgb, var(--c-shadow) 70%, transparent), transparent)',
+            }}
           />
           {/* page edges peeking under the stack */}
-          <span aria-hidden="true" className="absolute -bottom-1 left-2 right-1 h-1.5 rounded-b-[6px] bg-[var(--sk-paper)] shadow-[0_2px_3px_var(--c-shadow)]" />
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-1 left-2 right-1 h-1.5 rounded-b-[6px] bg-[var(--sk-paper)] shadow-[0_2px_3px_var(--c-shadow)]"
+          />
 
           <div className="absolute inset-0 bg-[var(--sk-paper)] rounded-r-[10px] p-5 sm:p-6 overflow-y-auto">
             {reduce ? (
               <AnimatePresence mode="wait">
-                <motion.div key={safeIndex} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                <motion.div
+                  key={safeIndex}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
                   {page(safeIndex)}
                 </motion.div>
               </AnimatePresence>
@@ -131,13 +158,19 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
               {/* front of the turning page */}
               <div
                 className="absolute inset-0 bg-[var(--sk-paper)] rounded-r-[10px] p-5 sm:p-6 overflow-hidden"
-                style={{ backfaceVisibility: 'hidden', boxShadow: '-6px 0 18px -8px var(--c-shadow)' }}
+                style={{
+                  backfaceVisibility: 'hidden',
+                  boxShadow: '-6px 0 18px -8px var(--c-shadow)',
+                }}
               >
                 {page(turningIndex)}
                 <motion.span
                   aria-hidden="true"
                   className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 80%, transparent), transparent 70%)' }}
+                  style={{
+                    background:
+                      'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 80%, transparent), transparent 70%)',
+                  }}
                   initial={{ opacity: forward ? 0 : 0.9 }}
                   animate={{ opacity: forward ? 0.9 : 0 }}
                   transition={{ duration: FLIP_MS }}
@@ -149,7 +182,8 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
                 style={{
                   backfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg)',
-                  background: 'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 40%, transparent), var(--sk-paper) 30%)',
+                  background:
+                    'linear-gradient(to left, color-mix(in srgb, var(--c-shadow) 40%, transparent), var(--sk-paper) 30%)',
                 }}
               />
             </motion.div>
@@ -162,19 +196,19 @@ export const FlipBook: React.FC<{ title: string; pages: FlipPage[] }> = ({ title
           type="button"
           onClick={() => go(safeIndex - 1)}
           disabled={safeIndex === 0 || Boolean(turn)}
-          className="sk-raised rounded-[12px] px-3 py-2 text-[13px] font-extrabold text-[var(--c-tertiary)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="sk-raised rounded-[12px] px-3 py-2 text-[13px] font-semibold text-[var(--c-tertiary)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           Previous page
         </button>
-        <span className="text-[13px] font-bold text-[var(--c-muted)] tabular" aria-live="polite">
+        <span className="text-[13px] font-medium text-[var(--c-muted)] tabular" aria-live="polite">
           Page {safeIndex + 1} of {pages.length}
         </span>
         <button
           type="button"
           onClick={() => go(safeIndex + 1)}
           disabled={safeIndex >= pages.length - 1 || Boolean(turn)}
-          className="sk-raised rounded-[12px] px-3 py-2 text-[13px] font-extrabold text-[var(--c-tertiary)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="sk-raised rounded-[12px] px-3 py-2 text-[13px] font-semibold text-[var(--c-tertiary)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next page
           <ChevronRight className="w-4 h-4" aria-hidden="true" />

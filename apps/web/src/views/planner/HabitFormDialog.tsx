@@ -30,7 +30,7 @@ const CADENCES: Array<{ value: HabitCadence; label: string; hint: string }> = [
   { value: 'yearly', label: 'Yearly', hint: 'You tick it once each quarter.' },
 ];
 
-const labelClass = 'mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]';
+const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]';
 const fieldClass = 'chest-input min-h-[42px] w-full px-3 py-2 text-[14px] pointer-coarse:min-h-11';
 
 interface HabitFormDialogProps {

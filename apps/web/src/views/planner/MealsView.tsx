@@ -123,7 +123,7 @@ export const MealsView: React.FC<{
             </p>
           </div>
           <p className="text-[13px] font-semibold text-[var(--c-muted)] sm:text-end">
-            <span className="block text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
+            <span className="block text-[30px] font-semibold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
               {money(spent)}
             </span>
             <span className="mt-1.5 block">
@@ -155,7 +155,7 @@ export const MealsView: React.FC<{
                   key={cell.slot}
                   className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-3 py-2"
                 >
-                  <span className="text-[13px] font-bold text-[var(--c-tertiary)]">
+                  <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
                     {MEAL_SLOT_LABEL[cell.slot]}
                   </span>
                   <MealCellView cell={cell} money={money} onEdit={startEdit} />
@@ -183,8 +183,10 @@ export const MealsView: React.FC<{
                         scope="col"
                         aria-current={on ? 'date' : undefined}
                         className={cn(
-                          'rounded-[10px] px-2.5 py-1.5 text-start text-[13px] font-bold',
-                          on ? 'bg-[var(--c-primary-btn)] text-white' : 'text-[var(--c-muted)]'
+                          'rounded-[10px] px-2.5 py-1.5 text-start text-[13px] font-semibold',
+                          on
+                            ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)]'
+                            : 'text-[var(--c-muted)]'
                         )}
                       >
                         {dayLabel(day[0].date)}
@@ -198,7 +200,7 @@ export const MealsView: React.FC<{
                   <tr key={slot}>
                     <th
                       scope="row"
-                      className="pt-3 align-top text-start text-[13px] font-bold text-[var(--c-tertiary)]"
+                      className="pt-3 align-top text-start text-[13px] font-semibold text-[var(--c-tertiary)]"
                     >
                       {MEAL_SLOT_LABEL[slot]}
                     </th>
@@ -243,7 +245,7 @@ export const MealsView: React.FC<{
             <div>
               <label
                 htmlFor="meal-plan"
-                className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
               >
                 What will you eat?
               </label>
@@ -313,13 +315,13 @@ const MealCellView: React.FC<{
         <Plus className="mx-auto h-4 w-4 opacity-70 group-hover:opacity-100" aria-hidden="true" />
       )}
       {cell.planned && (
-        <span className="text-[13px] font-bold leading-snug [overflow-wrap:anywhere]">
+        <span className="text-[13px] font-semibold leading-snug [overflow-wrap:anywhere]">
           {cell.planned.title}
         </span>
       )}
       {cell.eaten.map((e, i) => (
         <span key={i} className="text-[13px] leading-snug [overflow-wrap:anywhere]">
-          {cell.planned?.title !== e.title && <span className="font-bold">{e.title} </span>}
+          {cell.planned?.title !== e.title && <span className="font-semibold">{e.title} </span>}
           <span className="font-semibold text-[var(--c-primary-ink)] tabular">
             {money(e.amountCentavos)}
           </span>
@@ -390,7 +392,7 @@ const GroceryList: React.FC<{
           }, 'Could not add that item.');
         }}
       >
-        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
+        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
           Item
           <input
             value={name}
@@ -401,7 +403,7 @@ const GroceryList: React.FC<{
             className="chest-input min-h-[42px] pointer-coarse:min-h-11 px-3 py-2 text-[14px]"
           />
         </label>
-        <label className="flex w-[130px] flex-col gap-1 text-[13px] font-bold text-[var(--c-tertiary)]">
+        <label className="flex w-[130px] flex-col gap-1 text-[13px] font-semibold text-[var(--c-tertiary)]">
           Price (optional)
           <input
             value={price}
@@ -418,7 +420,7 @@ const GroceryList: React.FC<{
       </form>
 
       {items.length === 0 ? (
-        <EmptyState icon="shopping-cart" title="Your list is empty" as="h3" className="mt-6">
+        <EmptyState icon="cart" title="Your list is empty" as="h3" className="mt-6">
           Add what you need above, then tick it off at the store.
         </EmptyState>
       ) : (
@@ -445,13 +447,13 @@ const GroceryList: React.FC<{
                 />
                 <span
                   className={cn(
-                    'flex-1 text-[14px] font-bold',
+                    'flex-1 text-[14px] font-semibold',
                     g.bought ? 'text-[var(--c-muted)] line-through' : 'text-[var(--c-tertiary)]'
                   )}
                 >
                   {g.name}
                 </span>
-                <span className="text-[13px] font-bold text-[var(--c-muted)] tabular">
+                <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                   {g.priceCentavos ? money(g.priceCentavos) : ''}
                 </span>
                 <button
@@ -473,7 +475,7 @@ const GroceryList: React.FC<{
 
       {bought.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c-border)] pt-4">
-          <p className="text-[14px] font-bold text-[var(--c-tertiary)]">
+          <p className="text-[14px] font-semibold text-[var(--c-tertiary)]">
             Bought: {bought.length} item{bought.length === 1 ? '' : 's'}, {money(boughtTotal)}
           </p>
           <StitchButton

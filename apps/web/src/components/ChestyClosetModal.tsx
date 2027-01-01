@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Sparkles,
-  Star,
-  Lock,
-  Check,
-  Pencil,
-  History,
-  Flame,
-  Shirt,
-} from 'lucide-react';
+import { Sparkles, Star, Lock, Check, Pencil, History, Flame, Shirt } from 'lucide-react';
 import {
   StitchAnimatedTabs,
   StitchTabPanel,
@@ -108,9 +99,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
   };
 
   const slotItems =
-    activeTab !== 'history'
-      ? data.catalog.filter((item) => item.slot === activeTab)
-      : [];
+    activeTab !== 'history' ? data.catalog.filter((item) => item.slot === activeTab) : [];
 
   return (
     <StitchDialog open={open} onOpenChange={onOpenChange}>
@@ -121,11 +110,12 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
               <Shirt className="w-5 h-5" />
             </span>
             <div>
-              <StitchDialogTitle className="text-xl font-extrabold text-[var(--c-tertiary)]">
+              <StitchDialogTitle className="text-xl font-semibold text-[var(--c-tertiary)]">
                 {data.companion.name}’s Closet &amp; Growth
               </StitchDialogTitle>
               <StitchDialogDescription className="text-xs font-semibold text-[var(--c-muted)] mt-0.5">
-                Earn Stars from calm daily check-ins, full habit blooms, savings deposits &amp; Sunday Resets.
+                Earn Stars from calm daily check-ins, full habit blooms, savings deposits &amp;
+                Sunday Resets.
               </StitchDialogDescription>
             </div>
           </div>
@@ -155,7 +145,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
                     aria-label="Companion name"
-                    className="chest-input px-2.5 py-1.5 text-xs font-bold flex-1 min-w-0"
+                    className="chest-input px-2.5 py-1.5 text-xs font-semibold flex-1 min-w-0"
                   />
                   <StitchButton type="submit" size="sm" disabled={savingName || !nameDraft.trim()}>
                     Save
@@ -174,7 +164,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                 </form>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-extrabold text-[var(--c-tertiary)]">
+                  <span className="text-base font-semibold text-[var(--c-tertiary)]">
                     {data.companion.name}
                   </span>
                   <button
@@ -183,7 +173,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                       setNameDraft(data.companion.name);
                       setEditingName(true);
                     }}
-                    className="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] cursor-pointer"
                     aria-label="Rename companion"
                   >
                     <Pencil className="w-3 h-3" />
@@ -193,11 +183,11 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
               )}
 
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] text-xs font-extrabold tabular-numbers">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] text-xs font-semibold tabular-numbers">
                   <Star className="w-3.5 h-3.5 fill-current" />
                   <span>{data.starsBalance} Stars</span>
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] text-xs font-extrabold tabular-numbers">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] text-xs font-semibold tabular-numbers">
                   <Flame className="w-3.5 h-3.5" />
                   <span>{data.companion.currentStreak}d streak</span>
                 </span>
@@ -207,10 +197,10 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
             {/* Stage Progress */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-extrabold text-[var(--c-tertiary)]">
-                  Stage {data.stageInfo.stage}/5 · {data.stageInfo.name}
+                <span className="font-semibold text-[var(--c-tertiary)]">
+                  Stage {data.stageInfo.stage}/5, {data.stageInfo.name}
                 </span>
-                <span className="font-bold text-[var(--c-muted)] tabular-numbers">
+                <span className="font-medium text-[var(--c-muted)] tabular-numbers">
                   {data.stageInfo.nextStageStars != null
                     ? `${data.starsNeededForNext} ★ to next stage`
                     : 'Max stage reached!'}
@@ -222,7 +212,8 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                 label="Companion evolution progress"
               />
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                {data.stageInfo.caption} Spending Stars here never lowers your stage ({data.lifetimeStars} lifetime ★).
+                {data.stageInfo.caption} Spending Stars here never lowers your stage (
+                {data.lifetimeStars} lifetime ★).
               </p>
             </div>
 
@@ -235,9 +226,9 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                   <div
                     key={st.stage}
                     className={cn(
-                      'rounded-[10px] px-1.5 py-1 text-center border text-[12px] font-extrabold',
+                      'rounded-[10px] px-1.5 py-1 text-center border text-[12px] font-semibold',
                       current
-                        ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
+                        ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
                         : reached
                           ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] border-[var(--c-secondary)]/30'
                           : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)]'
@@ -272,7 +263,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
               type="button"
               disabled={busyId !== null}
               onClick={() => void handleEquip(activeTab, null)}
-              className="text-xs font-extrabold text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] cursor-pointer"
+              className="text-xs font-semibold text-[var(--c-muted)] hover:text-[var(--c-primary-ink)] cursor-pointer"
             >
               Take off current {activeTab}
             </button>
@@ -281,136 +272,137 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
 
         {/* Tab Panel Content */}
         <StitchTabPanel panelId={CLOSET_PANEL_ID} activeValue={activeTab}>
-        {activeTab !== 'history' ? (
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {slotItems.map((item) => {
-              const isUnlocked = unlockedSet.has(item.id);
-              const isEquipped = getEquippedForSlot(item.slot) === item.id;
-              const canAfford = data.starsBalance >= item.costStars;
-              const isBusy = busyId === item.id;
+          {activeTab !== 'history' ? (
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {slotItems.map((item) => {
+                const isUnlocked = unlockedSet.has(item.id);
+                const isEquipped = getEquippedForSlot(item.slot) === item.id;
+                const canAfford = data.starsBalance >= item.costStars;
+                const isBusy = busyId === item.id;
 
-              return (
-                <div
-                  key={item.id}
-                  className={cn(
-                    'rounded-[16px] p-4 border flex flex-col justify-between gap-3 transition-colors',
-                    isEquipped
-                      ? 'bg-[var(--c-primary-soft)]/70 border-[var(--c-primary-btn)]'
-                      : 'bg-[var(--c-card)] border-[var(--c-border)]'
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-extrabold text-[var(--c-tertiary)] flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </p>
-                      <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-1 leading-snug">
-                        {item.description}
-                      </p>
-                    </div>
-                    <span className="text-[12px] font-extrabold tabular-numbers px-2 py-0.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--c-border)] text-[var(--c-tertiary)] shrink-0">
-                      {item.costStars === 0 ? 'Free' : `${item.costStars} ★`}
-                    </span>
-                  </div>
-
-                  <div>
-                    {isEquipped ? (
-                      <StitchButton
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        disabled={isBusy}
-                        onClick={() => void handleEquip(item.slot, null)}
-                        className="w-full"
-                      >
-                        <Check className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]" />
-                        <span>Wearing (Tap to remove)</span>
-                      </StitchButton>
-                    ) : isUnlocked ? (
-                      <StitchButton
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        disabled={isBusy}
-                        onClick={() => void handleEquip(item.slot, item.id)}
-                        className="w-full"
-                      >
-                        <span>{isBusy ? 'Equipping...' : 'Wear'}</span>
-                      </StitchButton>
-                    ) : (
-                      <StitchButton
-                        type="button"
-                        size="sm"
-                        variant={canAfford ? 'primary' : 'secondary'}
-                        disabled={!canAfford || isBusy}
-                        onClick={() => void handleUnlock(item.id, item.label)}
-                        className="w-full"
-                      >
-                        {canAfford ? (
-                          <>
-                            <Star className="w-3.5 h-3.5" />
-                            <span>{isBusy ? 'Unlocking...' : `Unlock · ${item.costStars} ★`}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Lock className="w-3.5 h-3.5" />
-                            <span>Need {item.costStars - data.starsBalance} more ★</span>
-                          </>
-                        )}
-                      </StitchButton>
+                return (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      'rounded-[16px] p-4 border flex flex-col justify-between gap-3 transition-colors',
+                      isEquipped
+                        ? 'bg-[var(--c-primary-soft)]/70 border-[var(--c-primary-btn)]'
+                        : 'bg-[var(--c-card)] border-[var(--c-border)]'
                     )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mt-4 space-y-2">
-            <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5 text-[var(--c-secondary-ink)] shrink-0" />
-              <span>
-                Append-only Stars Ledger — every earned milestone and Closet unlock is recorded transparently.
-              </span>
-            </p>
-            {data.recentEvents.length === 0 ? (
-              <div className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] p-4 text-center text-xs font-bold text-[var(--c-muted)]">
-                Say hi to {data.companion.name} on Overview to earn your first +5 ★!
-              </div>
-            ) : (
-              <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                {data.recentEvents.map((ev) => {
-                  const positive = ev.deltaStars >= 0;
-                  return (
-                    <li
-                      key={ev.id}
-                      className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--c-card)] border border-[var(--c-border)] px-3.5 py-2.5"
-                    >
+                  >
+                    <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
-                          {ev.label}
+                        <p className="text-sm font-semibold text-[var(--c-tertiary)] flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-[var(--c-primary-ink)] shrink-0" />
+                          <span className="truncate">{item.label}</span>
                         </p>
-                        <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                          {new Date(ev.createdAt).toLocaleDateString()}
+                        <p className="text-[12px] font-semibold text-[var(--c-muted)] mt-1 leading-snug">
+                          {item.description}
                         </p>
                       </div>
-                      <span
-                        className={cn(
-                          'text-xs font-extrabold tabular-numbers px-2.5 py-0.5 rounded-full shrink-0',
-                          positive
-                            ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
-                            : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
-                        )}
-                      >
-                        {positive ? `+${ev.deltaStars} ★` : `${ev.deltaStars} ★`}
+                      <span className="text-[12px] font-semibold tabular-numbers px-2 py-0.5 rounded-full bg-[var(--c-card-pure)] border border-[var(--c-border)] text-[var(--c-tertiary)] shrink-0">
+                        {item.costStars === 0 ? 'Free' : `${item.costStars} ★`}
                       </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
+                    </div>
+
+                    <div>
+                      {isEquipped ? (
+                        <StitchButton
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={isBusy}
+                          onClick={() => void handleEquip(item.slot, null)}
+                          className="w-full"
+                        >
+                          <Check className="w-3.5 h-3.5 text-[var(--c-secondary-ink)]" />
+                          <span>Wearing (Tap to remove)</span>
+                        </StitchButton>
+                      ) : isUnlocked ? (
+                        <StitchButton
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={isBusy}
+                          onClick={() => void handleEquip(item.slot, item.id)}
+                          className="w-full"
+                        >
+                          <span>{isBusy ? 'Equipping...' : 'Wear'}</span>
+                        </StitchButton>
+                      ) : (
+                        <StitchButton
+                          type="button"
+                          size="sm"
+                          variant={canAfford ? 'primary' : 'secondary'}
+                          disabled={!canAfford || isBusy}
+                          onClick={() => void handleUnlock(item.id, item.label)}
+                          className="w-full"
+                        >
+                          {canAfford ? (
+                            <>
+                              <Star className="w-3.5 h-3.5" />
+                              <span>{isBusy ? 'Unlocking...' : `Unlock, ${item.costStars} ★`}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-3.5 h-3.5" />
+                              <span>Need {item.costStars - data.starsBalance} more ★</span>
+                            </>
+                          )}
+                        </StitchButton>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-4 space-y-2">
+              <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1.5">
+                <History className="w-3.5 h-3.5 text-[var(--c-secondary-ink)] shrink-0" />
+                <span>
+                  Append-only Stars Ledger — every earned milestone and Closet unlock is recorded
+                  transparently.
+                </span>
+              </p>
+              {data.recentEvents.length === 0 ? (
+                <div className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] p-4 text-center text-xs font-medium text-[var(--c-muted)]">
+                  Say hi to {data.companion.name} on Overview to earn your first +5 ★!
+                </div>
+              ) : (
+                <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {data.recentEvents.map((ev) => {
+                    const positive = ev.deltaStars >= 0;
+                    return (
+                      <li
+                        key={ev.id}
+                        className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--c-card)] border border-[var(--c-border)] px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
+                            {ev.label}
+                          </p>
+                          <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                            {new Date(ev.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            'text-xs font-semibold tabular-numbers px-2.5 py-0.5 rounded-full shrink-0',
+                            positive
+                              ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
+                              : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
+                          )}
+                        >
+                          {positive ? `+${ev.deltaStars} ★` : `${ev.deltaStars} ★`}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
         </StitchTabPanel>
       </StitchDialogContent>
     </StitchDialog>

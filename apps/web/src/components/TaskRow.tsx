@@ -5,7 +5,7 @@ import { taskDay } from '@chestlist/domain/taskList';
 import type { ActivityCategory } from '@chestlist/domain/categories';
 import { CategoryPicker } from './CategoryPicker';
 import type { PlannerTask, TaskPriority } from '@chestlist/domain/types';
-import { InkCheck, StitchButton } from './ui';
+import { EnamelStamp, StitchButton } from './ui';
 import { cn } from '../lib/cn';
 import { ConfirmDeleteButton } from './ui/ConfirmDeleteButton';
 
@@ -86,7 +86,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
   if (editing) {
     return (
-      <li className="nb-rule bg-[var(--c-soft)]/60 px-3 py-3.5">
+      <li className="at-rule bg-[var(--c-soft)]/60 px-3 py-3.5">
         <form onSubmit={(e) => void save(e)} className="space-y-2">
           <input
             type="text"
@@ -143,7 +143,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="pointer-coarse:min-h-11 px-2.5 py-1.5 rounded-[9px] text-xs font-bold text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="pointer-coarse:min-h-11 px-2.5 py-1.5 rounded-[9px] text-xs font-medium text-[var(--c-muted)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -166,8 +166,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   ].filter(Boolean);
 
   return (
-    <li className="nb-rule flex items-center gap-x-2 py-1.5">
-      <InkCheck
+    <li className="at-rule flex items-center gap-x-2 py-1.5">
+      <EnamelStamp
         checked={done}
         onCheckedChange={() => onToggleDone(task)}
         label={`${done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
@@ -175,16 +175,14 @@ export const TaskRow: React.FC<TaskRowProps> = ({
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            'nb-hand',
+            'text-[15px] font-medium leading-snug [overflow-wrap:anywhere]',
             done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
           )}
         >
           {task.title}
         </p>
         {details.length > 0 && (
-          <p className="text-[13px] font-medium text-[var(--c-muted)] tabular">
-            {details.join(', ')}
-          </p>
+          <p className="mt-0.5 text-[13px] text-[var(--c-muted)] tabular">{details.join(', ')}</p>
         )}
         {onMoveToToday && !done && (
           <button
@@ -211,7 +209,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           {topNumber ? (
             <span
               aria-hidden="true"
-              className="nb-circled flex h-7 w-7 items-center justify-center font-display text-[17px] leading-none"
+              className="at-number sk-enamel"
+              style={{ '--enamel': 'var(--c-secondary)' } as React.CSSProperties}
             >
               {topNumber}
             </span>

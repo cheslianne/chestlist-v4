@@ -28,7 +28,7 @@ Grounded, expressive yet calm, modern, and deeply human — inspired by tactile 
 ## 2. Brand
 
 - **Brand Name:** Chestlist
-- **Logo:** Minimalist keepsake chest line icon (`ChestIcon`, `1.85px` stroke, `24x24` grid) housed in a `Primary` rounded badge paired with the `Chestlist` wordmark in **Poppins ExtraBold (`800`)**, tight `-0.03em` tracking.
+- **Logo:** `Crest`, the keepsake chest line icon embossed on a ceramic medallion with a brass rim, beside the `Chestlist` wordmark in Fraunces.
 - **Brand Voice:** Clean, calm, encouraging **English only**: "On pace", "Getting tight", "Over budget". No Taglish in the app.
 - **Truthful Copy:** Strict adherence to `SECURITY.md` §6 (no fake social proof, no bank-sync claims, `last4` max wallet digits, explicit non-medical disclaimer on Cycle/Sleep/AI coaching, zero background audio in Diary).
 
@@ -42,24 +42,25 @@ All themes are controlled via `[data-theme="<slug>"]` on `<html>` with **Warm Da
 
 ### 3.1 Theme Tokens (light)
 
-| Token | Blush & Espresso *(DEFAULT)* | Pistachio Cream | Honeybee Amber | Sakura Blossom | Role |
+| Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom | Role |
 |---|---|---|---|---|---|
-| `--c-canvas` | `#F3EEED` | `#EEF4E6` | `#F5EEEB` | `#F5ECEF` | Warm matte app canvas |
-| `--c-card` | `#FAF7F6` | `#F6FBEE` | `#FAF6F4` | `#FBF8F9` | Primary card & sidebar surface |
-| `--c-card-pure` | `#FDF7F6` | `#FAFEF5` | `#FFF8F6` | `#FFF8F8` | Elevated nested tiles, inputs, dialogs |
-| `--c-soft` | `#EAE1DF` | `#E5EEDD` | `#EDE4DF` | `#F2E4E8` | Soft tracks, recessed rows, subtle pills |
-| `--c-primary` | `#4A322D` | `#6D8C54` | `#C26D1F` | `#C45B76` | Exact Stitch primary accent (bars, medallions, swatches, active borders) |
-| `--c-primary-btn` | `#4A322D` | `#526E3C` | `#A15714` | `#A8445E` | **WCAG AA (`>= 4.5:1`)** white-on-primary button & small text ink |
-| `--c-primary-soft` | `#ECE2E0` | `#E3EED8` | `#F6E5D6` | `#F4DFE5` | Tinted primary cards & soft pill fills |
-| `--c-secondary` | `#9E6363` *(fill `#C48B8B`)* | `#B1583D` *(fill `#C86D51`)* | `#2B3A67` | `#4A6B53` | Contrasting secondary accent (`>= 4.5:1` ink; exact Stitch fill on swatches/bars) |
-| `--c-secondary-soft` | `#F4E3E3` | `#F6E2DB` | `#E1E5F2` | `#E3EDE6` | Tinted secondary cards & calm pills |
-| `--c-tertiary` | `#283C37` | `#2A3B1E` | `#2C221B` | `#332229` | Primary headings, body text & Inverted button fill (`>= 10:1` on card) |
-| `--c-muted` | `#5A504C` | `#4A5A3E` | `#605247` | `#634F57` | Secondary labels & metadata (`>= 4.5:1` contrast) |
-| `--c-border` | `rgba(74,50,45,0.10)` | `#D6E2CA` | `rgba(44,34,27,0.10)` | `#E8DCE0` | Crisp `1px` hairline border |
-| `--c-alert` | `#A93434` | `#B13B2E` | `#B33329` | `#AE3544` | Expenses, over-limit (`>= 100%`), destructive actions |
-| `--c-alert-soft` | `#FAE6E6` | `#F9E4E1` | `#FBE6E4` | `#FCE5E8` | Over-limit / error pill tint |
+| `--c-canvas` | `#F6EAEA` | `#EBF3E4` | `#F7EFE3` | `#F8E9EF` | Page behind everything |
+| `--c-rail` | `#F0DFE1` | `#DFEBD5` | `#F0E3CF` | `#F2DCE5` | Linen sidebar and folio covers |
+| `--c-card` | `#FFFBFA` | `#FBFEF7` | `#FFFCF6` | `#FFFAFC` | Porcelain cards |
+| `--c-card-pure` | `#FFFDFC` | `#FDFFFB` | `#FFFEFB` | `#FFFDFE` | Keycaps, inputs, dialogs |
+| `--c-soft` | `#EDDADC` | `#D9E7CE` | `#EEDFC9` | `#F0D8E1` | Carved wells and tracks |
+| `--c-primary` | `#C4687A` | `#6F9A52` | `#CF7E2C` | `#D4668A` | Enamel accent for fills, never small text |
+| `--c-primary-btn` | `#523230` | `#496936` | `#9E5413` | `#A33E5A` | Keycap button under light text |
+| `--c-primary-ink` | `#96404F` | `#3F6029` | `#84430C` | `#93334F` | Small accent text and links |
+| `--c-primary-soft` | `#FCE8ED` | `#E3F1D8` | `#FCE9D1` | `#FDE4ED` | Accent tint |
+| `--c-secondary` | `#487761` | `#B6583D` | `#2B3D6E` | `#436C52` | Positive and money accent |
+| `--c-secondary-ink` | `#35604C` | `#94432B` | `#2B3D6E` | `#345842` | Small positive text |
+| `--c-secondary-soft` | `#E2F1E9` | `#FBE5DD` | `#E4E9F8` | `#E2F0E6` | Positive tint |
+| `--c-tertiary` | `#2D1E20` | `#22301A` | `#2B2016` | `#321E27` | Ink: headings and body |
+| `--c-muted` | `#66494D` | `#49593E` | `#63503D` | `#694C58` | Quiet text |
+| `--c-alert` | `#A52F3C` | `#A93328` | `#AD3026` | `#A82F3C` | Over limit, deletes |
 
-> **WCAG 2.1 AA Hardening Rule:** Raw Stitch accent hexes (`#6D8C54`, `#C26D1F`, `#C45B76`) remain untouched on large fills, progress bars, chart bars, circular medallions, and theme swatches. For small white button labels use `--c-primary-btn` (6–8% deepened same-hue token guaranteed `>= 4.5:1` with white). For small accent **text** use `--c-primary-ink` / `--c-secondary-ink`, which stay `>= 4.5:1` on canvas, card, soft and tinted surfaces in light and Warm Dark Mode (`--c-primary-btn` is too dark to read as text in Warm Dark). White text on a user-picked swatch uses `inkSafeFill()` (`@chestlist/domain/colorContrast`).
+> **Contrast rule:** `--c-primary` is for fills, bars and medallions. Small text uses `--c-primary-ink` / `--c-secondary-ink`, which stay `>= 4.5:1` on canvas, rail, card, soft and tinted surfaces in light and Warm Dark. Button labels use `--c-on-primary` on `--c-primary-btn`. Light text on a user-picked swatch uses `inkSafeFill()` (`@chestlist/domain/colorContrast`).
 
 ### 3.2 Legacy v3 Theme Migration Mapping (`profiles.theme`)
 Existing v3 profiles map seamlessly without breaking user accounts:
@@ -85,13 +86,46 @@ Existing v3 profiles map seamlessly without breaking user accounts:
 - **10 Canonical Mood Pill Colors:**
   `Happy (#FEF3CF/#5A450F)`, `Calm (#D9F3E5/#134D31)`, `Excited (#FCE3D0/#5C3110)`, `Grateful (#F7DFE2/#531D28)`, `Inspired (#EAE3F7/#3D275E)`, `Tired (#EFECE6/#423C35)`, `Anxious (#D9E8FA/#153C66)`, `Sad (#E0E7FF/#2A3568)`, `Frustrated (#FEE2E2/#7F1D1D)`, `Yearning (#F2DCEB/#3A2E33)`.
 
+### 3.3.1 Category Medallions (`ADR-082`)
+
+| Category | Token | Light | Warm Dark |
+|---|---|---|---|
+| Food (coral-rose) | `--cat-food` | `#F9CFC8` | `#6B3F3B` |
+| Groceries (sage) | `--cat-groceries` | `#CFE5C9` | `#3E5539` |
+| Transport (sky) | `--cat-transport` | `#CBE2F4` | `#35516A` |
+| School (lilac) | `--cat-school` | `#DFD3F3` | `#50446C` |
+| Load and bills (butter) | `--cat-bills` | `#FAE6AC` | `#62522A` |
+| Personal care (peony) | `--cat-care` | `#F8CCDD` | `#6A3D52` |
+| Fun (mint) | `--cat-fun` | `#C6E6E0` | `#33564F` |
+| Health (apricot) | `--cat-health` | `#F8D9BF` | `#694833` |
+| Other (oat) | `--cat-other` | `#E6DAD3` | `#50443F` |
+
 ### 3.4 Warm Dark Mode (Shipped — Phase D)
 Warm dark variants for all 4 themes (never pure `#000000`) live under `[data-mode="dark"]`. Always build with CSS custom properties (`var(--c-*)`), never hardcoded light hexes.
+
+| Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom |
+|---|---|---|---|---|
+| `--c-canvas` | `#1B1416` | `#141A13` | `#1B1510` | `#1C1318` |
+| `--c-rail` | `#21181B` | `#192017` | `#211A14` | `#22181D` |
+| `--c-card` | `#2A1F22` | `#212B1F` | `#2B221A` | `#2C1F26` |
+| `--c-card-pure` | `#32262A` | `#293526` | `#342A21` | `#35272F` |
+| `--c-soft` | `#3B2D31` | `#324030` | `#40342A` | `#40303A` |
+| `--c-primary` | `#F0A8B4` | `#A4CF85` | `#F2AA5A` | `#F294AF` |
+| `--c-primary-btn` | `#9E525F` | `#55773E` | `#A35814` | `#AC4763` |
+| `--c-primary-ink` | `#F0A8B4` | `#A4CF85` | `#F2AA5A` | `#F294AF` |
+| `--c-primary-soft` | `#452A31` | `#2B3D25` | `#48321C` | `#4A2735` |
+| `--c-secondary` | `#93C7AD` | `#E89578` | `#98B0EB` | `#8BC49E` |
+| `--c-secondary-ink` | `#93C7AD` | `#E89578` | `#98B0EB` | `#8BC49E` |
+| `--c-secondary-soft` | `#21382F` | `#43291F` | `#242E4B` | `#223829` |
+| `--c-tertiary` | `#F8ECEC` | `#EFF6E9` | `#FAF0E4` | `#FAEDF3` |
+| `--c-muted` | `#CBB3B6` | `#B5C6AA` | `#CDBAA5` | `#CFB5C1` |
+| `--c-alert` | `#F58C90` | `#F18C7F` | `#F48B7C` | `#F78C98` |
+
 - **Status tints:** use `--c-secondary-soft` / `--color-success` (on pace), `--c-warning-soft` / `--color-warning` (getting tight), `--c-alert-soft` / `--color-danger` (over). `--c-warning-soft` is `#FCEFD9` light and `#3A2A14` dark.
 - **Legacy Tailwind tints:** in dark mode, `bg-emerald|green-50/100`, `bg-amber|yellow-50/100` and `bg-rose|red-50/100` (with any `/opacity`) map to those soft tokens, and `text-emerald|amber|rose-600…900` map to the matching ink, so light chips such as "On pace" stay readable. Prefer the tokens in new code.
 - **Focus ring:** `2px` outline, offset `2px`; `--c-primary-btn` in light mode, the brighter `--c-primary` in dark mode.
 
-### 3.5 Tactile Materials & Elevation (`apps/web/src/styles/tactile.css`, ADR-049)
+### 3.5 Tactile Materials & Elevation (`packages/design-system/layers/materials.css`, ADR-049, ADR-082)
 
 Clean Skeuomorphism 80/20: the shell and cards stay warm-matte; real-object realism only on hero surfaces. One top light source. Every material is a `color-mix()` of the active theme's `--c-*` tokens, so all 4 themes and Warm Dark follow.
 
@@ -107,7 +141,7 @@ Clean Skeuomorphism 80/20: the shell and cards stay warm-matte; real-object real
 | `.sk-card`, `--sk-card-shadow` | Every card: soft and raised (ADR-050) |
 | `.sk-press`, `--sk-card-lift` | Tappable tiles: lift on hover, press on tap |
 | `.sk-btn`, `--sk-btn-shadow` / `--sk-btn-pressed` | Filled buttons with a 2px thickness that press down |
-| `.fab-safe` | Bottom room on `<main>` so the last row scrolls clear of the floating + |
+| `.sk-enamel` | Glossy enamel for fills, active steps and status pills |
 | `MoodSticker` + `public/moods/*.webp` | Her bunny sticker per check-in mood; decorative unless `label` is passed (ADR-060) |
 | `.sk-spine` (+ `--empty`, `.sk-spine-plate`, `.sk-spine-label`) | Cloth book spine; set `--spine` to tint it; paper label for the name (ADR-058) |
 | `.sk-lined`, `.sk-washi` | Ruled lines on a textarea that scroll with the text; washi tape strip |
@@ -119,16 +153,12 @@ Classes live in `@layer components`, so Tailwind utilities can still override th
 
 ---
 
-## 4. Typography — Fraunces titles + Poppins + Patrick Hand for her own words
+## 4. Typography: Fraunces, Poppins and Patrick Hand
 
-- **Titles (`.font-display`, ADR-063):** **Fraunces** serif, self-hosted via `@fontsource/fraunces`, for page and card titles in every space.
-- **Everything else:** **Poppins** self-hosted via `@fontsource/poppins` (`500`, `600`, `700`, `800`). No per-theme fonts.
-- **Weight Hierarchy (Bold-Forward Readability):**
-  - **Brand Wordmark, Hero KPI Figures, Active Nav/Tabs & Pills:** `font-weight: 800` (`ExtraBold`), tight display tracking (`-0.025em` to `-0.03em`).
-  - **Buttons, Inactive Nav/Sub-Tabs, Sub-Headings, Labels & Badges:** `font-weight: 700` (`Bold`).
-  - **Body Copy, Descriptions, Inputs & Checklist Rows:** `font-weight: 600` (`SemiBold`, `13.5–15px`, `line-height: 1.55–1.65`; Diary reading prose `15–16px`, `line-height: 1.8`).
-  - **Numeric Alignment (Mandatory):** Apply `.tabular-numbers` (`font-variant-numeric: tabular-nums lining-nums; font-weight: 800;`) on every `₱` amount, hour counter, percentage, timer, and streak.
-- **Handwriting (`.font-hand`, ADR-049):** **Patrick Hand** 400, self-hosted via `@fontsource/patrick-hand` (latin subset). Only for text she wrote herself: diary entries, notes, task names on paper, sticky notes, photo captions. Never for labels, buttons, numbers or navigation.
+- **Titles (`.font-display`, ADR-063):** **Fraunces**, self-hosted, for page and card titles in every space.
+- **Everything else:** **Poppins**, self-hosted. `400` and `500` for body copy and inputs, `600` and `700` for labels, tabs and buttons. No `800`.
+- **Numbers:** Poppins has no aligned digits and no ₱ sign. `Chestlist Figures` (`packages/design-system/layers/fonts.css`, a digits and ₱ subset of Plus Jakarta Sans, OFL) comes first in the font stack and covers only those characters. Put `.tabular` on every `₱` amount, percentage, timer and streak so columns line up.
+- **Handwriting (`.font-hand`, ADR-049):** **Patrick Hand** 400, self-hosted via `@fontsource/patrick-hand` (latin subset). Only for diary prose and notes the user wrote. Never for titles, labels, buttons, numbers or navigation.
 - **No filler kickers:** no uppercase date kickers ("2026-12-17 · DAILY OVERVIEW") and no subtitles that list a page's features. Dates read as "Friday, December 18".
 - **Scale:** `12px` (`kicker/badge/subtext`), `13.5px` (`body`), `15px` (`card-title`), `20px` (`section-title`), `24–28px` (`page-h1 / KPI`), `30–34px` (`hero-peso`).
 - **Minimum size:** no text below `12px`. The one exception is the mobile dock labels at `11px` with tight tracking, so "Keepsakes" fits a `360px` phone. Where a word can't fit a narrow cell (the Sunday "Reset" tag in the week strip on phones), show a dot and keep the word for screen readers.
@@ -142,8 +172,7 @@ Classes live in `@layer components`, so Tailwind utilities can still override th
   - Shell container: `28px`
   - Cards & Modals: `22px`
   - Nested inner cards & recessed rows: `14px`
-  - Buttons: `8px`
-  - Inputs: `11px`
+  - Buttons and inputs: `12px`
   - Circular icon medallions, progress bars, pills & mobile dock: `9999px`
 - **Elevation Discipline:** Matte layering (`--c-canvas` → `--c-card` → `--c-card-pure`) with `1px solid var(--c-border)` and whisper-soft warm shadows (`0 2px 10px -4px var(--c-shadow)`). Never use harsh black drop shadows or colored neon glows.
 
@@ -155,7 +184,7 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 
 ### Desktop (`>= 1024px`) — Collapsible Left Vertical Sidebar + Horizontal Sub-Tabs
 - **Left Vertical Sidebar (`236px` expanded / `72px` collapsed):**
-  - Top: Chestlist medallion + `Chestlist` ExtraBold wordmark + collapse toggle.
+  - Top: `Crest` + `Chestlist` wordmark in Fraunces + collapse toggle. The rail is stitched linen (`.at-folio`) with a raised pill for the open space.
   - **8 Vertical Spaces** (with smooth gliding spring pill indicator):
     1. **`Overview`** — Unified Home (7-day interactive Week Strip, Sunday Reset modal, Energy & Cycle check-in + Daily Guidance, Top Priorities with inline add, Habit Tree 1-tap bloom, Money Pulse hover chart + Alkansya deposit & 3-track pulse).
     2. **`Planner`** → Horizontal Sub-Tabs: `Today` *(Unlocked Checklist + 5-State Companion + Hydration + compact optional Focus Timer in Phase D)* · `Calendar` *(Weekly/Monthly + toggleable Finance due dates + Phase D `.ics` timetable import)* · `Habits` *(Monthly interactive grid + 5-Stage Growing Habit Tree + Daily Forest + W/M/Y)* · `Goals` *(6 Areas of Life Compass + Word of the Year + Monthly/Yearly Goals)* · `Meals` *(weekly meals + grocery list)*.
@@ -165,7 +194,7 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
     6. **`Library`** — Books, pages per day, quotes and a yearly goal.
     7. **`Learning`** — Courses, modules and study time, as cards or a table.
     8. **`Bucket list`** — Things to do someday; done items become polaroids.
-  - Bottom Footer: **Discrete Mode** eye toggle (`₱••••` & neutral `"Rest Day · Gentle"` cycle copy on Overview), Theme picker (4 themes), Notification Bell, and Profile/Settings menu.
+  - Bottom Footer: **Quick add** keycap, **Discrete Mode** eye toggle (`₱••••` & neutral `"Rest Day · Gentle"` cycle copy on Overview), Theme picker (4 themes), Notification Bell, and Profile/Settings menu.
 
 ### Tablet (`768px–1023px`) & Mobile (`< 768px`)
 - **Tablet:** Auto-collapsed icon sidebar (`72px`) + horizontal sub-tabs.
@@ -178,17 +207,16 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Primitive & Motion Stack (`ADR-025`):**
   - **`shadcn/ui`** (Radix UI accessible primitives: Dialog, Tabs, Select, Switch, Tooltip, Popover) styled strictly with Chestlist's `--c-*` Stitch tokens.
   - **`Animate UI`** (`animate-ui.com`, open-source copy-paste animated React primitives & Lucide icons powered by our existing `motion` `^12.23.24` dependency — smooth gliding active tab/sidebar pills, tactile checkboxes, animated number counters, subtle spring popovers).
-- **Open notebook parts (`ADR-081`, `packages/design-system/layers/notebook.css`):** Budget and Planner Today are full spreads. Other Planner and Finances tabs sit on one notebook page until they are redrawn.
-  - `Notebook`, `NotebookPage`: the page, its paper tabs, and two facing pages with rings on laptops. Phones show one page with punched holes.
-  - `--nb-desk`: the coloured desk behind the notebook, one colour per theme. Quiet text on it must pass `4.5:1`, so `--c-muted` is darker than before.
-  - `.nb-hand`: the user's own words in Patrick Hand. Labels, buttons and numbers stay in Poppins or Fraunces.
-  - `.nb-write`, `.nb-line`: write on a dashed line instead of in a box. `InkCheck`: an ink tick box.
-  - `.nb-mark`: highlighter on one key phrase or a selected filter. `.nb-circled`: today, and the Top 3 numbers.
-  - `.nb-squares`: ten squares for a weekly limit. `.nb-washi`: tape for a time block.
-  - `.nb-flat`: removes the card look from a part placed on a page.
+- **Atelier parts (`ADR-082`, `packages/design-system/layers/atelier.css`):**
+  - `SpacePage`, `SpaceHeader`: a space's clay medallion, title and tabs.
+  - `ClayMedallion`, `CategoryMedallion`: a clay icon on a ceramic disc, tinted by theme or by category.
+  - `EnamelBadge`: status with an icon. `EnamelStamp`: ticks a habit or task, with a spring press.
+  - `DateBlock`: tear-off desk calendar date. `Crest`: the brand medal.
+  - `.at-gauge`: recessed pace gauge with a brass pin for today. `.at-tumbler`: water. `.at-battery`: energy.
+  - `.at-card`, `.at-rule`, `.at-note`: card padding, a hairline under a heading, a stitched note.
   - The stacked account cards in Debt & Wallet keep their own look.
 - **Workspace parts (`ADR-079`, `packages/design-system/layers/workspace-v4.css`):**
-  - `.chest-panel-lead`: the one leading panel on a page. Never two. Notebook spreads use a title and ruled lines instead.
+  - `.chest-panel-lead`: the one leading panel on a page. Never two.
   - `SpaceHeader`: space title and its tabs. `.chest-section-title`: every section heading.
   - `WeekStrip`: picks a day, with dots for open tasks.
   - `StitchSegmented`: switches how one section is shown.
@@ -200,12 +228,12 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Category icons (`ADR-076`):** `CategoryIcon` draws a category's saved emoji as a clay icon. Never print the emoji itself in the interface.
 - **Stitch Circular Icon Medallions (`32–44px`):** Solid circular icon badges in 4 semantic tones (`Primary`, `Secondary`, `Tertiary`, `Alert`) anchoring card headers and key callouts.
 - **4 Stitch Button Variants:**
-  - `Primary`: `--c-primary-btn` fill, white ExtraBold/Bold text (max 1 per card).
+  - `Primary`: `--c-primary-btn` keycap, `--c-on-primary` label (max 1 per card). It sinks `2px` when pressed.
   - `Secondary`: `--c-secondary` fill, white Bold text (positive/financial/sync actions).
   - `Inverted`: `--c-tertiary` dark espresso/pine fill, white Bold text (high-emphasis dark utility actions like `"Apply"` or `"Settle"`).
   - `Outlined`: transparent/`--c-card-pure` fill with `1.5px solid var(--c-border-strong)`, `--c-tertiary` Bold text.
 - **Stitch 3-Track Thin Progress Bars:** `6px` rounded pill tracks (`--c-soft` track, animated `--c-primary` / `--c-secondary` / `--c-alert` fill) with numeric labels beside every bar.
-- **Recessed Inline Inputs:** `--c-soft` / `--c-card-pure` rounded (`11px`) inputs with `1.5px` border and `:focus-visible` `2px` `--c-primary-btn` outline.
+- **Recessed Inline Inputs:** `--c-soft` / `--c-card-pure` rounded (`12px`) inputs with `1.5px` border and `:focus-visible` `2px` `--c-primary-btn` outline.
 - **Compact Optional Focus Timer (`Planner → Today` — Phase D):** Small horizontal card (`Start` / `Pause` / `Reset` + `25:00` tabular readout) tucked neatly below Hydration inside `Planner → Today` — never crowding `Overview`.
 - **Tactile kit (`apps/web/src/components/ui/`, ADR-049):**
   - `TactilePaper`, `TactileReceipt`, `TactileSticky`, `TactilePushpin`, `TactileShelf`.
@@ -220,12 +248,11 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 
 ## 8. Icons, Motion & Accessibility
 
-- **Icons:** two families (ADR-049).
+- **Icons:** two families (ADR-049, ADR-082).
   - **Clay icons** (`ClayIcon`, 30 hand-drawn SVGs): soft rounded matte shapes, one top highlight, one contact shadow, tinted from the theme (`primary`, `secondary`, `water`, `butter`, `rose`, `leaf`). Used for categories, list tiles, habits, empty states. Replaces emoji in the UI, since emoji look different on every phone.
-  - **3D icons** (`Icon3D`, ADR-050): 41 Microsoft Fluent Emoji 3D images (MIT) as 160px WebP in `public/icons3d/`. For big friendly spots: tiles, the dock and sidebar, empty states. Their colours are fixed, so they never carry meaning that depends on the theme.
-  - **Line icons** (`lucide-react`, `1.85–2px` stroke) stay for small controls: back, close, search, edit, menu.
+  - **Line icons** (`lucide-react`, `1.75px` stroke) stay for small controls: back, close, search, edit, menu.
   - No bank logos or copyrighted characters.
-- **Motion:** presets in `apps/web/src/lib/motion.ts` (`springSoft`, `springPop`, `easeSoft`, `stagger`, `drawIn`); CSS easings `--ease-soft`, `--ease-bounce`. Bars grow, rings and gauges draw in, check marks draw, the floating + slides away while scrolling down and returns on scroll up. `<MotionConfig reducedMotion="user">` wraps the app and the CSS `prefers-reduced-motion` rule stops transitions, so everything is still when the phone asks for less motion.
+- **Motion:** presets in `apps/web/src/lib/motion.ts` (`springSoft`, `springPop`, `easeSoft`, `stagger`, `drawIn`); CSS easings `--ease-soft`, `--ease-bounce`. Bars grow, rings and gauges draw in, check marks draw. `<MotionConfig reducedMotion="user">` wraps the app and the CSS `prefers-reduced-motion` rule stops transitions, so everything is still when the phone asks for less motion.
 - **Accessibility (WCAG 2.1 AA Mandatory):**
   - `>= 4.5:1` text contrast across all **4 themes** and their Warm Dark variants, including status chips (§3.4).
   - Full keyboard navigation (`Tab`, `Escape`, `ArrowLeft`/`ArrowRight` on sub-tabs and Energy selector).

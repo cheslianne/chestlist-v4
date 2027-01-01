@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Minus, Pencil, Plus, Quote } from 'lucide-react';
 import { getManilaDateString } from '@chestlist/domain/dates';
-import { BOOK_STATUSES, BOOK_STATUS_LABEL, bookPercent, type Book, type BookStatus } from '@chestlist/domain/pursuits';
+import {
+  BOOK_STATUSES,
+  BOOK_STATUS_LABEL,
+  bookPercent,
+  type Book,
+  type BookStatus,
+} from '@chestlist/domain/pursuits';
 import { ConfirmDeleteButton, StitchButton, StitchProgressTrack } from '../../components/ui';
 
 const longDate = (date: string, thisYear: number) =>
@@ -13,13 +19,17 @@ const longDate = (date: string, thisYear: number) =>
   });
 
 /** Moves a book to another shelf, or removes it. */
-export const ShelfMenu: React.FC<{ book: Book; onStatus: (status: BookStatus) => void; onDelete: () => void }> = ({ book, onStatus, onDelete }) => (
+export const ShelfMenu: React.FC<{
+  book: Book;
+  onStatus: (status: BookStatus) => void;
+  onDelete: () => void;
+}> = ({ book, onStatus, onDelete }) => (
   <div className="flex shrink-0 items-center gap-1">
     <select
       value={book.status}
       onChange={(e) => onStatus(e.target.value as BookStatus)}
       aria-label={`Status of ${book.title}`}
-      className="chest-input px-2 py-1 text-[12px] font-bold"
+      className="chest-input px-2 py-1 text-[12px] font-semibold"
     >
       {BOOK_STATUSES.map((s) => (
         <option key={s} value={s}>
@@ -123,7 +133,7 @@ export const ReadingControls: React.FC<{
         >
           <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
-        <label className="flex items-baseline gap-1 text-[13px] font-bold text-[var(--c-muted)]">
+        <label className="flex items-baseline gap-1 text-[13px] font-medium text-[var(--c-muted)]">
           <span className="sr-only">Page you're on</span>
           <input
             value={page}
@@ -156,10 +166,13 @@ export const ReadingControls: React.FC<{
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      {pct != null && <StitchProgressTrack value={pct} tone="secondary" label={`${book.title}: ${pct}% read`} />}
+      {pct != null && (
+        <StitchProgressTrack value={pct} tone="secondary" label={`${book.title}: ${pct}% read`} />
+      )}
       {finishOn && (
         <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-          At your pace, you'll finish around {longDate(finishOn, Number(getManilaDateString().slice(0, 4)))}.
+          At your pace, you'll finish around{' '}
+          {longDate(finishOn, Number(getManilaDateString().slice(0, 4)))}.
         </p>
       )}
 
@@ -191,7 +204,12 @@ export const ReadingControls: React.FC<{
             <StitchButton type="submit" size="sm" disabled={!quoteText.trim()}>
               Save quote{page > 0 ? ` (page ${page})` : ''}
             </StitchButton>
-            <StitchButton type="button" variant="ghost" size="sm" onClick={() => setQuoteOpen(false)}>
+            <StitchButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setQuoteOpen(false)}
+            >
               Cancel
             </StitchButton>
           </div>

@@ -44,11 +44,12 @@ import { formatPHP } from '@chestlist/domain/money';
 import { CATEGORY_WARNING_THRESHOLD_PERCENT } from '@chestlist/domain/budget';
 import { isDevDemoModeEnabled } from '../lib/demoMode';
 import { SpotifyConnectBox } from '../components/SpotifyConnectBox';
-import { ChestIcon } from '../components/Navbar';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { PRIMARY_SPACES } from './navigation';
 import { cn } from '../lib/cn';
-import { Icon3D, type Icon3DName } from '../components/ui/Icon3D';
+import type { ClayIconName } from '../components/ui/ClayIcon';
+import { ClayMedallion } from '../components/ui/ClayMedallion';
+import { Crest } from '../components/ui/Crest';
 
 export interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -107,40 +108,27 @@ export function getSpaceIcon(space: PrimarySpace) {
 }
 
 /** 3D icon per space for the sidebar and the phone dock (ADR-050). */
-export const SPACE_ICON_3D: Record<PrimarySpace, Icon3DName> = {
-  overview: 'house',
-  planner: 'spiral-calendar',
-  'energy-cycle': 'high-voltage',
-  finances: 'purse',
-  keepsakes: 'notebook-with-decorative-cover',
-  library: 'books',
-  learning: 'graduation-cap',
-  'bucket-list': 'glowing-star',
+export const SPACE_CLAY_ICON: Record<PrimarySpace, ClayIconName> = {
+  overview: 'home',
+  planner: 'calendar',
+  'energy-cycle': 'bolt',
+  finances: 'wallet',
+  keepsakes: 'album',
+  library: 'book',
+  learning: 'cap',
+  'bucket-list': 'star',
 };
 
 /** Space icon that hops a little when its space becomes active. */
-export const SpaceNavIcon: React.FC<{ space: PrimarySpace; active: boolean; size?: number }> = ({
-  space,
-  active,
-  size = 24,
-}) => (
-  <motion.span
-    className="inline-flex"
-    initial={false}
-    animate={active ? { y: [0, -4, 0], scale: [1, 1.12, 1] } : { y: 0, scale: 1 }}
-    transition={{ duration: 0.45, ease: [0.34, 1.56, 0.64, 1] }}
-    style={{ filter: active ? 'none' : 'saturate(0.9)' }}
-  >
-    <Icon3D name={SPACE_ICON_3D[space]} size={size} />
-  </motion.span>
-);
-
 interface VerticalSidebarProps extends ShellControlsProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
+  /** Quick-add keycap (ADR-082); told whether the rail is folded. */
+  quickAction?: (compact: boolean) => React.ReactNode;
 }
 
 export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
+  quickAction,
   activeSpace,
   onSelectSpace,
   currentTheme,
@@ -234,24 +222,22 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? space.label : undefined}
         className={cn(
-          'relative w-full flex items-center gap-3 rounded-[10px] text-left transition-colors cursor-pointer min-h-[42px]',
-          collapsed ? 'justify-center px-2 py-2' : 'px-3.5 py-2',
+          'relative isolate flex min-h-[46px] w-full cursor-pointer items-center gap-3 rounded-[14px] text-left transition-colors pointer-coarse:min-h-11',
+          collapsed ? 'justify-center p-1.5' : 'px-2 py-1.5',
           isActive
-            ? 'text-[var(--c-tertiary)] font-extrabold'
-            : 'text-[var(--c-muted)] font-bold hover:text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55'
+            ? 'text-[var(--c-tertiary)] font-semibold'
+            : 'text-[var(--c-tertiary)] font-medium hover:bg-[var(--c-card-pure)]/50'
         )}
       >
         {isActive && (
           <motion.span
             layoutId="stitch-sidebar-active-pill"
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="absolute inset-0 -z-10 rounded-[10px] bg-[var(--c-card-pure)] shadow-[0_1px_2px_var(--c-shadow)]"
-          >
-            {!collapsed && <span aria-hidden="true" className="chest-rail-active-bar" />}
-          </motion.span>
+            className="sk-raised absolute inset-0 -z-10 rounded-[14px]"
+          />
         )}
-        <SpaceNavIcon space={space.id} active={isActive} size={22} />
-        {!collapsed && <span className="text-[13px] truncate">{space.label}</span>}
+        <ClayMedallion icon={SPACE_CLAY_ICON[space.id]} tone="primary" size={34} />
+        {!collapsed && <span className="truncate text-[14px]">{space.label}</span>}
       </button>
     );
   };
@@ -260,8 +246,8 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
     <aside
       aria-label="Primary navigation"
       className={cn(
-        'hidden md:flex flex-col justify-between shrink-0 sticky top-3 my-3 ml-3 h-[calc(100vh-1.5rem)] transition-[width] duration-200 z-30',
-        collapsed ? 'w-[78px] px-2.5 py-4' : 'w-[248px] px-3.5 py-4'
+        'at-folio hidden md:flex flex-col justify-between shrink-0 sticky top-3 my-3 ml-3 h-[calc(100vh-1.5rem)] transition-[width] duration-200 motion-reduce:transition-none z-30',
+        collapsed ? 'w-[84px] px-4 py-5' : 'w-[256px] px-5 py-5'
       )}
     >
       {/* Top: Brand + Collapse toggle + Grouped 8 Spaces */}
@@ -277,21 +263,11 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             onClick={() => onSelectSpace('overview')}
             className="flex items-center gap-2.5 cursor-pointer group text-left"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center shrink-0">
-              <ChestIcon className="w-5 h-5" />
-            </div>
+            <Crest size={collapsed ? 44 : 48} />
             {!collapsed && (
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display block text-[19px] font-semibold tracking-tight text-[var(--c-tertiary)] leading-none">
-                    Chestlist
-                  </span>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] leading-none">
-                    v4
-                  </span>
-                </div>
-                <span className="block text-[12px] font-semibold text-[var(--c-muted)] mt-1">
-                  Life &amp; Finance
+                <span className="font-display block text-[23px] font-medium leading-none tracking-tight text-[var(--c-tertiary)]">
+                  Chestlist
                 </span>
               </div>
             )}
@@ -302,7 +278,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+            className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 rounded-[10px] flex items-center justify-center text-[var(--c-muted)] hover:text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
           >
             {collapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -316,7 +292,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
         <nav className="space-y-3" aria-label="Spaces">
           <div className="space-y-1">
             {!collapsed && (
-              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">
+              <p className="px-3 pb-0.5 text-[12px] font-medium text-[var(--c-muted)]">
                 Daily rhythm
               </p>
             )}
@@ -325,7 +301,9 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
 
           <div className="pt-2 border-t border-[var(--c-border)] space-y-1">
             {!collapsed && (
-              <p className="px-3 pb-0.5 text-[12px] font-bold text-[var(--c-muted)]">Collections</p>
+              <p className="px-3 pb-0.5 text-[12px] font-medium text-[var(--c-muted)]">
+                Collections
+              </p>
             )}
             {collectionSpaces.map(renderSpaceItem)}
           </div>
@@ -334,6 +312,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
 
       {/* Bottom Utility Tray: Discrete Mode + Theme + Alerts + Profile */}
       <div className="space-y-2.5 pt-4 border-t border-[var(--c-border)]">
+        {quickAction?.(collapsed)}
         {/* Discrete Mode Eye Toggle (ADR-023) */}
         <button
           type="button"
@@ -358,22 +337,18 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             ) : (
               <Eye className="w-4 h-4 shrink-0" />
             )}
-            {!collapsed && (
-              <span className="text-xs font-bold truncate">
-                {discreteMode ? 'Discrete On' : 'Discrete Mode'}
-              </span>
-            )}
+            {!collapsed && <span className="text-xs font-semibold truncate">Discrete Mode</span>}
           </span>
           {!collapsed && (
             <span
               className={cn(
-                'text-[12px] font-extrabold px-1.5 py-0.5 rounded-full',
+                'text-[12px] font-semibold px-1.5 py-0.5 rounded-full',
                 discreteMode
                   ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)]'
                   : 'bg-[var(--c-soft)] text-[var(--c-muted)]'
               )}
             >
-              {discreteMode ? 'ON' : 'OFF'}
+              {discreteMode ? 'On' : 'Off'}
             </span>
           )}
         </button>
@@ -392,12 +367,12 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               title={
                 colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'
               }
-              className="w-10 h-10 rounded-[10px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
+              className="h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 rounded-[12px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
             >
               {colorMode === 'dark' ? (
-                <Sun className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={2.2} />
+                <Sun className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={1.75} />
               ) : (
-                <Moon className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={2.2} />
+                <Moon className="w-4 h-4 text-[var(--c-primary-ink)]" strokeWidth={1.75} />
               )}
             </button>
           </div>
@@ -411,13 +386,13 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                 setIsProfileOpen(false);
               }}
               aria-label={alertCount > 0 ? `Notifications, ${alertCount} active` : 'Notifications'}
-              className="relative w-10 h-10 rounded-[10px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
+              className="relative h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 rounded-[12px] flex items-center justify-center text-[var(--c-tertiary)] hover:bg-[var(--c-card-pure)]/55 transition-colors cursor-pointer"
             >
-              <Bell className="w-4 h-4" strokeWidth={2.2} />
+              <Bell className="w-4 h-4" strokeWidth={1.75} />
               {alertCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--c-alert)] text-white text-[12px] font-extrabold flex items-center justify-center"
+                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--c-alert)] text-[var(--c-card-pure)] text-[12px] font-semibold flex items-center justify-center"
                 >
                   {alertCount}
                 </span>
@@ -428,20 +403,18 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               <div
                 role="dialog"
                 aria-label="Notifications"
-                className="absolute bottom-12 left-0 w-72 rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-4 space-y-3 z-50"
+                className="absolute bottom-12 left-0 w-72 rounded-[18px] bg-[var(--c-card-pure)] sk-elevated p-4 space-y-3 z-50"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                    Gentle Alerts
-                  </span>
-                  <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                  <span className="text-xs font-semibold text-[var(--c-tertiary)]">Alerts</span>
+                  <span className="text-[12px] font-medium text-[var(--c-muted)]">
                     {alertCount} active
                   </span>
                 </div>
 
                 {alertCount === 0 ? (
                   <p className="text-xs font-semibold text-[var(--c-muted)] py-2">
-                    Everything looks calm — no budget warnings or due-soon reminders right now.
+                    No budget warnings or payments due soon.
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -457,11 +430,11 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                       >
                         <AlertCircle className="w-4 h-4 text-[var(--c-alert)] shrink-0 mt-0.5" />
                         <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                          <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                             {rem.debt.title}
                           </p>
                           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                            {rem.message} ·{' '}
+                            {rem.message},{' '}
                             {formatPHP(rem.debt.remainingCentavos, { discrete: discreteMode })}
                           </p>
                         </div>
@@ -480,7 +453,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                       >
                         <AlertTriangle className="w-4 h-4 text-[var(--c-primary-ink)] shrink-0 mt-0.5" />
                         <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                          <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                             {cat.name} at {cat.percent}%
                           </p>
                           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -511,12 +484,12 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             )}
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-full bg-[var(--c-primary-btn)] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full sk-enamel text-[var(--c-on-primary)] text-xs font-semibold flex items-center justify-center shrink-0">
                 {userInitial}
               </span>
               {!collapsed && (
                 <span className="min-w-0 text-left">
-                  <span className="block text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                  <span className="block text-xs font-semibold text-[var(--c-tertiary)] truncate">
                     {user?.name || 'My Chestlist'}
                   </span>
                   <span className="block text-[12px] font-semibold text-[var(--c-muted)] truncate">
@@ -532,10 +505,10 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
             <div
               role="menu"
               aria-label="Account and settings"
-              className="absolute bottom-14 left-0 w-72 max-h-[82vh] overflow-y-auto rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-3 space-y-2 z-50"
+              className="absolute bottom-14 left-0 w-72 max-h-[82vh] overflow-y-auto rounded-[18px] bg-[var(--c-card-pure)] sk-elevated p-3 space-y-2 z-50"
             >
               <div className="px-2 py-1.5 border-b border-[var(--c-border)]">
-                <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                   {user?.name || 'Chestlist User'}
                 </p>
                 {user?.email && (
@@ -551,7 +524,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                   setIsProfileOpen(false);
                   onOpenAiTasteModal();
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-extrabold text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)]/70 hover:bg-[var(--c-primary-soft)] cursor-pointer transition-colors"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-primary-ink)] bg-[var(--c-primary-soft)]/70 hover:bg-[var(--c-primary-soft)] cursor-pointer transition-colors"
               >
                 <Sparkles className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Teach Chestlist AI</span>
@@ -564,7 +537,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                     setIsProfileOpen(false);
                     onOpenReminders();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <Bell className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Reminders</span>
@@ -577,7 +550,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                     setIsProfileOpen(false);
                     onChangePassword();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <KeyRound className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Change password</span>
@@ -590,7 +563,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                     setIsProfileOpen(false);
                     onOpenSetup();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <Compass className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Setup guide</span>
@@ -603,7 +576,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                   setIsProfileOpen(false);
                   onOpenCategoriesModal();
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <Tags className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Manage Expense Categories</span>
@@ -612,19 +585,19 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleAutoReadMoodOnSave(!autoReadMoodOnSave)}
-                className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                   <span>Auto-read Diary mood</span>
                 </span>
-                <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--c-tertiary)]">
-                  {autoReadMoodOnSave ? 'ON' : 'OFF'}
+                <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--c-soft)] text-[var(--c-tertiary)]">
+                  {autoReadMoodOnSave ? 'On' : 'Off'}
                 </span>
               </button>
 
               <div className="px-2.5 py-1.5 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--c-muted)]">
                   <Trees className="w-3.5 h-3.5" />
                   <span>Habit Tree Style</span>
                 </div>
@@ -641,7 +614,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                       type="button"
                       onClick={() => onTreeIconPackChange(pack)}
                       className={cn(
-                        'px-2 py-1 rounded-[8px] text-[12px] font-bold cursor-pointer border transition-colors',
+                        'px-2 py-1 rounded-[8px] text-[12px] font-semibold cursor-pointer border transition-colors',
                         treeIconPack === pack
                           ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-tertiary)]'
                           : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
@@ -655,7 +628,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
               </div>
 
               <div className="px-2.5 py-1.5 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--c-muted)]">
                   <Music className="w-3.5 h-3.5" />
                   <span>Diary Song Picks</span>
                 </div>
@@ -670,7 +643,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                         type="button"
                         onClick={() => void handleSongLanguageChange(opt.value)}
                         className={cn(
-                          'px-1.5 py-1 rounded-[8px] text-[10.5px] font-bold cursor-pointer border transition-colors truncate',
+                          'px-1.5 py-1 rounded-[8px] text-[10.5px] font-semibold cursor-pointer border transition-colors truncate',
                           isSelected
                             ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-tertiary)]'
                             : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
@@ -695,7 +668,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                     setIsProfileOpen(false);
                     onExportData();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <Download className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                   <span>Export Backup (JSON)</span>
@@ -708,7 +681,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                       setIsProfileOpen(false);
                       onResetData();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                   >
                     <RefreshCw className="w-4 h-4" />
                     <span>Reset Sample Data (Dev)</span>
@@ -721,7 +694,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                     setIsProfileOpen(false);
                     onOpenLogoutModal();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>

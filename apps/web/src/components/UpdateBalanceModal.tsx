@@ -70,17 +70,17 @@ export const UpdateBalanceModal: React.FC<UpdateBalanceModalProps> = ({
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="p-3 rounded-[14px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
           <span className="text-xs text-[var(--color-muted)] font-medium">Currently recorded</span>
-          <span className="text-sm font-bold text-[var(--color-text)] tabular-numbers">
+          <span className="text-sm font-semibold text-[var(--color-text)] tabular-numbers">
             {formatPHP(account.balanceCentavos)}
           </span>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
             Actual Current Balance (PHP)
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
               ₱
             </span>
             <input

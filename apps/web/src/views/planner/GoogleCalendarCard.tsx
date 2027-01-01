@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  CalendarDays,
-  Link2,
-  Loader2,
-  LogIn,
-  RefreshCw,
-  ShieldCheck,
-  Unlink,
-  X,
-} from 'lucide-react';
+import { Link2, Loader2, LogIn, RefreshCw, ShieldCheck, Unlink, X } from 'lucide-react';
 
 import type { GoogleCalendarStatus } from '@chestlist/domain/types';
 
@@ -18,7 +9,7 @@ import {
   getGoogleCalendarAuthUrl,
   refreshGoogleCalendar,
 } from '../../services/planner';
-import { StitchButton, StitchCard, StitchMedallion } from '../../components/ui';
+import { StitchButton, StitchCard, ClayMedallion } from '../../components/ui';
 
 interface GoogleCalendarCardProps {
   status: GoogleCalendarStatus | undefined;
@@ -162,9 +153,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
     <StitchCard className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <StitchMedallion tone="secondary" size="sm">
-            <CalendarDays className="w-4 h-4" />
-          </StitchMedallion>
+          <ClayMedallion icon="calendar" size={44} />
           <div>
             <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Google Calendar</h2>
             <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -186,15 +175,15 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
         <div className="space-y-3">
           <div className="rounded-[14px] bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 px-3.5 py-3 space-y-2">
             <div>
-              <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
+              <p className="text-sm font-semibold text-[var(--c-tertiary)]">
                 {viaApi
                   ? `Connected with Google${status?.calendarName ? ` (${status.calendarName})` : ''}`
                   : `Connected by link${status?.calendarName ? ` to ${status.calendarName}` : ''}`}
               </p>
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                {status?.eventCount ?? 0} event days ·{' '}
-                {viaApi ? 'last 2 months to next 13 months' : 'last 2 months to next 6 months'} ·
-                Updated {timeAgo(status?.lastSyncedAt ?? null)} · Refreshes every 30 minutes
+                {status?.eventCount ?? 0} event days,{' '}
+                {viaApi ? 'last 2 months to next 13 months' : 'last 2 months to next 6 months'},
+                Updated {timeAgo(status?.lastSyncedAt ?? null)}, Refreshes every 30 minutes
               </p>
             </div>
             {viaApi && calendars.length > 0 && (
@@ -205,11 +194,11 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
                 {calendars.map((c) => (
                   <li
                     key={c.name}
-                    className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-tertiary)]"
+                    className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--c-tertiary)]"
                   >
                     <span
                       aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/10"
+                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-[var(--c-border-strong)]"
                       style={{ backgroundColor: c.color ?? 'var(--c-secondary)' }}
                     />
                     {c.name}
@@ -220,7 +209,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
           </div>
 
           {status?.lastError && (
-            <p className="text-xs font-bold text-[var(--c-alert)]">{status.lastError}</p>
+            <p className="text-xs font-semibold text-[var(--c-alert)]">{status.lastError}</p>
           )}
           {!viaApi && apiConfigured && (
             <p className="text-xs font-semibold text-[var(--c-tertiary)]">
@@ -279,7 +268,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
             calendar boxes.
           </p>
           <details className="group">
-            <summary className="text-[12px] font-bold text-[var(--c-muted)] cursor-pointer hover:text-[var(--c-tertiary)]">
+            <summary className="text-[12px] font-medium text-[var(--c-muted)] cursor-pointer hover:text-[var(--c-tertiary)]">
               Use a calendar link instead
             </summary>
             <div className="pt-3">{linkForm}</div>
@@ -289,7 +278,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
         linkForm
       )}
 
-      {error && <p className="text-xs font-bold text-[var(--c-alert)]">{error}</p>}
+      {error && <p className="text-xs font-semibold text-[var(--c-alert)]">{error}</p>}
     </StitchCard>
   );
 };

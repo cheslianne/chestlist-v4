@@ -3,10 +3,10 @@ import { AlertCircle, PiggyBank } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   HalfGauge,
-  Icon3D,
+  ClayIcon,
   SegmentRing,
   StitchButton,
-  type Icon3DName,
+  type ClayIconName,
   type RingSegment,
 } from '../../components/ui';
 import { BUDGET_PACE_LABEL, budgetPace } from '@chestlist/domain/budget';
@@ -31,7 +31,7 @@ export interface TodayTilesProps {
 
 const Tile: React.FC<{
   index: number;
-  icon: Icon3DName;
+  icon: ClayIconName;
   label: string;
   /** Read out after the visible text, e.g. "Open Planner". */
   spokenHint: string;
@@ -47,8 +47,8 @@ const Tile: React.FC<{
     className="sk-card sk-press flex min-h-[148px] flex-col rounded-[22px] border bg-[var(--c-card)] p-3.5 text-left cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
   >
     <span className="flex items-center justify-between gap-2">
-      <span className="text-[13px] font-extrabold text-[var(--c-muted)]">{label}</span>
-      <Icon3D name={icon} size={30} />
+      <span className="text-[13px] font-semibold text-[var(--c-muted)]">{label}</span>
+      <ClayIcon name={icon} size={30} />
     </span>{' '}
     <span className="mt-auto block">{children}</span>
     <span className="sr-only"> {spokenHint}</span>
@@ -104,9 +104,8 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
         : 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]';
   const reminder = fh.activeReminders[0];
-  const energyLabel = sleep?.energy
-    ? ENERGY_PRESETS.find((p) => p.level === sleep.energy)?.shortLabel
-    : null;
+  const energyIndex = ENERGY_PRESETS.findIndex((p) => p.level === sleep?.energy);
+  const energyLabel = ENERGY_PRESETS[energyIndex]?.shortLabel;
 
   return (
     <div className="space-y-3">
@@ -126,15 +125,15 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
             <span className="min-w-0">
               <span
                 id="money-tile-heading"
-                className="block text-[13px] font-extrabold text-[var(--c-muted)]"
+                className="block text-[13px] font-semibold text-[var(--c-muted)]"
               >
                 Left this week
               </span>
-              <span className="mt-0.5 block text-[30px] font-extrabold leading-none tracking-tight text-[var(--c-tertiary)] tabular">
+              <span className="mt-0.5 block text-[30px] font-semibold leading-none tracking-tight text-[var(--c-tertiary)] tabular">
                 {formatPHP(Math.round(left), { discrete: discreteMode })}
               </span>
             </span>
-            <Icon3D name="purse" size={46} className="-mt-1" />
+            <ClayIcon name="wallet" size={46} className="-mt-1" />
           </span>
           {fh.weeklyBudgetCentavos > 0 ? (
             <>
@@ -155,7 +154,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
                   {formatPHP(fh.weeklyBudgetCentavos, { discrete: discreteMode })}
                 </span>
                 <span
-                  className={cn('rounded-full px-2 py-0.5 text-[12px] font-extrabold', statusTone)}
+                  className={cn('rounded-full px-2 py-0.5 text-[12px] font-semibold', statusTone)}
                 >
                   {status}
                 </span>
@@ -171,7 +170,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-[14px] sk-well px-3 py-2">
             <p className="text-[12px] font-semibold text-[var(--c-muted)]">Alkansya</p>
-            <p className="text-[14px] font-extrabold text-[var(--c-secondary-ink)] tabular">
+            <p className="text-[14px] font-semibold text-[var(--c-secondary-ink)] tabular">
               {formatPHP(fh.totalSavedCentavos, { discrete: discreteMode })}
             </p>
           </div>
@@ -195,8 +194,8 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
               className="mt-0.5 w-4 h-4 shrink-0 text-[var(--c-alert)]"
               aria-hidden="true"
             />
-            <span className="min-w-0 text-[13px] font-bold text-[var(--c-alert)]">
-              {reminder.debt.title} · {reminder.message}
+            <span className="min-w-0 text-[13px] font-semibold text-[var(--c-alert)]">
+              {reminder.message}
             </span>
           </button>
         )}
@@ -205,7 +204,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
       <div className="grid grid-cols-2 gap-3">
         <Tile
           index={0}
-          icon="seedling"
+          icon="sprout"
           label="Habits"
           spokenHint={
             habits && habits.total > 0 ? 'done today. Open Planner habits' : 'Open Planner habits'
@@ -214,7 +213,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         >
           {habits && habits.total > 0 ? (
             <span className="flex items-end justify-between gap-1">
-              <span className="text-[26px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+              <span className="text-[26px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
                 {habits.done}
                 <span className="text-[15px] text-[var(--c-muted)]">/{habits.total}</span>
               </span>
@@ -229,24 +228,32 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
 
         <Tile
           index={1}
-          icon="droplet"
+          icon="drop"
           label="Water"
           spokenHint="Open Planner"
           onClick={() => onOpenSpace('planner', 'today')}
         >
-          <span className="text-[26px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
-            {water?.cups ?? 0}
-            <span className="text-[15px] text-[var(--c-muted)]">/{water?.target ?? 8} cups</span>
+          <span className="flex items-end justify-between gap-2">
+            <span className="tabular text-[26px] font-semibold leading-none text-[var(--c-tertiary)]">
+              {water?.cups ?? 0}
+              <span className="text-[15px] text-[var(--c-muted)]">/{water?.target ?? 8} cups</span>
+            </span>
+            <span aria-hidden="true" className="at-tumbler">
+              <motion.span
+                className="at-tumbler__water"
+                initial={{ scaleY: 0 }}
+                animate={{
+                  scaleY: water && water.target > 0 ? Math.min(1, water.cups / water.target) : 0,
+                }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+              />
+            </span>
           </span>
-          <Bar
-            value={water && water.target > 0 ? (water.cups / water.target) * 100 : 0}
-            color="var(--c-water)"
-          />
         </Tile>
 
         <Tile
           index={2}
-          icon="running-shoe"
+          icon="shoe"
           label="Steps"
           spokenHint={
             steps?.steps != null
@@ -264,7 +271,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
                 ticks={7}
                 className="-mb-1 max-w-[120px]"
               />
-              <span className="block text-center text-[18px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+              <span className="block text-center text-[18px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
                 {Math.round(stepCount).toLocaleString('en-PH')}
               </span>
             </>
@@ -275,22 +282,27 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
 
         <Tile
           index={3}
-          icon="crescent-moon"
+          icon="moon"
           label="Sleep"
           spokenHint="Open Energy"
           onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
         >
-          <span className="block text-[22px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+          <span className="block text-[22px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
             {sleep?.minutes ? formatSleepDuration(sleep.minutes) : 'Not logged'}
           </span>{' '}
           <span className="mt-1.5 flex flex-wrap gap-1">
             {sleep?.quality && (
-              <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-bold text-[var(--c-muted)]">
+              <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-medium text-[var(--c-muted)]">
                 {sleep.quality}
               </span>
             )}{' '}
             {energyLabel && (
-              <span className="rounded-full bg-[var(--c-secondary-soft)] px-2 py-0.5 text-[12px] font-bold text-[var(--c-secondary-ink)]">
+              <span className="flex w-full items-center gap-2 pt-1 text-[12px] font-medium text-[var(--c-muted)]">
+                <span aria-hidden="true" className="at-battery">
+                  {ENERGY_PRESETS.map((p, i) => (
+                    <span key={p.level} data-lit={i <= energyIndex} />
+                  ))}
+                </span>
                 {energyLabel} energy
               </span>
             )}

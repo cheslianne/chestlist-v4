@@ -9,8 +9,8 @@ export {
   stitchTabId,
   type AnimatedTabItem,
 } from './Tabs';
-export { Notebook, NotebookPage } from './Notebook';
-export { InkCheck } from './InkCheck';
+export { SpacePage } from './SpacePage';
+export { EnamelStamp } from './EnamelStamp';
 export {
   StitchDialog,
   StitchDialogTrigger,
@@ -50,7 +50,6 @@ export {
   type ClayIconProps,
   type ClayTone,
 } from './ClayIcon';
-export { Icon3D, type Icon3DName, type Icon3DProps } from './Icon3D';
 export { AnimatedLineChart, type AnimatedLineChartProps, type LinePoint } from './LineChart';
 export { SavedToast } from './SavedToast';
 export { ConfirmDeleteButton } from './ConfirmDeleteButton';
@@ -59,3 +58,6 @@ export { SpaceHeader } from './SpaceHeader';
 export { WeekStrip, WEEKDAY_SHORT, type WeekStripProps } from './WeekStrip';
 export { PhoneFold } from './PhoneFold';
 export { FormDialog, FormDialogActions, ErrorNote } from './FormDialog';
+export { Crest } from './Crest';
+export { DateBlock } from './DateBlock';
+export { ClayMedallion, CategoryMedallion } from './ClayMedallion';

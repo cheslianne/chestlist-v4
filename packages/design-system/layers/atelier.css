@@ -1,0 +1,537 @@
+/* ==========================================================================
+ * Chestlist v4: Boutique Tactile Atelier parts (ADR-082)
+ * The signature props and the shared parts that sit on porcelain: the folio rail,
+ * the crest, the pace gauge, the tear-off date, stamps, meters and ledgers.
+ * ========================================================================== */
+
+@layer materials {
+  /* Folio rail: linen cloth, a raised porcelain edge and one line of stitching inside it */
+  .at-folio {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--folio-radius, 28px);
+    border: 1px solid color-mix(in srgb, var(--c-thread) 50%, transparent);
+    background-color: var(--c-rail);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--c-thread) 9%, transparent) 0 1px,
+        transparent 1px 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--sk-light) 16%, transparent) 0 1px,
+        transparent 1px 3px
+      );
+    box-shadow: var(--sk-card-shadow);
+  }
+
+  .at-folio::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    z-index: 0;
+    border: 1.5px dashed color-mix(in srgb, var(--c-thread) 78%, transparent);
+    border-radius: calc(var(--folio-radius, 28px) - 7px);
+    pointer-events: none;
+  }
+
+  /* Crest: a ceramic disc in a brass ring */
+  .at-crest {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: var(--crest, 46px);
+    block-size: var(--crest, 46px);
+    border-radius: 50%;
+    color: var(--c-primary-btn);
+    background:
+      radial-gradient(circle at 50% 22%, var(--sk-light), transparent 58%) content-box,
+      linear-gradient(var(--c-card-pure), var(--c-card-pure)) content-box,
+      conic-gradient(
+          from 200deg,
+          var(--c-brass-deep),
+          var(--c-brass-hi) 22%,
+          var(--c-brass) 42%,
+          var(--c-brass-deep) 58%,
+          var(--c-brass-hi) 80%,
+          var(--c-brass-deep)
+        )
+        border-box;
+    padding: calc(var(--crest, 46px) * 0.085);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, #fff 50%, transparent) inset,
+      0 1px 2px var(--c-shadow),
+      0 6px 10px -6px var(--c-shadow);
+  }
+
+  .at-crest::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--crest, 46px) * 0.085);
+    border-radius: 50%;
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--c-tertiary) 30%, transparent);
+  }
+
+  .at-crest > svg {
+    position: relative;
+    inline-size: 56%;
+    block-size: 56%;
+    filter: drop-shadow(0 1px 0 color-mix(in srgb, #fff 70%, transparent));
+  }
+
+  [data-mode='dark'] .at-crest {
+    color: var(--c-primary);
+  }
+
+  [data-mode='dark'] .at-crest > svg {
+    filter: drop-shadow(0 1px 0 color-mix(in srgb, #000 60%, transparent));
+  }
+
+  /* Tear-off desk calendar */
+  .at-dateblock {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 76px;
+    padding-block-end: 9px;
+    border: 1px solid color-mix(in srgb, var(--c-thread) 46%, transparent);
+    border-radius: 14px;
+    background-color: var(--c-card-pure);
+    color: var(--c-tertiary);
+    box-shadow:
+      var(--sk-elevated),
+      0 3px 0 -1px var(--c-card),
+      0 3px 0 0 color-mix(in srgb, var(--c-thread) 46%, transparent),
+      0 6px 0 -2px var(--c-card),
+      0 6px 0 -1px color-mix(in srgb, var(--c-thread) 46%, transparent);
+  }
+
+  .at-dateblock__head {
+    inline-size: 100%;
+    padding-block: 5px;
+    border-radius: 13px 13px 0 0;
+    border-block-end: 1.5px dotted color-mix(in srgb, var(--c-card-pure) 70%, transparent);
+    background-color: var(--c-primary-btn);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 18%, transparent),
+      transparent 60%
+    );
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .at-dateblock__day {
+    margin-block-start: 5px;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Brass pin that marks today */
+  .at-pin {
+    position: absolute;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 36% 28%,
+      var(--c-brass-hi),
+      var(--c-brass) 46%,
+      var(--c-brass-deep)
+    );
+    box-shadow:
+      0 0 0 2px var(--c-card),
+      0 2px 4px 1px var(--c-shadow);
+  }
+}
+
+@layer components {
+  /* ---- Page ---- */
+  .at-stack {
+    display: grid;
+    align-items: start;
+    gap: 16px;
+  }
+
+  .at-stack > * {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 640px) {
+    .at-stack {
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .at-stack--pair {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    }
+
+    .at-stack--pair > .at-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Card padding: one rhythm on every space */
+  .at-card {
+    padding: 18px 16px;
+  }
+
+  @media (min-width: 640px) {
+    .at-card {
+      padding: 24px;
+    }
+  }
+
+  .at-rule {
+    border-block-end: 1px solid var(--c-border);
+  }
+
+  ul > .at-rule:last-child {
+    border-block-end-color: transparent;
+  }
+
+  /* A short line that matters: soft enamel behind the words */
+  .at-note {
+    padding: 2px 9px;
+    border-radius: 9px;
+    background-color: var(--c-positive-soft);
+    color: var(--c-positive-ink);
+    font-weight: 600;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .at-note[data-tone='alert'] {
+    background-color: var(--c-alert-soft);
+    color: var(--c-alert);
+  }
+
+  /* ---- Enamel status badge ---- */
+  .at-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 28px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+    background-color: var(--c-soft);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sk-light) 42%, transparent),
+      transparent 62%
+    );
+    box-shadow: 0 1px 1.5px color-mix(in srgb, var(--c-shadow) 75%, transparent);
+    color: var(--c-tertiary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .at-badge[data-tone='good'] {
+    background-color: var(--c-positive-soft);
+    color: var(--c-positive-ink);
+  }
+
+  .at-badge[data-tone='alert'] {
+    background-color: var(--c-alert-soft);
+    color: var(--c-alert);
+  }
+
+  [data-mode='dark'] .at-badge {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 8%, transparent),
+      transparent 62%
+    );
+  }
+
+  /* ---- Gauge: a carved track, a glossy enamel fill and the brass pin for today ---- */
+  .at-gauge {
+    position: relative;
+    block-size: 24px;
+    padding: 5px;
+    border-radius: 999px;
+    background-color: var(--c-well);
+    box-shadow: var(--sk-well-shadow);
+  }
+
+  .at-gauge__fill {
+    block-size: 100%;
+    min-inline-size: 14px;
+    border-radius: inherit;
+  }
+
+  .at-gauge > .at-pin {
+    inset-block-start: 4px;
+    translate: -50% 0;
+  }
+
+  /* ---- Fields pressed into the card ---- */
+  .at-write {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 18px;
+    background-color: var(--c-well);
+    box-shadow: var(--sk-well-shadow);
+  }
+
+  .at-write > :is(.at-write__what, .at-write__date, .at-write__account) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .at-write .chest-input {
+    min-block-size: 44px;
+    background-color: var(--c-card-pure);
+  }
+
+  @media (min-width: 640px) {
+    .at-write {
+      grid-template-columns: minmax(0, 1fr) 124px auto;
+    }
+
+    .at-write > .at-write__what {
+      grid-column: auto;
+    }
+
+    .at-write > .at-write__account {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .at-write > .at-write__date {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+  }
+
+  /* ---- Category medallion: pastel enamel with the clay icon on it ---- */
+  .at-medallion {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: var(--medallion, 40px);
+    block-size: var(--medallion, 40px);
+    border-radius: 50%;
+    background-color: var(--cat, var(--c-primary-soft));
+    background-image: radial-gradient(
+      circle at 50% 12%,
+      color-mix(in srgb, #fff 68%, transparent),
+      transparent 62%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 80%, transparent),
+      inset 0 -2px 3px color-mix(in srgb, var(--c-tertiary) 10%, transparent),
+      0 1px 2px var(--c-shadow),
+      0 5px 7px -5px var(--c-shadow);
+  }
+
+  .at-medallion--square {
+    border-radius: 32%;
+  }
+
+  [data-mode='dark'] .at-medallion {
+    background-image: radial-gradient(
+      circle at 50% 8%,
+      color-mix(in srgb, #fff 18%, transparent),
+      transparent 62%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent),
+      inset 0 -2px 3px color-mix(in srgb, #000 24%, transparent),
+      0 2px 4px var(--c-shadow);
+  }
+
+  /* ---- Category limit ---- */
+  .at-limit {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 11px 4px;
+    border-radius: 14px;
+  }
+
+  .at-limit__meter {
+    grid-column: 2 / -1;
+  }
+
+  .at-limit .at-medallion {
+    grid-row: span 2;
+  }
+
+  @media (hover: hover) {
+    .at-limit:hover {
+      background-color: color-mix(in srgb, var(--c-soft) 55%, transparent);
+    }
+  }
+
+  /* ---- Enamel stamp: the button is the target, the stamp is the drawing ---- */
+  .at-stamp {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    margin-inline-start: -6px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .at-stamp > span {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--c-muted);
+    background-color: var(--c-well);
+    box-shadow: var(--sk-well-shadow);
+    transition: border-color 150ms ease;
+  }
+
+  .at-stamp:hover > span {
+    border-color: var(--c-positive);
+  }
+
+  .at-stamp[aria-pressed='true'] > span {
+    border-color: color-mix(in srgb, var(--c-positive) 82%, #000);
+  }
+
+  @media (pointer: coarse) {
+    .at-stamp {
+      inline-size: 44px;
+      block-size: 44px;
+      margin-inline-start: -8px;
+    }
+  }
+
+  /* Water: a small ceramic tumbler that fills from the base */
+  .at-tumbler {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    inline-size: 38px;
+    block-size: 50px;
+    border: 3px solid var(--c-card-pure);
+    border-radius: 6px 6px 13px 13px;
+    background-color: color-mix(in srgb, var(--c-water-soft) 45%, var(--c-card-pure));
+    box-shadow:
+      var(--sk-raised),
+      0 0 0 1px var(--c-border-strong);
+  }
+
+  .at-tumbler__water {
+    position: absolute;
+    inset: 0;
+    background-color: var(--c-water);
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, #fff 40%, transparent),
+      transparent 45%
+    );
+    transform-origin: bottom;
+  }
+
+  /* Energy: four enamel cells in a porcelain case */
+  .at-battery {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 7px;
+    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-raised);
+  }
+
+  .at-battery > span {
+    inline-size: 9px;
+    block-size: 13px;
+    border-radius: 3px;
+    background-color: var(--c-soft);
+  }
+
+  .at-battery > [data-lit='true'] {
+    background-color: var(--c-positive);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 42%, transparent),
+      transparent 55%
+    );
+  }
+
+  /* The day you picked: a small porcelain tile, raised off the strip */
+  .at-picked {
+    border: 1px solid color-mix(in srgb, var(--c-thread) 60%, transparent);
+    border-radius: 11px;
+    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-raised);
+  }
+
+  .at-number {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    border-radius: 50%;
+    color: var(--c-on-secondary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Time blocks: pastel enamel strips on the day */
+  .at-block {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid color-mix(in srgb, var(--tape) 62%, var(--c-thread));
+    border-inline-start-width: 5px;
+    border-radius: 11px;
+    background-color: color-mix(in srgb, var(--tape, var(--c-primary)) 30%, var(--c-card-pure));
+    box-shadow: var(--sk-elevated);
+  }
+
+  /* Chesty stands beside their line of encouragement, not above it */
+  .at-chesty {
+    flex-direction: row;
+    text-align: start;
+  }
+
+  .at-chesty > p {
+    margin: 0;
+    padding-inline: 4px;
+  }
+
+  @media (forced-colors: active) {
+    .at-folio,
+    .at-medallion,
+    .at-stamp > span,
+    .at-gauge,
+    .at-badge {
+      border: 1px solid CanvasText;
+    }
+
+    .at-gauge__fill,
+    .at-pin {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}

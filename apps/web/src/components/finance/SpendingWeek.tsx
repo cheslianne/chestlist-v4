@@ -6,11 +6,11 @@ import { WEEKDAY_SHORT } from '../ui';
 import { cn } from '../../lib/cn';
 import { totalsByCategory } from './expenseCategory';
 
-const PLOT = 128;
+const PLOT = 136;
 
 /**
- * The week strip with money in it (ADR-079): Monday to Sunday, each day a bar colored in
- * by category, against the amount an even day would use. Picking a day says what went on it.
+ * The week strip with money in it (ADR-079): Monday to Sunday, each day a carved slot filled
+ * with enamel by category, against the amount an even day would use. Picking a day says what went on it.
  */
 export const SpendingWeek: React.FC<{
   expenses: Expense[];
@@ -58,31 +58,36 @@ export const SpendingWeek: React.FC<{
                     style={{ height: PLOT }}
                     aria-hidden="true"
                   >
-                    {d.total > 0 ? (
-                      <span
-                        className="chest-bar-in flex w-[62%] max-w-[46px] flex-col-reverse gap-[2px]"
-                        style={
-                          {
-                            height: Math.max(8, (d.total / max) * PLOT),
-                            '--i': i,
-                          } as React.CSSProperties
-                        }
-                      >
-                        {d.cats.map((c) => (
-                          <span
-                            key={c.id}
-                            className="nb-pencil"
-                            style={{ flexGrow: c.amountCentavos, backgroundColor: c.color }}
-                          />
-                        ))}
-                      </span>
-                    ) : (
-                      <span />
-                    )}
+                    <span className="sk-well flex h-full w-[60%] max-w-[36px] items-end overflow-hidden rounded-[14px] p-[3px]">
+                      {d.total > 0 && (
+                        <span
+                          className="chest-bar-in flex w-full flex-col-reverse gap-[2px] overflow-hidden rounded-[11px]"
+                          style={
+                            {
+                              height: `${Math.max(9, (d.total / max) * 100)}%`,
+                              '--i': i,
+                            } as React.CSSProperties
+                          }
+                        >
+                          {d.cats.map((c) => (
+                            <span
+                              key={c.id}
+                              className="sk-enamel"
+                              style={
+                                {
+                                  flexGrow: c.amountCentavos,
+                                  '--enamel': c.color,
+                                } as React.CSSProperties
+                              }
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </span>
                   </span>
                   <span
                     aria-hidden="true"
-                    className="flex w-full flex-col items-center border-t-2 border-[var(--c-tertiary)] pt-2 text-[var(--c-tertiary)]"
+                    className="flex w-full flex-col items-center pt-2 text-[var(--c-tertiary)]"
                   >
                     <span className="text-[12px] font-semibold leading-tight text-[var(--c-muted)]">
                       {d.label}
@@ -91,7 +96,7 @@ export const SpendingWeek: React.FC<{
                       className={cn(
                         'mt-0.5 inline-flex h-8 min-w-9 items-center justify-center text-[16px] font-semibold leading-none tabular',
                         isPicked
-                          ? 'nb-circled'
+                          ? 'at-picked'
                           : 'border-2 border-transparent group-hover:text-[var(--c-secondary-ink)]'
                       )}
                     >
@@ -113,10 +118,10 @@ export const SpendingWeek: React.FC<{
       </div>
 
       <div
-        className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-[var(--c-muted)]"
+        className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--c-muted)]"
         aria-live="polite"
       >
-        <span className="font-bold text-[var(--c-tertiary)] tabular">
+        <span className="font-semibold text-[var(--c-tertiary)] tabular">
           {day.date === today ? 'Today' : friendlyDate(day.date, 'short')}: {formatPHP(day.total)}
         </span>
         {day.total === 0 && <span>{day.date > today ? 'Not here yet' : 'Nothing spent'}</span>}

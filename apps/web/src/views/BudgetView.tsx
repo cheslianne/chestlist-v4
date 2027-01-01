@@ -32,7 +32,6 @@ import { getManilaWeekBounds } from '@chestlist/domain/dates';
 import { parsePesoToCentavos } from '@chestlist/domain/money';
 import { History, Pencil } from 'lucide-react';
 import {
-  NotebookPage,
   PhoneFold,
   StitchButton,
   StitchDialog,
@@ -362,53 +361,50 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
   }, [allowanceInput]);
 
   return (
-    <>
-      <NotebookPage>
-        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <h2 className="nb-title">{weekTitle(today)}</h2>
-          <div className="-mx-2 flex flex-wrap">
-            {onSetWeeklyBudget && (
+    <div className="at-stack at-stack--pair">
+      <div className="at-wide">
+        <BudgetSummary
+          title={weekTitle(today)}
+          actions={
+            <>
+              {onSetWeeklyBudget && (
+                <StitchButton
+                  variant="ghost"
+                  size="sm"
+                  className="px-2"
+                  onClick={openAllowanceEditor}
+                >
+                  <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  {hasWeeklyBudget ? 'Edit allowance' : 'Set allowance'}
+                </StitchButton>
+              )}
               <StitchButton
                 variant="ghost"
                 size="sm"
                 className="px-2"
-                onClick={openAllowanceEditor}
+                onClick={() => setIsRecapOpen(true)}
               >
-                <Pencil className="h-4 w-4" aria-hidden="true" />
-                {hasWeeklyBudget ? 'Edit allowance' : 'Set allowance'}
+                <History className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                Past weeks
               </StitchButton>
-            )}
-            <StitchButton
-              variant="ghost"
-              size="sm"
-              className="px-2"
-              onClick={() => setIsRecapOpen(true)}
-            >
-              <History className="h-4 w-4" aria-hidden="true" />
-              Past weeks
-            </StitchButton>
-          </div>
-        </div>
+            </>
+          }
+          weeklyBudgetCentavos={financialHealth.weeklyBudgetCentavos}
+          spentCentavos={financialHealth.budgetSpentCentavos}
+          leftCentavos={financialHealth.budgetLeftCentavos}
+          isOver={isOverBudget}
+          overCentavos={overAmountCentavos}
+          spentPercent={rawSpentPercent}
+          safePerDayCentavos={dailySafeSpendCentavos}
+          daysLeft={daysLeftInWeek}
+          expenses={expenses}
+          categories={categories}
+          today={today}
+        />
+      </div>
 
-        <div className="mt-6">
-          <BudgetSummary
-            weeklyBudgetCentavos={financialHealth.weeklyBudgetCentavos}
-            spentCentavos={financialHealth.budgetSpentCentavos}
-            leftCentavos={financialHealth.budgetLeftCentavos}
-            isOver={isOverBudget}
-            overCentavos={overAmountCentavos}
-            spentPercent={rawSpentPercent}
-            safePerDayCentavos={dailySafeSpendCentavos}
-            daysLeft={daysLeftInWeek}
-            expenses={expenses}
-            categories={categories}
-            today={today}
-          />
-        </div>
-      </NotebookPage>
-
-      <NotebookPage>
-        <h2 className="nb-title mb-2">What I bought</h2>
+      <div className="sk-card at-card">
+        <h2 className="chest-section-title mb-3">What I bought</h2>
         <AddExpenseForm
           categories={categories}
           useSubcategories={useSubcategories}
@@ -454,22 +450,10 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             onSubcategoryCreated={onSubcategoryCreated}
           />
         </section>
+      </div>
 
-        <PhoneFold label="This week’s receipt" kind="more" className="mt-9">
-          <WeekReceipt
-            expenses={expenses}
-            weekRangeLabel={financialHealth.weekRangeLabel}
-            spentCentavos={financialHealth.budgetSpentCentavos}
-            weeklyBudgetCentavos={financialHealth.weeklyBudgetCentavos}
-            leftCentavos={financialHealth.budgetLeftCentavos}
-            isOver={isOverBudget}
-            overCentavos={overAmountCentavos}
-          />
-        </PhoneFold>
-      </NotebookPage>
-
-      <NotebookPage>
-        <div>
+      <div className="at-stack">
+        <div className="sk-card at-card">
           <CategoryLimitsGrid
             categories={categoryLimits}
             onSetLimit={onSetCategoryLimit}
@@ -477,7 +461,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           />
         </div>
 
-        <section aria-labelledby="spending-breakdown-heading" className="mt-9">
+        <section aria-labelledby="spending-breakdown-heading" className="sk-card at-card">
           <h3 id="spending-breakdown-heading" className="chest-section-title mb-4">
             Where it went
           </h3>
@@ -500,7 +484,18 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             />
           </PhoneFold>
         </section>
-      </NotebookPage>
+        <PhoneFold label="This week’s receipt" kind="more">
+          <WeekReceipt
+            expenses={expenses}
+            weekRangeLabel={financialHealth.weekRangeLabel}
+            spentCentavos={financialHealth.budgetSpentCentavos}
+            weeklyBudgetCentavos={financialHealth.weeklyBudgetCentavos}
+            leftCentavos={financialHealth.budgetLeftCentavos}
+            isOver={isOverBudget}
+            overCentavos={overAmountCentavos}
+          />
+        </PhoneFold>
+      </div>
 
       <StitchDialog
         open={isEditingAllowance && Boolean(onSetWeeklyBudget)}
@@ -528,7 +523,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-bold text-[var(--c-muted)]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-medium text-[var(--c-muted)]"
               >
                 ₱
               </span>
@@ -547,7 +542,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 aria-describedby={
                   allowanceError ? 'weekly-allowance-error' : 'weekly-allowance-hint'
                 }
-                className="chest-input min-h-[56px] w-full py-2 pl-10 pr-4 text-[24px] font-extrabold tracking-[-0.02em] tabular"
+                className="chest-input min-h-[56px] w-full py-2 pl-10 pr-4 text-[24px] font-semibold tracking-[-0.02em] tabular"
               />
             </div>
             {allowanceError && (
@@ -573,9 +568,9 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                       setAllowanceError(null);
                     }}
                     className={cn(
-                      'min-h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-bold transition-colors tabular pointer-coarse:min-h-11',
+                      'min-h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-semibold transition-colors tabular pointer-coarse:min-h-11',
                       isSelected
-                        ? 'bg-[var(--c-primary-btn)] text-white'
+                        ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)]'
                         : 'bg-[var(--c-soft)] text-[var(--c-tertiary)] hover:bg-[var(--c-primary-soft)]'
                     )}
                   >
@@ -645,6 +640,6 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           }, 0);
         }}
       />
-    </>
+    </div>
   );
 };

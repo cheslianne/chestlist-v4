@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageUp, Maximize2 } from 'lucide-react';
 import {
-  Icon3D,
+  ClayIcon,
   StitchButton,
   StitchDialog,
   StitchDialogContent,
@@ -21,6 +21,16 @@ const visionKey = (year: number) => ['vision-year', year] as const;
  * Overview vision board (ADR-051): her own corkboard photo in a wooden frame, shown whole.
  * Phones get a short strip that opens the full photo. "Change vision" uploads a new one.
  */
+/** True while loading, so the board keeps its place until we know there is no photo. */
+export function useHasBoardPhoto(year: number): boolean {
+  const vision = useQuery({
+    queryKey: visionKey(year),
+    queryFn: () => fetchVisionYear(year),
+    staleTime: 30 * 60 * 1000,
+  });
+  return vision.isPending || Boolean(vision.data?.boardPhotoUrl);
+}
+
 export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => void }> = ({
   year,
   showToast,
@@ -79,7 +89,7 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
     >
       <div className="mb-2 sm:mb-3 flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5">
-          <Icon3D name="framed-picture" size={26} />
+          <ClayIcon name="frame" size={26} />
           <h2 id="vision-heading" className="font-display text-[19px] text-[var(--c-tertiary)]">
             {year} vision
           </h2>
@@ -127,9 +137,7 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
           boxShadow: 'var(--sk-card-shadow)',
         }}
       >
-        <div
-          className="sk-cork relative flex items-center justify-center overflow-hidden rounded-[10px] min-h-[72px] sm:min-h-[140px]"
-        >
+        <div className="sk-cork relative flex items-center justify-center overflow-hidden rounded-[10px] min-h-[72px] sm:min-h-[140px]">
           {vision.isLoading ? (
             <p role="status" className="py-12 text-[13px] font-semibold text-[var(--c-tertiary)]">
               Loading your vision board…
@@ -150,27 +158,37 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
                 transition={{ duration: 0.5 }}
                 className="mx-auto block h-[112px] w-full object-cover sm:h-auto sm:max-h-[380px] sm:object-contain"
               />
-              <span className="sm:hidden absolute bottom-1.5 right-1.5 rounded-full bg-[var(--c-card-pure)]/90 px-2 py-0.5 text-[12px] font-bold text-[var(--c-tertiary)]">
+              <span className="sm:hidden absolute bottom-1.5 right-1.5 rounded-full bg-[var(--c-card-pure)]/90 px-2 py-0.5 text-[12px] font-semibold text-[var(--c-tertiary)]">
                 Tap to open
               </span>
             </button>
           ) : (
             <div className="flex flex-row sm:flex-col items-center gap-3 sm:gap-2 px-4 sm:px-6 py-3 sm:py-8 text-left sm:text-center w-full sm:w-auto justify-between sm:justify-center">
               <TactilePushpin className="hidden sm:block absolute left-6 top-4" />
-              <TactilePushpin className="hidden sm:block absolute right-8 top-6" tone="var(--c-secondary)" />
+              <TactilePushpin
+                className="hidden sm:block absolute right-8 top-6"
+                tone="var(--c-secondary)"
+              />
               <span className="hidden sm:block">
-                <Icon3D name="pushpin" size={44} />
+                <ClayIcon name="pin" size={44} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[14px] sm:text-[15px] font-extrabold text-[var(--c-tertiary)]">
+                <span className="block text-[14px] sm:text-[15px] font-semibold text-[var(--c-tertiary)]">
                   Add your vision board
                 </span>
                 <span className="block max-w-xs text-[12px] font-semibold text-[var(--c-tertiary)]/80">
                   <span className="sm:hidden">Only you can see it.</span>
-                  <span className="hidden sm:inline">Upload a photo of your corkboard. Only you can see it.</span>
+                  <span className="hidden sm:inline">
+                    Upload a photo of your corkboard. Only you can see it.
+                  </span>
                 </span>
               </span>
-              <StitchButton size="sm" onClick={pick} disabled={busy} className="mt-0 sm:mt-1 shrink-0">
+              <StitchButton
+                size="sm"
+                onClick={pick}
+                disabled={busy}
+                className="mt-0 sm:mt-1 shrink-0"
+              >
                 {busy ? 'Uploading…' : 'Choose a photo'}
               </StitchButton>
             </div>
@@ -178,7 +196,7 @@ export const VisionBoard: React.FC<{ year: number; showToast?: (m: string) => vo
           {busy && photo && (
             <div
               role="status"
-              className="absolute inset-0 flex items-center justify-center bg-[var(--c-card)]/70 text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="absolute inset-0 flex items-center justify-center bg-[var(--c-card)]/70 text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Uploading…
             </div>

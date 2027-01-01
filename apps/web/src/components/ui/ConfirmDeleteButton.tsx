@@ -44,14 +44,14 @@ export function ConfirmDeleteButton({
           }
         }}
       >
-        <span className="text-[12px] font-bold text-[var(--c-tertiary)]">Remove?</span>
+        <span className="text-[12px] font-semibold text-[var(--c-tertiary)]">Remove?</span>
         <button
           type="button"
           onClick={() => {
             setAsking(false);
             onConfirm();
           }}
-          className="sk-raised h-8 rounded-full px-3 text-[12px] font-bold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+          className="sk-raised h-8 rounded-full px-3 text-[12px] font-semibold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
         >
           Yes, remove
         </button>
@@ -59,7 +59,7 @@ export function ConfirmDeleteButton({
           ref={keepRef}
           type="button"
           onClick={() => setAsking(false)}
-          className="h-8 rounded-full px-3 text-[12px] font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+          className="h-8 rounded-full px-3 text-[12px] font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
         >
           Keep
         </button>

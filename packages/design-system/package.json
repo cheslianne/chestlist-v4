@@ -11,6 +11,8 @@
     "./materials.css": "./layers/materials.css",
     "./surfaces-v4.css": "./layers/surfaces-v4.css",
     "./workspace-v4.css": "./layers/workspace-v4.css",
+    "./atelier.css": "./layers/atelier.css",
+    "./fonts.css": "./layers/fonts.css",
     "./motion.css": "./layers/motion.css",
     "./components.css": "./layers/components.css",
     "./motion": {

@@ -12,10 +12,26 @@ import { cn } from '../../lib/cn';
 import { friendlyDate } from '@chestlist/domain/dates';
 
 export const PHASE_STYLES: Record<string, { bg: string; ink: string; dot: string }> = {
-  Menstrual: { bg: 'var(--phase-menstrual-bg)', ink: 'var(--phase-menstrual-ink)', dot: 'var(--phase-menstrual)' },
-  Follicular: { bg: 'var(--phase-follicular-bg)', ink: 'var(--phase-follicular-ink)', dot: 'var(--phase-follicular)' },
-  Ovulatory: { bg: 'var(--phase-ovulatory-bg)', ink: 'var(--phase-ovulatory-ink)', dot: 'var(--phase-ovulatory)' },
-  Luteal: { bg: 'var(--phase-luteal-bg)', ink: 'var(--phase-luteal-ink)', dot: 'var(--phase-luteal)' },
+  Menstrual: {
+    bg: 'var(--phase-menstrual-bg)',
+    ink: 'var(--phase-menstrual-ink)',
+    dot: 'var(--phase-menstrual)',
+  },
+  Follicular: {
+    bg: 'var(--phase-follicular-bg)',
+    ink: 'var(--phase-follicular-ink)',
+    dot: 'var(--phase-follicular)',
+  },
+  Ovulatory: {
+    bg: 'var(--phase-ovulatory-bg)',
+    ink: 'var(--phase-ovulatory-ink)',
+    dot: 'var(--phase-ovulatory)',
+  },
+  Luteal: {
+    bg: 'var(--phase-luteal-bg)',
+    ink: 'var(--phase-luteal-ink)',
+    dot: 'var(--phase-luteal)',
+  },
 };
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -31,11 +47,17 @@ export const CycleCalendar: React.FC<{
   discreteMode: boolean;
   onPeriodStarted: (date: string) => void;
 }> = ({ today, settings, logs, discreteMode, onPeriodStarted }) => {
-  const [ym, setYm] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) }));
+  const [ym, setYm] = useState(() => ({
+    y: Number(today.slice(0, 4)),
+    m: Number(today.slice(5, 7)),
+  }));
   const [picked, setPicked] = useState<string | null>(null);
   const [dir, setDir] = useState(0);
 
-  const cells = useMemo(() => buildCycleCalendarMap(ym.y, ym.m, settings, logs), [ym, settings, logs]);
+  const cells = useMemo(
+    () => buildCycleCalendarMap(ym.y, ym.m, settings, logs),
+    [ym, settings, logs]
+  );
   const lead = new Date(Date.UTC(ym.y, ym.m - 1, 1)).getUTCDay();
   const title = new Date(Date.UTC(ym.y, ym.m - 1, 1)).toLocaleDateString('en-US', {
     month: 'long',
@@ -54,9 +76,13 @@ export const CycleCalendar: React.FC<{
 
   const describe = (c: (typeof cells)[number]): string => {
     if (!c.phase) return 'No estimate for this day yet.';
-    if (discreteMode) return 'Wellness day · gentle pace';
-    const tag = c.isLoggedPeriod ? 'Logged period' : c.isPredictedPeriod ? 'Predicted period' : c.phase;
-    return `${tag} · cycle day ${c.cycleDay}`;
+    if (discreteMode) return 'Wellness day, gentle pace';
+    const tag = c.isLoggedPeriod
+      ? 'Logged period'
+      : c.isPredictedPeriod
+        ? 'Predicted period'
+        : c.phase;
+    return `${tag}, cycle day ${c.cycleDay}`;
   };
 
   return (
@@ -70,7 +96,7 @@ export const CycleCalendar: React.FC<{
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
-        <h3 className="text-[15px] font-extrabold text-[var(--c-tertiary)]" aria-live="polite">
+        <h3 className="text-[15px] font-semibold text-[var(--c-tertiary)]" aria-live="polite">
           {title}
         </h3>
         <button
@@ -85,7 +111,7 @@ export const CycleCalendar: React.FC<{
 
       <div className="grid grid-cols-7 gap-1.5 text-center" aria-hidden="true">
         {WEEKDAYS.map((d) => (
-          <span key={d} className="text-[12px] font-bold text-[var(--c-muted)]">
+          <span key={d} className="text-[12px] font-medium text-[var(--c-muted)]">
             {d}
           </span>
         ))}
@@ -115,7 +141,7 @@ export const CycleCalendar: React.FC<{
                 aria-pressed={isPicked}
                 aria-label={`${friendlyDate(c.date)}: ${describe(c)}`}
                 className={cn(
-                  'relative aspect-square rounded-[11px] text-[13px] font-extrabold tabular cursor-pointer transition-transform',
+                  'relative aspect-square rounded-[11px] text-[13px] font-semibold tabular cursor-pointer transition-transform',
                   'flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                   isPicked ? 'sk-well scale-95' : st ? 'sk-raised' : 'sk-well',
                   isToday && 'ring-2 ring-[var(--c-tertiary)]'
@@ -123,7 +149,10 @@ export const CycleCalendar: React.FC<{
                 style={{
                   backgroundColor: st && !isPicked ? st.bg : undefined,
                   color: st ? st.ink : 'var(--c-muted)',
-                  outline: !discreteMode && c.isPredictedPeriod ? '2px dashed var(--phase-menstrual)' : undefined,
+                  outline:
+                    !discreteMode && c.isPredictedPeriod
+                      ? '2px dashed var(--phase-menstrual)'
+                      : undefined,
                   outlineOffset: -3,
                 }}
               >
@@ -142,10 +171,14 @@ export const CycleCalendar: React.FC<{
       </AnimatePresence>
 
       {!discreteMode && (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-bold text-[var(--c-muted)]">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-medium text-[var(--c-muted)]">
           {Object.entries(PHASE_STYLES).map(([name, st]) => (
             <li key={name} className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: st.dot }} aria-hidden="true" />
+              <span
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: st.dot }}
+                aria-hidden="true"
+              />
               {name}
             </li>
           ))}
@@ -164,17 +197,21 @@ export const CycleCalendar: React.FC<{
         {pickedCell && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] sk-well px-3 py-2">
             <p className="text-[13px] font-semibold text-[var(--c-tertiary)]">
-              <span className="font-extrabold">
+              <span className="font-semibold">
                 {new Date(`${pickedCell.date}T00:00:00`).toLocaleDateString('en-US', {
                   weekday: 'short',
                   month: 'short',
                   day: 'numeric',
                 })}
-              </span>{' '}
-              · {describe(pickedCell)}
+              </span>
+              , {describe(pickedCell)}
             </p>
             {pickedCell.date <= today && !pickedCell.isLoggedPeriod && (
-              <StitchButton size="sm" variant="secondary" onClick={() => onPeriodStarted(pickedCell.date)}>
+              <StitchButton
+                size="sm"
+                variant="secondary"
+                onClick={() => onPeriodStarted(pickedCell.date)}
+              >
                 Period started this day
               </StitchButton>
             )}

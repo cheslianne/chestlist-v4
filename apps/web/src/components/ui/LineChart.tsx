@@ -92,10 +92,10 @@ export const AnimatedLineChart: React.FC<AnimatedLineChartProps> = ({
     <figure className={cn('w-full', className)}>
       {points.length > 0 && (
         <p className="mb-2 text-[13px] font-semibold text-[var(--c-muted)]" aria-live="polite">
-          <span className="text-[var(--c-tertiary)] font-extrabold tabular">
+          <span className="text-[var(--c-tertiary)] font-semibold tabular">
             {format(points[shown].value)}
           </span>{' '}
-          · {points[shown].label}
+          on {points[shown].label}
         </p>
       )}
       <div ref={boxRef} className="w-full">
@@ -210,7 +210,8 @@ export const AnimatedLineChart: React.FC<AnimatedLineChartProps> = ({
           ))}
 
           {Array.from({ length: n }, (_, i) =>
-            (i % tickEvery === 0 && n - 1 - i >= tickEvery) || i === n - 1 ? (
+            (i % tickEvery === 0 && n - 1 - i >= tickEvery && (i === 0 || x(i) - x(0) >= 76)) ||
+            i === n - 1 ? (
               <text
                 key={i}
                 x={x(i)}

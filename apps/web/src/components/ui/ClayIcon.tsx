@@ -133,6 +133,84 @@ export const CLAY_ICONS = {
     { t: 'rect', x: 32, y: 17, w: 8, h: 21, r: 2.5, f: 'leaf' },
     { t: 'rect', x: 5, y: 38, w: 38, h: 4, r: 2, f: 'cream' },
   ],
+  trophy: [
+    { t: 'line', d: 'M13 12H8c0 8 3 11 8 12M35 12h5c0 8-3 11-8 12', f: 'butter', w: 4 },
+    { t: 'path', d: 'M13 6h22v13a11 11 0 0 1-22 0z', f: 'butter' },
+    { t: 'rect', x: 21, y: 28, w: 6, h: 9, r: 2, f: 'flame' },
+    { t: 'rect', x: 14, y: 36, w: 20, h: 7, r: 3, f: 'main' },
+  ],
+  sprout: [
+    { t: 'line', d: 'M24 30V18', f: 'leaf', w: 4 },
+    { t: 'path', d: 'M23 20C12 21 8 15 8 7c10 0 16 4 15 13z', f: 'leaf' },
+    { t: 'path', d: 'M25 17c0-8 6-11 15-10 0 8-6 12-15 10z', f: 'leaf' },
+    { t: 'path', d: 'M12 29h24l-3 13a3 3 0 0 1-3 2H18a3 3 0 0 1-3-2z', f: 'main' },
+    { t: 'rect', x: 10, y: 26, w: 28, h: 7, r: 3, f: 'light' },
+  ],
+  cap: [
+    { t: 'path', d: 'M12 22v11c0 5 24 5 24 0V22z', f: 'main' },
+    { t: 'path', d: 'M24 8L4 18.5 24 29l20-10.5z', f: 'deep' },
+    { t: 'line', d: 'M40 20v11', f: 'butter', w: 3 },
+    { t: 'circle', cx: 40, cy: 33, r: 3.5, f: 'butter' },
+  ],
+  letter: [
+    { t: 'rect', x: 5, y: 11, w: 38, h: 28, r: 5, f: 'cream' },
+    { t: 'path', d: 'M6 14a4 4 0 0 1 3-3h30a4 4 0 0 1 3 3L26 27a3 3 0 0 1-4 0z', f: 'light' },
+    { t: 'circle', cx: 24, cy: 27, r: 6, f: 'main' },
+  ],
+  frame: [
+    { t: 'rect', x: 5, y: 8, w: 38, h: 33, r: 5, f: 'butter' },
+    { t: 'rect', x: 10, y: 13, w: 28, h: 23, r: 2, f: 'water' },
+    { t: 'path', d: 'M10 36V30l8-9 8 9 4-4 8 8v2z', f: 'leaf' },
+    { t: 'circle', cx: 31, cy: 19, r: 3, f: 'cream' },
+  ],
+  album: [
+    { t: 'rect', x: 8, y: 6, w: 33, h: 36, r: 5, f: 'main' },
+    { t: 'rect', x: 8, y: 6, w: 8, h: 36, r: 4, f: 'deep' },
+    { t: 'rect', x: 20, y: 14, w: 16, h: 18, r: 2, f: 'cream' },
+    {
+      t: 'path',
+      d: 'M28 28c-4-3-5-5-5-7a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 2-1 4-5 7z',
+      f: 'rose',
+    },
+  ],
+  pin: [
+    { t: 'line', d: 'M24 28v15', f: 'ink', w: 3 },
+    { t: 'path', d: 'M17 14h14l2 10H15z', f: 'main' },
+    { t: 'rect', x: 11, y: 23, w: 26, h: 7, r: 3.5, f: 'deep' },
+    { t: 'rect', x: 14, y: 6, w: 20, h: 9, r: 4, f: 'main' },
+  ],
+  medal: [
+    { t: 'path', d: 'M12 4h9l6 16h-8z', f: 'main' },
+    { t: 'path', d: 'M36 4h-9l-6 16h8z', f: 'deep' },
+    { t: 'circle', cx: 24, cy: 30, r: 13, f: 'butter' },
+    { t: 'circle', cx: 24, cy: 30, r: 7.5, f: 'cream' },
+  ],
+  flower: [
+    ...Array.from({ length: 5 }, (_, i): Part => ({
+      t: 'rect',
+      x: 17,
+      y: 4,
+      w: 14,
+      h: 18,
+      r: 7,
+      f: 'rose',
+      rot: i * 72,
+    })),
+    { t: 'circle', cx: 24, cy: 24, r: 5.5, f: 'butter' },
+  ],
+  clock: [
+    { t: 'circle', cx: 12, cy: 11, r: 6, f: 'deep' },
+    { t: 'circle', cx: 36, cy: 11, r: 6, f: 'deep' },
+    { t: 'circle', cx: 24, cy: 26, r: 17, f: 'main' },
+    { t: 'circle', cx: 24, cy: 26, r: 12, f: 'cream' },
+    { t: 'line', d: 'M24 19v7l5 3', f: 'ink', w: 2.6 },
+  ],
+  bolt: [{ t: 'path', d: 'M27 4L10 27h11l-3 17 20-25H26z', f: 'butter' }],
+  shoe: [
+    { t: 'path', d: 'M6 14c5 4 10 3 13 0l11 11c6 1 12 2 12 9H6z', f: 'main' },
+    { t: 'rect', x: 5, y: 32, w: 38, h: 7, r: 3.5, f: 'cream' },
+    { t: 'line', d: 'M22 23l4-3M26 27l4-3', f: 'cream', w: 2.4 },
+  ],
   gear,
   lock: [
     { t: 'line', d: 'M16 22v-6a8 8 0 0 1 16 0v6', f: 'light', w: 5 },
@@ -349,7 +427,11 @@ export const CLAY_ICONS = {
     { t: 'circle', cx: 32.5, cy: 31, r: 6, f: 'deep' },
   ],
   tag: [
-    { t: 'path', d: 'M6 9a3 3 0 0 1 3-3h14l19 19a4 4 0 0 1 0 5L30 42a4 4 0 0 1-5 0L6 23z', f: 'main' },
+    {
+      t: 'path',
+      d: 'M6 9a3 3 0 0 1 3-3h14l19 19a4 4 0 0 1 0 5L30 42a4 4 0 0 1-5 0L6 23z',
+      f: 'main',
+    },
     { t: 'circle', cx: 15, cy: 15, r: 3.5, f: 'cream' },
   ],
 } satisfies Record<string, Part[]>;

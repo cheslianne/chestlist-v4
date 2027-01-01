@@ -1,74 +1,99 @@
-# DESIGN.md — Chestlist Stitch Design System
+# DESIGN.md: Chestlist Boutique Tactile Atelier
 
-Portable visual specification for Chestlist (`chestlist-v4`). Authoritative detailed spec lives in `docs/DESIGN_SYSTEM.md` and `docs/UX_FLOWS.md`.
+Portable visual specification for Chestlist (`chestlist-v4`). The detailed spec is in `docs/DESIGN_SYSTEM.md` and `docs/UX_FLOWS.md`; the decision is `ADR-082`.
 
-## 1. Aesthetic Philosophy — Warm Matte Minimalism ("Anti-AI-Slop")
+## 1. Direction
 
-- **Direction:** Tactile, stationery-inspired warm matte minimalism using crisp rounded cards (`22px`), solid circular icon medallions (`32–44px`), `1px` hairline borders, high-contrast curated accent pairs, Fraunces serif titles and bold geometric `Poppins` text.
-- **Forbidden Tells:** Never use neon purple/cyan/indigo gradients, glowing glassmorphic blobs, animated gradient borders, pure `#000000` dark surfaces, sparkle emojis (`✨`) on headings/buttons, nested card-in-card clutter, or Global Quick Capture (`Cmd+K`) bars.
-- **Density Rule:** Generous card padding (`18–22px`), max 1 primary CTA per card, progressive disclosure on dense screens (`Energy & Cycle`, `Planner`, `Debt & Wallet`), and WCAG 2.1 AA contrast (`>= 4.5:1`) everywhere.
+Cute, warm and formal. 80% is clear structure: tables, grids and lists on porcelain cards. 20% is physical craft, used only where it means something. One light shines from the top, so every raised part has a bright top rim, a darker bottom lip and a warm shadow.
 
-## 2. Color Tokens (4 Themes × Light & Warm Dark Mode)
+- **Boutique stationery:** porcelain cards (`.sk-card`), keycap buttons (`.sk-btn`), porcelain buttons (`.sk-raised`) and carved wells (`.sk-well`) for tabs, inputs and tracks.
+- **Clay and enamel:** glossy fills (`.sk-enamel`), `ClayMedallion` icons, `EnamelStamp` ticks, `EnamelBadge` statuses.
+- **Leather folio:** the stitched linen sidebar (`.at-folio`), the ceramic and brass `Crest`, the tear-off `DateBlock`, receipts, bookshelf, polaroids and vinyl.
+- **Never:** neon or purple gradients, glass blobs, sparkle emoji in headings or buttons, pure `#000000`, all-caps eyebrows, middle dots between facts, a card inside a card, or ring-binder pages.
 
-Themes apply via `[data-theme="<slug>"]` on `<html>`; Warm Dark Mode adds `[data-mode="dark"]`. **Default:** `blush-espresso` (light). `sand-terracotta` is retired and shows as `blush-espresso` (`ADR-049`).
+## 2. Color
 
-### Light Mode Palettes
+Themes apply through `[data-theme]` on `<html>`, and Warm Dark adds `[data-mode="dark"]`. The default is `blush-espresso`. Values live in `packages/design-system/layers/themes.css`.
 
-| Token | `blush-espresso` *(Default)* | `pistachio-cream` | `honeybee-amber` | `sakura-blossom` | Usage |
+### Light
+
+| Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom | Role |
 |---|---|---|---|---|---|
-| `--c-canvas` | `#F3EEED` | `#EEF4E6` | `#F5EEEB` | `#F5ECEF` | App canvas |
-| `--c-card` | `#FAF7F6` | `#F6FBEE` | `#FAF6F4` | `#FBF8F9` | Primary card & sidebar surface |
-| `--c-card-pure` | `#FDF7F6` | `#FAFEF5` | `#FFF8F6` | `#FFF8F8` | Elevated tiles, inputs, dialogs |
-| `--c-soft` | `#EAE1DF` | `#E5EEDD` | `#EDE4DF` | `#F2E4E8` | Recessed rows, progress tracks, pills |
-| `--c-primary` | `#4A322D` | `#6D8C54` | `#C26D1F` | `#C45B76` | Large fills, bars, medallions, swatches |
-| `--c-primary-btn` | `#4A322D` | `#526E3C` | `#A15714` | `#A8445E` | WCAG AA (`>= 4.5:1`) white-on-primary button & small accent ink |
-| `--c-primary-ink` | `= --c-primary-hover` | `= --c-primary-hover` | `= --c-primary-hover` | `= --c-primary-hover` | **Small accent text & links** (AA on canvas, card, soft, primary-soft) |
-| `--c-primary-soft` | `#ECE2E0` | `#E3EED8` | `#F6E5D6` | `#F4DFE5` | Soft primary tint surfaces |
-| `--c-secondary` | `#9E6363` | `#B1583D` | `#2B3A67` | `#4A6B53` | Positive/financial/sync contrasting accent |
-| `--c-secondary-ink` | `#874F4F` | `#974830` | `= --c-secondary` | `= --c-secondary` | **Small positive/financial text** (AA on soft & secondary-soft) |
-| `--c-secondary-soft` | `#F4E3E3` | `#F6E2DB` | `#E1E5F2` | `#E3EDE6` | Calm tinted secondary pills/cards |
-| `--c-tertiary` | `#283C37` | `#2A3B1E` | `#2C221B` | `#332229` | Primary headings, body text & Inverted button fill |
-| `--c-muted` | `#5A504C` | `#4A5A3E` | `#605247` | `#634F57` | Secondary labels & metadata |
-| `--c-alert` | `#A93434` | `#B13B2E` | `#B33329` | `#AE3544` | Over-limit (`>= 100%`), expenses, destructive actions |
+| `--c-canvas` | `#F6EAEA` | `#EBF3E4` | `#F7EFE3` | `#F8E9EF` | Page behind everything |
+| `--c-rail` | `#F0DFE1` | `#DFEBD5` | `#F0E3CF` | `#F2DCE5` | Linen sidebar and folio covers |
+| `--c-card` | `#FFFBFA` | `#FBFEF7` | `#FFFCF6` | `#FFFAFC` | Porcelain cards |
+| `--c-card-pure` | `#FFFDFC` | `#FDFFFB` | `#FFFEFB` | `#FFFDFE` | Keycaps, inputs, dialogs |
+| `--c-soft` | `#EDDADC` | `#D9E7CE` | `#EEDFC9` | `#F0D8E1` | Carved wells and tracks |
+| `--c-primary` | `#C4687A` | `#6F9A52` | `#CF7E2C` | `#D4668A` | Enamel accent for fills, never small text |
+| `--c-primary-btn` | `#523230` | `#496936` | `#9E5413` | `#A33E5A` | Keycap button under light text |
+| `--c-primary-ink` | `#96404F` | `#3F6029` | `#84430C` | `#93334F` | Small accent text and links |
+| `--c-primary-soft` | `#FCE8ED` | `#E3F1D8` | `#FCE9D1` | `#FDE4ED` | Accent tint |
+| `--c-secondary` | `#487761` | `#B6583D` | `#2B3D6E` | `#436C52` | Positive and money accent |
+| `--c-secondary-ink` | `#35604C` | `#94432B` | `#2B3D6E` | `#345842` | Small positive text |
+| `--c-secondary-soft` | `#E2F1E9` | `#FBE5DD` | `#E4E9F8` | `#E2F0E6` | Positive tint |
+| `--c-tertiary` | `#2D1E20` | `#22301A` | `#2B2016` | `#321E27` | Ink: headings and body |
+| `--c-muted` | `#66494D` | `#49593E` | `#63503D` | `#694C58` | Quiet text |
+| `--c-alert` | `#A52F3C` | `#A93328` | `#AD3026` | `#A82F3C` | Over limit, deletes |
 
-### Warm Dark Mode Palettes (`[data-mode="dark"]` — Never Pure `#000000`)
+### Warm Dark
 
-| Token | `blush-espresso` | `pistachio-cream` | `honeybee-amber` | `sakura-blossom` |
+| Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom |
 |---|---|---|---|---|
-| `--c-canvas` | `#1A1515` | `#151B14` | `#1B1612` | `#1C1418` |
-| `--c-card` | `#241D1D` | `#1D251B` | `#251E19` | `#261C21` |
-| `--c-card-pure` | `#2E2525` | `#253023` | `#2F2721` | `#31242B` |
-| `--c-soft` | `#392F2F` | `#2F3C2C` | `#3B3129` | `#3D2E36` |
-| `--c-primary` | `#DFABA9` | `#9CC27E` | `#EA9F52` | `#EA8AA3` |
-| `--c-primary-btn` | `#8E524D` | `#55743E` | `#A65914` | `#AB445F` |
-| `--c-secondary` | `#83B4A6` | `#E28A6D` | `#90A5E0` | `#87B995` |
-| `--c-tertiary` | `#F3ECEA` | `#EEF5E8` | `#F7EFE8` | `#F7EDF1` |
-| `--c-muted` | `#BFB0AC` | `#B2C2A8` | `#C4B5A7` | `#C4B0B9` |
-| `--c-alert` | `#EE8080` | `#EE8477` | `#F08074` | `#F08290` |
+| `--c-canvas` | `#1B1416` | `#141A13` | `#1B1510` | `#1C1318` |
+| `--c-rail` | `#21181B` | `#192017` | `#211A14` | `#22181D` |
+| `--c-card` | `#2A1F22` | `#212B1F` | `#2B221A` | `#2C1F26` |
+| `--c-card-pure` | `#32262A` | `#293526` | `#342A21` | `#35272F` |
+| `--c-soft` | `#3B2D31` | `#324030` | `#40342A` | `#40303A` |
+| `--c-primary` | `#F0A8B4` | `#A4CF85` | `#F2AA5A` | `#F294AF` |
+| `--c-primary-btn` | `#9E525F` | `#55773E` | `#A35814` | `#AC4763` |
+| `--c-primary-ink` | `#F0A8B4` | `#A4CF85` | `#F2AA5A` | `#F294AF` |
+| `--c-primary-soft` | `#452A31` | `#2B3D25` | `#48321C` | `#4A2735` |
+| `--c-secondary` | `#93C7AD` | `#E89578` | `#98B0EB` | `#8BC49E` |
+| `--c-secondary-ink` | `#93C7AD` | `#E89578` | `#98B0EB` | `#8BC49E` |
+| `--c-secondary-soft` | `#21382F` | `#43291F` | `#242E4B` | `#223829` |
+| `--c-tertiary` | `#F8ECEC` | `#EFF6E9` | `#FAF0E4` | `#FAEDF3` |
+| `--c-muted` | `#CBB3B6` | `#B5C6AA` | `#CDBAA5` | `#CFB5C1` |
+| `--c-alert` | `#F58C90` | `#F18C7F` | `#F48B7C` | `#F78C98` |
 
-*Component Rule:* Always reference `var(--c-*)` semantic variables (`--c-on-secondary` and `--c-on-tertiary` for foreground ink on filled buttons/medallions). For accent **text** use `--c-primary-ink` / `--c-secondary-ink`, never `--c-primary` or `--c-primary-btn` (Warm Dark: `--c-primary-ink = --c-primary`, `--c-secondary-ink = --c-secondary`, except pistachio `#E8967A`). White text on a user-picked colour goes through `inkSafeFill()` from `@chestlist/domain/colorContrast`. Never write raw hexes or `bg-white` / `text-slate-*` utilities in components.
+### Category medallions
+
+| Category | Token | Light | Warm Dark |
+|---|---|---|---|
+| Food (coral-rose) | `--cat-food` | `#F9CFC8` | `#6B3F3B` |
+| Groceries (sage) | `--cat-groceries` | `#CFE5C9` | `#3E5539` |
+| Transport (sky) | `--cat-transport` | `#CBE2F4` | `#35516A` |
+| School (lilac) | `--cat-school` | `#DFD3F3` | `#50446C` |
+| Load and bills (butter) | `--cat-bills` | `#FAE6AC` | `#62522A` |
+| Personal care (peony) | `--cat-care` | `#F8CCDD` | `#6A3D52` |
+| Fun (mint) | `--cat-fun` | `#C6E6E0` | `#33564F` |
+| Health (apricot) | `--cat-health` | `#F8D9BF` | `#694833` |
+| Other (oat) | `--cat-other` | `#E6DAD3` | `#50443F` |
+
+Components use `var(--c-*)` and `var(--cat-*)` only. Accent text uses the `-ink` tokens. Every text color keeps at least `4.5:1` on the surface it sits on.
 
 ## 3. Typography
 
-- **Titles:** self-hosted `Fraunces` (`.font-display`) for page and card titles (`ADR-063`).
-- **Everything else:** self-hosted `Poppins` (`500`, `600`, `700`, `800`) in all 4 themes. Her own words use `Patrick Hand` (`.font-hand`).
-- **Hierarchy:**
-  - `800` (ExtraBold, `-0.025em` to `-0.03em`): Wordmark, Hero KPIs (`30–34px`), Active Nav/Tabs.
-  - `700` (Bold): Buttons, inactive tabs, badges, form labels.
-  - `600` (SemiBold, `13.5–15px`, `line-height: 1.55–1.65`): Body copy, inputs, checklist items; Diary prose `15–16px`, `line-height: 1.8`.
-- **Numbers:** Apply `.tabular-numbers` (`tabular-nums lining-nums`, `800`) to every `₱` currency amount, percentage, timer, streak, and sleep readout.
+- **Fraunces** (`.font-display`): page and card titles.
+- **Poppins:** `400` and `500` for body, `600` and `700` for labels and buttons.
+- **Chestlist Figures:** Poppins has no aligned digits and no ₱ sign, so digits and ₱ come from a small self-hosted subset of Plus Jakarta Sans (OFL). Put `.tabular` on every amount, percentage, timer and streak.
+- **Patrick Hand** (`.font-hand`): diary text and notes the user wrote. Never for labels, titles, buttons or numbers.
 
-## 4. Spacing, Radii & Elevation
+## 4. Spacing and radii
 
-- **Grid:** `4px` base (`4, 8, 12, 16, 20, 24, 32, 48px`); main workspace max width `1240px`.
-- **Radii:** Shell `28px` · Cards/Modals `22px` · Nested tiles/rows `14px` · Buttons `8px` · Inputs `11px` · Medallions/bars/pills/mobile dock `9999px`.
-- **Layering:** Matte elevation (`--c-canvas` → `--c-card` → `--c-card-pure`) + `1px solid var(--c-border)` + whisper-soft warm shadow (`0 2px 10px -4px var(--c-shadow)`).
+- `4px` grid, workspace width `1240px`.
+- Shell `28px`, cards and dialogs `22px`, rows and tiles `14px`, buttons and inputs `12px`, medallions and tracks round.
 
-## 5. Navigation & Component Primitives
+## 5. Navigation and parts
 
-- **8 Spaces (`ADR-064`):** `Overview`, `Planner` (`Today | Calendar | Habits | Goals | Meals`), `Energy & Cycle` (`Dashboard | Mood & Patterns | Trackers`), `Finances` (`Budget | Savings | Debt & Wallet | Cravings`), `Keepsakes` (`Diary 🔒 | Bookshelf | Achievements`), `Library`, `Learning`, `Bucket list`. The phone dock shows the first five.
-- **Responsive Shell:** Desktop (`>= 1024px`) collapsible left sidebar (`236px` / `72px`) + horizontal sub-tabs; Tablet (`768–1023px`) collapsed icon sidebar; Mobile (`< 768px`) compact header + **Stitch Floating 5-Icon Capsule Dock** (zero "More" drawer, safe bottom padding on every scrollable view).
-- **Shared Primitives (`src/components/ui/`):** `StitchButton` (`Primary`, `Secondary`, `Inverted`, `Outlined`), `StitchCard`, `StitchDialog` (Radix), `StitchAnimatedTabs` (Radix + `motion` v12; pass `panelId` and wrap the active content in `StitchTabPanel` so `aria-controls` always resolves), `StitchMedallion`, `StitchProgressTrack`.
-- **Open notebook (`ADR-081`):** Pages sit in a ring notebook on a coloured desk. Use `Notebook` with paper tabs, `.nb-*` parts and ruled lines before adding another card. Patrick Hand is for the user's own words. The stacked wallet cards stay as they are.
-- **Discrete Mode (`ADR-023`):** Masks monetary figures (`₱••••`) on `Overview`/`Finances` and replaces explicit cycle labels on `Overview` with `"Rest day · Gentle pace"`.
-- **Motion & A11y:** Restrained spring (`cubic-bezier(0.22, 1.2, 0.36, 1)`) for gliding pills/rituals; snappy (`< 200ms`) for everyday entry; strict `prefers-reduced-motion` fallback; `>= 44×44px` touch targets; keyboard focus rings (`--ring-focus`).
+- **8 spaces** (`ADR-064`): Overview, Planner, Energy & Cycle, Finances, Keepsakes, Library, Learning, Bucket list.
+- **Laptop:** folio sidebar with clay medallions and a raised active pill. Quick add sits at its foot.
+- **Phone:** compact header with the space switcher, and the floating five-icon dock (`ADR-073`). No "More" drawer.
+- **Icons:** `ClayIcon` and `ClayMedallion` for spaces, categories and card headers. Lucide at `1.75px` for small controls only. Chesty stays on Overview and in Diary moods.
+- **Wallet:** the stacked account cards keep their look.
+- **Discrete Mode** (`ADR-023`) still hides amounts and cycle labels.
+
+## 6. Motion and access
+
+- Keycaps sink `2px`, stamps pop, pills glide in their wells, tappable cards lift `2px`, the record spins only while a song plays, and themes change with a view transition.
+- `prefers-reduced-motion` stops all of it.
+- Controls are at least `44×44px` on touch screens, focus is always visible, and WCAG 2.1 AA applies in all 8 palettes.

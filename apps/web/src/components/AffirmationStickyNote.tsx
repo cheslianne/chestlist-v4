@@ -104,7 +104,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-1.5">
           <Pin className="w-3.5 h-3.5 text-[var(--c-sticky-muted)] fill-current -rotate-12 shrink-0" />
-          <span className="text-[12px] font-extrabold text-[var(--c-sticky-muted)]">
+          <span className="text-[12px] font-semibold text-[var(--c-sticky-muted)]">
             Daily affirmation
           </span>
         </div>
@@ -115,7 +115,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
               type="button"
               onClick={() => void handleNewOne()}
               disabled={saving}
-              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer disabled:opacity-50"
               aria-label={saving ? undefined : 'New one: another affirmation for today'}
             >
               <Shuffle className="w-3 h-3" aria-hidden="true" />
@@ -124,7 +124,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             <button
               type="button"
               onClick={openEditor}
-              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[var(--c-sticky-pill)] hover:opacity-90 text-[var(--c-sticky-ink)] border border-[var(--c-sticky-border)] transition-opacity cursor-pointer"
               aria-label="Edit daily affirmation"
             >
               <Pencil className="w-3 h-3" aria-hidden="true" />
@@ -132,7 +132,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             </button>
           </div>
         ) : (
-          <span className="text-[12px] font-bold tabular-numbers text-[var(--c-sticky-muted)]">
+          <span className="text-[12px] font-semibold tabular-numbers text-[var(--c-sticky-muted)]">
             {draft.length}/280
           </span>
         )}
@@ -149,7 +149,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
           <p className="font-hand text-[22px] leading-snug text-[var(--c-sticky-ink)] whitespace-pre-wrap break-words">
             {shown.text}
           </p>
-          <p className="text-[12px] font-bold text-[var(--c-sticky-muted)] mt-2 inline-flex items-center gap-1 group-hover:underline">
+          <p className="text-[12px] font-semibold text-[var(--c-sticky-muted)] mt-2 inline-flex items-center gap-1 group-hover:underline">
             <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>
               {shown.isAuto
@@ -182,7 +182,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="px-3 py-1.5 rounded-[10px] text-xs font-bold text-[var(--c-sticky-muted)] hover:bg-[var(--c-sticky-pill)] inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 rounded-[10px] text-xs font-semibold text-[var(--c-sticky-muted)] hover:bg-[var(--c-sticky-pill)] inline-flex items-center gap-1 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Cancel</span>
@@ -191,7 +191,7 @@ export const AffirmationStickyNote: React.FC<AffirmationStickyNoteProps> = ({
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="px-3.5 py-1.5 rounded-[10px] text-xs font-extrabold bg-[var(--c-sticky-ink)] hover:opacity-90 text-[var(--c-sticky-bg)] inline-flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-[10px] text-xs font-semibold bg-[var(--c-sticky-ink)] hover:opacity-90 text-[var(--c-sticky-bg)] inline-flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
               <span>{saving ? 'Pinning...' : 'Pin note'}</span>

@@ -4,10 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import {
   AnimatedBarChart,
   AnimatedLineChart,
-  Icon3D,
+  ClayIcon,
   SegmentRing,
   TactilePaper,
-  type Icon3DName,
+  type ClayIconName,
 } from '../../components/ui';
 import { fetchCheckinYear } from '../../services/checkins';
 import { fetchCompassAndGoals } from '../../services/compass';
@@ -47,7 +47,7 @@ const MONTH_LEVEL_CLASS: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: 'border-[var(--c-border)] bg-[var(--c-card-pure)] text-[var(--c-muted)]',
   1: 'border-transparent bg-[var(--c-soft)] text-[var(--c-tertiary)]',
   2: 'border-transparent bg-[var(--c-primary-soft)] text-[var(--c-tertiary)]',
-  3: 'border-transparent bg-[var(--c-primary-btn)] text-white',
+  3: 'border-transparent bg-[var(--c-primary-btn)] text-[var(--c-on-primary)]',
   4: 'border-transparent bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]',
 };
 
@@ -74,7 +74,7 @@ const Card: React.FC<{
 );
 
 const NumberTile: React.FC<{
-  icon: Icon3DName;
+  icon: ClayIconName;
   label: string;
   value: number;
   format?: (n: number) => string;
@@ -88,9 +88,9 @@ const NumberTile: React.FC<{
       transition={{ ...springSoft, delay: 0.1 + index * 0.06 }}
       className="sk-card flex min-w-0 flex-col justify-between rounded-[20px] border bg-[var(--c-card)] p-4"
     >
-      <Icon3D name={icon} size={34} />
+      <ClayIcon name={icon} size={34} />
       <div className="mt-3">
-        <p className="truncate text-[24px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+        <p className="truncate text-[24px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
           {format(v)}
         </p>
         <p className="mt-1 text-[12px] font-semibold text-[var(--c-muted)]">{label}</p>
@@ -192,14 +192,16 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
           stacked
           className="flex h-full min-h-[220px] flex-col justify-between p-6"
         >
-          <p className="text-[13px] font-bold text-[var(--c-muted)]">My word for {year}</p>
+          <p className="text-[13px] font-medium text-[var(--c-muted)]">My word for {year}</p>
           {word ? (
-            <p className="font-hand text-[40px] leading-tight text-[var(--c-tertiary)]">{word}</p>
+            <p className="font-display text-[34px] leading-tight text-[var(--c-tertiary)]">
+              {word}
+            </p>
           ) : (
             <button
               type="button"
               onClick={() => onOpenSpace('planner', 'goals')}
-              className="self-start font-hand text-[26px] text-[var(--c-primary-ink)] underline decoration-dotted cursor-pointer"
+              className="self-start font-display text-[20px] text-[var(--c-primary-ink)] underline decoration-dotted cursor-pointer"
             >
               Choose a word in Goals
             </button>
@@ -211,16 +213,11 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
       </motion.div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
-        <NumberTile
-          index={0}
-          icon="spiral-calendar"
-          label="days checked in"
-          value={nums.daysCheckedIn}
-        />
-        <NumberTile index={1} icon="check-mark-button" label="tasks done" value={nums.tasksDone} />
-        <NumberTile index={2} icon="seedling" label="habit check-offs" value={nums.habitTicks} />
-        <NumberTile index={3} icon="droplet" label="glasses of water" value={nums.waterGlasses} />
-        <NumberTile index={4} icon="running-shoe" label="steps" value={nums.steps} />
+        <NumberTile index={0} icon="calendar" label="days checked in" value={nums.daysCheckedIn} />
+        <NumberTile index={1} icon="check" label="tasks done" value={nums.tasksDone} />
+        <NumberTile index={2} icon="sprout" label="habit check-offs" value={nums.habitTicks} />
+        <NumberTile index={3} icon="drop" label="glasses of water" value={nums.waterGlasses} />
+        <NumberTile index={4} icon="shoe" label="steps" value={nums.steps} />
         <NumberTile
           index={5}
           icon="coin"
@@ -235,7 +232,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         title="Tasks this week"
         className="lg:col-span-5"
         action={
-          <span className="rounded-full bg-[var(--c-secondary-soft)] px-2.5 py-1 text-[13px] font-extrabold text-[var(--c-secondary-ink)] tabular">
+          <span className="rounded-full bg-[var(--c-secondary-soft)] px-2.5 py-1 text-[13px] font-semibold text-[var(--c-secondary-ink)] tabular">
             {weekPct}% done
           </span>
         }
@@ -298,7 +295,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
           <button
             type="button"
             onClick={() => onOpenSpace('planner', 'goals')}
-            className="text-[13px] font-extrabold text-[var(--c-primary-ink)] cursor-pointer"
+            className="text-[13px] font-semibold text-[var(--c-primary-ink)] cursor-pointer"
           >
             Goals
           </button>
@@ -316,7 +313,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
                 color: a.color,
               }))}
             >
-              <p className="text-[28px] font-extrabold leading-none text-[var(--c-tertiary)] tabular">
+              <p className="text-[28px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
                 {Math.round(areas.reduce((s, a) => s + a.progressPct, 0) / areas.length)}%
               </p>
               <p className="text-[12px] font-semibold text-[var(--c-muted)]">overall</p>
@@ -333,7 +330,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         <ul className="space-y-3">
           {areas.map((a, i) => (
             <li key={a.lifeArea}>
-              <div className="mb-1 flex justify-between text-[13px] font-bold text-[var(--c-tertiary)]">
+              <div className="mb-1 flex justify-between text-[13px] font-semibold text-[var(--c-tertiary)]">
                 <span>{a.label}</span>
                 <span className="text-[var(--c-muted)] tabular">
                   {a.achievedGoals}/{a.totalGoals}
@@ -381,7 +378,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
                 MONTH_LEVEL_CLASS[b.level]
               )}
             >
-              <span className="text-[12px] font-bold">{MONTHS_LONG[i]}</span>
+              <span className="text-[12px] font-semibold">{MONTHS_LONG[i]}</span>
               <span className="font-display text-[22px] leading-none tabular">
                 {b.total ? `${b.done}/${b.total}` : '–'}
               </span>
@@ -427,7 +424,7 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
                 <motion.span
                   key={c.date}
                   aria-hidden="true"
-                  title={`${shortDate(c.date)}${c.future ? '' : ` · level ${c.level}`}`}
+                  title={`${shortDate(c.date)}${c.future ? '' : `, level ${c.level}`}`}
                   className="aspect-square rounded-[3px]"
                   style={{
                     backgroundColor: c.future ? 'transparent' : heatColor(c.level),

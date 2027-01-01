@@ -18,17 +18,19 @@ interface SetPasswordDialogProps {
 }
 
 /** Set a new password (ADR-067), from the emailed link or from Settings. */
-export const SetPasswordDialog: React.FC<SetPasswordDialogProps> = ({ mode, onClose, showToast }) => (
+export const SetPasswordDialog: React.FC<SetPasswordDialogProps> = ({
+  mode,
+  onClose,
+  showToast,
+}) => (
   <StitchDialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
     {mode && <PasswordForm mode={mode} onClose={onClose} showToast={showToast} />}
   </StitchDialog>
 );
 
-const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'recovery' | 'change' }> = ({
-  mode,
-  onClose,
-  showToast,
-}) => {
+const PasswordForm: React.FC<
+  Omit<SetPasswordDialogProps, 'mode'> & { mode: 'recovery' | 'change' }
+> = ({ mode, onClose, showToast }) => {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -42,7 +44,8 @@ const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'rec
     const problem =
       mode === 'change' && !current
         ? 'Enter your current password.'
-        : (newPasswordProblem(next) ?? (next !== repeat ? 'The two new passwords are different.' : null));
+        : (newPasswordProblem(next) ??
+          (next !== repeat ? 'The two new passwords are different.' : null));
     setError(problem);
     if (problem) return;
     setSaving(true);
@@ -66,7 +69,7 @@ const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'rec
     describedBy?: string
   ) => (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-bold">
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold">
         {label}
       </label>
       <input
@@ -86,7 +89,9 @@ const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'rec
 
   return (
     <StitchDialogContent className="max-h-[92dvh] overflow-y-auto">
-      <StitchDialogTitle className="pr-10 text-lg font-extrabold">Set a new password</StitchDialogTitle>
+      <StitchDialogTitle className="pr-10 text-lg font-semibold">
+        Set a new password
+      </StitchDialogTitle>
       <StitchDialogDescription className="mt-1 text-xs font-medium text-[var(--c-muted)]">
         Your other devices will be logged out. Your Diary PIN stays the same.
       </StitchDialogDescription>
@@ -101,9 +106,13 @@ const PasswordForm: React.FC<Omit<SetPasswordDialogProps, 'mode'> & { mode: 'rec
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="inline-flex min-h-[36px] pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 rounded-[8px] text-xs font-bold text-[var(--c-primary-ink)]"
+          className="inline-flex min-h-[36px] pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 rounded-[8px] text-xs font-semibold text-[var(--c-primary-ink)]"
         >
-          {show ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+          {show ? (
+            <EyeOff className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          )}
           {show ? 'Hide passwords' : 'Show passwords'}
         </button>
         <p role="alert" className="min-h-[18px] text-xs font-semibold text-[var(--c-alert)]">

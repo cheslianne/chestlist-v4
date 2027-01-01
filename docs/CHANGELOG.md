@@ -17,7 +17,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
-- **Open notebook look (`ADR-081`):** Budget and Planner Today are now two pages of a ring notebook with coloured paper tabs, ruled lines and handwriting for your own words, on a desk in the theme colour. The sidebar sits on the desk without a box. Other Planner and Finances tabs sit on a notebook page and keep their layouts for now. The stacked wallet cards are unchanged. Quiet text is darker in the four light themes.
+- **Boutique Tactile Atelier look (`ADR-082`):** Every space and the signed-out pages share porcelain cards, keycap buttons, carved wells, clay icons and enamel details, on a stitched linen sidebar with a ceramic and brass crest. It replaces the ring notebook. The stacked wallet cards are unchanged.
+- **Stronger themes:** all 4 themes have warmer canvases and clearer accents in light and Warm Dark, and expense categories have their own pastel colors.
+- **Overview:** a tear-off date, habits you can stamp in place, a water glass and an energy battery. An empty vision board no longer takes the top of the page.
+- **Numbers line up:** amounts, percentages and timers use aligned digits and a proper ₱ sign.
+- **Quick add** sits in the sidebar on laptops instead of floating over the page.
 - **Planner and Budget redesign (`ADR-079`):** Budget opens on what is left this week, with an allowance bar in category colours, the even pace for today and a bar for each day. Expenses are a table grouped by day, limits show the amount left, and allowance, limit and expense forms open in dialogs. Planner Today opens on the day's tasks beside the time plan, with the same week strip as Overview. The calendar shows full titles instead of cutting them off.
 - **Habits, Goals, Meals, Savings, Debt & Wallet and Cravings redesign (`ADR-080`):** Each page opens on its main answer, forms open in dialogs, and history is a table that also reads well on phones. Weekly, monthly and yearly habits share one card, and life areas filter the goals.
 - **Keyboard focus after a dialog closes** goes back to the button that opened it.
@@ -29,6 +33,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Plain wording and faster first load (`ADR-078`):** Dates read "Wednesday, December 16", technical labels are gone, and each space loads as its own file while still working offline.
 
 ### Added
+- Landing shows a sample week you can try, with figures that always add up, and switches between all 4 themes and Warm Dark.
+- `/login` and `/signup` are real addresses, so Back, refresh and bookmarks work. "Keep me signed in" starts unticked.
 - Dart engines for budget pacing, expense categories, savings and debt plans, and wellness rhythm, with routes in `services/dart-engine` (`ADR-071`). The app does not call them yet.
 - Browser check that the signed-out pages fit 360px and 390px phones.
 - `PhoneFold`, a section that folds on phones and stays open on larger screens.

@@ -21,24 +21,9 @@
     --chest-v4-radius-shell: 28px;
     --chest-v4-radius-card: 24px;
     --chest-v4-radius-pill: 9999px;
-    --chest-v4-rim: color-mix(in oklab, #ffffff 74%, transparent);
-    --chest-v4-rim-subtle: color-mix(in oklab, #ffffff 48%, transparent);
-    --chest-v4-ambient-1: color-mix(in oklab, var(--c-primary) 9%, transparent);
-    --chest-v4-ambient-2: color-mix(in oklab, var(--c-secondary) 8%, transparent);
-    --chest-v4-shadow-ceramic:
-      inset 0 1px 0 var(--chest-v4-rim),
-      inset 0 -1.5px 0 color-mix(in oklab, var(--c-tertiary) 6%, transparent),
-      0 1px 2px color-mix(in oklab, var(--c-shadow) 70%, transparent),
-      0 14px 32px -18px color-mix(in oklab, var(--c-shadow) 110%, transparent);
-    --chest-v4-shadow-rail:
-      inset 0 1px 0 var(--chest-v4-rim),
-      0 1px 3px color-mix(in oklab, var(--c-shadow) 75%, transparent),
-      0 22px 44px -26px color-mix(in oklab, var(--c-shadow) 130%, transparent);
-    --chest-v4-shadow-lift:
-      inset 0 1px 0 var(--chest-v4-rim),
-      inset 0 -1.5px 0 color-mix(in oklab, var(--c-tertiary) 7%, transparent),
-      0 4px 10px -4px color-mix(in oklab, var(--c-shadow) 85%, transparent),
-      0 24px 44px -20px color-mix(in oklab, var(--c-shadow) 135%, transparent);
+    --chest-v4-shadow-ceramic: var(--sk-card-shadow);
+    --chest-v4-shadow-rail: var(--sk-card-shadow);
+    --chest-v4-shadow-lift: var(--sk-card-lift);
   }
 
   @supports (background: linear-gradient(in oklab, white, black)) {
@@ -46,48 +31,27 @@
       --in-oklab: in oklab;
     }
   }
-
-  [data-mode='dark'] {
-    --chest-v4-rim: color-mix(in oklab, #ffffff 10%, transparent);
-    --chest-v4-rim-subtle: color-mix(in oklab, #ffffff 6%, transparent);
-    --chest-v4-ambient-1: color-mix(in oklab, var(--c-primary) 13%, transparent);
-    --chest-v4-ambient-2: color-mix(in oklab, var(--c-secondary) 11%, transparent);
-    --chest-v4-shadow-ceramic:
-      inset 0 1px 0 var(--chest-v4-rim), inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-      0 2px 4px rgba(0, 0, 0, 0.28), 0 18px 36px -18px rgba(0, 0, 0, 0.56);
-    --chest-v4-shadow-rail:
-      inset 0 1px 0 var(--chest-v4-rim), 0 2px 6px rgba(0, 0, 0, 0.32),
-      0 26px 50px -24px rgba(0, 0, 0, 0.65);
-    --chest-v4-shadow-lift:
-      inset 0 1px 0 var(--chest-v4-rim), 0 6px 14px -4px rgba(0, 0, 0, 0.4),
-      0 28px 50px -18px rgba(0, 0, 0, 0.68);
-  }
 }
 
 @layer materials {
-  /* The desk the notebook lies on (ADR-081) */
+  /* The page: warm canvas with a soft pool of light from the top */
   .chest-app-canvas {
     position: relative;
     isolation: isolate;
-    background-color: var(--nb-desk);
+    background-color: var(--c-canvas);
+    background-image: radial-gradient(
+      70rem 26rem at 60% -8rem,
+      color-mix(in srgb, var(--c-card) 72%, transparent),
+      transparent
+    );
+    background-repeat: no-repeat;
   }
 
-  /* Ceramic-paper card surface upgrade across all 8 spaces */
-  .chest-v4-card {
-    background-color: var(--c-card);
-    background-image: linear-gradient(
-      180deg var(--in-oklab),
-      color-mix(in oklab, var(--chest-v4-rim-subtle) 65%, transparent) 0%,
-      transparent 72px
-    );
-    border: 1px solid color-mix(in oklab, var(--c-border-strong) 76%, transparent);
-    box-shadow: var(--chest-v4-shadow-ceramic);
-    border-radius: var(--chest-v4-radius-card);
+  .chest-v4-card--interactive {
+    cursor: pointer;
     transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 180ms ease,
-      background-color 220ms ease;
+      transform 160ms var(--ease-soft),
+      box-shadow 180ms var(--ease-soft);
   }
 
   @media (hover: hover) {
@@ -103,12 +67,11 @@
     box-shadow: var(--chest-v4-shadow-ceramic);
   }
 
-  /* Frosted ceramic pill bar (Landing nav & Overview rhythm strip) */
+  /* Porcelain pill bar (Landing nav & Overview rhythm strip) */
   .chest-v4-pillbar {
-    background-color: color-mix(in oklab, var(--c-card-pure) 88%, transparent);
-    border: 1px solid color-mix(in oklab, var(--c-border-strong) 82%, transparent);
-    box-shadow: var(--chest-v4-shadow-ceramic);
-    backdrop-filter: blur(16px);
+    background-color: var(--c-card);
+    border: 1px solid color-mix(in srgb, var(--c-thread) 42%, transparent);
+    box-shadow: var(--sk-card-shadow);
   }
 
   /* Subtle warm studio dot grid for editorial panels */
@@ -228,20 +191,6 @@
         0 var(--chest-fade-size),
         calc(100% - var(--chest-fade-size)) 100%;
     }
-  }
-
-  /* Desktop active sidebar indicator accent bar */
-  .chest-rail-active-bar {
-    position: absolute;
-    inset-inline-start: 4px;
-    inset-block: 9px;
-    inline-size: 3.5px;
-    border-radius: 9999px;
-    background-color: var(--c-primary-btn);
-  }
-
-  [data-mode='dark'] .chest-rail-active-bar {
-    background-color: var(--c-primary);
   }
 }
 

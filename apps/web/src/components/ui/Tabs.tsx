@@ -22,14 +22,12 @@ interface StitchAnimatedTabsProps {
   panelId?: string;
   layoutId?: string;
   className?: string;
-  /** `paper` tabs stick out of the top edge of a `Notebook` (ADR-081). */
-  variant?: 'pill' | 'paper';
   children?: React.ReactNode;
 }
 
 /**
  * Animate UI + Radix Tabs primitive: keyboard-accessible horizontal sub-tabs with
- * a spring-gliding matte Stitch active indicator (WCAG 1.4.1 shape + border safe).
+ * a spring-gliding porcelain pill in a carved well (WCAG 1.4.1 shape + border safe).
  */
 export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
   value,
@@ -39,7 +37,6 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
   panelId,
   layoutId = 'stitch-subtab-pill',
   className,
-  variant = 'pill',
   children,
 }) => {
   const fallbackId = React.useId();
@@ -88,27 +85,6 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
         : edges.left
           ? 'linear-gradient(to right, transparent, #000 28px)'
           : undefined;
-  if (variant === 'paper') {
-    return (
-      <TabsPrimitive.Root value={value} onValueChange={onValueChange} className={className}>
-        <TabsPrimitive.List aria-label={ariaLabel} className="nb-tabs">
-          {items.map((item) => (
-            <TabsPrimitive.Trigger
-              key={item.value}
-              value={item.value}
-              id={stitchTabId(idBase, item.value)}
-              aria-controls={value === item.value && panelId ? panelId : undefined}
-              className="nb-tab"
-            >
-              {item.label}
-              {item.badge}
-            </TabsPrimitive.Trigger>
-          ))}
-        </TabsPrimitive.List>
-        {children}
-      </TabsPrimitive.Root>
-    );
-  }
   return (
     <TabsPrimitive.Root value={value} onValueChange={onValueChange} className={className}>
       <TabsPrimitive.List
@@ -126,9 +102,9 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
               id={stitchTabId(idBase, item.value)}
               aria-controls={isSelected && panelId ? panelId : undefined}
               className={cn(
-                'relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 sm:px-3.5 py-2 text-[13px] sm:text-xs font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--c-primary-btn)]',
+                'relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 sm:px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--c-primary-btn)]',
                 isSelected
-                  ? 'text-[var(--c-tertiary)] font-extrabold'
+                  ? 'text-[var(--c-tertiary)]'
                   : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
               )}
             >
@@ -136,7 +112,7 @@ export const StitchAnimatedTabs: React.FC<StitchAnimatedTabsProps> = ({
                 <motion.span
                   layoutId={layoutId}
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 -z-10 rounded-[11px] border border-[var(--c-border)] bg-[var(--c-card-pure)] sk-elevated"
+                  className="absolute inset-0 -z-10 rounded-[11px] border border-[var(--c-thread)] bg-[var(--c-card-pure)] sk-elevated"
                 />
               )}
               <span>{item.label}</span>

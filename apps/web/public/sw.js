@@ -3,7 +3,7 @@
  * Caches only the app's own files so Chestlist opens without a connection.
  * Never caches /api, sign-in or any personal data: those always go to the network.
  */
-const VERSION = 'chestlist-v2';
+const VERSION = 'chestlist-v3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const MAX_ASSETS = 80;
@@ -106,7 +106,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Icons, manifest and other small public files: cached copy first, refreshed in the background.
-  if (/^\/(icons\/|icons3d\/|manifest\.webmanifest$|theme-init\.js$|offline\.html$)/.test(url.pathname)) {
+  if (/^\/(icons\/|manifest\.webmanifest$|theme-init\.js$|offline\.html$)/.test(url.pathname)) {
     event.respondWith(
       caches.match(request, MATCH).then((hit) => {
         const fresh = fetch(request)

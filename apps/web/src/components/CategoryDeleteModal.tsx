@@ -78,8 +78,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
         setSelectedDest(KEEP_EXISTING_SENTINEL);
         setLearnedRuleAction('remove');
       } else {
-        const defaultTarget =
-          otherCategories.find((c) => c.key === 'others') || otherCategories[0];
+        const defaultTarget = otherCategories.find((c) => c.key === 'others') || otherCategories[0];
         setSelectedDest(defaultTarget?.id || '');
         setLearnedRuleAction('move');
       }
@@ -107,8 +106,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
 
   if (!pending) return null;
 
-  const itemName =
-    pending.kind === 'category' ? pending.category.label : pending.subLabel;
+  const itemName = pending.kind === 'category' ? pending.category.label : pending.subLabel;
   const activeSubCount =
     pending.kind === 'category'
       ? pending.category.subcategories.filter((s) => !s.isArchived).length
@@ -132,9 +130,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
   }
 
   const effectiveRuleAction: 'remove' | 'move' =
-    keepExisting || (pending.kind === 'category' && !selectedDest)
-      ? 'remove'
-      : learnedRuleAction;
+    keepExisting || (pending.kind === 'category' && !selectedDest) ? 'remove' : learnedRuleAction;
 
   const handleConfirmClick = () => {
     void onConfirm({
@@ -146,7 +142,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150"
       onClick={() => {
         if (!isSubmitting) onCancel();
       }}
@@ -161,11 +157,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 flex items-center justify-center text-[var(--c-alert)] shrink-0">
-              {isSystemDefault ? (
-                <EyeOff className="w-4 h-4" />
-              ) : (
-                <Trash2 className="w-4 h-4" />
-              )}
+              {isSystemDefault ? <EyeOff className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}
             </div>
             <h3
               id="category-delete-modal-title"
@@ -214,9 +206,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
                   ))
                 ) : (
                   <>
-                    <option value="">
-                      {pending.parentCategory.label} (no subcategory)
-                    </option>
+                    <option value="">{pending.parentCategory.label} (no subcategory)</option>
                     {siblingSubcategories.map((s) => (
                       <option key={s.id} value={s.id}>
                         {pending.parentCategory.label} › {s.label}
@@ -235,8 +225,8 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
                     {pending.expenseCount}
                   </span>{' '}
                   {pending.expenseCount === 1 ? 'expense' : 'expenses'} will keep{' '}
-                  <span className="font-semibold text-[var(--color-text)]">{itemName}</span> and
-                  its color in your history. You can restore it anytime under Hidden categories.
+                  <span className="font-semibold text-[var(--color-text)]">{itemName}</span> and its
+                  color in your history. You can restore it anytime under Hidden categories.
                 </>
               ) : (
                 <>
@@ -244,10 +234,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
                     {pending.expenseCount}
                   </span>{' '}
                   {pending.expenseCount === 1 ? 'expense' : 'expenses'} will be moved to{' '}
-                  <span className="font-semibold text-[var(--color-text)]">
-                    {chosenDestLabel}
-                  </span>
-                  .
+                  <span className="font-semibold text-[var(--color-text)]">{chosenDestLabel}</span>.
                   {pending.kind === 'category' && !isSystemDefault && activeSubCount > 0
                     ? ` Its ${activeSubCount} ${
                         activeSubCount === 1 ? 'subcategory' : 'subcategories'
@@ -298,9 +285,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
                 <select
                   id="learned-rules-action-select"
                   value={learnedRuleAction}
-                  onChange={(e) =>
-                    setLearnedRuleAction(e.target.value as 'remove' | 'move')
-                  }
+                  onChange={(e) => setLearnedRuleAction(e.target.value as 'remove' | 'move')}
                   className="chest-input w-full px-2.5 py-1.5 text-xs"
                 >
                   <option value="move">Move rules to {chosenDestLabel}</option>
@@ -341,7 +326,7 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="chest-button-secondary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
+            className="sk-raised sk-press px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -349,15 +334,15 @@ export const CategoryDeleteModal: React.FC<CategoryDeleteModalProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handleConfirmClick}
-            className="px-4 py-2 rounded-[12px] bg-[#A84255] hover:bg-[#933446] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-[12px] bg-[var(--c-alert)] hover:brightness-95 text-[var(--c-card-pure)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             {isSubmitting
               ? isSystemDefault
                 ? 'Hiding...'
                 : 'Deleting...'
               : isSystemDefault
-              ? 'Hide'
-              : 'Delete'}
+                ? 'Hide'
+                : 'Delete'}
           </button>
         </div>
       </div>

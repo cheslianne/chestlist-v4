@@ -30,10 +30,10 @@ export const HabitYearView: React.FC<{
         className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10"
       >
         <div>
-          <p className="text-[14px] font-bold text-[var(--c-muted)]">
+          <p className="text-[14px] font-medium text-[var(--c-muted)]">
             Habits ticked in {data.year}
           </p>
-          <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+          <p className="mt-1.5 text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
             {n.habitsTicked}
           </p>
           <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)] tabular">
@@ -43,7 +43,7 @@ export const HabitYearView: React.FC<{
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="text-[13px] font-semibold text-[var(--c-muted)]">{f.label}</dt>
-                <dd className="mt-0.5 text-[16px] font-extrabold text-[var(--c-tertiary)] tabular">
+                <dd className="mt-0.5 text-[16px] font-semibold text-[var(--c-tertiary)] tabular">
                   {f.value}
                 </dd>
               </div>
@@ -51,7 +51,9 @@ export const HabitYearView: React.FC<{
           </dl>
         </div>
         <div className="min-w-0 max-lg:border-t max-lg:border-[var(--c-border)] max-lg:pt-5">
-          <h2 className="mb-1 text-[14px] font-bold text-[var(--c-tertiary)]">Done each month</h2>
+          <h2 className="mb-1 text-[14px] font-semibold text-[var(--c-tertiary)]">
+            Done each month
+          </h2>
           <AnimatedLineChart
             label={`Habits done each month of ${data.year}`}
             points={tracked.map((m) => ({ label: m.label, value: m.percentage }))}
@@ -79,7 +81,7 @@ export const HabitYearView: React.FC<{
               >
                 <HabitTreeIllustration stage={m.treeStage} size="md" pack={treeIconPack} />
                 <span className="font-display text-[18px] text-[var(--c-tertiary)]">{m.label}</span>
-                <span className="text-[14px] font-extrabold text-[var(--c-tertiary)] tabular">
+                <span className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular">
                   {m.percentage}%
                 </span>
                 {m.doneCount > 0 ? (

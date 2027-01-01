@@ -38,7 +38,7 @@ export const OtherWeeksList: React.FC<OtherWeeksListProps> = ({ otherWeeks, onOp
                 {week.count} {week.count === 1 ? 'expense' : 'expenses'}
               </span>
             </span>
-            <span className="text-[14px] font-bold text-[var(--c-tertiary)] tabular">
+            <span className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular">
               {formatPHP(week.spentCentavos)}
             </span>
             <ChevronRight className="h-4 w-4 text-[var(--c-muted)]" aria-hidden="true" />
@@ -77,7 +77,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
       <dl className="mt-5 rounded-[18px] bg-[var(--c-soft)] px-4 text-[14px] font-semibold text-[var(--c-muted)]">
         <div className="flex items-baseline justify-between gap-3 py-3">
           <dt>This week, {weekRangeLabel}</dt>
-          <dd className="shrink-0 text-right font-bold text-[var(--c-tertiary)] tabular">
+          <dd className="shrink-0 text-right font-semibold text-[var(--c-tertiary)] tabular">
             {formatPHP(totalSpentCentavos)}
             {weeklyBudgetCentavos > 0 && (
               <span className="block text-[12px] font-medium text-[var(--c-muted)]">
@@ -88,13 +88,13 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
         </div>
         <div className="flex items-baseline justify-between gap-3 border-t border-[var(--c-border)] py-3">
           <dt>All your accounts today</dt>
-          <dd className="font-bold text-[var(--c-tertiary)] tabular">
+          <dd className="font-semibold text-[var(--c-tertiary)] tabular">
             {formatPHP(allAccountsTotalCentavos)}
           </dd>
         </div>
       </dl>
 
-      <h3 className="mt-6 text-[14px] font-bold text-[var(--c-tertiary)]">Open another week</h3>
+      <h3 className="mt-6 text-[14px] font-semibold text-[var(--c-tertiary)]">Open another week</h3>
       <OtherWeeksList otherWeeks={otherWeeks} onOpenWeek={onOpenWeek} />
     </StitchDialogContent>
   </StitchDialog>

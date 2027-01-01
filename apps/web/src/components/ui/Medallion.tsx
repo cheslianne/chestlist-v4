@@ -3,14 +3,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
 
 const medallionVariants = cva(
-  'inline-flex shrink-0 items-center justify-center rounded-full shadow-[0_4px_12px_-6px_var(--c-shadow)]',
+  'inline-flex shrink-0 items-center justify-center sk-enamel rounded-full',
   {
     variants: {
       tone: {
-        primary: 'bg-[var(--c-primary)] text-white',
-        secondary: 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)]',
-        tertiary: 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]',
-        alert: 'bg-[var(--c-alert)] text-white',
+        primary: '[--enamel:var(--c-primary-btn)] text-[var(--c-on-primary)]',
+        secondary: '[--enamel:var(--c-secondary)] text-[var(--c-on-secondary)]',
+        tertiary: '[--enamel:var(--c-tertiary)] text-[var(--c-on-tertiary)]',
+        alert: '[--enamel:var(--c-alert)] text-[var(--c-card-pure)]',
       },
       size: {
         sm: 'h-8 w-8',
@@ -26,8 +26,7 @@ const medallionVariants = cva(
 );
 
 export interface StitchMedallionProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof medallionVariants> {}
+  extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof medallionVariants> {}
 
 export const StitchMedallion: React.FC<StitchMedallionProps> = ({
   className,

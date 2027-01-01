@@ -31,8 +31,11 @@ export function useLibraryLayout(): [LibraryLayout, (l: LibraryLayout) => void] 
   ];
 }
 
-export const LayoutSwitch: React.FC<{ value: LibraryLayout; onChange: (l: LibraryLayout) => void }> = ({ value, onChange }) => (
-  <div role="group" aria-label="Show books as" className="inline-flex rounded-full bg-[var(--c-soft)] p-1">
+export const LayoutSwitch: React.FC<{
+  value: LibraryLayout;
+  onChange: (l: LibraryLayout) => void;
+}> = ({ value, onChange }) => (
+  <div role="group" aria-label="Show books as" className="inline-flex rounded-full sk-well p-1">
     {(
       [
         ['list', 'List', List],
@@ -45,8 +48,10 @@ export const LayoutSwitch: React.FC<{ value: LibraryLayout; onChange: (l: Librar
         aria-pressed={value === v}
         onClick={() => onChange(v)}
         className={cn(
-          'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-          value === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
+          'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+          value === v
+            ? 'at-picked !rounded-full text-[var(--c-tertiary)]'
+            : 'text-[var(--c-tertiary)]'
         )}
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
@@ -58,13 +63,18 @@ export const LayoutSwitch: React.FC<{ value: LibraryLayout; onChange: (l: Librar
 
 /** Real books aren't all one size; the same book always gets the same height. */
 const HEIGHTS = [138, 128, 144, 133];
-const heightFor = (id: string) => HEIGHTS[[...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % HEIGHTS.length]!;
+const heightFor = (id: string) =>
+  HEIGHTS[[...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % HEIGHTS.length]!;
 
 /**
  * Books standing face-out on wooden shelves (ADR-065). The wood is drawn behind fixed-height rows,
  * so every row of a long shelf gets its own plank. Pressing a book opens its preview.
  */
-export const BookShelf: React.FC<{ label: string; books: Book[]; onOpen: (id: string) => void }> = ({ label, books, onOpen }) => (
+export const BookShelf: React.FC<{
+  label: string;
+  books: Book[];
+  onOpen: (id: string) => void;
+}> = ({ label, books, onOpen }) => (
   <ul aria-label={label} className="book-shelf mt-3">
     {books.map((b, i) => {
       const pct = b.status === 'reading' ? bookPercent(b) : null;
@@ -84,8 +94,21 @@ export const BookShelf: React.FC<{ label: string; books: Book[]; onOpen: (id: st
             title={b.title}
             className="book-shelf__book outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
-            <BookCover title={b.title} coverId={b.coverId} coverUrl={b.coverUrl} titled className="book-shelf__cover" height={height} />
-            {pct != null && <span aria-hidden="true" className="book-shelf__ribbon" style={{ height: `${18 + pct * 0.7}px` }} />}
+            <BookCover
+              title={b.title}
+              coverId={b.coverId}
+              coverUrl={b.coverUrl}
+              titled
+              className="book-shelf__cover"
+              height={height}
+            />
+            {pct != null && (
+              <span
+                aria-hidden="true"
+                className="book-shelf__ribbon"
+                style={{ height: `${18 + pct * 0.7}px` }}
+              />
+            )}
           </button>
         </motion.li>
       );

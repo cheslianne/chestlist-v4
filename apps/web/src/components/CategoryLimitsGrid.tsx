@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { centavosToPesos, formatPHP, getUserSafeErrorMessage, pesosToCentavos } from '../api';
 import { CategoryConfig } from '@chestlist/domain/types';
 import { StitchButton } from './ui/Button';
+import { CategoryMedallion } from './ui/ClayMedallion';
 import {
   ConfirmDialog,
   StitchDialog,
@@ -9,10 +10,8 @@ import {
   StitchDialogDescription,
   StitchDialogTitle,
 } from './ui/Dialog';
-import { AlertTriangle, AlertOctagon, Plus, Pencil } from 'lucide-react';
+import { AlertTriangle, AlertOctagon, Plus } from 'lucide-react';
 import { cn } from '../lib/cn';
-
-const SQUARES = Array.from({ length: 10 }, (_, i) => i);
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -158,43 +157,21 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
             const used = Math.min(cat.percent, 100);
 
             return (
-              <li
-                key={cat.key || cat.id || cat.name}
-                className="nb-limit group"
-                style={{ '--cat': cat.color } as React.CSSProperties}
-              >
+              <li key={cat.key || cat.id || cat.name} className="at-limit">
+                <CategoryMedallion icon={cat.icon} name={cat.name} color={cat.color} />
                 <h4 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-[var(--c-tertiary)]">
-                  <span className={cn('truncate', status && 'nb-mark')}>{cat.name}</span>
+                  <span className="truncate">{cat.name}</span>
                   {status && (
                     <StatusIcon
                       className={cn('h-4 w-4 shrink-0', isOver && 'text-[var(--c-alert)]')}
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                   )}
                 </h4>
-                <div
-                  role="progressbar"
-                  aria-label={`${cat.name} weekly limit used`}
-                  aria-valuenow={used}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuetext={`${formatPHP(cat.spentCentavos)} of ${formatPHP(cat.limitCentavos)}${status ? `, ${status.toLowerCase()}` : ''}`}
-                  className="nb-squares"
-                >
-                  {SQUARES.map((n) => (
-                    <i
-                      key={n}
-                      style={
-                        {
-                          '--fill': Math.min(1, Math.max(0, used / 10 - n)),
-                        } as React.CSSProperties
-                      }
-                    />
-                  ))}
-                </div>
                 <p
                   className={cn(
-                    'text-right text-[14px] font-medium tabular',
+                    'text-right text-[14px] tabular',
                     isOver ? 'font-semibold text-[var(--c-alert)]' : 'text-[var(--c-tertiary)]'
                   )}
                 >
@@ -204,16 +181,33 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
                       ? 'Used up'
                       : `${formatPHP(cat.limitCentavos - cat.spentCentavos)} left`}
                 </p>
+                <div
+                  role="progressbar"
+                  aria-label={`${cat.name} weekly limit used`}
+                  aria-valuenow={used}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuetext={`${formatPHP(cat.spentCentavos)} of ${formatPHP(cat.limitCentavos)}${status ? `, ${status.toLowerCase()}` : ''}`}
+                  className="at-limit__meter chest-meter"
+                >
+                  {used > 0 && (
+                    <div
+                      className="chest-meter__fill chest-fill-in"
+                      style={{
+                        width: `${Math.max(5, used)}%`,
+                        backgroundColor: isOver
+                          ? 'var(--c-alert)'
+                          : `color-mix(in oklab, ${cat.color || 'var(--c-primary)'} 82%, var(--c-tertiary))`,
+                      }}
+                    />
+                  )}
+                </div>
                 {onSetLimit && (
                   <>
-                    <Pencil
-                      className="h-4 w-4 text-[var(--c-muted)] max-sm:hidden"
-                      aria-hidden="true"
-                    />
                     <button
                       type="button"
                       onClick={() => openEditForCategory(cat)}
-                      className="absolute inset-0 cursor-pointer rounded-[6px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+                      className="absolute inset-0 cursor-pointer rounded-[14px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
                       aria-label={`Edit limit for ${cat.name}`}
                     />
                   </>
@@ -275,7 +269,7 @@ export const CategoryLimitsGrid: React.FC<CategoryLimitsGridProps> = ({
               </label>
               <div className="relative">
                 <span
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-[var(--c-muted)]"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] font-medium text-[var(--c-muted)]"
                   aria-hidden="true"
                 >
                   ₱

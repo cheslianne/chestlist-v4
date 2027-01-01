@@ -77,12 +77,14 @@ describe('tactile UI pieces', () => {
 });
 
 describe('Overview pieces (ADR-050)', () => {
-  it('3D icons load from the self-hosted set and stay decorative unless labelled', async () => {
-    const { Icon3D } = await import('@/components/ui/Icon3D');
-    const html = renderToStaticMarkup(<Icon3D name="purse" />);
-    expect(html).toContain('src="/icons3d/purse.webp"');
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('alt=""');
+  it('habit stamps are toggle buttons named after the habit', async () => {
+    const { EnamelStamp } = await import('@/components/ui');
+    const html = renderToStaticMarkup(
+      <EnamelStamp checked onCheckedChange={() => {}} label="Stamp Read 10 pages" />
+    );
+    expect(html).toContain('<button');
+    expect(html).toMatch(/aria-(pressed|checked)="true"/);
+    expect(html).toContain('aria-label="Stamp Read 10 pages"');
   });
 
   it('picks a clay icon from activity words', async () => {
@@ -98,7 +100,13 @@ describe('Finances pieces (ADR-052, ADR-053)', () => {
   it('debt cups are exact when the number of installments is set', async () => {
     const { DebtCups } = await import('@/components/finance/DebtCups');
     const html = renderToStaticMarkup(
-      <DebtCups paymentsMade={2} paidCentavos={300_000} remainingCentavos={300_000} percentagePaid={50} installmentCount={6} />
+      <DebtCups
+        paymentsMade={2}
+        paidCentavos={300_000}
+        remainingCentavos={300_000}
+        percentagePaid={50}
+        installmentCount={6}
+      />
     );
     expect(html).toContain('3 of 6 installments paid');
     expect(html).toContain('₱1,000 each');
@@ -108,7 +116,12 @@ describe('Finances pieces (ADR-052, ADR-053)', () => {
   it('without a count, cups estimate the rest at her average payment and say so', async () => {
     const { DebtCups } = await import('@/components/finance/DebtCups');
     const html = renderToStaticMarkup(
-      <DebtCups paymentsMade={1} paidCentavos={150_000} remainingCentavos={150_000} percentagePaid={50} />
+      <DebtCups
+        paymentsMade={1}
+        paidCentavos={150_000}
+        remainingCentavos={150_000}
+        percentagePaid={50}
+      />
     );
     expect(html).toContain('(estimate)');
     expect(html.match(/<svg viewBox="0 0 24 30"/g)).toHaveLength(2);

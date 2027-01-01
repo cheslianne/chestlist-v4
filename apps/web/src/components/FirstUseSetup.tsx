@@ -360,7 +360,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
   const isLast = step === 'done';
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4">
+    <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-[var(--c-scrim)] p-0 sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -369,7 +369,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
         className="w-full sm:max-w-md max-h-[94vh] bg-[var(--c-card-pure)] rounded-t-[24px] sm:rounded-[24px] border border-[var(--c-border-strong)] shadow-2xl flex flex-col overflow-hidden"
       >
         <div className="px-5 pt-4 flex items-center justify-between gap-3">
-          <p id="setup-progress" className="text-[12px] font-bold text-[var(--c-muted)]">
+          <p id="setup-progress" className="text-[12px] font-medium text-[var(--c-muted)]">
             Step {stepIndex + 1} of {FIRST_USE_STEPS.length}
           </p>
           {!isLast && (
@@ -377,7 +377,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
               type="button"
               onClick={() => void finish(true)}
               disabled={busy}
-              className="min-h-10 pointer-coarse:min-h-11 px-2 text-xs font-bold text-[var(--c-muted)] hover:text-[var(--c-tertiary)] underline-offset-2 hover:underline cursor-pointer disabled:opacity-50"
+              className="min-h-10 pointer-coarse:min-h-11 px-2 text-xs font-medium text-[var(--c-muted)] hover:text-[var(--c-tertiary)] underline-offset-2 hover:underline cursor-pointer disabled:opacity-50"
             >
               Skip setup
             </button>
@@ -413,7 +413,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   everything later.
                 </p>
                 <label htmlFor="setup-name" className="block space-y-1.5">
-                  <span className="text-sm font-bold text-[var(--c-tertiary)]">
+                  <span className="text-sm font-semibold text-[var(--c-tertiary)]">
                     What should Chestlist call you?
                   </span>
                   <input
@@ -440,12 +440,15 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   Chestlist shows how much is left as you log expenses.
                 </p>
                 <label htmlFor="setup-budget" className="block space-y-1.5">
-                  <span className="text-sm font-bold text-[var(--c-tertiary)] flex items-center gap-1.5">
+                  <span className="text-sm font-semibold text-[var(--c-tertiary)] flex items-center gap-1.5">
                     <Wallet className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
                     Weekly budget
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-[var(--c-muted)]" aria-hidden="true">
+                    <span
+                      className="text-base font-medium text-[var(--c-muted)]"
+                      aria-hidden="true"
+                    >
                       ₱
                     </span>
                     <input
@@ -497,11 +500,14 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                     <Minus className="w-5 h-5" aria-hidden="true" />
                   </button>
                   <p className="text-center min-w-24" aria-live="polite">
-                    <span className="flex items-center justify-center gap-1.5 text-3xl font-extrabold text-[var(--c-tertiary)]">
-                      <Droplets className="w-6 h-6 text-[var(--c-primary-ink)]" aria-hidden="true" />
+                    <span className="flex items-center justify-center gap-1.5 text-3xl font-semibold text-[var(--c-tertiary)]">
+                      <Droplets
+                        className="w-6 h-6 text-[var(--c-primary-ink)]"
+                        aria-hidden="true"
+                      />
                       {waterGoal}
                     </span>
-                    <span className="text-xs font-bold text-[var(--c-muted)]">
+                    <span className="text-xs font-medium text-[var(--c-muted)]">
                       {waterGoal === 1 ? 'glass a day' : 'glasses a day'}
                     </span>
                   </p>
@@ -519,7 +525,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
             )}
 
             {yearDataError && ['word', 'goals', 'habits'].includes(step) && (
-              <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+              <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
                 Some of what you already have could not load. You can still add new ones.
               </p>
             )}
@@ -530,7 +536,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   One word to come back to all year, like Steadiness, Brave or Bloom.
                 </p>
                 <label htmlFor="setup-word" className="block space-y-1.5">
-                  <span className="text-sm font-bold text-[var(--c-tertiary)]">
+                  <span className="text-sm font-semibold text-[var(--c-tertiary)]">
                     Word of {planYear}
                   </span>
                   <input
@@ -545,7 +551,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   />
                 </label>
                 <label htmlFor="setup-focus" className="block space-y-1.5">
-                  <span className="text-sm font-bold text-[var(--c-tertiary)]">
+                  <span className="text-sm font-semibold text-[var(--c-tertiary)]">
                     In one sentence, what is {planYear} about? (optional)
                   </span>
                   <textarea
@@ -579,7 +585,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                           aria-hidden="true"
                         />
                         <span className="min-w-0 [overflow-wrap:anywhere]">{g.title}</span>
-                        <span className="ml-auto shrink-0 text-[12px] font-bold text-[var(--c-muted)]">
+                        <span className="ml-auto shrink-0 text-[12px] font-medium text-[var(--c-muted)]">
                           {LIFE_AREA_META[g.lifeArea].label}
                         </span>
                       </li>
@@ -587,7 +593,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   </ul>
                 )}
                 <label htmlFor="setup-goal" className="block space-y-1.5">
-                  <span className="text-sm font-bold text-[var(--c-tertiary)]">New goal</span>
+                  <span className="text-sm font-semibold text-[var(--c-tertiary)]">New goal</span>
                   <input
                     id="setup-goal"
                     name="goal"
@@ -608,7 +614,9 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                 </label>
                 <div className="flex items-end gap-2">
                   <label htmlFor="setup-goal-area" className="block space-y-1.5 flex-1 min-w-0">
-                    <span className="text-sm font-bold text-[var(--c-tertiary)]">Part of life</span>
+                    <span className="text-sm font-semibold text-[var(--c-tertiary)]">
+                      Part of life
+                    </span>
                     <select
                       id="setup-goal-area"
                       value={goalArea}
@@ -652,9 +660,9 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                         disabled={busy || tracking}
                         onClick={() => toggleSuggestion(sug.title, sug.lifeArea)}
                         className={cn(
-                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold border cursor-pointer flex items-center gap-1.5 disabled:cursor-default',
+                          'min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold border cursor-pointer flex items-center gap-1.5 disabled:cursor-default',
                           existing
-                            ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
+                            ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)]',
                           tracking && 'opacity-70'
                         )}
@@ -672,7 +680,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                 </div>
                 <div className="flex items-end gap-2">
                   <label htmlFor="setup-habit" className="block space-y-1.5 flex-1 min-w-0">
-                    <span className="text-sm font-bold text-[var(--c-tertiary)]">
+                    <span className="text-sm font-semibold text-[var(--c-tertiary)]">
                       Or type your own
                     </span>
                     <input
@@ -837,8 +845,10 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                 <p
                   role={message.kind === 'error' ? 'alert' : undefined}
                   className={cn(
-                    'text-xs font-bold',
-                    message.kind === 'error' ? 'text-[var(--c-alert)]' : 'text-[var(--c-secondary-ink)]'
+                    'text-xs font-semibold',
+                    message.kind === 'error'
+                      ? 'text-[var(--c-alert)]'
+                      : 'text-[var(--c-secondary-ink)]'
                   )}
                 >
                   {message.text}

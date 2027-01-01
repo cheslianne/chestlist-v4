@@ -193,14 +193,14 @@ export const ReceiptScanButton: React.FC<{
             onClick={() =>
               setLines((ls) => [...ls, { key: nextKey.current++, name: '', price: '' }])
             }
-            className="mt-2 inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+            className="mt-2 inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add a line
           </button>
 
           <div className="mt-3 border-t border-[var(--c-border)] pt-3 space-y-3">
-            <p className="text-[14px] font-bold text-[var(--c-tertiary)] tabular-numbers">
+            <p className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular-numbers">
               Total: {money(total)}
               {printedDiffers && scan.totalCentavos != null && (
                 <span className="block text-[12px] font-semibold text-[var(--c-muted)]">
@@ -208,7 +208,7 @@ export const ReceiptScanButton: React.FC<{
                 </span>
               )}
             </p>
-            <label className="flex flex-col gap-1.5 text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[var(--c-tertiary)]">
               Paid from
               <select
                 value={accountId}

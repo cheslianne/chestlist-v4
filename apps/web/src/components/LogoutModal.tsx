@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { ChestIcon } from './Navbar';
 import { LogOut, X } from 'lucide-react';
+import { Crest } from './ui';
 
 interface LogoutModalProps {
   isOpen: boolean;
@@ -8,11 +8,7 @@ interface LogoutModalProps {
   onConfirmLogout: () => void;
 }
 
-export const LogoutModal: React.FC<LogoutModalProps> = ({
-  isOpen,
-  onClose,
-  onConfirmLogout,
-}) => {
+export const LogoutModal: React.FC<LogoutModalProps> = ({ isOpen, onClose, onConfirmLogout }) => {
   // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -28,7 +24,7 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="logout-modal-title"
@@ -37,16 +33,13 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
         {/* Close icon button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           aria-label="Close logout modal"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Chest Icon in tinted badge */}
-        <div className="w-14 h-14 rounded-2xl bg-[var(--color-container)] border border-[var(--color-border)] flex items-center justify-center text-[var(--c-primary-ink)] mx-auto mb-4 shadow-xs">
-          <ChestIcon className="w-7 h-7" />
-        </div>
+        <Crest size={60} className="mx-auto mb-4" />
 
         {/* Title & Message */}
         <h3
@@ -56,7 +49,8 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
           Log out of Chestlist?
         </h3>
         <p className="text-xs text-[var(--color-muted)] mt-1.5 leading-relaxed max-w-xs mx-auto">
-          Your data stays saved in your account. You can log back in anytime with your email or demo credentials.
+          Your data stays saved in your account. You can log back in anytime with your email or demo
+          credentials.
         </p>
 
         {/* Buttons (Stay / Log out) */}
@@ -64,14 +58,14 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-[44px] chest-button-secondary py-2.5 px-4 text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-border)]"
+            className="flex-1 min-h-[44px] sk-raised sk-press py-2.5 px-4 text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-border)]"
           >
             Stay
           </button>
           <button
             type="button"
             onClick={onConfirmLogout}
-            className="flex-1 min-h-[44px] chest-button-primary py-2.5 px-4 text-xs font-semibold cursor-pointer shadow-xs inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+            className="flex-1 min-h-[44px] sk-btn py-2.5 px-4 text-xs font-semibold cursor-pointer shadow-xs inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Log out</span>

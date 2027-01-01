@@ -8,7 +8,6 @@ import {
   fromDbAccountType,
   getCategoryExpenseCount,
   getLearnedRules,
-  getManilaDateString,
   getSubcategoryExpenseCount,
   getUserSafeErrorMessage,
   normalizeCategorizationText,
@@ -726,9 +725,9 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
   return (
     <div>
-      {/* You write on the page: what, how much, Add. The rest sits quietly under it (ADR-081). */}
-      <form onSubmit={handleSubmit} noValidate aria-label="Add expense" className="nb-write">
-        <div className="nb-write__what">
+      {/* Quick add, carved into the card: what, how much, Add, with date and account below (ADR-082). */}
+      <form onSubmit={handleSubmit} noValidate aria-label="Add expense" className="at-write">
+        <div className="at-write__what">
           <label htmlFor="expense-title" className="sr-only">
             What did you buy?
           </label>
@@ -736,7 +735,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             <input
               id="expense-title"
               type="text"
-              placeholder="Write an expense…"
+              placeholder="What did you buy?"
               autoComplete="off"
               value={title}
               aria-invalid={titleError ? 'true' : 'false'}
@@ -807,7 +806,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   }
                 }
               }}
-              className="nb-line nb-line--hand w-full px-1"
+              className="chest-input w-full px-3.5 text-[15px] font-medium"
             />
           </div>
           {titleError && (
@@ -829,7 +828,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           </label>
           <div className="relative">
             <span
-              className="absolute left-1 top-1/2 -translate-y-1/2 text-[17px] font-semibold text-[var(--color-muted)] tabular-numbers"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-[var(--color-muted)] tabular-numbers"
               aria-hidden="true"
             >
               ₱
@@ -853,7 +852,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   setAmountError(null);
                 }
               }}
-              className="nb-line w-full pl-6 pr-1 text-[17px] font-semibold tabular-numbers"
+              className="chest-input w-full pl-7 pr-2 text-[15px] font-semibold tabular-numbers"
             />
           </div>
           {amountError && (
@@ -871,7 +870,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
         <button
           type="submit"
           disabled={isLoading}
-          className="chest-button-primary nb-write__add flex min-h-11 cursor-pointer items-center justify-center gap-1.5 !rounded-[8px] px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="sk-btn at-write__add flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-[var(--c-primary-btn)] px-4 text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)] text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isLoading ? (
             <>
@@ -888,7 +887,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           )}
         </button>
 
-        <div className="nb-write__date">
+        <div className="at-write__date">
           <label htmlFor="expense-date" className="sr-only">
             Date
           </label>
@@ -898,12 +897,12 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             required
-            className="nb-line nb-line--small w-full"
+            className="chest-input min-h-11 px-3 text-[13px] font-medium w-full"
           />
         </div>
 
         {/* Account selector */}
-        <div className="nb-write__account">
+        <div className="at-write__account">
           <label htmlFor="expense-account" className="sr-only">
             Paid with
           </label>
@@ -911,7 +910,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             id="expense-account"
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            className="nb-line nb-line--small w-full cursor-pointer"
+            className="chest-input min-h-11 px-3 text-[13px] font-medium w-full cursor-pointer"
           >
             {activeAccounts.length > 0 ? (
               activeAccounts.map((acc) => (
@@ -991,7 +990,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
             ) : selectedCategory ? (
               <div
                 key={`${selectedCategory.id}-${selectedSubcategory?.id || 'none'}-${isCategoryOverridden}`}
-                className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold shadow-xs border border-black/10 animate-suggestion-pop"
+                className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold shadow-xs border border-[var(--c-border-strong)] animate-suggestion-pop"
                 style={{
                   backgroundColor: selectedCategory.color,
                   color: '#2B1C20',
@@ -1011,7 +1010,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                   onClick={handleClearPrimaryCategory}
                   aria-label="Clear category"
                   title="Clear category"
-                  className="ml-0.5 w-6 h-6 rounded-full inline-flex items-center justify-center hover:bg-black/10 transition-colors cursor-pointer"
+                  className="ml-0.5 w-6 h-6 rounded-full inline-flex items-center justify-center hover:bg-[var(--c-tertiary)]/10 transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1083,7 +1082,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                     onClick={() => setIsPickerEditMode(!isPickerEditMode)}
                     className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 min-h-[30px] pointer-coarse:min-h-11 rounded-[8px] border transition-colors cursor-pointer ${
                       isPickerEditMode
-                        ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                        ? 'bg-[var(--color-primary)] text-[var(--c-on-primary)] border-[var(--color-primary)]'
                         : 'bg-[var(--c-card-pure)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
                     }`}
                   >
@@ -1113,8 +1112,8 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                       key={cat.id}
                       className={`rounded-full text-xs font-semibold transition-[box-shadow,opacity,border-color] border inline-flex items-center ${
                         isSelected
-                          ? 'ring-2 ring-[var(--color-primary)] shadow-xs border-black/20'
-                          : 'opacity-90 hover:opacity-100 border-black/10'
+                          ? 'ring-2 ring-[var(--color-primary)] shadow-xs border-[var(--c-border-strong)]'
+                          : 'opacity-90 hover:opacity-100 border-[var(--c-border-strong)]'
                       }`}
                       style={{
                         backgroundColor: cat.color,
@@ -1141,7 +1140,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                           }}
                           aria-label={isSystemDefault ? `Hide ${cat.label}` : `Delete ${cat.label}`}
                           title={isSystemDefault ? `Hide ${cat.label}` : `Delete ${cat.label}`}
-                          className="pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full text-[var(--color-danger)] hover:bg-black/10 transition-colors cursor-pointer inline-flex items-center"
+                          className="pr-2.5 pl-1.5 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-r-full text-[var(--color-danger)] hover:bg-[var(--c-tertiary)]/10 transition-colors cursor-pointer inline-flex items-center"
                         >
                           {isSystemDefault ? (
                             <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1188,7 +1187,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                             key={sub.id}
                             className={`rounded-full text-xs font-medium transition-colors border inline-flex items-center ${
                               isSubSelected
-                                ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs'
+                                ? 'bg-[var(--color-primary)] text-[var(--c-on-primary)] border-[var(--color-primary)] shadow-xs'
                                 : 'bg-[var(--c-card-pure)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
                             }`}
                           >
@@ -1273,7 +1272,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
                         type="button"
                         disabled={isCreatingSub || !newSubLabel.trim()}
                         onClick={() => void handleCreateSubcategory(newSubLabel)}
-                        className="px-3 py-1.5 min-h-[36px] pointer-coarse:min-h-11 rounded-[10px] bg-[var(--color-primary)] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 min-h-[36px] pointer-coarse:min-h-11 rounded-[10px] bg-[var(--color-primary)] text-[var(--c-on-primary)] text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
                         {isCreatingSub ? 'Adding...' : 'Add'}
                       </button>

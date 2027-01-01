@@ -85,7 +85,7 @@ export const CategoryPicker: React.FC<CategoryPickerProps> = ({
             onClick={() => void save()}
             disabled={!normalizeCategoryName(draft) || saving}
             aria-label="Save new category"
-            className="w-8 h-8 inline-flex items-center justify-center rounded-[9px] bg-[var(--c-primary-btn)] text-white disabled:opacity-40 cursor-pointer"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-[9px] bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] disabled:opacity-40 cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -142,7 +142,7 @@ export const CategoryChip: React.FC<{ name: string; categories: ActivityCategory
   const c = categoryColorFor(name, categories);
   return (
     <span
-      className="text-[12px] font-bold px-2 py-0.5 rounded-full"
+      className="text-[12px] font-semibold px-2 py-0.5 rounded-full"
       style={{ backgroundColor: c.bg, color: c.ink }}
     >
       {name}

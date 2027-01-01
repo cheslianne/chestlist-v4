@@ -14,7 +14,7 @@ export interface WeekStripProps {
   className?: string;
 }
 
-/** Monday to Sunday in ink, with the chosen day circled in pen. Overview and Planner share it, so a week looks the same in both (ADR-079, ADR-081). */
+/** Monday to Sunday, with the chosen day on a raised porcelain tile. Overview and Planner share it, so a week looks the same in both (ADR-079, ADR-082). */
 export const WeekStrip: React.FC<WeekStripProps> = ({
   selectedDate,
   todayDate,
@@ -55,7 +55,7 @@ export const WeekStrip: React.FC<WeekStripProps> = ({
                   className={cn(
                     'text-[12px]',
                     isToday
-                      ? 'font-bold text-[var(--c-tertiary)]'
+                      ? 'font-semibold text-[var(--c-tertiary)]'
                       : 'font-medium text-[var(--c-muted)]'
                   )}
                 >
@@ -65,7 +65,7 @@ export const WeekStrip: React.FC<WeekStripProps> = ({
                   aria-hidden="true"
                   className={cn(
                     'flex h-[34px] w-[38px] items-center justify-center text-[16px] font-semibold leading-none tabular',
-                    isSelected && 'nb-circled'
+                    isSelected && 'at-picked'
                   )}
                 >
                   {Number(date.slice(8, 10))}
