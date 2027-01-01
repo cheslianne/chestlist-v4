@@ -35,6 +35,13 @@ import {
   GoogleCalendarAuthError,
 } from '../../services/googleCalendarApi.ts';
 import { ProjectGoalNotFoundError, type LifeStore } from '../../services/lifeStore.ts';
+import {
+  addBlockToTasks,
+  createBlockWithTask,
+  deleteTaskKeepBlocks,
+  updateBlockAndTask,
+  updateTaskAndBlocks,
+} from '../../services/taskBlockLink.ts';
 import type { ReceiptReader } from '../../services/receiptReader.ts';
 import { detectVerifiedImageMime } from './energyCycle.ts';
 import { signOAuthState, verifyOAuthState } from '../../services/oauthState.ts';
@@ -171,6 +178,8 @@ const createTimeBlockSchema = z
     color: z.string().trim().min(3).max(24).optional().default('#B85D43'),
     source: z.enum(['manual', 'ics_import', 'ai_plan']).optional().default('manual'),
     isCompleted: z.boolean().optional().default(false),
+    /** Also list it under Tasks (ADR-083). Off for imports and Energy Coach blocks. */
+    addToTasks: z.boolean().optional().default(false),
   })
   .refine((b) => b.endMinute > b.startMinute, {
     message: 'End time must be after start time.',
@@ -1210,7 +1219,12 @@ export function createHonoPlannerRouter(options: {
         }
 
         try {
-          const block = await store.createTimeBlock(c.get('auth').userId, parsed.data);
+          const { addToTasks, ...input } = parsed.data;
+          const userId = c.get('auth').userId;
+          const block =
+            addToTasks && !input.taskId
+              ? await createBlockWithTask(store, userId, input)
+              : await store.createTimeBlock(userId, input);
           return c.json({ data: { timeBlock: block }, error: null }, 201);
         } catch {
           return c.json(
@@ -1250,7 +1264,8 @@ export function createHonoPlannerRouter(options: {
         }
 
         try {
-          const updated = await store.updateTimeBlock(
+          const updated = await updateBlockAndTask(
+            store,
             c.get('auth').userId,
             String(c.req.param('id') || ''),
             parsed.data
@@ -1270,6 +1285,33 @@ export function createHonoPlannerRouter(options: {
             {
               data: null,
               error: { code: 'TIME_BLOCK_UPDATE_ERROR', message: 'Could not update time block.' },
+            },
+            500
+          );
+        }
+      })
+      .post('/planner/time-blocks/:id/task', auth, async (c) => {
+        try {
+          const block = await addBlockToTasks(
+            store,
+            c.get('auth').userId,
+            String(c.req.param('id') || '')
+          );
+          if (!block) {
+            return c.json(
+              {
+                data: null,
+                error: { code: 'TIME_BLOCK_NOT_FOUND', message: 'Time block not found.' },
+              },
+              404
+            );
+          }
+          return c.json({ data: { timeBlock: block }, error: null }, 200);
+        } catch {
+          return c.json(
+            {
+              data: null,
+              error: { code: 'TASK_CREATE_ERROR', message: 'Could not add it to your tasks.' },
             },
             500
           );
@@ -1387,7 +1429,8 @@ export function createHonoPlannerRouter(options: {
             patch.completedAt = null;
           }
 
-          const task = await store.updateTask(
+          const task = await updateTaskAndBlocks(
+            store,
             c.get('auth').userId,
             String(c.req.param('id') || ''),
             patch
@@ -1414,7 +1457,8 @@ export function createHonoPlannerRouter(options: {
       })
       .delete('/tasks/:id', auth, async (c) => {
         try {
-          const deleted = await store.deleteTask(
+          const deleted = await deleteTaskKeepBlocks(
+            store,
             c.get('auth').userId,
             String(c.req.param('id') || '')
           );
@@ -1696,7 +1740,7 @@ export function createHonoPlannerRouter(options: {
               });
               updatedTasksCount += 1;
             } else if (item.disposition === 'archived') {
-              await store.deleteTask(userId, item.taskId);
+              await deleteTaskKeepBlocks(store, userId, item.taskId);
               updatedTasksCount += 1;
             }
           }

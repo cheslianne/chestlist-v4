@@ -85,10 +85,11 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 |---|---|---|
 | `GET /api/v1/planner/dashboard?date=YYYY-MM-DD` | JWT | Today's progress, Top 3, overdue/inbox counts, active projects, weekly report |
 | `GET/PUT /api/v1/planner/daily/:date` | JWT | Daily plan (affirmation, hydration cups, notes, EOD win/gratitude/tomorrow) + time blocks |
-| `POST/PATCH/DELETE /api/v1/planner/time-blocks/:id?` | JWT | CRUD for color-coded custom time blocks |
+| `POST/PATCH/DELETE /api/v1/planner/time-blocks/:id?` | JWT | CRUD for color-coded custom time blocks. `addToTasks: true` on POST also creates the linked task. Renames, priority, category, length and done ticks are copied to the linked task (`ADR-083`) |
+| `POST /api/v1/planner/time-blocks/:id/task` | JWT | Lists an existing block as a task and links them; does nothing when it already has one |
 | `GET /api/v1/planner/weekly?week=YYYY-MM-DD` & `GET /api/v1/planner/monthly?month=YYYY-MM` | JWT | Weekly 4-priority view & Monthly calendar + upcoming events (plus optional read-only Debt/Savings deadline markers when `show_finance_on_calendar = true`) |
 | `POST /api/v1/planner/import-ics` | JWT *(Phase D)* | Parses uploaded `.ics` timetable (`<= 1MB`, `text/calendar`) into previewed recurring/dated time blocks for user confirmation |
-| `GET/POST/PATCH/DELETE /api/v1/tasks/:id?` | JWT | Task/Checklist CRUD (`Today`/`Yesterday`/`Overdue`/`Inbox`), Top 3 flag, priority, status + Mascot progress (`R-27`, `R-28`) |
+| `GET/POST/PATCH/DELETE /api/v1/tasks/:id?` | JWT | Task/Checklist CRUD (`Today`/`Yesterday`/`Overdue`/`Inbox`), Top 3 flag, priority, `sortOrder`, status (copied to linked time blocks, `ADR-083`) + Mascot progress (`R-27`, `R-28`) |
 | `GET/POST/PATCH/DELETE /api/v1/projects/:id?` | JWT | Project Manager CRUD with computed task progress & days remaining |
 | `POST/PATCH /api/v1/planner/focus-sessions` & `GET /api/v1/planner/reflect?date=` | JWT *(Phase D)* | Live Focus Timer sessions + Planned vs. Actual reflection variance |
 

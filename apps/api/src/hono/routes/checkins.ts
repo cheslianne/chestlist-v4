@@ -47,6 +47,7 @@ import type { TokenVerifier } from '../../middleware/authJwt.ts';
 import type { CheckinStore } from '../../services/checkinStore.ts';
 import type { GrowthStore } from '../../services/growthStore.ts';
 import type { LifeStore } from '../../services/lifeStore.ts';
+import { updateTaskAndBlocks } from '../../services/taskBlockLink.ts';
 import type { PhaseFStore } from '../../services/phaseFStore.ts';
 import { createHonoAuthMiddleware, createValidationHook, type HonoAuthEnv } from '../middleware.ts';
 import { performCalmCheckin } from './companion.ts';
@@ -139,7 +140,7 @@ async function syncTop3(
     });
   }
   for (const u of plan.update) {
-    await lifeStore.updateTask(userId, u.id, {
+    await updateTaskAndBlocks(lifeStore, userId, u.id, {
       status: u.done ? 'done' : 'not_started',
       completedAt: u.done ? now : null,
     });
