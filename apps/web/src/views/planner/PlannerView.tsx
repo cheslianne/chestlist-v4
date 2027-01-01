@@ -8,6 +8,7 @@ import {
   Plus,
   CheckCircle2,
   Circle,
+  ListPlus,
   Target,
   Upload,
   X,
@@ -30,7 +31,17 @@ import { TaskRow, type TaskPatch } from '../../components/TaskRow';
 import { HydrationGlass } from '../../components/HydrationGlass';
 import { CategoryChip, CategoryPicker } from '../../components/CategoryPicker';
 import { useActivityCategories } from '../../hooks/useActivityCategories';
-import { canStarTask, overdueLabel, splitTaskList, taskDay } from '@chestlist/domain/taskList';
+import {
+  calendarDay,
+  canStarTask,
+  isTopPriority,
+  overdueLabel,
+  splitTaskList,
+  starPlace,
+  starredPriority,
+  taskDay,
+  type TaskMove,
+} from '@chestlist/domain/taskList';
 import type { AccountWallet, Expense, PlannerTask } from '@chestlist/domain/types';
 import { CompactFocusTimer } from '../../components/CompactFocusTimer';
 import {
@@ -49,6 +60,7 @@ import {
   PRIORITY_META,
 } from '@chestlist/domain/planner';
 import {
+  addTimeBlockToTasks,
   commitIcsImport,
   createPlannerProject,
   createPlannerTask,
@@ -80,6 +92,7 @@ import { HabitsSubView } from './HabitsSubView';
 import { GoogleCalendarCard } from './GoogleCalendarCard';
 import { GoalsSubView } from './GoalsSubView';
 import type { ReceiptLogInput } from './ReceiptScan';
+import { DayTaskList } from './DayTaskList';
 import { TimeGrid } from './TimeGrid';
 import { MealsView } from './MealsView';
 import { RoutinesCard } from './RoutinesCard';
@@ -252,6 +265,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   const [editBlockEnd, setEditBlockEnd] = useState('10:00');
   const [editBlockPriority, setEditBlockPriority] = useState<TaskPriority>('high');
   const [savingBlockEdit, setSavingBlockEdit] = useState(false);
+  const [listingBlockId, setListingBlockId] = useState<string | null>(null);
 
   // Daily Plan form state (Hydration, Notes, End-of-Day; Daily Affirmation is handled by AffirmationStickyNote)
   const [hydrationTarget, setHydrationTarget] = useState(8);
@@ -425,7 +439,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       await createPlannerTask({
         title: trimmed,
         category: taskCategory,
-        priority: taskPriority,
+        priority: star ? starredPriority(taskPriority) : taskPriority,
         isTopThree: star,
         scheduledDate: selectedDate,
         dueDate: selectedDate,
@@ -460,32 +474,66 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   };
 
   const handleToggleStar = async (task: PlannerTask) => {
-    if (!canStarTask(data?.tasks ?? [], task)) {
-      showToast?.('You already have 3 in your Top 3. Unstar one first.');
-      return;
-    }
+    const tasks = data?.tasks ?? [];
+    const priority = starredPriority(task.priority);
     try {
-      await updatePlannerTask(task.id, { isTopThree: !task.isTopThree });
+      if (!canStarTask(tasks, task)) {
+        // A 4th star: it becomes High and waits right below the starred ones (ADR-083).
+        if (!isTopPriority(task)) {
+          await updatePlannerTask(task.id, { priority });
+          await onRefreshPlanner();
+        }
+        showToast?.(
+          'You already have 3 stars, so this one is High priority, listed after the starred tasks.'
+        );
+        return;
+      }
+      await updatePlannerTask(
+        task.id,
+        task.isTopThree
+          ? { isTopThree: false }
+          : { isTopThree: true, priority, sortOrder: starPlace(tasks, task) }
+      );
       await onRefreshPlanner();
     } catch {
       showToast?.('Could not update your Top 3.');
     }
   };
 
+  const handleArrangeTasks = async (moves: TaskMove[]) => {
+    try {
+      await Promise.all(moves.map(({ id, ...patch }) => updatePlannerTask(id, patch)));
+      const changed = moves.find((m) => m.priority);
+      if (changed?.priority) {
+        const title = data?.tasks.find((t) => t.id === changed.id)?.title ?? 'Task';
+        showToast?.(`${title} is now ${PRIORITY_META[changed.priority].shortLabel}.`);
+      }
+    } catch {
+      showToast?.('Could not save the new order. Try again.');
+    }
+    await onRefreshPlanner();
+  };
+
   const handleUpdateTask = async (task: PlannerTask, patch: TaskPatch): Promise<boolean> => {
     // Moving a starred task onto a day that already has 3 stars unstars it.
     const movedDay = patch.scheduledDate !== undefined && patch.scheduledDate !== taskDay(task);
-    const keepStar =
-      !task.isTopThree ||
-      !movedDay ||
-      canStarTask(data?.tasks ?? [], { ...task, isTopThree: false, ...patch });
+    const dayIsFull =
+      movedDay && !canStarTask(data?.tasks ?? [], { ...task, isTopThree: false, ...patch });
+    // A star means top priority, so lowering the priority takes the star off.
+    const lowered =
+      patch.priority !== undefined &&
+      patch.priority !== task.priority &&
+      !isTopPriority({ priority: patch.priority });
+    const keepStar = !task.isTopThree || (!dayIsFull && !lowered);
     try {
       await updatePlannerTask(task.id, keepStar ? patch : { ...patch, isTopThree: false });
       await onRefreshPlanner();
       showToast?.(
         keepStar
           ? 'Task updated.'
-          : 'Task updated. That day already has 3 stars, so it was unstarred.'
+          : dayIsFull
+            ? 'Task updated. That day already has 3 stars, so it was unstarred.'
+            : 'Task updated. It is no longer High, so it was unstarred.'
       );
       return true;
     } catch {
@@ -527,14 +575,28 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
         color: PRIORITY_META[blockPriority].dotColor,
         source: 'manual',
         isCompleted: false,
+        addToTasks: true,
       });
       setBlockTitle('');
       await onRefreshPlanner();
-      showToast?.('Time block scheduled.');
+      showToast?.('Added to your time plan and tasks.');
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not add time block.');
     } finally {
       setAddingBlock(false);
+    }
+  };
+
+  const handleListBlock = async (id: string) => {
+    setListingBlockId(id);
+    try {
+      await addTimeBlockToTasks(id);
+      await onRefreshPlanner();
+      showToast?.('Added to your tasks.');
+    } catch {
+      showToast?.('Could not add it to your tasks. Try again.');
+    } finally {
+      setListingBlockId(null);
     }
   };
 
@@ -671,6 +733,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
     onCategoryCreated: reloadCategories,
   };
 
+  const taskIds = useMemo(() => new Set((data?.tasks ?? []).map((t) => t.id)), [data?.tasks]);
   const queueTasks = data?.queues?.[activeQueue] ?? [];
 
   const doneCount = todayTasks.filter((t) => t.status === 'done').length;
@@ -901,16 +964,15 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   </button>
                 </p>
               ) : (
-                <ul aria-label={`Tasks for ${friendlyDate(selectedDate)}`}>
-                  {shownTasks.map((task) => (
-                    <TaskRow
-                      key={`${task.id}-${task.status}-${task.isTopThree}`}
-                      task={task}
-                      topNumber={topThree.indexOf(task) + 1 || undefined}
-                      {...taskRowHandlers}
-                    />
-                  ))}
-                </ul>
+                <DayTaskList
+                  key={selectedDate}
+                  label={`Tasks for ${friendlyDate(selectedDate)}`}
+                  tasks={shownTasks}
+                  topThree={topThree}
+                  canArrange={categoryFilter === 'All'}
+                  onArrange={handleArrangeTasks}
+                  rowProps={taskRowHandlers}
+                />
               )}
             </section>
 
@@ -1252,6 +1314,18 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               <div className="mt-0.5">
                                 <CategoryChip name={block.category} categories={categories} />
                               </div>
+                            )}
+                            {!(block.taskId && taskIds.has(block.taskId)) && (
+                              <button
+                                type="button"
+                                disabled={listingBlockId !== null}
+                                onClick={() => void handleListBlock(block.id)}
+                                aria-label={`Add to tasks: ${block.title}`}
+                                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[var(--c-tertiary)] underline decoration-[var(--c-border-strong)] underline-offset-4 disabled:opacity-60 pointer-coarse:min-h-11"
+                              >
+                                <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                                {listingBlockId === block.id ? 'Adding…' : 'Add to tasks'}
+                              </button>
                             )}
                           </div>
                         </div>
@@ -1623,10 +1697,12 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 <div className="chest-card -mt-6 grid grid-cols-1 overflow-hidden !rounded-t-none max-md:divide-y md:min-h-[260px] md:grid-cols-7 md:divide-x divide-[var(--c-border)]">
                   {weekDates.map((d, idx) => {
                     const isSunday = idx === 6;
-                    const dayBlocks = (data?.weekBlocks ?? []).filter((b) => b.planDate === d);
-                    const dayTasks = (data?.tasks ?? []).filter(
-                      (t) => t.scheduledDate === d && t.status !== 'done'
-                    );
+                    // Only top priority plans show here; the rest stay in Today (ADR-083).
+                    const {
+                      blocks: dayBlocks,
+                      tasks: dayTasks,
+                      hiddenCount,
+                    } = calendarDay(data?.tasks ?? [], data?.weekBlocks ?? [], d);
                     const dayMarkers = financeMarkers.filter((m) => m.date === d);
                     const dayGoogle = googleEvents.filter((e) => e.date === d);
                     const isSelected = d === selectedDate;
@@ -1732,7 +1808,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                           ))}
                           {isEmpty && (
                             <li className="px-1 font-medium text-[var(--c-muted)] md:text-center">
-                              {isSunday ? 'Reset day' : 'Open'}
+                              {hiddenCount > 0
+                                ? 'No top priority'
+                                : isSunday
+                                  ? 'Reset day'
+                                  : 'Open'}
                             </li>
                           )}
                         </ul>
@@ -1761,16 +1841,19 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         );
                       }
                       const date = cell.date;
-                      const countTasks = (data?.tasks ?? []).filter(
-                        (t) => t.scheduledDate === date && t.status !== 'done'
-                      ).length;
+                      const plans = calendarDay(
+                        data?.tasks ?? [],
+                        data?.monthBlocks ?? data?.weekBlocks ?? [],
+                        date
+                      );
+                      const countTasks = plans.tasks.length;
                       const dayMarkers = financeMarkers.filter((m) => m.date === date);
                       const dayGoogle = googleEvents
                         .filter((e) => e.date === date)
                         .sort((a, b) => Number(b.allDay) - Number(a.allDay));
-                      const dayBlocksInMonth = (data?.monthBlocks ?? data?.weekBlocks ?? [])
-                        .filter((b) => b.planDate === date)
-                        .sort((a, b) => a.startMinute - b.startMinute);
+                      const dayBlocksInMonth = plans.blocks.sort(
+                        (a, b) => a.startMinute - b.startMinute
+                      );
                       // One list, activities first, so month and week show the same things.
                       const monthItems = [
                         ...dayBlocksInMonth.map((b) => ({

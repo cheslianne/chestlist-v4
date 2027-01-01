@@ -756,3 +756,14 @@ This log is the permanent record of every product and technical decision. Do not
   8. On laptops the vision board stays on top once it has a photo. Without one it waits below the day.
 - **Consequences:** Look only. No change to peso math, the API, the Dart service, the database or the Diary lock. New parts live in `packages/design-system/layers/atelier.css`.
 
+### ADR-083 — Time Plan Blocks Are Tasks, and Tasks Can Be Arranged
+- **Date:** 2027-01-02
+- **Status:** Accepted (extends `ADR-046`, `ADR-055`, `ADR-079`)
+- **Context:** The time plan and the task list were saved apart, so a planned block never reached the list, and the list order could not be changed.
+- **Decision:**
+  1. A block added in the time plan also creates a linked task (`time_blocks.task_id`). Imported and Energy Coach blocks do not, and can be added one by one.
+  2. Edits on one side copy only the fields that changed. An unfinished block follows its task to a new day. A task with several blocks is done when all of them are. Deleting one side keeps the other.
+  3. A star means at least High. The order is starred, Urgent, High, Medium, Low, then done, with her own order (`tasks.sort_order`) inside each. `0` means not placed yet and goes last.
+  4. A task moved among another priority takes that priority. Stars are arranged only among themselves.
+  5. The Calendar shows top priority plans only (High, Urgent or starred), and a linked block and task show once. Google events, imported timetables and money dates always show.
+- **Consequences:** No migration: both columns already existed. Rules live in `packages/domain/src/taskList.ts` and `taskBlocks.ts`, and the API applies them in `services/taskBlockLink.ts`.
