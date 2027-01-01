@@ -6555,6 +6555,12 @@ export async function getNotesPinState(): Promise<NotesPinState> {
   return { ...state.pinState };
 }
 
+/** Renews the unlocked Diary session while it is in use. False when the server has locked it. */
+export async function renewNotesSession(): Promise<boolean> {
+  if (!isSupabaseConfigured) return true;
+  return (await fetchServerNotesPinState()).isUnlocked;
+}
+
 export async function lockNotesSession(): Promise<void> {
   if (isSupabaseConfigured) {
     // Drop decrypted entries from memory as soon as the Diary locks.

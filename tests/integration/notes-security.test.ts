@@ -114,6 +114,30 @@ describe('Integration: /api/v1/notes/* PIN Security, Encryption & Isolation (ADR
     expect(expiredRead.body.error.code).toBe('NOTES_LOCKED');
   });
 
+  it('renews the unlock cookie while the Diary is in use, and never when it is locked', async () => {
+    const { app, advanceMs } = setupTestServer();
+    const auth = { Authorization: 'Bearer token-user-a' };
+    const setRes = await request(app).post('/api/v1/notes/pin/set').set(auth).send({ pin: '2468' });
+    const cookie = setRes.headers['set-cookie'][0].split(';')[0];
+    const maxAge = `Max-Age=${NOTES_UNLOCK_TTL_MS / 1000}`;
+
+    // The browser drops a cookie when its own Max-Age runs out, so sliding only the server
+    // session locked the Diary 10 minutes after the PIN, even in the middle of using it.
+    for (const path of ['/entries', '/pin-status']) {
+      advanceMs(6 * 60 * 1000);
+      const res = await request(app).get(`/api/v1/notes${path}`).set(auth).set('Cookie', cookie);
+      expect(res.status).toBe(200);
+      expect(res.headers['set-cookie']?.[0]).toContain(cookie);
+      expect(res.headers['set-cookie']?.[0]).toContain(maxAge);
+      expect(res.headers['set-cookie']?.[0]).toContain('HttpOnly');
+    }
+
+    advanceMs(NOTES_UNLOCK_TTL_MS + 1000);
+    const idle = await request(app).get('/api/v1/notes/pin-status').set(auth).set('Cookie', cookie);
+    expect(idle.body.data.isUnlocked).toBe(false);
+    expect(idle.headers['set-cookie']?.[0] ?? '').not.toContain(maxAge);
+  });
+
   it('enforces 5-attempt escalating lockout and preserves encrypted entries on Forgot PIN reset', async () => {
     const { app, advanceMs } = setupTestServer();
     const agent = request.agent(app);
