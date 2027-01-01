@@ -1,6 +1,5 @@
 .git
 .gitignore
-.claude
 .github
 node_modules
 **/.dart_tool

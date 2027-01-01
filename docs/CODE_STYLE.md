@@ -3,7 +3,7 @@
 **Product:** Chestlist (`chestlist-v4` — Life & Finance Operating System)
 **Last Updated:** 2026-12-22
 
-Defines coding standards across `packages/domain/`, `apps/web/`, `apps/api/`, and `supabase/` aligned with `.claude/skills/clean-code` and `.claude/skills/react-best-practices`.
+Defines coding standards across `packages/domain/`, `packages/chestlist_dart/`, `services/dart-engine/`, `apps/web/`, `apps/api/`, and `supabase/` aligned with clean-code and React best practices.
 
 ---
 

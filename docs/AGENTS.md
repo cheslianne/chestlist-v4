@@ -41,12 +41,11 @@ Before any non-trivial code change, inspect the relevant files inside `/docs`. N
 
 ---
 
-## 4. Existing `.claude/` Agents & Skills Coordination
+## 4. Engineering Guides & Design Coordination
 
-- **Root Entrypoints:** `CLAUDE.md` auto-loads these rules; `DESIGN.md` mirrors Chestlist's theme tokens for cross-agent design workflows.
-- **`.claude/agents/code-reviewer.md`:** Run after every feature implementation to audit security, SPI compliance, architecture, and clean code against `/docs`.
-- **`.claude/agents/ui-designer.md` & `screenshot-ui-analyzer.md`:** Pair with `DESIGN.md`, [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), and [`UX_FLOWS.md`](UX_FLOWS.md) to keep every view faithful to the approved design system.
-- **`.claude/skills/`:** Use `chestlist-stitch-guard`, `chestlist-ux-voice`, `clean-code`, `react-best-practices`, `supabase-postgres-best-practices`, `vulnerability-scanner`, `accessibility-auditor`, `web-design-guidelines`, `tailwind-patterns`, `webapp-testing`, and `senior-prompt-engineer` when working in their respective domains.
+- **Root Entrypoints:** [`CONTRIBUTING.md`](CONTRIBUTING.md) holds monorepo architecture, verification commands, and commit-hygiene rules; `DESIGN.md` mirrors Chestlist's theme tokens for design workflows.
+- **Review & Security Audit:** Audit every feature change for security, RA 10173 SPI compliance, architecture boundaries, and clean code against `/docs`.
+- **Visual & Accessibility Review:** Pair `DESIGN.md`, [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), and [`UX_FLOWS.md`](UX_FLOWS.md) to keep every view faithful to the approved design system and WCAG 2.1 AA contrast.
 
 ---
 

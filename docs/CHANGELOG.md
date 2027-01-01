@@ -70,7 +70,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Accessibility matrix covers every space (Dec 22):** `tests/e2e/support/matrix.ts` now takes its routes from the app's own route list, adding Meals, Library, Learning and Bucket list (19 routes, 304 cells). Only `Date` is fixed during the run, so fade-ins finish and axe sees the cards; Debt & Wallet and Diary no longer time out before being checked.
 - **Library reading goal:** the goal button is read out with the same words it shows.
 - **`render.yaml` and `.env.example`:** list the Google Calendar keys; `render.yaml` also lists `GROQ_API_KEY` and `VITE_ENABLED_OAUTH_PROVIDERS` (all `sync: false`, no values).
-- **Claude skills and `ui-designer`:** 4 themes, 8 spaces, Fraunces + Poppins, English only.
+- **Design guidelines alignment:** 4 themes, 8 spaces, Fraunces + Poppins, English only.
 
 ### Documentation
 - **Docs match the live app (Dec 22):** 8 spaces, 4 themes with Blush & Espresso as default, Fraunces titles, English-only copy, the grocery receipt scan exception, real tables, the single `memories` bucket, current environment variables, real PIN limits, Hono without Express, Render rollback, and roadmap status through PR #19. No code changes.
@@ -187,7 +187,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ### Added
 - **Theme × accessibility matrix (`playwright.config.ts`, `tests/e2e/`, `scripts/audit-hardcoded-colors.ts`, `docs/TESTING.md` §4.1):** `npm run test:e2e` screenshots every space in all 5 Stitch themes, light and Warm Dark, at phone and laptop width, runs axe (WCAG 2.1 A/AA) on each and writes `test-results/theme-a11y/REPORT.md`; `npm run audit:colors` lists hardcoded `bg-white`, gray and hex colours that bypass the theme tokens. Runs in local Demo Mode on the Vite dev server, so the Render build/start contract is unchanged.
-- **Project skill `tactile-stationery-ui` (`.claude/skills/tactile-stationery-ui/SKILL.md`, `CLAUDE.md`):** Added craft rules for physical stationery UI surfaces (paper, pinned calendar, vinyl, bookshelf flip, Polaroid, postage stamp, bespoke SVG stats), theme-derived from `--c-*` tokens.
+- **Tactile stationery UI craft rules (`docs/DESIGN_SYSTEM.md`, `docs/CONTRIBUTING.md`):** Added craft rules for physical stationery UI surfaces (paper, pinned calendar, vinyl, bookshelf flip, Polaroid, postage stamp, bespoke SVG stats), theme-derived from `--c-*` tokens.
 - **Render-Safe Stack Modernization — Phase 2C (`ADR-043`):**
   - **100% Native Hono v4 Backend & Full Express Retirement (`apps/api/src/hono/`, `apps/api/src/app.ts`, `apps/api/src/server.ts`):** Migrated all 7 remaining routers (`notes` with Diary PIN scrypt/lockout/sliding `HttpOnly` cookie/AES-256-GCM, `bookshelf`, `spotifyAuth`, `huawei`, `planner`, `energyCycle`, and `ai` with Web-standard `AbortSignal` cancellation) onto native Hono v4 alongside native security headers/CSP/CORS (`hono/security.ts`), Render proxy-aware RFC draft-7 rate limiting (`hono/rateLimit.ts`), adaptive upload body limits (`64 KB` / `1.5 MB` / `5 MB`), and a zero-Express Node 22 HTTP server for Vite dev middleware and production static SPA serving.
   - **Dependency Slimming & Security Test Coverage (`package.json`, `tests/integration/hono-security-and-limits.test.ts`):** Deleted all 11 retired Express route/middleware files and uninstalled `express`, `helmet`, `cors`, `cookie-parser`, `express-rate-limit`, and `@types/*` (removing 66 packages from `node_modules` / `package-lock.json`); added dedicated production CSP, CORS allowlist, Scalar CSP override, and Render `X-Forwarded-For` anti-spoofing rate-limit integration tests.
@@ -206,7 +206,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
   - **Compiled Production Build & Render/Docker Packaging (`package.json`, `server.ts`, `Dockerfile`, `.dockerignore`, `render.yaml`):** Added `esbuild`-bundled ESM server build (`dist-server/server.mjs`) wired seamlessly into root `npm run build` and `npm start` (zero Render dashboard reconfiguration required), dynamic `dist/` path resolution, graceful `SIGTERM`/`SIGINT` shutdown, multi-stage non-root `Dockerfile`, and Render Blueprint (`render.yaml` with `/api/health/ready`).
   - **Strict Core TypeScript & CI Gate (`tsconfig.strict.json`, `.github/workflows/ci.yml`, `src/domain/ics.ts`):** Enabled `strict: true` across `server/`, `src/domain/`, `src/services/`, and `tests/` via `npm run typecheck:strict`.
   - **Readiness Probe, OpenAPI 3.1 & Atomic PL/pgSQL Finance RPCs (`server/routes/health.ts`, `server/routes/openapi.ts`, `supabase/migrations/20261215000200_atomic_finance_rpcs.sql`, `tests/integration/health-openapi-sql.test.ts`):** Added `GET /api/health/ready` (Supabase/config readiness probe), `GET /api/openapi.json` (OpenAPI 3.1.0 machine-readable contract), and 4 `SECURITY INVOKER` PL/pgSQL ACID RPC functions (`compute_account_balance_centavos`, `record_goal_deposit_atomic`, `record_debt_payment_atomic` with `R-17` overpayment guard, `adjust_account_balance_atomic`) plus composite ledger indexes.
-  - **Repo Hygiene, Portfolio Docs & Bespoke UI/UX Skills (`.gitattributes`, `README.md`, `CLAUDE.md`, `DESIGN.md`, `.claude/`):** Excluded `.claude/**` scripts from GitHub Linguist language stats, removed 6 unused/conflicting skills and dead `src/api.js`, fixed `.claude/agents/ui-designer.md`, and added `chestlist-stitch-guard` + `chestlist-ux-voice` skills alongside flagship documentation.
+  - **Repo Hygiene & Portfolio Docs (`.gitattributes`, `README.md`, `docs/CONTRIBUTING.md`, `DESIGN.md`):** Excluded generated scripts/lockfiles from GitHub Linguist language stats, removed dead `src/api.js`, and added flagship documentation.
 - **Cravings linked to expenses (`ADR-042`):** expenses under Food › Cravings count as Bought in Cravings, without double counting; tapping Bought on a craving offers to log it as an expense.
 
 ### Changed
@@ -358,7 +358,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Budget Tracker UI Polish (PR #1):** Improved visual hierarchy, WCAG-AA color contrast across all 4 themes (`src/index.css`), interactive DonutChart and WeeklyBarChart inspection, and mobile UX refinements.
 - **Customizable Categories & Subcategories:** Expanded to 13 Philippine-tailored default categories with 60+ subcategories, legacy alias support, `ManageCategoriesModal`, `CategoryDeleteModal`, and `learned_category_rules`.
 - **10 Diary Mood Tags:** Added `Inspired` and `Yearning` with EN/TL/Taglish detection and Gemini structured mood analysis (`POST /api/analyze-note`).
-- **AI Engineering Tooling:** Added `.claude/agents/` (`code-reviewer`, `screenshot-ui-analyzer`, `ui-designer`) and 21 skills under `.claude/skills/`.
+- **Engineering Quality Checklists:** Added automated code review, UI design, and accessibility guidelines.
 - **Express AI Server (`server.ts`):** Added `/api/health`, `/api/categorize-expense`, and `/api/analyze-note` using `@google/genai` with hedged fallback.
 
 ### Known Issues (Tracked in `docs/ROADMAP.md` Phase A)
