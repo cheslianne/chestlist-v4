@@ -11,7 +11,7 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 
 - **Paths:** Legacy `/api/*` (`/api/health`, `/api/categorize-expense`, `/api/analyze-note`, `/api/recommend-songs`, etc.) stays aliased for backward compatibility; all versioned endpoints live under `/api/v1/*`.
 - **Auth:** `Authorization: Bearer <supabase_access_token>` required on every protected endpoint (`c.get('auth').userId` derived strictly from verified JWT).
-- **Diary Unlock:** `/api/v1/notes/*` diary content routes also require a valid 10-min sliding `HttpOnly` unlock cookie (`chestlist_notes_unlock`).
+- **Diary Unlock:** `/api/v1/notes/*` diary content routes also require a valid 10-min sliding `HttpOnly` unlock cookie (`chestlist_notes_unlock`). Each use, and `GET /api/v1/notes/pin-status` while unlocked, sends the cookie again so it lasts as long as the server session.
 - **Idempotency:** Money-mutating `POST` routes require/honor `Idempotency-Key: <uuid>`.
 - **Money & Dates:** Integer centavos (`number`); UTC ISO-8601 timestamps; `YYYY-MM-DD` local calendar dates.
 
