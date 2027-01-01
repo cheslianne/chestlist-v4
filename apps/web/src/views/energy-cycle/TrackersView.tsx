@@ -42,7 +42,12 @@ function iso(year: number, month0: number, day: number) {
 const Cell: React.FC<{ colors: string[] }> = ({ colors }) => {
   if (colors.length === 0) return null;
   if (colors.length === 1)
-    return <span className="absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--c-tertiary)_10%,transparent)]" style={{ backgroundColor: colors[0] }} />;
+    return (
+      <span
+        className="absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--c-tertiary)_10%,transparent)]"
+        style={{ backgroundColor: colors[0] }}
+      />
+    );
   return (
     <span className="absolute inset-0 flex overflow-hidden shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--c-tertiary)_10%,transparent)]">
       {colors.map((c, i) => (
@@ -125,7 +130,7 @@ export const TrackersView: React.FC = () => {
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </StitchButton>
             <span
-              className="text-sm font-extrabold tabular-nums text-[var(--c-tertiary)]"
+              className="text-sm font-semibold tabular-nums text-[var(--c-tertiary)]"
               aria-live="polite"
             >
               {year}
@@ -145,7 +150,7 @@ export const TrackersView: React.FC = () => {
         <div className="space-y-2">
           {GROUPS.map((g) => (
             <div key={g} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-20 shrink-0 text-[12px] font-extrabold text-[var(--c-muted)]">
+              <span className="w-full shrink-0 text-[12px] sm:w-20 font-semibold text-[var(--c-muted)]">
                 {g}
               </span>
               {g === 'Habits' && !data?.habits.length && (
@@ -165,14 +170,14 @@ export const TrackersView: React.FC = () => {
                       setSelected(null);
                     }}
                     className={cn(
-                      'h-8 rounded-full px-3 text-xs font-extrabold border cursor-pointer',
+                      'h-8 rounded-full px-3 text-xs font-semibold border cursor-pointer',
                       t.key === trackerKey
-                        ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent'
+                        ? 'sk-btn border-transparent'
                         : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
                     )}
                   >
                     {t.label}
-                    {t.auto ? ' · auto' : ''}
+                    {t.auto ? ' (auto)' : ''}
                   </button>
                 ))}
             </div>
@@ -183,10 +188,10 @@ export const TrackersView: React.FC = () => {
       <StitchCard className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-            {tracker.label} · {year}
+            {tracker.label} in {year}
           </h3>
           {data && (
-            <p className="text-xs font-bold text-[var(--c-muted)]">
+            <p className="text-xs font-medium text-[var(--c-muted)]">
               {isHabit
                 ? `Done on ${filledDays.length} day${filledDays.length === 1 ? '' : 's'}`
                 : summarizeTracker(tracker.key as GridTrackerKey, data.days)}
@@ -196,7 +201,7 @@ export const TrackersView: React.FC = () => {
 
         {error ? (
           <div role="alert" className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-bold text-[var(--c-alert)]">{error}</p>
+            <p className="text-xs font-semibold text-[var(--c-alert)]">{error}</p>
             <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Try again
@@ -231,7 +236,7 @@ export const TrackersView: React.FC = () => {
                       <th
                         key={i}
                         scope="col"
-                        className="text-[12px] font-extrabold text-[var(--c-muted)] w-5 sm:w-6"
+                        className="text-[12px] font-semibold text-[var(--c-muted)] w-5 sm:w-6"
                       >
                         <abbr title={MONTH_NAMES[i]} className="no-underline">
                           {m}
@@ -245,7 +250,7 @@ export const TrackersView: React.FC = () => {
                     <tr key={d}>
                       <th
                         scope="row"
-                        className="text-[12px] font-bold text-[var(--c-muted)] pr-1 text-right tabular-nums"
+                        className="text-[12px] font-medium text-[var(--c-muted)] pr-1 text-right tabular-nums"
                       >
                         {d + 1}
                       </th>
@@ -292,7 +297,7 @@ export const TrackersView: React.FC = () => {
               {tracker.legend.map((l) => (
                 <li
                   key={l.label}
-                  className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-tertiary)]"
+                  className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--c-tertiary)]"
                 >
                   <span
                     aria-hidden="true"
@@ -307,7 +312,7 @@ export const TrackersView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--c-border)] pt-3">
               <label
                 htmlFor="tracker-day"
-                className="text-xs font-extrabold text-[var(--c-tertiary)]"
+                className="text-xs font-semibold text-[var(--c-tertiary)]"
               >
                 See a day
               </label>

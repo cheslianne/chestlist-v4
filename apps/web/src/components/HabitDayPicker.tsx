@@ -30,8 +30,8 @@ export const HabitDayPicker: React.FC<HabitDayPickerProps> = ({
   return (
     <div role="group" aria-label={`${label}: ${summary}`} className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-extrabold text-[var(--c-tertiary)]">{label}</span>
-        <span className="text-[12px] font-bold text-[var(--c-muted)]" aria-live="polite">
+        <span className="text-xs font-semibold text-[var(--c-tertiary)]">{label}</span>
+        <span className="text-[12px] font-medium text-[var(--c-muted)]" aria-live="polite">
           {summary}
         </span>
       </div>
@@ -47,10 +47,10 @@ export const HabitDayPicker: React.FC<HabitDayPickerProps> = ({
               title={WEEKDAY_NAME[day]}
               onClick={() => toggle(day)}
               className={cn(
-                'min-w-0 flex-1 rounded-full border text-xs font-extrabold cursor-pointer transition-colors',
+                'min-w-0 flex-1 rounded-full border text-xs font-semibold cursor-pointer transition-colors',
                 compact ? 'h-8' : 'h-10',
                 on
-                  ? 'bg-[var(--c-primary-btn)] text-white border-transparent'
+                  ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
                   : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border-strong)] hover:bg-[var(--c-soft)]'
               )}
             >

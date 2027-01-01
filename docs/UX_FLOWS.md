@@ -31,7 +31,8 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
 ## Part A — Core Identity, Global Controls & Unified Home
 
 ### Flow 1 — Public Landing, Sign-Up Onboarding & Sign-In
-1. Visitor previews the **4 light themes** (`Blush & Espresso` default, `Pistachio Cream`, `Honeybee Amber`, `Sakura Blossom`) on Landing (truthful copy only — zero fake testimonials/ratings).
+1. The signed-out pages have real addresses: `/`, `/login` and `/signup` (only while sign-ups are open). Browser Back works, each page names itself in the tab, and Login has a Back to home link (`ADR-082`).
+   Landing shows a sample week the visitor can try; every figure is worked out from the expenses on show. Visitor previews the **4 themes in light and Warm Dark** (`Blush & Espresso` default, `Pistachio Cream`, `Honeybee Amber`, `Sakura Blossom`) on Landing (truthful copy only — zero fake testimonials/ratings).
 2. **Sign-Up (3 Steps, hidden while new accounts are closed, `ADR-067`):**
    - Step 1: Name, Email, Password (or Google/Apple OAuth).
    - Step 2: Spending style, starter Alkansya (`cash_stash`) name, optional starter bank/e-wallet, optional **Menstrual Cycle Tracking opt-in** (with cycle length default `28` days).
@@ -64,7 +65,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
 
 ### Flow 4 — Planner (`Today` | `Calendar` | `Habits` | `Goals`)
 1. User clicks **Planner** in the vertical sidebar (or floating capsule dock) → opens **`Today`** by default with horizontal tabs above (`Today`, `Calendar`, `Habits`, `Goals`).
-   - **Today as a notebook (`ADR-081`):** on laptops the left page holds the date, week strip, tasks, tasks left from before, water, routines and focus timer. The right page holds the time plan, affirmation, Bible verse and notes. Choosing priority, category, minutes and project is behind **Task details**.
+   - **Today (`ADR-082`):** a card with the tear-off date and week strip, then tasks beside the time plan. Choosing priority, category, minutes and project is behind **Task details**.
    - **Today flow (`ADR-079`):** the date and week strip, then tasks (done count, add form, list, overdue) beside the time plan, with routines below the tasks. Phones show tasks, time plan, affirmation, verse and notes, then water, routines and focus timer.
 2. **`Today` Tab (Unlocked Checklist + Companion + Hydration + Optional Focus Timer):**
    - Pick any date; **one task list** (ADR-046): add tasks with priority, category (`General` / `School Activity`), minutes and project; star up to 3 per day as Top 3 (a 4th is blocked: "You already have 3 in your Top 3. Unstar one first."); filter by category. Below it, **Overdue** lists unfinished tasks from earlier days, newest first, with "Dec 15 · 1 day ago" and a Move to today button. The **5-state Daily Companion** (Chesty) counts the chosen day's tasks only (`R-27`, `R-28`).
@@ -104,7 +105,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
 ### Flow 6 — Finances (`Budget` | `Savings` | `Debt & Wallet`)
 All existing Chestlist Finance flows live cleanly inside **Finances**:
 - **`Budget`:** Weekly Monday–Sunday budget (`Asia/Manila`, paired with Sunday Reset), Record Expense modal with instant learned-rule / Gemini categorization, 13 customizable categories + 60+ subcategories (`ManageCategoriesModal`, `CategoryDeleteModal`), unified `80%` (`"Getting tight"`) / `100%` (`"Over budget"`) limit cards, Donut & 7-day charts, Past Weeks recaps, and OTP-stripping SMS/email paste & CSV import (`C11`).
-  - **Budget as a notebook (`ADR-081`):** the left page holds what is left this week, daily bars and weekly limits as ten squares. The right page, "What I bought", starts with the line for a new expense and lists the week by day.
+  - **Budget (`ADR-082`):** the lead card holds what is left, the pace gauge with today's brass pin, and daily bars. "What I bought" starts with the quick-add well and lists the week by day.
   - **Budget flow (`ADR-079`):** what is left this week with the receipt, Add expense, weekly limits, then expenses beside where the money went. On phones, "What I bought" comes right after what is left, before the limits.
 - **`Savings`:** Alkansya jars grid with mandatory backing account (`R-14`) & future deadline (`R-16`), 4 skins, dynamic `required_per_day` / `required_per_week` (`R-12`), coin-drop deposit animation, Goal Reached celebration (`R-15`). **Withdraw** (goal page, ADR-062): amount + "Send it to" account → one confirm ("Take ₱X out of {goal} and send it to {account}?" with "Yes, take it out" / "Keep it saved"); never more than the goal has saved; a completed goal reopens if it drops below target.
 - **`Debt & Wallet`:** Side-by-side manual account stack (`Bank`, `E-wallet`, `Digital bank`, `Cash stash`; `last4` max, auditable adjustments `R-2`, 7-day staleness prompt `R-37`) and Obligations list (overpayment prevention `R-17`, partial/full payments, 3-day reminders `R-19`, `"All paid!"` celebration `R-20`, synced read-only to `Planner → Calendar`).

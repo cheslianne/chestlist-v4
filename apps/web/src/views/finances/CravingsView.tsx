@@ -186,7 +186,7 @@ export const CravingsView: React.FC<{
   const removing = waiting.find((c) => c.id === confirmDelete);
   const field =
     'chest-input min-h-[42px] w-full min-w-0 px-3 py-2 text-[14px] pointer-coarse:min-h-11';
-  const label = 'mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]';
+  const label = 'mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]';
 
   return (
     <div className="space-y-7">
@@ -195,8 +195,10 @@ export const CravingsView: React.FC<{
         className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10"
       >
         <div className="flex min-w-0 flex-col">
-          <p className="text-[14px] font-bold text-[var(--c-muted)]">Kept by saying no in {year}</p>
-          <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+          <p className="text-[14px] font-medium text-[var(--c-muted)]">
+            Kept by saying no in {year}
+          </p>
+          <p className="mt-1.5 text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
             {totals ? peso(totals.resistedTotal) : '₱–'}
           </p>
           <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)] tabular">
@@ -269,7 +271,7 @@ export const CravingsView: React.FC<{
               Still deciding{waiting.length > 0 && ` (${waiting.length})`}
             </h2>
             {waiting.length === 0 ? (
-              <EmptyState icon="shopping-cart" title="Nothing on your mind" as="h3">
+              <EmptyState icon="cart" title="Nothing on your mind" as="h3">
                 The next time something tempts you, add it above before you pay for it.
               </EmptyState>
             ) : (
@@ -289,7 +291,7 @@ export const CravingsView: React.FC<{
                               : `Waiting ${plural(days, 'day')}. Time to decide.`}
                           </p>
                         </div>
-                        <p className="pt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
+                        <p className="pt-0.5 text-[18px] font-semibold text-[var(--c-tertiary)] tabular">
                           {peso(c.price)}
                         </p>
                       </div>
@@ -470,7 +472,7 @@ const DecidedRow: React.FC<{
   action?: React.ReactNode;
 }> = ({ name, note, resisted, price, action }) => (
   <tr className="chest-ledger__row text-[var(--c-tertiary)]">
-    <td className="text-[14px] font-bold [overflow-wrap:anywhere]">
+    <td className="text-[14px] font-semibold [overflow-wrap:anywhere]">
       {name}
       <span className="block text-[13px] font-medium text-[var(--c-muted)]">
         <span className="sm:hidden">{resisted ? 'Resisted' : 'Bought'}. </span>
@@ -480,14 +482,14 @@ const DecidedRow: React.FC<{
     <td className="max-sm:hidden">
       <span
         className={cn(
-          'inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold',
+          'inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold',
           resisted ? 'bg-[var(--c-secondary-soft)]' : 'bg-[var(--c-soft)]'
         )}
       >
         {resisted ? 'Resisted' : 'Bought'}
       </span>
     </td>
-    <td className="chest-ledger__num text-[14px] font-bold">{price}</td>
+    <td className="chest-ledger__num text-[14px] font-semibold">{price}</td>
     <td className="w-11">{action}</td>
   </tr>
 );

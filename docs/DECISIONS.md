@@ -729,7 +729,7 @@ This log is the permanent record of every product and technical decision. Do not
 
 ### ADR-081 — Open Notebook Look
 - **Date:** 2026-12-29
-- **Status:** Accepted (Extends `ADR-072`, `ADR-079`; replaces the lead panel and card layout on Budget and Planner Today)
+- **Status:** Superseded by `ADR-082`
 - **Context:** After `ADR-079` and `ADR-080`, v4 still read as v3: rounded white cards on a pale page with pill tabs. Of three directions, the open notebook was chosen.
 - **Decision:**
   1. A space is a ring notebook on a coloured desk (`--nb-desk`, one per theme). Its sections are paper tabs. Laptops show two facing pages, phones one.
@@ -738,3 +738,21 @@ This log is the permanent record of every product and technical decision. Do not
   4. The stacked account cards in Debt & Wallet keep their look when that page is redrawn.
   5. `--c-muted` is darker in the light themes, so quiet text passes WCAG AA on the desk.
   6. Styles live in `packages/design-system/layers/notebook.css`. Budget and Planner Today come first, then the other tabs and spaces.
+
+---
+
+### ADR-082 — Boutique Tactile Atelier
+- **Date:** 2027-01-02
+- **Status:** Accepted (Supersedes `ADR-081`; extends `ADR-049`, `ADR-072`, `ADR-073`, `ADR-079`, `ADR-080`; retires the 3D image icons of `ADR-050`)
+- **Context:** The ring notebook read as a school binder, and the grey-beige palettes looked flat.
+- **Decision:**
+  1. One look in every space and on the signed-out pages: porcelain cards, keycap buttons, carved wells, clay and enamel details, and a few leather folio props. 80% structure, 20% craft, one light from the top.
+  2. The ring notebook, its paper tabs, `notebook.css` and the `Notebook` parts are removed.
+  3. The 4 themes have stronger canvases, rails and accents in light and Warm Dark. Categories have their own pastel medallion tokens (`--cat-*`).
+  4. `ClayIcon` is the only illustrated icon set. Lucide is for small controls. The 41 WebP icons are removed.
+  5. Poppins stays. Digits and ₱ come from `Chestlist Figures`, a self-hosted subset of Plus Jakarta Sans (OFL), because Poppins has neither aligned digits nor a ₱ sign.
+  6. Quick add moves from a floating button into the sidebar on laptops. The phone dock and header keep `ADR-073`.
+  7. Signed-out pages have addresses: `/login` and `/signup`. "Keep me signed in" starts unticked.
+  8. On laptops the vision board stays on top once it has a photo. Without one it waits below the day.
+- **Consequences:** Look only. No change to peso math, the API, the Dart service, the database or the Diary lock. New parts live in `packages/design-system/layers/atelier.css`.
+

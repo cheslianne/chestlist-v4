@@ -34,7 +34,7 @@ export const WeekReceipt: React.FC<{
       <div
         aria-hidden="true"
         className="relative z-10 mx-auto h-5 w-[92%] rounded-full bg-[var(--sk-slot)]"
-        style={{ boxShadow: 'var(--sk-btn-shadow)' }}
+        style={{ boxShadow: 'var(--sk-elevated)' }}
       >
         <span className="absolute inset-x-6 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--c-canvas)]/30" />
       </div>
@@ -45,11 +45,8 @@ export const WeekReceipt: React.FC<{
           transition={{ ...springSoft, stiffness: 90, damping: 20, delay: 0.25 }}
         >
           <TactileReceipt className="pt-6 font-mono text-[12px] text-[var(--c-tertiary)]">
-            <h3
-              id="receipt-heading"
-              className="text-center text-[13px] font-extrabold tracking-[0.12em]"
-            >
-              THIS WEEK
+            <h3 id="receipt-heading" className="text-center text-[13px] font-semibold">
+              This week
             </h3>
             <p className="text-center text-[11px] text-[var(--c-muted)]">{weekRangeLabel}</p>
             <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
@@ -82,13 +79,13 @@ export const WeekReceipt: React.FC<{
               </p>
             )}
             <div className="my-3 border-t border-dashed border-[var(--c-border-strong)]" />
-            <p className="flex justify-between text-[14px] font-extrabold">
-              <span>TOTAL</span>
+            <p className="flex justify-between text-[14px] font-semibold">
+              <span>Total</span>
               <span className="tabular">{formatPHP(spentCentavos)}</span>
             </p>
             {hasBudget && (
               <p className="flex justify-between text-[var(--c-muted)]">
-                <span>{isOver ? 'OVER' : 'LEFT'}</span>
+                <span>{isOver ? 'Over' : 'Left'}</span>
                 <span className="tabular">{formatPHP(isOver ? overCentavos : leftCentavos)}</span>
               </p>
             )}

@@ -11,7 +11,7 @@ import path from 'node:path';
 const WEB_SRC = path.resolve('apps/web/src');
 const OUT = path.resolve('test-results/hardcoded-colors.md');
 // Theme swatch metadata and the material token sheet (cork/wood base tones) may hold hexes.
-const SKIP = new Set([path.join(WEB_SRC, 'lib/themes.ts'), path.join(WEB_SRC, 'styles/tactile.css')]);
+const SKIP = new Set([path.join(WEB_SRC, 'lib/themes.ts')]);
 
 const GRAY_RE =
   /(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border(?:-[trblxy])?|ring|divide|from|via|to|fill|stroke|outline|placeholder|shadow|decoration|caret|accent)-(?:white|black|(?:slate|gray|zinc|neutral|stone)-\d{2,3})(?:\/\d{1,3})?(?![\w-])/g;
@@ -20,7 +20,8 @@ const HEX_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z
 function bridgedClasses(): Set<string> {
   const css = fs.readFileSync(path.join(WEB_SRC, 'index.css'), 'utf8');
   const set = new Set<string>();
-  for (const m of css.matchAll(/\[data-mode="dark"\]\s+\.([a-z0-9-]+(?:\\\/\d+)?)/g)) set.add(m[1].replace('\\/', '/'));
+  for (const m of css.matchAll(/\[data-mode="dark"\]\s+\.([a-z0-9-]+(?:\\\/\d+)?)/g))
+    set.add(m[1].replace('\\/', '/'));
   for (const m of css.matchAll(/\[data-mode="dark"\]\s+\[class[*$]="([a-z0-9-]+)/g)) set.add(m[1]);
   return set;
 }
@@ -29,7 +30,9 @@ function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const full = path.join(dir, d.name);
     if (d.isDirectory()) return walk(full);
-    return /\.(tsx?|css)$/.test(d.name) && !d.name.endsWith('index.css') && !SKIP.has(full) ? [full] : [];
+    return /\.(tsx?|css)$/.test(d.name) && !d.name.endsWith('index.css') && !SKIP.has(full)
+      ? [full]
+      : [];
   });
 }
 
@@ -51,7 +54,15 @@ const isBridged = (cls: string) => bridged.has(cls);
 
 const results: FileHits[] = [];
 for (const file of walk(WEB_SRC)) {
-  const hits: FileHits = { file: path.relative(process.cwd(), file), white: 0, grayBridged: 0, onFill: 0, grayUnbridged: new Map(), hex: new Map(), svgHex: 0 };
+  const hits: FileHits = {
+    file: path.relative(process.cwd(), file),
+    white: 0,
+    grayBridged: 0,
+    onFill: 0,
+    grayUnbridged: new Map(),
+    hex: new Map(),
+    svgHex: 0,
+  };
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     for (const [cls] of line.matchAll(GRAY_RE)) {
       if (/(?:^|:)bg-white/.test(cls)) hits.white += 1;
@@ -66,7 +77,8 @@ for (const file of walk(WEB_SRC)) {
       hits.hex.set(key, (hits.hex.get(key) ?? 0) + 1);
     }
   }
-  if (hits.white || hits.grayBridged || hits.onFill || hits.grayUnbridged.size || hits.hex.size) results.push(hits);
+  if (hits.white || hits.grayBridged || hits.onFill || hits.grayUnbridged.size || hits.hex.size)
+    results.push(hits);
 }
 
 const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
@@ -86,7 +98,11 @@ const totals = results.reduce(
 );
 
 const top = (m: Map<string, number>, n: number) =>
-  [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `\`${k}\`×${v}`).join(', ');
+  [...m]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([k, v]) => `\`${k}\`×${v}`)
+    .join(', ');
 
 const md = [
   '# Hardcoded colours in apps/web/src',

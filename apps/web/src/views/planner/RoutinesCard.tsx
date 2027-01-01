@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import {
   ConfirmDialog,
-  Icon3D,
+  ClayIcon,
   StitchButton,
-  InkCheck,
-  type Icon3DName,
+  EnamelStamp,
+  type ClayIconName,
 } from '../../components/ui';
 import {
   addRoutineItem,
@@ -28,15 +28,15 @@ import {
 import { springSoft, stagger } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 
-const ICONS: Record<string, Icon3DName> = {
+const ICONS: Record<string, ClayIconName> = {
   sun: 'sun',
-  moon: 'crescent-moon',
-  star: 'glowing-star',
-  heart: 'cherry-blossom',
-  book: 'books',
-  drop: 'droplet',
-  leaf: 'herb',
-  cup: 'hot-beverage',
+  moon: 'moon',
+  star: 'star',
+  heart: 'flower',
+  book: 'book',
+  drop: 'drop',
+  leaf: 'leaf',
+  cup: 'cup',
 };
 
 /**
@@ -143,7 +143,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
   const open = routines.find((r) => r.id === openId) ?? null;
 
   return (
-    <section aria-labelledby="routines-heading" className="space-y-3">
+    <section aria-labelledby="routines-heading" className="sk-card at-card space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h3 id="routines-heading" className="chest-section-title">
           Routines
@@ -190,13 +190,13 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                 onClick={() => setOpenId((cur) => (cur === r.id ? null : r.id))}
                 aria-expanded={openId === r.id}
                 className={cn(
-                  'nb-rule flex min-h-[60px] w-full cursor-pointer items-center gap-3 py-2 text-left outline-none hover:bg-[var(--c-soft)]/60 focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                  'at-rule flex min-h-[60px] w-full cursor-pointer items-center gap-3 py-2 text-left outline-none hover:bg-[var(--c-soft)]/60 focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
                   openId === r.id && 'border-[var(--c-tertiary)]'
                 )}
               >
-                <Icon3D name={ICONS[r.icon] ?? 'glowing-star'} size={28} />
+                <ClayIcon name={ICONS[r.icon] ?? 'star'} size={28} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                  <span className="block text-[15px] font-semibold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                     {r.name}
                   </span>
                   <span className="mt-0.5 block text-[13px] font-medium text-[var(--c-muted)] tabular">
@@ -276,7 +276,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                       newIcon === k ? 'sk-raised' : 'opacity-60'
                     )}
                   >
-                    <Icon3D name={name} size={24} />
+                    <ClayIcon name={name} size={24} />
                   </button>
                 ))}
               </div>
@@ -324,7 +324,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                   </StitchButton>
                 </form>
               ) : (
-                <h3 className="text-[16px] font-extrabold text-[var(--c-tertiary)]">{open.name}</h3>
+                <h3 className="text-[16px] font-semibold text-[var(--c-tertiary)]">{open.name}</h3>
               )}
               <div className="flex shrink-0 gap-1">
                 <button
@@ -371,7 +371,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
               if (missing.length === 0) return null;
               return (
                 <div className="mb-4 rounded-[16px] border border-dashed border-[var(--c-border-strong)] bg-[var(--c-card-pure)] p-3.5">
-                  <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[var(--c-tertiary)]">
+                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--c-tertiary)]">
                     <Sparkles className="h-4 w-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
                     Suggested steps
                   </p>
@@ -388,7 +388,7 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                   </ul>
                   <div className="mt-3 flex flex-wrap items-end gap-2">
                     {missing.some((m) => m.startsWith('Read a book')) && (
-                      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+                      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
                         Pages to read
                         <input
                           type="number"
@@ -428,16 +428,16 @@ export const RoutinesCard: React.FC<{ date: string; showToast?: (m: string) => v
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ ...springSoft, delay: stagger(i, 0.03) }}
-                    className="nb-rule flex items-center gap-2 py-1"
+                    className="at-rule flex items-center gap-2 py-1"
                   >
-                    <InkCheck
+                    <EnamelStamp
                       checked={it.done}
                       onCheckedChange={(v) => tick.mutate({ itemId: it.id, done: v })}
                       label={`Mark ${it.title} ${it.done ? 'not done' : 'done'}`}
                     />
                     <span
                       className={cn(
-                        'nb-hand min-w-0 flex-1',
+                        'text-[15px] font-medium leading-snug [overflow-wrap:anywhere] min-w-0 flex-1',
                         it.done ? 'line-through text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
                       )}
                     >

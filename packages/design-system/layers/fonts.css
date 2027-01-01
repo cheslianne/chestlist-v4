@@ -1,0 +1,70 @@
+/* ==========================================================================
+ * Chestlist v4: figures (ADR-082)
+ * Poppins has no tabular digits and no peso sign. These small subsets of Plus Jakarta
+ * Sans (OFL, licence in ../fonts) supply only 0-9 and the peso sign, so amounts line up
+ * in columns while every letter stays Poppins.
+ * ========================================================================== */
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/figures-400.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/peso-400.woff2') format('woff2');
+  unicode-range: U+20B1;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/figures-500.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/peso-500.woff2') format('woff2');
+  unicode-range: U+20B1;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/figures-600.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/peso-600.woff2') format('woff2');
+  unicode-range: U+20B1;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/figures-700.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Chestlist Figures';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/peso-700.woff2') format('woff2');
+  unicode-range: U+20B1;
+}

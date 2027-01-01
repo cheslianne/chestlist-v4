@@ -10,7 +10,7 @@ import {
   saveLearnedRule,
 } from '../api';
 import { AccountWallet, Expense, ExpenseCategory } from '@chestlist/domain/types';
-import { X, Check, Trash2, AlertCircle, Plus } from 'lucide-react';
+import { Check, Trash2, AlertCircle, Plus } from 'lucide-react';
 import { StitchDialog, StitchDialogContent, StitchDialogTitle } from './ui/Dialog';
 import { CategoryIcon } from './ui/CategoryIcon';
 
@@ -201,7 +201,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                 Amount (PHP)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
                   ₱
                 </span>
                 <input
@@ -280,8 +280,8 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-[box-shadow,border-color] cursor-pointer inline-flex items-center gap-1 border ${
                     currentCategory.id === cat.id
-                      ? 'ring-2 ring-[var(--color-primary)] shadow-xs border-black/15'
-                      : 'border-black/10 hover:border-black/30'
+                      ? 'ring-2 ring-[var(--color-primary)] shadow-xs border-[var(--c-border-strong)]'
+                      : 'border-[var(--c-border-strong)] hover:border-[var(--c-border-strong)]'
                   }`}
                   style={{
                     backgroundColor: cat.color,
@@ -322,7 +322,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                     }
                     className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer border ${
                       selectedSubcategoryId === sub.id
-                        ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs'
+                        ? 'bg-[var(--color-primary)] text-[var(--c-on-primary)] border-[var(--color-primary)] shadow-xs'
                         : 'bg-[var(--c-card-pure)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'
                     }`}
                   >
@@ -362,7 +362,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                     type="button"
                     disabled={isCreatingSub || !newSubLabel.trim()}
                     onClick={() => void handleCreateSub()}
-                    className="px-3 py-1.5 rounded-[10px] bg-[var(--color-primary)] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-[10px] bg-[var(--color-primary)] text-[var(--c-on-primary)] text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     {isCreatingSub ? 'Adding...' : 'Add'}
                   </button>
@@ -468,7 +468,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                   type="button"
                   onClick={() => setIsConfirmingDelete(false)}
                   disabled={isSubmitting}
-                  className="chest-button-secondary px-3.5 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
+                  className="sk-raised sk-press px-3.5 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -498,14 +498,14 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="chest-button-secondary px-4 py-2 min-h-[42px] text-[13px] font-semibold cursor-pointer"
+                  className="sk-raised sk-press px-4 py-2 min-h-[42px] text-[13px] font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="chest-button-primary px-4 py-2 min-h-[42px] text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="sk-btn px-4 py-2 min-h-[42px] text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Save changes</span>

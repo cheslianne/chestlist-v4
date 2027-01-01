@@ -17,7 +17,7 @@ const TONE_MAP = {
 } as const;
 
 /**
- * Stitch 6px rounded pill progress track with spring animation (DESIGN_SYSTEM.md §7).
+ * Carved track with a glossy enamel fill that springs to its value (ADR-082).
  */
 export const StitchProgressTrack: React.FC<StitchProgressTrackProps> = ({
   value,
@@ -33,11 +33,11 @@ export const StitchProgressTrack: React.FC<StitchProgressTrackProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[var(--c-soft)]', className)}
+      className={cn('sk-well h-3 w-full overflow-hidden rounded-full p-[2px]', className)}
     >
       <motion.div
-        className="h-full rounded-full"
-        style={{ backgroundColor: TONE_MAP[tone] }}
+        className="sk-enamel h-full rounded-full"
+        style={{ '--enamel': TONE_MAP[tone] } as React.CSSProperties}
         initial={false}
         animate={{ width: `${clamped}%` }}
         transition={{ type: 'spring', stiffness: 320, damping: 32 }}

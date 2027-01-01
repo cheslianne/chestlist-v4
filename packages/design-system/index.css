@@ -4,13 +4,14 @@
  * BEM clutter or !important wars.
  * ========================================================================== */
 
-@layer reset, tokens, themes, materials, motion, layout, components, utilities;
+@layer reset, theme, tokens, themes, base, materials, layout, components, motion, utilities;
 
-@import "./layers/tokens.css";
-@import "./layers/themes.css";
-@import "./layers/materials.css";
-@import "./layers/surfaces-v4.css";
-@import "./layers/workspace-v4.css";
-@import "./layers/notebook.css";
-@import "./layers/motion.css";
-@import "./layers/components.css";
+@import './layers/fonts.css';
+@import './layers/tokens.css';
+@import './layers/themes.css';
+@import './layers/materials.css';
+@import './layers/surfaces-v4.css';
+@import './layers/components.css';
+@import './layers/workspace-v4.css';
+@import './layers/atelier.css';
+@import './layers/motion.css';

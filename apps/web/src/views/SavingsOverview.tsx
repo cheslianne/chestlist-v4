@@ -81,8 +81,8 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
         className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10"
       >
         <div className="flex min-w-0 flex-col">
-          <p className="text-[14px] font-bold text-[var(--c-muted)]">Saved so far</p>
-          <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+          <p className="text-[14px] font-medium text-[var(--c-muted)]">Saved so far</p>
+          <p className="mt-1.5 text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
             {formatPHP(Math.round(total))}
           </p>
           <p className="mt-3 text-[14px] font-semibold text-[var(--c-muted)] tabular">
@@ -92,7 +92,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1 border-t border-[var(--c-border)] pt-4 lg:mb-6">
             <div>
               <dt className="text-[13px] font-semibold text-[var(--c-muted)]">Last 7 days</dt>
-              <dd className="mt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
+              <dd className="mt-0.5 text-[18px] font-semibold text-[var(--c-tertiary)] tabular">
                 {lastWeekAdded >= 0 ? '+' : '−'}
                 {formatPHP(Math.abs(lastWeekAdded))}
               </dd>
@@ -101,7 +101,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
               <dt className="text-[13px] font-semibold text-[var(--c-muted)]">
                 {ahead >= 0 ? 'Ahead of pace' : 'Behind pace'}
               </dt>
-              <dd className="mt-0.5 text-[18px] font-extrabold text-[var(--c-tertiary)] tabular">
+              <dd className="mt-0.5 text-[18px] font-semibold text-[var(--c-tertiary)] tabular">
                 {formatPHP(Math.abs(ahead))}
               </dd>
             </div>
@@ -113,7 +113,7 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
         </div>
 
         <div className="min-w-0 max-lg:border-t max-lg:border-[var(--c-border)] max-lg:pt-5">
-          <h2 className="mb-1 text-[14px] font-bold text-[var(--c-tertiary)]">Last 12 weeks</h2>
+          <h2 className="mb-1 text-[14px] font-semibold text-[var(--c-tertiary)]">Last 12 weeks</h2>
           <AnimatedLineChart
             label="Total saved across goals, last 12 weeks"
             points={growth.map((g) => ({ label: shortDate(g.date), value: g.savedCentavos }))}
@@ -200,11 +200,11 @@ export const SavingsOverview: React.FC<SavingsOverviewProps> = ({
 
                   <div>
                     <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                      <span className="text-[20px] font-extrabold leading-none tracking-[-0.02em] text-[var(--c-tertiary)]">
+                      <span className="text-[20px] font-semibold leading-none tracking-[-0.02em] text-[var(--c-tertiary)]">
                         {formatPHP(goal.savedCentavos)}
                       </span>
                       of {formatPHP(goal.targetCentavos)}
-                      <span className="ml-auto font-bold text-[var(--c-tertiary)]">
+                      <span className="ml-auto font-semibold text-[var(--c-tertiary)]">
                         {goal.percentage}%
                       </span>
                     </p>

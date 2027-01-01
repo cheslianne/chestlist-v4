@@ -12,7 +12,7 @@ import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { AlertCircle, Pencil, Search, Trash2, X } from 'lucide-react';
 import { categoryOf } from './finance/expenseCategory';
 import { ConfirmDialog } from './ui/Dialog';
-import { Icon3D } from './ui';
+import { CategoryMedallion, ClayMedallion } from './ui';
 
 interface ExpensesListProps {
   expenses: Expense[];
@@ -142,7 +142,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   if (expenses.length === 0) {
     return (
       <div className="flex flex-col items-center px-4 py-8 text-center">
-        <Icon3D name="purse" size={56} />
+        <ClayMedallion icon="wallet" size={72} />
         <h3 className="chest-section-title mt-3">No expenses {weekLabel}</h3>
         <p className="mt-1 max-w-sm text-[14px] font-medium text-[var(--c-muted)]">
           Add your first purchase, meal or commute above and it shows up here by day.
@@ -165,7 +165,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               Search expenses from {weekLabel}
             </label>
             <Search
-              className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--c-muted)]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--c-muted)]"
               aria-hidden="true"
             />
             <input
@@ -177,7 +177,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && closeSearch()}
               placeholder="Search expenses"
-              className="nb-line w-full pl-8 pr-11 text-[15px] font-medium"
+              className="chest-input min-h-11 w-full pl-10 pr-11 text-[15px] font-medium"
             />
             <button
               type="button"
@@ -212,7 +212,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             aria-label={`Showing ${activeCategoryFilter.label} only. Show every category`}
             className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-1 text-[14px] font-semibold text-[var(--c-tertiary)] pointer-coarse:min-h-11"
           >
-            <span className="nb-mark">{activeCategoryFilter.label} only</span>
+            <span className="at-note">{activeCategoryFilter.label} only</span>
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
@@ -235,7 +235,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
       {groups.length === 0 ? (
         <div className="px-4 py-10 text-center" role="status">
-          <p className="text-[15px] font-bold text-[var(--c-tertiary)]">No matching expenses</p>
+          <p className="text-[15px] font-semibold text-[var(--c-tertiary)]">No matching expenses</p>
           <p className="mt-1 text-[14px] font-medium text-[var(--c-muted)]">
             {normalizedQuery && activeCategoryFilter
               ? `Nothing in ${activeCategoryFilter.label} matches "${searchQuery.trim()}".`
@@ -256,12 +256,12 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           </StitchButton>
         </div>
       ) : (
-        <table className="nb-ledger">
+        <table className="chest-ledger">
           <caption className="sr-only">Expenses from {weekLabel}, newest day first</caption>
           <thead className="sr-only">
             <tr>
               <th scope="col">Item</th>
-              <th scope="col" className="nb-ledger__num">
+              <th scope="col" className="chest-ledger__num">
                 Amount
               </th>
               {!isPhone && (
@@ -273,11 +273,11 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           </thead>
           {shownGroups.map((group) => (
             <tbody key={group.date}>
-              <tr className="nb-ledger__day">
+              <tr className="chest-ledger__day">
                 <th scope="rowgroup" className="text-start">
                   {group.label}
                 </th>
-                <td className="nb-ledger__num">
+                <td className="chest-ledger__num">
                   <span className="sr-only">Day total </span>
                   {formatPHP(group.items.reduce((sum, item) => sum + item.amountCentavos, 0))}
                 </td>
@@ -287,16 +287,19 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 const cat = resolveMatchedCategory(item);
                 const details = (
                   <>
-                    <span
-                      className="nb-pencil h-7 w-2.5 shrink-0"
-                      style={{ backgroundColor: cat.color }}
-                      aria-hidden="true"
+                    <CategoryMedallion
+                      icon={cat.icon}
+                      name={
+                        item.subcategoryLabel === 'Groceries' ? item.subcategoryLabel : cat.label
+                      }
+                      color={cat.color}
+                      size={38}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words font-hand text-[21px] leading-[1.15] text-[var(--c-tertiary)]">
+                      <span className="block break-words text-[15px] font-medium leading-snug text-[var(--c-tertiary)]">
                         {item.title}
                       </span>
-                      <span className="mt-0.5 block text-[13px] font-medium text-[var(--c-muted)]">
+                      <span className="mt-0.5 block text-[13px] text-[var(--c-muted)]">
                         {metaOf(item, cat.label)}
                         {item.note && (
                           <span className="block font-hand text-[15px] leading-snug">
@@ -314,8 +317,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 );
 
                 return isPhone ? (
-                  <tr key={item.id} className="nb-ledger__row">
-                    <td colSpan={2} className="!px-0 !py-0">
+                  <tr key={item.id} className="chest-ledger__row">
+                    <td colSpan={2} className="!py-0">
                       <button
                         type="button"
                         onClick={() => setEditingExpense(item)}
@@ -328,11 +331,11 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                     </td>
                   </tr>
                 ) : (
-                  <tr key={item.id} className="nb-ledger__row">
+                  <tr key={item.id} className="chest-ledger__row">
                     <td>
                       <span className="flex items-center gap-3">{details}</span>
                     </td>
-                    <td className="nb-ledger__num">{amount}</td>
+                    <td className="chest-ledger__num">{amount}</td>
                     <td className="w-[1%] whitespace-nowrap !pl-2">
                       <button
                         type="button"

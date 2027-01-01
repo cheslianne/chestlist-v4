@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { CalendarCheck2, ChevronDown, ShieldCheck } from 'lucide-react';
-import { Icon3D, StitchButton, WeekStrip } from '../../components/ui';
+import { ClayIcon, DateBlock, EnamelStamp, StitchButton, WeekStrip } from '../../components/ui';
 import { ChestyClosetModal } from '../../components/ChestyClosetModal';
 import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { FitnessStreakChip } from '../../components/FitnessStreakChip';
@@ -29,7 +29,7 @@ import { NewYearCard } from './NewYearCard';
 import { DayTimeline } from './DayTimeline';
 import { TodayTiles } from './TodayTiles';
 import { ChestyStrip } from './ChestyStrip';
-import { VisionBoard } from './VisionBoard';
+import { VisionBoard, useHasBoardPhoto } from './VisionBoard';
 import { YearDashboard } from './YearDashboard';
 import { cn } from '../../lib/cn';
 import { isHabitDueOn } from '@chestlist/domain/habits';
@@ -96,6 +96,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   ].join('|');
   const [isSundayModalOpen, setIsSundayModalOpen] = useState(false);
   const isBelowLaptop = useMediaQuery(BELOW_LAPTOP_QUERY);
+  const hasBoardPhoto = useHasBoardPhoto(Number(selectedDate.slice(0, 4)));
+  const boardOnTop = !isBelowLaptop && hasBoardPhoto;
   const [view, setView] = useState<'today' | 'year'>('today');
   const [isClosetOpen, setIsClosetOpen] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -156,12 +158,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return 'Cycle tracking off (opt-in)';
     }
     if (!cycleStatus.hasLogs || !cycleStatus.phase) {
-      return 'Cycle tracking on · Log start date';
+      return 'Cycle tracking on, Log start date';
     }
     if (discreteMode) {
       return cycleStatus.discreteLabel;
     }
-    return `${cycleStatus.phase} · Day ${cycleStatus.cycleDay}`;
+    return `${cycleStatus.phase}, Day ${cycleStatus.cycleDay}`;
   }, [cycleStatus, discreteMode]);
 
   const todayStr = getManilaDateString();
@@ -205,19 +207,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   return (
     <div className="space-y-4 lg:space-y-5">
-      {/* The corkboard photo sits above everything on laptops (ADR-051) */}
-      {!isBelowLaptop && visionBoard}
+      {/* The corkboard photo sits above everything on laptops; without one it waits lower down (ADR-051, ADR-082) */}
+      {boardOnTop && visionBoard}
 
       <header className="space-y-3.5">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] font-bold text-[var(--c-primary-ink)]">
+        <div className="flex items-center justify-between gap-3">
+          <DateBlock date={selectedDate} className="shrink-0" />
+          <div className="min-w-0 flex-1 pl-1 sm:pl-2">
+            <p className="text-[14px] font-medium text-[var(--c-primary-ink)] max-sm:sr-only">
               {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric',
               })}
-              {isSunday ? ' · Reset day' : ''}
+              {isSunday ? ', reset day' : ''}
             </p>
             <h1 className="font-display chest-hero-display mt-0.5 text-[var(--c-tertiary)]">
               {greeting}
@@ -232,7 +235,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             className="shrink-0"
           >
             <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
-            <span>{plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}</span>
+            <span className="max-sm:sr-only">
+              {plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}
+            </span>
           </StitchButton>
         </div>
 
@@ -246,12 +251,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             onClick={() => onOpenSpace('finances', 'budget')}
             className="chest-rhythm-pill shrink-0"
           >
-            <Icon3D name="purse" size={22} />
+            <ClayIcon name="wallet" size={22} />
             <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
                 Left this week
               </span>
-              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+              <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
                 {discreteMode ? '₱••••' : formatPHP(financialHealth.budgetLeftCentavos)}
               </span>
             </span>
@@ -262,12 +267,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             onClick={() => onOpenSpace('planner', 'today')}
             className="chest-rhythm-pill shrink-0"
           >
-            <Icon3D name="spiral-calendar" size={22} />
+            <ClayIcon name="calendar" size={22} />
             <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
                 Today&apos;s plan
               </span>
-              <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+              <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
                 {taskSplit.day.filter((t) => t.status === 'done').length}/{taskSplit.day.length}{' '}
                 done
               </span>
@@ -280,12 +285,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onClick={() => onOpenSpace('planner', 'habits')}
               className="chest-rhythm-pill shrink-0"
             >
-              <Icon3D name="seedling" size={22} />
+              <ClayIcon name="sprout" size={22} />
               <span className="text-left leading-tight">
-                <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+                <span className="block text-[11px] font-medium text-[var(--c-muted)]">
                   Daily habits
                 </span>
-                <span className="block text-[13px] font-extrabold tabular text-[var(--c-tertiary)]">
+                <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
                   {habitsTile.done}/{habitsTile.total} ticked
                 </span>
               </span>
@@ -297,12 +302,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
             className="chest-rhythm-pill shrink-0"
           >
-            <Icon3D name="high-voltage" size={22} />
+            <ClayIcon name="bolt" size={22} />
             <span className="text-left leading-tight">
-              <span className="block text-[11px] font-bold text-[var(--c-muted)]">
+              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
                 Energy &amp; rhythm
               </span>
-              <span className="block text-[13px] font-extrabold text-[var(--c-tertiary)] max-w-[160px] truncate">
+              <span className="block text-[13px] font-semibold text-[var(--c-tertiary)] max-w-[160px] truncate">
                 {activeEnergy ? `Energy ${activeEnergy}%` : cycleBadgeText}
               </span>
             </span>
@@ -331,7 +336,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             aria-controls="overview-panel"
             onClick={() => setView(id)}
             className={cn(
-              'relative rounded-[11px] px-4 py-2 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+              'relative rounded-[11px] px-4 py-2 text-[13px] font-semibold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
               view === id ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
             )}
           >
@@ -376,7 +381,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {isSunday && !plannerData?.sundayResetCompleted && (
             <section className="sk-card flex items-center gap-3 rounded-[24px] border bg-[var(--c-primary-soft)] p-4">
-              <Icon3D name="bubbles" size={44} />
+              <ClayIcon name="drop" size={44} />
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">Sunday Reset</h2>
                 <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -455,11 +460,46 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               </div>
 
+              {dailyHabits.length > 0 && (
+                <section aria-labelledby="habit-stamps" className="sk-card at-card max-lg:order-1">
+                  <div className="at-rule flex items-baseline justify-between gap-3 pb-2">
+                    <h2 id="habit-stamps" className="chest-section-title">
+                      Habits today
+                    </h2>
+                    <span className="tabular text-[13px] font-medium text-[var(--c-muted)]">
+                      {habitsTile?.done} of {habitsTile?.total} stamped
+                    </span>
+                  </div>
+                  <ul className="mt-1.5 grid sm:grid-cols-2 sm:gap-x-6">
+                    {dailyHabits.map((h) => {
+                      const done = habitDone(h.id);
+                      return (
+                        <li key={h.id} className="flex min-h-11 items-center gap-2.5">
+                          <EnamelStamp
+                            checked={done}
+                            onCheckedChange={() => void onQuickTickHabit(h.id, done)}
+                            label={`Stamp ${h.title}`}
+                          />
+                          <span
+                            className={cn(
+                              'min-w-0 text-[14px] leading-snug [overflow-wrap:anywhere]',
+                              done ? 'text-[var(--c-muted)]' : 'text-[var(--c-tertiary)]'
+                            )}
+                          >
+                            {h.title}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
               {/* Everything else for today, folded so the phone page stays short */}
               <details className="group max-lg:order-5 sk-card rounded-[24px] border bg-[var(--c-card)]">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                  <Icon3D name="sparkles" size={30} />
-                  <span className="flex-1 text-[15px] font-extrabold text-[var(--c-tertiary)]">
+                  <ClayIcon name="star" size={30} />
+                  <span className="flex-1 text-[15px] font-semibold text-[var(--c-tertiary)]">
                     More for today
                   </span>
                   <ChevronDown
@@ -471,9 +511,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="rounded-[18px] sk-well p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Icon3D name="cherry-blossom" size={26} />
+                        <ClayIcon name="flower" size={26} />
                         <div className="min-w-0">
-                          <p className="text-[14px] font-extrabold text-[var(--c-tertiary)]">
+                          <p className="text-[14px] font-semibold text-[var(--c-tertiary)]">
                             Energy &amp; cycle
                           </p>
                           <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
@@ -491,7 +531,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </div>
                     <p className="mt-2 text-[12px] font-semibold text-[var(--c-muted)]">
                       Focus budget today:{' '}
-                      <span className="font-extrabold text-[var(--c-secondary-ink)] tabular">
+                      <span className="font-semibold text-[var(--c-secondary-ink)] tabular">
                         {formatSleepDuration(energyData?.recommendedCapacityMinutes ?? 180)}
                       </span>
                     </p>
@@ -513,11 +553,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   )}
                 </div>
               </details>
+              {!boardOnTop && <div className="max-lg:order-3">{visionBoard}</div>}
             </div>
 
             <div className="contents lg:block lg:col-span-5 lg:space-y-5">
               {/* Daily affirmation sits beside Your day (Dec 22); on phones it follows it. */}
-              {isBelowLaptop && <div className="order-3">{visionBoard}</div>}
               <div className="max-lg:order-1">
                 <AffirmationStickyNote
                   selectedDate={selectedDate}

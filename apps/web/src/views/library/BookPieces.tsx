@@ -10,7 +10,13 @@ import {
   type BookGenre,
 } from '@chestlist/domain/books';
 import { BOOK_STATUS_LABEL, type Book, type BookQuote } from '@chestlist/domain/pursuits';
-import { StitchButton, StitchDialog, StitchDialogContent, StitchDialogDescription, StitchDialogTitle } from '../../components/ui';
+import {
+  StitchButton,
+  StitchDialog,
+  StitchDialogContent,
+  StitchDialogDescription,
+  StitchDialogTitle,
+} from '../../components/ui';
 import { fetchBookDescription, toggleGenre } from '../../services/pursuits';
 import { cn } from '../../lib/cn';
 
@@ -35,35 +41,43 @@ export const BookCover: React.FC<{
   titled?: boolean;
   height?: number;
   className?: string;
-}> = ({
-  title,
-  coverId,
-  coverUrl,
-  large = false,
-  titled = large,
-  height,
-  className,
-}) => {
+}> = ({ title, coverId, coverUrl, large = false, titled = large, height, className }) => {
   // A picture that fails to load falls through to the next one, then to the plain book.
   const [broken, setBroken] = useState<string[]>([]);
-  const src = [bookCoverUrl(coverId, large ? 'L' : 'M'), coverUrl].find((u) => u && !broken.includes(u)) ?? null;
+  const src =
+    [bookCoverUrl(coverId, large ? 'L' : 'M'), coverUrl].find((u) => u && !broken.includes(u)) ??
+    null;
   return (
     <span
       aria-hidden="true"
-      className={cn('relative block shrink-0 overflow-hidden rounded-[3px_8px_8px_3px] shadow-[inset_5px_0_0_var(--c-shadow)]', className)}
+      className={cn(
+        'relative block shrink-0 overflow-hidden rounded-[3px_8px_8px_3px] shadow-[inset_5px_0_0_var(--c-shadow)]',
+        className
+      )}
       style={{ background: spineFor(title), height }}
     >
       {src && (
-        <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken((b) => [...b, src])} className="h-full w-full object-cover" />
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setBroken((b) => [...b, src])}
+          className="h-full w-full object-cover"
+        />
       )}
       {titled && !src && (
         <span
           className={cn(
             'absolute flex items-center justify-center rounded-[3px] bg-[var(--c-card-pure)] text-center font-display leading-tight text-[var(--c-tertiary)]',
-            large ? 'inset-x-6 top-12 min-h-[84px] px-3 py-4 text-[17px]' : 'left-3 right-2 top-4 min-h-[44px] px-1 py-1.5 text-[11px]'
+            large
+              ? 'inset-x-6 top-12 min-h-[84px] px-3 py-4 text-[17px]'
+              : 'left-3 right-2 top-4 min-h-[44px] px-1 py-1.5 text-[11px]'
           )}
         >
-          <span className={cn('[overflow-wrap:anywhere]', large ? 'line-clamp-6' : 'line-clamp-4')}>{title}</span>
+          <span className={cn('[overflow-wrap:anywhere]', large ? 'line-clamp-6' : 'line-clamp-4')}>
+            {title}
+          </span>
         </span>
       )}
     </span>
@@ -77,13 +91,7 @@ export const CoverButton: React.FC<{
   coverUrl: string | null;
   onClick: () => void;
   className?: string;
-}> = ({
-  title,
-  coverId,
-  coverUrl,
-  onClick,
-  className,
-}) => (
+}> = ({ title, coverId, coverUrl, onClick, className }) => (
   <button
     type="button"
     onClick={onClick}
@@ -122,15 +130,18 @@ const GENRE_PAPER: Record<BookGenre, string> = {
 };
 
 /** A small paper tag with cut corners and a punched hole. Without a genre it is plain paper. */
-const PaperTag: React.FC<{ genre?: BookGenre; plain?: boolean; ticked?: boolean; big?: boolean; children: React.ReactNode }> = ({
-  genre,
-  plain = false,
-  ticked = false,
-  big = false,
-  children,
-}) => (
+const PaperTag: React.FC<{
+  genre?: BookGenre;
+  plain?: boolean;
+  ticked?: boolean;
+  big?: boolean;
+  children: React.ReactNode;
+}> = ({ genre, plain = false, ticked = false, big = false, children }) => (
   <span className={cn('paper-tag', big && 'paper-tag--big')}>
-    <span className="paper-tag__face" style={genre && !plain ? { background: GENRE_PAPER[genre] } : undefined}>
+    <span
+      className="paper-tag__face"
+      style={genre && !plain ? { background: GENRE_PAPER[genre] } : undefined}
+    >
       {children}
       {ticked && <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.6} />}
     </span>
@@ -138,7 +149,10 @@ const PaperTag: React.FC<{ genre?: BookGenre; plain?: boolean; ticked?: boolean;
 );
 
 /** A book's genres as paper tags. */
-export const GenreTags: React.FC<{ genres: BookGenre[]; className?: string }> = ({ genres, className }) =>
+export const GenreTags: React.FC<{ genres: BookGenre[]; className?: string }> = ({
+  genres,
+  className,
+}) =>
   genres.length === 0 ? null : (
     <span className={cn('flex flex-wrap gap-1.5', className)}>
       {genres.map((g) => (
@@ -150,13 +164,13 @@ export const GenreTags: React.FC<{ genres: BookGenre[]; className?: string }> = 
   );
 
 /** A tag she can press: plain paper until chosen, then pastel with a tick. `null` means every genre. */
-export const GenreButton: React.FC<{ genre: BookGenre | null; on: boolean; tinted?: boolean; disabled?: boolean; onClick: () => void }> = ({
-  genre,
-  on,
-  tinted = on,
-  disabled,
-  onClick,
-}) => (
+export const GenreButton: React.FC<{
+  genre: BookGenre | null;
+  on: boolean;
+  tinted?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}> = ({ genre, on, tinted = on, disabled, onClick }) => (
   <button
     type="button"
     aria-pressed={on}
@@ -171,25 +185,38 @@ export const GenreButton: React.FC<{ genre: BookGenre | null; on: boolean; tinte
 );
 
 /** Shows the chosen genres; the full list opens on request so the form stays short. */
-export const GenrePicker: React.FC<{ value: BookGenre[]; onChange: (g: BookGenre[]) => void; startOpen?: boolean }> = ({
-  value,
-  onChange,
-  startOpen = false,
-}) => {
+export const GenrePicker: React.FC<{
+  value: BookGenre[];
+  onChange: (g: BookGenre[]) => void;
+  startOpen?: boolean;
+}> = ({ value, onChange, startOpen = false }) => {
   const [open, setOpen] = useState(startOpen);
   const full = value.length >= MAX_BOOK_GENRES;
   const shown = open ? BOOK_GENRES : value;
   return (
     <div role="group" aria-label="Genres" className="w-full space-y-2">
-      <p className="text-[12px] font-bold text-[var(--c-muted)]">
+      <p className="text-[12px] font-medium text-[var(--c-muted)]">
         Genres (up to {MAX_BOOK_GENRES}){full ? '. Remove one to pick another.' : ''}
       </p>
       <div className="flex flex-wrap gap-2">
         {shown.map((g) => {
           const on = value.includes(g);
-          return <GenreButton key={g} genre={g} on={on} disabled={!on && full} onClick={() => onChange(toggleGenre(value, g))} />;
+          return (
+            <GenreButton
+              key={g}
+              genre={g}
+              on={on}
+              disabled={!on && full}
+              onClick={() => onChange(toggleGenre(value, g))}
+            />
+          );
         })}
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] px-2 text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] px-2 text-[13px] font-semibold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+        >
           {open ? 'Done' : value.length ? 'Change genres' : 'Choose genres'}
         </button>
       </div>
@@ -197,7 +224,11 @@ export const GenrePicker: React.FC<{ value: BookGenre[]; onChange: (g: BookGenre
   );
 };
 
-export const Stars: React.FC<{ value: number | null; label: string; onChange: (n: number | null) => void }> = ({ value, label, onChange }) => (
+export const Stars: React.FC<{
+  value: number | null;
+  label: string;
+  onChange: (n: number | null) => void;
+}> = ({ value, label, onChange }) => (
   <div role="group" aria-label={`Your rating for ${label}`} className="flex">
     {[1, 2, 3, 4, 5].map((n) => (
       <button
@@ -210,7 +241,12 @@ export const Stars: React.FC<{ value: number | null; label: string; onChange: (n
       >
         <Star
           aria-hidden="true"
-          className={cn('h-4 w-4', value != null && n <= value ? 'fill-[var(--c-primary)] text-[var(--c-primary)]' : 'text-[var(--c-muted)]')}
+          className={cn(
+            'h-4 w-4',
+            value != null && n <= value
+              ? 'fill-[var(--c-primary)] text-[var(--c-primary)]'
+              : 'text-[var(--c-muted)]'
+          )}
         />
       </button>
     ))}
@@ -244,7 +280,11 @@ export const BookDetailsDialog: React.FC<{
           {justFinished ? `You finished ${book.title}!` : book.title}
         </StitchDialogTitle>
         <StitchDialogDescription className="mt-1 text-[13px] font-semibold text-[var(--c-muted)]">
-          {justFinished ? 'What did you think? You can skip this and add it later.' : finished ? 'Your rating, thoughts and genres.' : 'Pick the genres that fit.'}
+          {justFinished
+            ? 'What did you think? You can skip this and add it later.'
+            : finished
+              ? 'Your rating, thoughts and genres.'
+              : 'Pick the genres that fit.'}
         </StitchDialogDescription>
         <form
           className="mt-4 space-y-4"
@@ -262,7 +302,7 @@ export const BookDetailsDialog: React.FC<{
           {finished && (
             <>
               <Stars value={rating} label={book.title} onChange={setRating} />
-              <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+              <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
                 In one sentence
                 <textarea
                   value={review}
@@ -275,7 +315,9 @@ export const BookDetailsDialog: React.FC<{
               </label>
             </>
           )}
-          {!justFinished && <GenrePicker value={genres} onChange={setGenres} startOpen={!finished} />}
+          {!justFinished && (
+            <GenrePicker value={genres} onChange={setGenres} startOpen={!finished} />
+          )}
           <div className="flex gap-2">
             <StitchButton type="submit" disabled={busy}>
               Save
@@ -299,14 +341,34 @@ const BookAbout: React.FC<{ bookId: string }> = ({ bookId }) => {
     retry: false,
   });
   const [open, setOpen] = useState(false);
-  if (about.isPending) return <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">Loading what it's about…</p>;
-  if (about.isError) return <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">{about.error.message}</p>;
+  if (about.isPending)
+    return (
+      <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">
+        Loading what it's about…
+      </p>
+    );
+  if (about.isError)
+    return (
+      <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">
+        {about.error.message}
+      </p>
+    );
   const { description, source } = about.data;
-  if (!description) return <p className="text-[13px] font-semibold text-[var(--c-muted)]">No description found for this one.</p>;
+  if (!description)
+    return (
+      <p className="text-[13px] font-semibold text-[var(--c-muted)]">
+        No description found for this one.
+      </p>
+    );
   const long = description.length > 260;
   return (
     <section aria-label="About this book" className="w-full text-left">
-      <p className={cn('whitespace-pre-line text-[14px] leading-relaxed text-[var(--c-tertiary)] [overflow-wrap:anywhere]', long && !open && 'line-clamp-5')}>
+      <p
+        className={cn(
+          'whitespace-pre-line text-[14px] leading-relaxed text-[var(--c-tertiary)] [overflow-wrap:anywhere]',
+          long && !open && 'line-clamp-5'
+        )}
+      >
         {description}
       </p>
       <p className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[12px] font-semibold text-[var(--c-muted)]">
@@ -315,7 +377,7 @@ const BookAbout: React.FC<{ bookId: string }> = ({ bookId }) => {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] text-[13px] font-bold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+            className="min-h-9 pointer-coarse:min-h-11 cursor-pointer rounded-[8px] text-[13px] font-semibold text-[var(--c-secondary-ink)] underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
           >
             {open ? 'Show less' : 'Read more'}
           </button>
@@ -337,15 +399,7 @@ export const BookPreviewDialog: React.FC<{
   menu: React.ReactNode;
   /** Page counter and quotes while she's reading it. */
   controls: React.ReactNode;
-}> = ({
-  book,
-  quotes,
-  onClose,
-  onClosed,
-  onEdit,
-  menu,
-  controls,
-}) => {
+}> = ({ book, quotes, onClose, onClosed, onEdit, menu, controls }) => {
   const facts = [
     BOOK_STATUS_LABEL[book.status],
     book.totalPages
@@ -359,26 +413,58 @@ export const BookPreviewDialog: React.FC<{
     <StitchDialog open onOpenChange={(open) => !open && onClose()}>
       <StitchDialogContent className="max-h-[88vh] overflow-y-auto" onCloseAutoFocus={onClosed}>
         <div className="flex flex-col items-center gap-4 pt-4 text-center">
-          <BookCover title={book.title} coverId={book.coverId} coverUrl={book.coverUrl} large className="aspect-[2/3] w-[190px]" />
+          <BookCover
+            title={book.title}
+            coverId={book.coverId}
+            coverUrl={book.coverUrl}
+            large
+            className="aspect-[2/3] w-[190px]"
+          />
           <div>
-            <StitchDialogTitle className="font-display text-[22px] leading-tight">{book.title}</StitchDialogTitle>
-            {book.author && <p className="mt-0.5 text-[14px] font-semibold text-[var(--c-muted)]">{book.author}</p>}
-            <StitchDialogDescription className="mt-1 text-[13px] font-semibold text-[var(--c-muted)]">{facts.join(' · ')}</StitchDialogDescription>
+            <StitchDialogTitle className="font-display text-[22px] leading-tight">
+              {book.title}
+            </StitchDialogTitle>
+            {book.author && (
+              <p className="mt-0.5 text-[14px] font-semibold text-[var(--c-muted)]">
+                {book.author}
+              </p>
+            )}
+            <StitchDialogDescription className="mt-1 text-[13px] font-semibold text-[var(--c-muted)]">
+              {facts.join(', ')}
+            </StitchDialogDescription>
           </div>
           <GenreTags genres={book.genres} className="justify-center" />
           {(book.workKey || book.coverId || book.hardcoverId) && <BookAbout bookId={book.id} />}
-          {book.review && <p className="text-[14px] text-[var(--c-tertiary)] [overflow-wrap:anywhere]">{book.review}</p>}
+          {book.review && (
+            <p className="text-[14px] text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+              {book.review}
+            </p>
+          )}
           {quotes.length > 0 && (
-            <ul aria-label="Quotes you saved" className="w-full space-y-2 border-t border-[var(--c-border)] pt-4">
+            <ul
+              aria-label="Quotes you saved"
+              className="w-full space-y-2 border-t border-[var(--c-border)] pt-4"
+            >
               {quotes.map((q) => (
-                <li key={q.id} className="font-display text-[15px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                <li
+                  key={q.id}
+                  className="font-display text-[15px] leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]"
+                >
                   {q.quote}
-                  {q.page ? <span className="block font-sans text-[12px] font-semibold text-[var(--c-muted)]">page {q.page}</span> : null}
+                  {q.page ? (
+                    <span className="block font-sans text-[12px] font-semibold text-[var(--c-muted)]">
+                      page {q.page}
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
-          {controls && <div className="w-full border-t border-[var(--c-border)] pt-4 text-left">{controls}</div>}
+          {controls && (
+            <div className="w-full border-t border-[var(--c-border)] pt-4 text-left">
+              {controls}
+            </div>
+          )}
           <div className="flex w-full flex-wrap items-center justify-center gap-2 border-t border-[var(--c-border)] pt-4">
             {menu}
             {!controls && (

@@ -9,6 +9,8 @@ interface AppShellProps extends ShellControlsProps {
   children: React.ReactNode;
   /** Phone quick-add "+" shown inside the bottom bar (ADR-061). */
   dockAction?: React.ReactNode;
+  /** The laptop's quick-add keycap; told whether the rail is folded. */
+  railAction?: (compact: boolean) => React.ReactNode;
 }
 
 /**
@@ -17,7 +19,12 @@ interface AppShellProps extends ShellControlsProps {
  * - Mobile: Slim Header with 8-Space Switcher (ADR-073) + Floating 5-Icon Capsule Dock (zero More drawer)
  * - Motion: Directional View Transitions (progressive enhancement, prefers-reduced-motion safe)
  */
-export const AppShell: React.FC<AppShellProps> = ({ children, dockAction, ...controls }) => {
+export const AppShell: React.FC<AppShellProps> = ({
+  children,
+  dockAction,
+  railAction,
+  ...controls
+}) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const handleSelectSpace = useCallback(
@@ -44,6 +51,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, dockAction, ...con
   return (
     <div className="chest-app-canvas min-h-screen flex flex-col md:flex-row text-[var(--c-tertiary)]">
       <VerticalSidebar
+        quickAction={railAction}
         {...shellControls}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { formatPHP } from '../api';
 import { CategoryName } from '@chestlist/domain/types';
-import { CategoryIcon } from './ui/CategoryIcon';
+import { CategoryMedallion } from './ui/ClayMedallion';
 import { StitchSegmented } from './ui/Segmented';
 import { cn } from '../lib/cn';
 
@@ -200,7 +200,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
         >
           {centerSlice ? (
             <>
-              <span className="text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
+              <span className="text-[34px] font-semibold leading-none tracking-[-0.03em] text-[var(--c-tertiary)] tabular">
                 {centerSlice.percentage}%
               </span>
               <span className="mt-1 max-w-full truncate text-[13px] font-semibold text-[var(--c-muted)]">
@@ -278,30 +278,29 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                       isSelected ? 'bg-[var(--c-primary-soft)]' : 'hover:bg-[var(--c-soft)]'
                     )}
                   >
-                    <span
-                      className="chest-cat-tile"
-                      style={{ '--cat': slice.color } as React.CSSProperties}
-                      aria-hidden="true"
-                    >
-                      {slice.icon && <CategoryIcon icon={slice.icon} size={22} />}
-                    </span>
+                    <CategoryMedallion
+                      icon={slice.icon}
+                      name={slice.category}
+                      color={slice.color}
+                      size={36}
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3 text-[14px]">
                         <span className="truncate font-semibold text-[var(--c-tertiary)]">
                           {slice.category}
                         </span>
-                        <span className="shrink-0 font-bold text-[var(--c-tertiary)] tabular">
+                        <span className="shrink-0 font-semibold text-[var(--c-tertiary)] tabular">
                           {formatPHP(slice.amountCentavos)}
                         </span>
                       </span>
                       <span className="mt-1.5 flex items-center gap-2.5">
-                        <span className="chest-meter block flex-1 !h-1.5" aria-hidden="true">
+                        <span className="chest-meter block flex-1" aria-hidden="true">
                           <span
                             className="chest-meter__fill chest-fill-in block"
                             style={
                               {
                                 width: `${slice.percentage}%`,
-                                backgroundColor: `color-mix(in oklab, ${slice.color} 80%, var(--c-tertiary))`,
+                                backgroundColor: `color-mix(in oklab, ${slice.color} 82%, var(--c-tertiary))`,
                                 '--i': i,
                               } as React.CSSProperties
                             }

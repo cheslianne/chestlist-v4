@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Watch } from 'lucide-react';
-import { StitchButton, StitchCard } from '../../components/ui';
+import { RefreshCw } from 'lucide-react';
+import { ClayMedallion, StitchButton, StitchCard } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import {
   fetchIntervalsStatus,
@@ -62,9 +62,7 @@ export const IntervalsSyncCard: React.FC<IntervalsSyncCardProps> = ({ onSynced, 
     <StitchCard className="space-y-3" aria-labelledby="watch-sync-title">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] flex items-center justify-center shrink-0">
-            <Watch className="w-4 h-4" aria-hidden="true" />
-          </span>
+          <ClayMedallion icon="clock" size={44} />
           <div className="min-w-0">
             <h2 id="watch-sync-title" className="font-display text-[21px] text-[var(--c-tertiary)]">
               Watch sync
@@ -92,7 +90,7 @@ export const IntervalsSyncCard: React.FC<IntervalsSyncCardProps> = ({ onSynced, 
         </StitchButton>
       </div>
       {error && (
-        <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+        <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
           {error}
         </p>
       )}

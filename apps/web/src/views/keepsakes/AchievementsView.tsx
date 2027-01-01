@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 import { motion, useReducedMotion } from 'motion/react';
-import { Icon3D, StitchButton, StitchCard, type Icon3DName } from '../../components/ui';
+import { ClayIcon, StitchButton, StitchCard, type ClayIconName } from '../../components/ui';
 import { springPop } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import { getManilaDateString } from '@chestlist/domain/dates';
@@ -41,24 +41,30 @@ type PhotoChange =
 import type { Achievement, AchievementKind } from '@chestlist/domain/types';
 
 /** 3D object that stands on the shelf for each kind (ADR-058). */
-const KIND_ICON: Record<AchievementKind, Icon3DName> = {
-  certificate: 'memo',
-  course: 'graduation-cap',
-  milestone: 'glowing-star',
+const KIND_ICON: Record<AchievementKind, ClayIconName> = {
+  certificate: 'note',
+  course: 'cap',
+  milestone: 'star',
   award: 'trophy',
-  other: 'sports-medal',
+  other: 'medal',
 };
 
 const shortDay = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 /** One year's shelf: items stand on the wood with a paper tag; tapping jumps to the card. */
-const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void }> = ({ items, onPick }) => {
+const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void }> = ({
+  items,
+  onPick,
+}) => {
   const reduce = useReducedMotion();
   return (
     <div className="relative overflow-x-auto">
       <div className="sk-shelf absolute left-0 right-0 top-[84px] min-w-full" aria-hidden="true" />
-      <ul className="relative flex items-start gap-4 sm:gap-6 px-3 pt-2 pb-1" aria-label="Trophy shelf">
+      <ul
+        className="relative flex items-start gap-4 sm:gap-6 px-3 pt-2 pb-1"
+        aria-label="Trophy shelf"
+      >
         {items.map((a, i) => (
           <li key={a.id} className="shrink-0 w-[92px]">
             <motion.button
@@ -73,19 +79,21 @@ const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void
               className="w-full flex flex-col items-center cursor-pointer rounded-[12px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
             >
               <span className="relative h-[84px] flex items-end">
-                <Icon3D name={KIND_ICON[a.kind] ?? 'sports-medal'} size={60} />
+                <ClayIcon name={KIND_ICON[a.kind] ?? 'medal'} size={60} />
                 <span
                   aria-hidden="true"
                   className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-10 h-2 rounded-full"
-                  style={{ background: 'radial-gradient(closest-side, var(--c-shadow), transparent)' }}
+                  style={{
+                    background: 'radial-gradient(closest-side, var(--c-shadow), transparent)',
+                  }}
                 />
               </span>
               <span aria-hidden="true" className="w-px h-4 mt-3 bg-[var(--c-border-strong)]" />
               <span className="w-full rounded-[4px] bg-[var(--sk-paper)] px-1.5 py-1 shadow-xs rotate-[-1.5deg] origin-top">
-                <span className="block text-[11px] font-extrabold text-[var(--c-tertiary)] leading-tight line-clamp-2">
+                <span className="block text-[11px] font-semibold text-[var(--c-tertiary)] leading-tight line-clamp-2">
                   {a.title}
                 </span>{' '}
-                <span className="block font-hand text-[14px] leading-none text-[var(--c-muted)] mt-0.5">
+                <span className="block text-[12px] leading-none text-[var(--c-muted)] mt-0.5">
                   {shortDay(a.achievedOn)}
                 </span>
               </span>
@@ -174,7 +182,7 @@ const AchievementForm: React.FC<{
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="space-y-1">
-        <label htmlFor="ach-title" className="text-xs font-extrabold text-[var(--c-tertiary)]">
+        <label htmlFor="ach-title" className="text-xs font-semibold text-[var(--c-tertiary)]">
           What did you achieve?
         </label>
         <input
@@ -188,7 +196,7 @@ const AchievementForm: React.FC<{
         />
       </div>
       <fieldset className="space-y-1.5">
-        <legend className="text-xs font-extrabold text-[var(--c-tertiary)]">Type</legend>
+        <legend className="text-xs font-semibold text-[var(--c-tertiary)]">Type</legend>
         <div className="flex flex-wrap gap-1.5">
           {ACHIEVEMENT_KINDS.map((k) => (
             <button
@@ -197,9 +205,9 @@ const AchievementForm: React.FC<{
               aria-pressed={draft.kind === k.key}
               onClick={() => setDraft({ ...draft, kind: k.key })}
               className={cn(
-                'h-9 rounded-full px-3 text-xs font-extrabold border cursor-pointer',
+                'h-9 rounded-full px-3 text-xs font-semibold border cursor-pointer',
                 draft.kind === k.key
-                  ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] border-transparent'
+                  ? 'sk-btn border-transparent'
                   : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
               )}
             >
@@ -210,7 +218,7 @@ const AchievementForm: React.FC<{
       </fieldset>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label htmlFor="ach-date" className="text-xs font-extrabold text-[var(--c-tertiary)]">
+          <label htmlFor="ach-date" className="text-xs font-semibold text-[var(--c-tertiary)]">
             Date
           </label>
           <input
@@ -223,7 +231,7 @@ const AchievementForm: React.FC<{
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="ach-link" className="text-xs font-extrabold text-[var(--c-tertiary)]">
+          <label htmlFor="ach-link" className="text-xs font-semibold text-[var(--c-tertiary)]">
             Proof link (optional)
           </label>
           <input
@@ -238,7 +246,7 @@ const AchievementForm: React.FC<{
         </div>
       </div>
       <div className="space-y-1">
-        <label htmlFor="ach-note" className="text-xs font-extrabold text-[var(--c-tertiary)]">
+        <label htmlFor="ach-note" className="text-xs font-semibold text-[var(--c-tertiary)]">
           Note (optional)
         </label>
         <textarea
@@ -252,7 +260,7 @@ const AchievementForm: React.FC<{
         />
       </div>
       <div className="space-y-1.5">
-        <p id="ach-photo-label" className="text-xs font-extrabold text-[var(--c-tertiary)]">
+        <p id="ach-photo-label" className="text-xs font-semibold text-[var(--c-tertiary)]">
           Proof photo (optional)
         </p>
         <div className="flex flex-wrap items-center gap-3">
@@ -273,7 +281,7 @@ const AchievementForm: React.FC<{
               </button>
             </span>
           )}
-          <label className="inline-flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-xs font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] focus-within:ring-[3px] focus-within:ring-[var(--ring-focus)]">
+          <label className="inline-flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card-pure)] px-3 text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] focus-within:ring-[3px] focus-within:ring-[var(--ring-focus)]">
             {photoBusy ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -298,7 +306,7 @@ const AchievementForm: React.FC<{
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-xs font-bold text-[var(--c-alert)]">
+        <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
           {error}
         </p>
       )}
@@ -380,9 +388,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
     }
     setMode(null);
     setReloadKey((k) => k + 1);
-    showToast?.(
-      editing ? 'Achievement updated.' : `"${draft.title.trim()}" added to your shelf!`
-    );
+    showToast?.(editing ? 'Achievement updated.' : `"${draft.title.trim()}" added to your shelf!`);
   };
 
   const handleDelete = async (a: Achievement) => {
@@ -402,7 +408,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-[21px] text-[var(--c-tertiary)] flex items-center gap-2">
-              <Icon3D name="trophy" size={30} />
+              <ClayIcon name="trophy" size={30} />
               Achievements
             </h2>
             <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -443,7 +449,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
       {current?.error ? (
         <StitchCard>
           <div role="alert" className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-bold text-[var(--c-alert)]">{current.error}</p>
+            <p className="text-xs font-semibold text-[var(--c-alert)]">{current.error}</p>
             <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Try again
@@ -470,15 +476,21 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
       ) : (
         byYear.map(([year, items]) => (
           <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
-            <h3 id={`ach-year-${year}`} className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-              {year} · {items.length} achievement{items.length === 1 ? '' : 's'}
+            <h3
+              id={`ach-year-${year}`}
+              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
+            >
+              {year}, {items.length} achievement{items.length === 1 ? '' : 's'}
             </h3>
             <StitchCard className="!pb-4">
               <TrophyShelf
                 items={items}
                 onPick={(id) => {
                   setHighlight(id);
-                  document.getElementById(`ach-${id}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+                  document.getElementById(`ach-${id}`)?.scrollIntoView({
+                    behavior: reduceMotion ? 'auto' : 'smooth',
+                    block: 'center',
+                  });
                   window.setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
                 }}
               />
@@ -495,13 +507,16 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <Icon3D name={KIND_ICON[a.kind] ?? 'sports-medal'} size={36} />
+                        <ClayIcon name={KIND_ICON[a.kind] ?? 'medal'} size={36} />
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-extrabold text-[var(--c-tertiary)] break-words">
+                          <p className="text-sm font-semibold text-[var(--c-tertiary)] break-words">
                             {a.title}
                           </p>
-                          <p className="text-[12px] font-bold text-[var(--c-muted)]">
-                            {info.label} · <span className="font-hand text-[15px] font-normal">{formatDate(a.achievedOn)}</span>
+                          <p className="text-[12px] font-medium text-[var(--c-muted)]">
+                            {info.label},{' '}
+                            <span className="text-[13px] font-normal">
+                              {formatDate(a.achievedOn)}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -532,7 +547,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
                             href={a.proofUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--c-primary-ink)] underline underline-offset-2"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--c-primary-ink)] underline underline-offset-2"
                           >
                             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                             View proof
@@ -541,7 +556,7 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
                         <span className="flex-1" />
                         {confirmDelete === a.id ? (
                           <>
-                            <span className="text-[12px] font-bold text-[var(--c-tertiary)]">
+                            <span className="text-[12px] font-semibold text-[var(--c-tertiary)]">
                               Remove?
                             </span>
                             <StitchButton

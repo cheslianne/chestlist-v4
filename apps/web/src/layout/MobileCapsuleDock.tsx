@@ -17,8 +17,9 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { DOCK_SPACES, PRIMARY_SPACES } from './navigation';
-import { SpaceNavIcon, type ShellControlsProps } from './VerticalSidebar';
-import { ChestIcon } from '../components/Navbar';
+import { SPACE_CLAY_ICON, type ShellControlsProps } from './VerticalSidebar';
+import { ClayMedallion } from '../components/ui/ClayMedallion';
+import { Crest } from '../components/ui/Crest';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { CATEGORY_WARNING_THRESHOLD_PERCENT } from '@chestlist/domain/budget';
 import { isDevDemoModeEnabled } from '../lib/demoMode';
@@ -94,7 +95,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
   return (
     <header
       className={cn(
-        'md:hidden sticky top-0 z-30 flex items-center justify-between px-3 py-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] bg-[var(--nb-desk)]',
+        'md:hidden sticky top-0 z-30 flex items-center justify-between px-3 py-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] bg-[var(--c-canvas)]',
         'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
         hidden && '-translate-y-full has-[:focus-visible]:translate-y-0'
       )}
@@ -110,10 +111,8 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           aria-controls={spaceMenuOpen ? 'mobile-space-switcher-menu' : undefined}
           className="flex items-center gap-1.5 cursor-pointer min-w-0 min-h-[36px] pointer-coarse:min-h-11 pr-2 rounded-[10px]"
         >
-          <span className="w-8 h-8 shrink-0 rounded-[10px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
-            <ChestIcon className="w-4 h-4" />
-          </span>
-          <span className="text-sm font-extrabold tracking-tight text-[var(--c-tertiary)] truncate max-[340px]:sr-only">
+          <Crest size={36} />
+          <span className="font-display text-[19px] font-medium tracking-tight text-[var(--c-tertiary)] truncate max-[340px]:sr-only">
             {activeSpaceConfig.shortLabel}
           </span>
           <ChevronDown
@@ -130,10 +129,10 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
             id="mobile-space-switcher-menu"
             role="menu"
             aria-label="All 8 Chestlist spaces"
-            className="absolute left-0 mt-2 w-[min(90vw,288px)] rounded-[20px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-2.5 space-y-2.5 z-50"
+            className="absolute left-0 mt-2 w-[min(90vw,288px)] rounded-[20px] bg-[var(--c-card-pure)] sk-elevated p-2.5 space-y-2.5 z-50"
           >
             <div>
-              <p className="px-2 pb-1 text-[12px] font-bold text-[var(--c-muted)]">Spaces</p>
+              <p className="px-2 pb-1 text-[12px] font-medium text-[var(--c-muted)]">Spaces</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {DOCK_SPACES.map((space) => {
                   const isCurrent = activeSpace === space.id;
@@ -148,13 +147,13 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                         onSelectSpace(space.id);
                       }}
                       className={cn(
-                        'flex items-center gap-2 min-h-[44px] px-2.5 py-2 rounded-[13px] border text-xs font-bold text-left cursor-pointer transition-colors',
+                        'flex items-center gap-2 min-h-[44px] px-2.5 py-2 rounded-[13px] border text-xs font-semibold text-left cursor-pointer transition-colors',
                         isCurrent
-                          ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-primary-ink)] font-extrabold'
-                          : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+                          ? 'sk-raised border-transparent text-[var(--c-tertiary)]'
+                          : 'border-transparent text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
                       )}
                     >
-                      <SpaceNavIcon space={space.id} active={isCurrent} size={20} />
+                      <ClayMedallion icon={SPACE_CLAY_ICON[space.id]} tone="primary" size={30} />
                       <span className="truncate">{space.shortLabel}</span>
                     </button>
                   );
@@ -163,7 +162,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
             </div>
 
             <div className="pt-2 border-t border-[var(--c-border)]">
-              <p className="px-2 pb-1 text-[12px] font-bold text-[var(--c-muted)]">
+              <p className="px-2 pb-1 text-[12px] font-medium text-[var(--c-muted)]">
                 Library, Learning &amp; Bucket list
               </p>
               <div className="grid grid-cols-1 gap-1.5">
@@ -180,16 +179,16 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                         onSelectSpace(space.id);
                       }}
                       className={cn(
-                        'flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[13px] border text-xs font-bold text-left cursor-pointer transition-colors',
+                        'flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[13px] border text-xs font-semibold text-left cursor-pointer transition-colors',
                         isCurrent
-                          ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-primary-ink)] font-extrabold'
-                          : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
+                          ? 'sk-raised border-transparent text-[var(--c-tertiary)]'
+                          : 'border-transparent text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]'
                       )}
                     >
-                      <SpaceNavIcon space={space.id} active={isCurrent} size={22} />
+                      <ClayMedallion icon={SPACE_CLAY_ICON[space.id]} tone="primary" size={32} />
                       <span className="min-w-0">
                         <span className="block leading-tight">{space.label}</span>
-                        <span className="block text-[11px] font-semibold text-[var(--c-muted)] truncate">
+                        <span className="block truncate text-[12px] font-normal text-[var(--c-muted)]">
                           {space.tagline}
                         </span>
                       </span>
@@ -209,10 +208,10 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
           aria-pressed={discreteMode}
           aria-label={discreteMode ? 'Turn off Discrete Mode' : 'Turn on Discrete Mode'}
           className={cn(
-            'w-9 h-9 rounded-[11px] border flex items-center justify-center cursor-pointer transition-colors',
+            'h-11 w-11 rounded-[13px] border flex items-center justify-center cursor-pointer transition-colors',
             discreteMode
               ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)] text-[var(--c-secondary-ink)]'
-              : 'bg-[var(--c-card-pure)] border-[var(--c-border)] text-[var(--c-muted)]'
+              : 'border-transparent text-[var(--c-tertiary)]'
           )}
         >
           {discreteMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -225,10 +224,10 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
             type="button"
             onClick={onNavigateDebtReminder}
             aria-label={`${totalAlerts} alerts`}
-            className="relative w-9 h-9 rounded-[11px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center text-[var(--c-tertiary)] cursor-pointer"
+            className="relative h-11 w-11 rounded-[13px] flex items-center justify-center text-[var(--c-tertiary)] cursor-pointer"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--c-alert)] text-white text-[12px] font-extrabold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--c-alert)] text-[var(--c-card-pure)] text-[12px] font-semibold flex items-center justify-center">
               {totalAlerts}
             </span>
           </button>
@@ -239,20 +238,20 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Open settings menu"
-            className="w-9 h-9 rounded-full bg-[var(--c-primary-btn)] text-white text-xs font-extrabold flex items-center justify-center cursor-pointer"
+            className="sk-enamel h-11 w-11 rounded-full text-[var(--c-on-primary)] text-xs font-semibold flex items-center justify-center cursor-pointer"
           >
             {userInitial}
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-60 max-h-[calc(100dvh-80px)] overflow-y-auto overscroll-contain rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] shadow-xl p-2.5 space-y-1 z-50">
+            <div className="absolute right-0 mt-2 w-60 max-h-[calc(100dvh-80px)] overflow-y-auto overscroll-contain rounded-[18px] bg-[var(--c-card-pure)] sk-elevated p-2.5 space-y-1 z-50">
               <div className="px-2.5 py-1.5 border-b border-[var(--c-border)]">
-                <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
+                <p className="text-xs font-semibold text-[var(--c-tertiary)] truncate">
                   {user?.name || 'My Chestlist'}
                 </p>
               </div>
               <div className="px-2.5 py-1.5 space-y-1">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--c-muted)]">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--c-muted)]">
                   <Trees className="w-3.5 h-3.5" />
                   <span>Habit Tree Style</span>
                 </div>
@@ -269,7 +268,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                       type="button"
                       onClick={() => onTreeIconPackChange(pack)}
                       className={cn(
-                        'px-1.5 py-1 rounded-[8px] text-[12px] font-bold border cursor-pointer',
+                        'px-1.5 py-1 rounded-[8px] text-[12px] font-semibold border cursor-pointer',
                         treeIconPack === pack
                           ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary-btn)] text-[var(--c-tertiary)]'
                           : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
@@ -284,7 +283,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                 type="button"
                 onClick={onToggleColorMode}
                 aria-pressed={colorMode === 'dark'}
-                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   {colorMode === 'dark' ? (
@@ -294,8 +293,8 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   )}
                   <span>Dark mode</span>
                 </span>
-                <span className="text-[12px] font-extrabold" aria-hidden="true">
-                  {colorMode === 'dark' ? 'ON' : 'OFF'}
+                <span className="text-[12px] font-semibold" aria-hidden="true">
+                  {colorMode === 'dark' ? 'On' : 'Off'}
                 </span>
               </button>
               <button
@@ -304,7 +303,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   setMenuOpen(false);
                   onOpenAiTasteModal();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Teach Chestlist AI</span>
@@ -316,7 +315,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                     setMenuOpen(false);
                     onOpenReminders();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <Bell className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Reminders</span>
@@ -329,7 +328,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                     setMenuOpen(false);
                     onChangePassword();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <KeyRound className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Change password</span>
@@ -342,7 +341,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                     setMenuOpen(false);
                     onOpenSetup();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
                 >
                   <Compass className="w-4 h-4 text-[var(--c-primary-ink)]" />
                   <span>Setup guide</span>
@@ -354,7 +353,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   setMenuOpen(false);
                   onOpenCategoriesModal();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <Tags className="w-4 h-4 text-[var(--c-primary-ink)]" />
                 <span>Expense Categories</span>
@@ -362,14 +361,14 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleAutoReadMoodOnSave(!autoReadMoodOnSave)}
-                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                   <span>Auto-read mood</span>
                 </span>
-                <span className="text-[12px] font-extrabold">
-                  {autoReadMoodOnSave ? 'ON' : 'OFF'}
+                <span className="text-[12px] font-semibold">
+                  {autoReadMoodOnSave ? 'On' : 'Off'}
                 </span>
               </button>
               <button
@@ -378,7 +377,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   setMenuOpen(false);
                   onExportData();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer"
               >
                 <Download className="w-4 h-4 text-[var(--c-secondary-ink)]" />
                 <span>Export Backup</span>
@@ -390,7 +389,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                     setMenuOpen(false);
                     onResetData();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Reset Sample Data</span>
@@ -402,7 +401,7 @@ export const MobileHeaderBar: React.FC<ShellControlsProps> = ({
                   setMenuOpen(false);
                   onOpenLogoutModal();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-bold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[10px] text-xs font-semibold text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -431,7 +430,7 @@ export const MobileCapsuleDock: React.FC<{
     <nav
       aria-label="Mobile navigation"
       className={cn(
-        'md:hidden fixed bottom-2 left-1/2 z-40 w-[min(96vw,440px)] rounded-[24px] border border-[var(--c-border)] bg-[var(--c-card-pure)]/95 backdrop-blur-md p-1 shadow-[var(--sk-card-lift)]',
+        'md:hidden fixed bottom-2 left-1/2 z-40 w-[min(96vw,440px)] rounded-[26px] bg-[var(--c-card-pure)] sk-elevated p-1',
         'mb-[env(safe-area-inset-bottom,0px)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
         hidden
           ? 'translate-x-[-50%] translate-y-[calc(100%+24px)] has-[:focus-visible]:translate-y-0'
@@ -465,13 +464,17 @@ export const MobileCapsuleDock: React.FC<{
                   className="absolute inset-0 -z-10 rounded-[18px] sk-well"
                 />
               )}
-              <SpaceNavIcon space={space.id} active={isActive} size={isActive ? 22 : 26} />
+              <ClayMedallion
+                icon={SPACE_CLAY_ICON[space.id]}
+                tone="primary"
+                size={isActive ? 30 : 34}
+              />
               {/* Narrow phones (under 400px) name only the current space so labels never touch (ADR-061).
                   11px is the one exception to the 12px minimum. */}
               <span
                 aria-hidden="true"
                 className={cn(
-                  'text-[11px] font-bold tracking-tight mt-0.5 leading-none whitespace-nowrap',
+                  'text-[11px] font-medium tracking-tight mt-0.5 leading-none whitespace-nowrap',
                   !isActive && 'hidden min-[400px]:block'
                 )}
               >

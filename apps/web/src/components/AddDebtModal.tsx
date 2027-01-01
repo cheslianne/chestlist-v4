@@ -152,7 +152,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
         <div>
           <label
             htmlFor="debt-title-input"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Creditor or Name
           </label>
@@ -187,12 +187,12 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
           <div>
             <label
               htmlFor="debt-total-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Total Amount (PHP)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-muted)]">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-muted)]">
                 ₱
               </span>
               <input
@@ -230,7 +230,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
           <div>
             <label
               htmlFor="debt-type-select"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Type
             </label>
@@ -254,7 +254,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
           <div>
             <label
               htmlFor="debt-duedate-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Due Date
             </label>
@@ -288,7 +288,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
           <div>
             <label
               htmlFor="debt-duetime-input"
-              className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+              className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
             >
               Due Time
             </label>
@@ -305,7 +305,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
         {/* Reminders (default on): the whole row is the label, so it is easy to tap. */}
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
           <span>
-            <span className="block text-[14px] font-bold text-[var(--c-tertiary)]">
+            <span className="block text-[14px] font-semibold text-[var(--c-tertiary)]">
               Due date reminders
             </span>
             <span className="block text-[13px] font-medium text-[var(--c-muted)]">
@@ -324,7 +324,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
         <div>
           <label
             htmlFor="debt-installments-input"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Number of installments (optional)
           </label>
@@ -356,7 +356,7 @@ export const AddDebtModal: React.FC<AddDebtModalProps> = ({
         <div>
           <label
             htmlFor="debt-notes-input"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Notes (Optional)
           </label>

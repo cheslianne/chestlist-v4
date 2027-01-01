@@ -26,7 +26,7 @@ describe('Phone pass (ADR-061 & ADR-073)', () => {
       />
     );
     expect(html).toContain('aria-label="Mobile navigation"');
-    expect(html).toContain('Quick actions: add expense, check-in, write diary');
+    expect(html).toContain('Quick add: expense, check-in or diary');
     // every space keeps an accessible name even when its label is hidden on narrow phones
     for (const name of ['Overview', 'Planner', 'Energy', 'Finances', 'Keepsakes']) {
       expect(html).toContain(`aria-label="${name}"`);
@@ -72,9 +72,12 @@ describe('Phone pass (ADR-061 & ADR-073)', () => {
     expect(html).not.toContain('aria-controls="mobile-space-switcher-menu"');
   });
 
-  it('keeps the floating + for laptops only', () => {
-    const html = renderToStaticMarkup(<QuickActionsButton onSelect={noop} />);
-    expect(html).toMatch(/class="hidden md:flex fixed/);
+  it('puts Quick add in the folio rail instead of floating it over the page', () => {
+    const open = renderToStaticMarkup(<QuickActionsButton onSelect={noop} />);
+    expect(open).not.toContain('fixed');
+    expect(open).toContain('Quick add');
+    const folded = renderToStaticMarkup(<QuickActionsButton compact onSelect={noop} />);
+    expect(folded).toMatch(/aria-label="[^"]*[Aa]dd/);
   });
 
   it('uses soft pastel mood colours that stay distinct', () => {

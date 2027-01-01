@@ -1,302 +1,614 @@
 /* ==========================================================================
- * Chestlist v4 — Tactile Stationery Materials (ADR-049, ADR-050, ADR-058)
- * Clean Skeuomorphism 80/20: one consistent top light source; every material
- * mixes dynamically from active --c-* tokens across all 4 themes & Warm Dark.
+ * Chestlist v4: tactile materials (ADR-049, ADR-082)
+ * Clean Skeuomorphism 80/20. One light from the top, matte craft materials, and
+ * every tint mixed from the active theme. No external texture files.
  * ========================================================================== */
 
-@layer materials {
+@layer themes {
   :root {
-    --sk-top-highlight: color-mix(in srgb, #ffffff 68%, transparent);
-    --sk-lip: color-mix(in srgb, var(--c-tertiary) 9%, transparent);
+    /* One top light: porcelain rim, lower lip, contact edge, warm ambient shadow */
+    --sk-highlight: color-mix(in srgb, #fff 82%, transparent);
+    --sk-rim: color-mix(in srgb, #fff 92%, transparent);
+    --sk-lip: color-mix(in srgb, var(--c-thread) 26%, transparent);
+    --sk-elevated:
+      inset 0 1px 0 var(--sk-highlight),
+      0 1px 1.5px color-mix(in srgb, var(--c-shadow) 90%, transparent),
+      0 8px 20px -10px var(--c-shadow);
+    --sk-raised:
+      inset 0 1px 0 var(--sk-rim), inset 0 -1px 0 var(--sk-lip),
+      0 2px 0 color-mix(in srgb, var(--c-soft) 72%, var(--c-tertiary) 12%),
+      0 7px 12px -7px var(--c-shadow);
+    --sk-pressed: inset 0 2px 3px color-mix(in srgb, var(--c-tertiary) 16%, transparent);
     --sk-card-shadow:
-      inset 0 1px 0 var(--sk-top-highlight),
-      inset 0 -1px 0 var(--sk-lip),
-      0 2px 10px -4px var(--c-shadow),
-      0 1px 2px color-mix(in srgb, var(--c-shadow) 70%, transparent);
+      inset 0 1.5px 0 var(--sk-rim), inset 0 -2px 0 var(--sk-lip),
+      0 1px 2px color-mix(in srgb, var(--c-shadow) 85%, transparent),
+      0 5px 10px -6px color-mix(in srgb, var(--c-shadow) 80%, transparent),
+      0 20px 36px -24px color-mix(in srgb, var(--c-shadow) 100%, var(--c-primary) 18%);
     --sk-card-lift:
-      inset 0 1px 0 var(--sk-top-highlight),
-      0 10px 22px -10px color-mix(in srgb, var(--c-shadow) 130%, transparent),
-      0 2px 6px -2px var(--c-shadow);
-    --sk-btn-shadow:
-      inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent),
-      0 2px 0 color-mix(in srgb, var(--c-tertiary) 35%, transparent),
-      0 4px 10px -4px var(--c-shadow);
-    --sk-btn-pressed:
-      inset 0 1px 3px color-mix(in srgb, var(--c-tertiary) 28%, transparent),
-      0 0 0 transparent;
+      inset 0 1.5px 0 var(--sk-rim), inset 0 -2px 0 var(--sk-lip),
+      0 2px 4px color-mix(in srgb, var(--c-shadow) 85%, transparent),
+      0 10px 18px -10px var(--c-shadow),
+      0 28px 46px -24px color-mix(in srgb, var(--c-shadow) 100%, var(--c-primary) 22%);
+    /* Keycap: lit top edge, 2px of thickness below, collapses when pressed. Set --key on the cap. */
+    --sk-btn-pressed: inset 0 2px 3px color-mix(in srgb, #000 22%, transparent);
     --sk-well-shadow:
-      inset 0 2px 4px color-mix(in srgb, var(--c-tertiary) 10%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, #ffffff 45%, transparent);
-    --sk-wood: color-mix(in srgb, var(--c-primary) 28%, var(--c-soft));
-    --sk-wood-edge: color-mix(in srgb, var(--c-primary) 42%, var(--c-tertiary));
-    --sk-vinyl: #1f1b1b;
-    --sk-vinyl-groove: rgba(255, 255, 255, 0.06);
-    --sk-sleeve: color-mix(in srgb, var(--c-soft) 85%, var(--c-primary));
-    --sk-metal: color-mix(in srgb, var(--c-muted) 60%, #d8d4d2);
-  }
+      inset 0 2px 4px color-mix(in srgb, var(--c-tertiary) 15%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--c-tertiary) 5%, transparent),
+      0 1px 0 var(--sk-highlight);
 
-  :root[data-mode="dark"] {
-    --sk-top-highlight: color-mix(in srgb, #ffffff 9%, transparent);
-    --sk-lip: rgba(0, 0, 0, 0.36);
-    --sk-wood: color-mix(in srgb, var(--c-primary) 16%, var(--c-soft));
-    --sk-wood-edge: rgba(0, 0, 0, 0.5);
-  }
+    /* Materials (all derived from the theme) */
+    --sk-paper: color-mix(in srgb, var(--c-card-pure) 88%, var(--c-sticky-bg));
+    --sk-paper-line: color-mix(in srgb, var(--c-water) 32%, transparent);
+    --sk-paper-margin: color-mix(in srgb, var(--c-alert) 45%, transparent);
+    --sk-receipt: color-mix(in srgb, var(--c-card-pure) 94%, var(--sk-light));
+    --sk-cork: color-mix(in srgb, #b88a5a 55%, var(--c-soft));
+    --sk-wood: color-mix(in srgb, #9a6b43 62%, var(--c-soft));
+    --sk-wood-edge: color-mix(in srgb, #9a6b43 62%, var(--c-tertiary));
+    --sk-pin: var(--c-primary);
+    --sk-grain-opacity: 0.035;
+    --sk-light: #fff;
+    --sk-clay-base: var(--c-card-pure);
+    --sk-slot: var(--c-tertiary);
+    /* Real-object colours that stay the same in every theme: coins and bamboo */
+    --coin-gold: #d9b45a;
+    --coin-gold-hi: #f0d58f;
+    --coin-gold-rim: #b38a3a;
+    --coin-silver: #c9cdd2;
+    --coin-silver-hi: #eef0f2;
+    --coin-silver-rim: #9aa0a8;
+    --sk-bamboo: #e2c27e;
+    --sk-bamboo-dark: color-mix(in srgb, #c9a45c 80%, var(--c-tertiary));
+    --sk-bamboo-node: color-mix(in srgb, #a9803a 80%, var(--c-tertiary));
+    --sk-bamboo-inside: color-mix(in srgb, var(--c-tertiary) 55%, #3b2a17);
+    --sk-leaf: color-mix(in srgb, var(--c-secondary) 40%, #6f9a5a);
 
-  /* Soft-raised tactile card */
-  .sk-card {
+    /* Cycle phases (ADR-057): tints derived from a hue + the theme card */
+    --phase-menstrual: #b85d43;
+    --phase-follicular: #6d8c54;
+    --phase-ovulatory: #c26d1f;
+    --phase-luteal: #2c5e5a;
+    --phase-menstrual-bg: color-mix(in srgb, var(--phase-menstrual) 18%, var(--c-card-pure));
+    --phase-follicular-bg: color-mix(in srgb, var(--phase-follicular) 18%, var(--c-card-pure));
+    --phase-ovulatory-bg: color-mix(in srgb, var(--phase-ovulatory) 18%, var(--c-card-pure));
+    --phase-luteal-bg: color-mix(in srgb, var(--phase-luteal) 18%, var(--c-card-pure));
+    --phase-menstrual-ink: color-mix(in srgb, var(--phase-menstrual) 70%, var(--c-tertiary));
+    --phase-follicular-ink: color-mix(in srgb, var(--phase-follicular) 60%, var(--c-tertiary));
+    --phase-ovulatory-ink: color-mix(in srgb, var(--phase-ovulatory) 65%, var(--c-tertiary));
+    --phase-luteal-ink: color-mix(in srgb, var(--phase-luteal) 60%, var(--c-tertiary));
+  }
+}
+
+@layer themes {
+  [data-mode='dark'] {
+    --phase-menstrual: #e08a70;
+    --phase-follicular: #9dbb84;
+    --phase-ovulatory: #e3a25e;
+    --phase-luteal: #7fb3ad;
+    --phase-menstrual-bg: color-mix(in srgb, var(--phase-menstrual) 22%, var(--c-card-pure));
+    --phase-follicular-bg: color-mix(in srgb, var(--phase-follicular) 22%, var(--c-card-pure));
+    --phase-ovulatory-bg: color-mix(in srgb, var(--phase-ovulatory) 22%, var(--c-card-pure));
+    --phase-luteal-bg: color-mix(in srgb, var(--phase-luteal) 22%, var(--c-card-pure));
+    --phase-menstrual-ink: var(--phase-menstrual);
+    --phase-follicular-ink: var(--phase-follicular);
+    --phase-ovulatory-ink: var(--phase-ovulatory);
+    --phase-luteal-ink: var(--phase-luteal);
+  }
+}
+
+@layer themes {
+  [data-mode='dark'] {
+    --sk-highlight: color-mix(in srgb, #fff 8%, transparent);
+    --sk-rim: color-mix(
+      in srgb,
+      var(--c-primary) 34%,
+      transparent
+    ); /* rose-gold, honey or mint rim */
+    --sk-lip: color-mix(in srgb, #000 30%, transparent);
+    --sk-raised:
+      inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+      0 2px 0 color-mix(in srgb, #000 42%, var(--c-card)), 0 7px 12px -7px var(--c-shadow);
+    --sk-well-shadow:
+      inset 0 2px 5px color-mix(in srgb, #000 46%, transparent),
+      0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+    --sk-paper: color-mix(in srgb, var(--c-card-pure) 92%, var(--c-sticky-bg));
+    --sk-paper-line: color-mix(in srgb, var(--c-water) 26%, transparent);
+    --sk-cork: color-mix(in srgb, #8a6440 45%, var(--c-card));
+    --sk-wood: color-mix(in srgb, #7a5434 50%, var(--c-card));
+    --sk-wood-edge: color-mix(in srgb, #7a5434 55%, var(--c-canvas));
+    --sk-grain-opacity: 0.05;
+    --sk-light: color-mix(in srgb, #fff 55%, var(--c-card-pure));
+    --sk-clay-base: color-mix(in srgb, #fff 28%, var(--c-card-pure));
+    --sk-slot: color-mix(in srgb, #000 55%, var(--c-canvas));
+  }
+}
+
+@layer materials {
+  /* Porcelain card: the same raised surface behind every card name in the app */
+  .sk-card,
+  .chest-card,
+  .chest-v4-card {
     background-color: var(--c-card);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius-card);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sk-light) 62%, transparent) 0,
+      transparent 84px
+    );
+    border: 1px solid color-mix(in srgb, var(--c-thread) 42%, transparent);
+    border-radius: 24px;
     box-shadow: var(--sk-card-shadow);
   }
+  [data-mode='dark'] :is(.sk-card, .chest-card, .chest-v4-card) {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c-primary) 7%, transparent) 0,
+      transparent 84px
+    );
+    border-color: var(--c-border);
+  }
 
-  /* Tactile interactive tile: gentle lift on hover, press on active */
+  /* Tappable card: lifts 2px on hover, presses on tap */
   .sk-press {
-    cursor: pointer;
     transition:
-      transform var(--dur-fast) var(--ease-soft),
-      box-shadow var(--dur-fast) var(--ease-soft),
-      border-color var(--dur-fast) ease;
-
-    &:hover:not(:disabled) {
+      transform 160ms var(--ease-soft),
+      box-shadow 180ms var(--ease-soft);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sk-press:hover {
+      transform: translateY(-2px);
       box-shadow: var(--sk-card-lift);
-      border-color: var(--c-border-strong);
-
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(-1.5px);
-      }
-    }
-
-    &:active:not(:disabled) {
-      box-shadow: var(--sk-card-shadow);
-
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(1px);
-      }
     }
   }
+  .sk-press:active {
+    transform: translateY(1px);
+    box-shadow: var(--sk-elevated);
+  }
 
-  /* Tactile 2px-thick filled button */
+  /* Keycap button */
   .sk-btn {
-    cursor: pointer;
-    box-shadow: var(--sk-btn-shadow);
+    --key: var(--c-primary-btn);
+    background-color: var(--key);
+    color: var(--c-on-primary);
+    border-radius: 12px;
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 17%, transparent),
+      transparent 52%,
+      color-mix(in srgb, #000 8%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent),
+      0 2px 0 color-mix(in srgb, var(--key) 62%, #000),
+      0 3px 1px color-mix(in srgb, var(--c-shadow) 80%, transparent),
+      0 10px 14px -8px var(--c-shadow);
     transition:
-      transform var(--dur-fast) var(--ease-soft),
-      box-shadow var(--dur-fast) var(--ease-soft),
-      background-color var(--dur-fast) ease;
-
-    &:active:not(:disabled) {
-      box-shadow: var(--sk-btn-pressed);
-
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(2px);
-      }
-    }
+      transform 110ms var(--ease-soft),
+      box-shadow 110ms var(--ease-soft),
+      background-color 160ms ease;
+  }
+  .sk-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: var(--sk-btn-pressed);
   }
 
-  .sk-raised {
-    cursor: pointer;
-    background-color: var(--c-card-pure);
-    border: 1.5px solid var(--c-border-strong);
-    box-shadow: var(--sk-card-shadow);
-    transition:
-      transform var(--dur-fast) var(--ease-soft),
-      background-color var(--dur-fast) ease,
-      border-color var(--dur-fast) ease;
+  /* Glossy enamel: set --enamel. Used for meter fills, bars, pills and stamps. */
+  .sk-enamel {
+    background-color: var(--enamel, var(--c-primary));
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 46%, transparent) 0,
+      color-mix(in srgb, #fff 8%, transparent) 46%,
+      color-mix(in srgb, #000 12%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, #000 9%, transparent),
+      0 1px 2px color-mix(in srgb, var(--c-shadow) 80%, transparent);
+  }
+  [data-mode='dark'] .sk-enamel {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 24%, transparent) 0,
+      transparent 46%,
+      color-mix(in srgb, #000 20%, transparent) 100%
+    );
+  }
 
-    &:active:not(:disabled) {
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(1.5px);
-      }
-    }
+  /* ---- Surfaces ---------------------------------------------------------- */
+
+  .sk-elevated {
+    box-shadow: var(--sk-elevated);
   }
 
   .sk-well {
-    background-color: var(--c-soft);
+    background-color: var(--c-well);
     box-shadow: var(--sk-well-shadow);
-    border: 1px solid var(--c-border);
   }
 
-  /* Stationery Ruled Paper (Diary & Affirmations) */
+  /* Paper: 3.5% grain, optional ruled lines locked to a 28px baseline */
   .sk-paper {
     position: relative;
-    background-color: var(--c-card-pure);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius-tile);
-    box-shadow: var(--sk-card-shadow);
-    background-image:
-      radial-gradient(color-mix(in srgb, var(--c-tertiary) 4%, transparent) 0.6px, transparent 0.6px);
-    background-size: 10px 10px;
+    background-color: var(--sk-paper);
+    box-shadow: var(--sk-elevated);
+    isolation: isolate;
   }
-
-  .sk-lined {
+  .sk-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: var(--sk-grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  [data-mode='dark'] .sk-paper::before {
+    mix-blend-mode: screen;
+  }
+  .sk-paper--ruled {
+    --sk-line: 28px;
     background-image: repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent 27px,
-      color-mix(in srgb, var(--c-primary) 14%, transparent) 27px,
-      color-mix(in srgb, var(--c-primary) 14%, transparent) 28px
+      transparent calc(var(--sk-line) - 1px),
+      var(--sk-paper-line) calc(var(--sk-line) - 1px),
+      var(--sk-paper-line) var(--sk-line)
     );
-    background-attachment: local;
-    line-height: 28px;
+    line-height: var(--sk-line);
   }
-
   .sk-paper--margin {
-    padding-inline-start: 2.75rem;
     background-image:
       linear-gradient(
         to right,
-        transparent 2.15rem,
-        color-mix(in srgb, var(--c-alert) 28%, transparent) 2.15rem,
-        color-mix(in srgb, var(--c-alert) 28%, transparent) 2.22rem,
-        transparent 2.22rem
+        transparent 39px,
+        var(--sk-paper-margin) 39px,
+        var(--sk-paper-margin) 40px,
+        transparent 40px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 27px,
+        var(--sk-paper-line) 27px,
+        var(--sk-paper-line) 28px
       );
   }
-
-  .sk-sticky {
-    background: color-mix(in srgb, var(--c-warning-soft) 82%, var(--c-card-pure));
-    border: 1px solid color-mix(in srgb, var(--c-warning) 20%, transparent);
-    border-radius: 6px 6px 18px 6px;
-    box-shadow:
-      0 6px 14px -8px var(--c-shadow),
-      inset 0 1px 0 var(--sk-top-highlight);
-  }
-
-  .sk-washi {
-    background: color-mix(in srgb, var(--c-secondary-soft) 78%, transparent);
-    border-inline: 1px dashed color-mix(in srgb, var(--c-secondary) 32%, transparent);
-    backdrop-filter: saturate(1.05);
-  }
-
-  /* Receipt with torn zigzag bottom edge (wrapper carries drop-shadow) */
-  .sk-receipt-wrap {
-    filter: drop-shadow(0 6px 12px var(--c-shadow));
-  }
-
-  .sk-receipt {
-    background-color: var(--c-card-pure);
-    padding-block-end: 1.5rem;
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% calc(100% - 10px),
-      95% 100%,
-      90% calc(100% - 10px),
-      85% 100%,
-      80% calc(100% - 10px),
-      75% 100%,
-      70% calc(100% - 10px),
-      65% 100%,
-      60% calc(100% - 10px),
-      55% 100%,
-      50% calc(100% - 10px),
-      45% 100%,
-      40% calc(100% - 10px),
-      35% 100%,
-      30% calc(100% - 10px),
-      25% 100%,
-      20% calc(100% - 10px),
-      15% 100%,
-      10% calc(100% - 10px),
-      5% 100%,
-      0 calc(100% - 10px)
+  /* Tear-off calendar header: a cloth-colored strip, two pushpins and a perforated edge */
+  .sk-calendar-head {
+    position: relative;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--sk-light) 10%, var(--c-tertiary)),
+      var(--c-tertiary) 60%
     );
+    color: var(--c-on-tertiary);
+    border-radius: 18px 18px 4px 4px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent),
+      0 3px 6px -2px var(--c-shadow);
+  }
+  [data-mode='dark'] .sk-calendar-head {
+    background: color-mix(in srgb, var(--c-secondary) 28%, var(--c-card-pure));
+    color: var(--c-tertiary);
+  }
+  .sk-calendar-head::after {
+    content: '';
+    position: absolute;
+    inset: auto 14px 5px;
+    height: 3px;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, currentcolor 55%, transparent) 1.2px,
+        transparent 1.5px
+      )
+      0 0 / 9px 3px repeat-x;
+    pointer-events: none;
   }
 
-  /* Corkboard & Wooden Bookshelf Ledge */
+  /* Soft stacked-page edge */
+  .sk-paper--stacked {
+    box-shadow:
+      var(--sk-elevated),
+      3px 3px 0 -1px var(--sk-paper),
+      3px 3px 0 0 var(--c-border-strong);
+  }
+
+  /* Receipt: torn zigzag bottom edge via mask; shadow comes from the wrapper (masks clip box-shadow) */
+  .sk-receipt-wrap {
+    filter: drop-shadow(0 1px 1px var(--c-shadow))
+      drop-shadow(0 6px 8px color-mix(in srgb, var(--c-shadow) 60%, transparent));
+  }
+  .sk-receipt {
+    background-color: var(--sk-receipt);
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px
+        repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px
+        repeat-x;
+  }
+
+  /* Sticky note */
+  .sk-sticky {
+    background-color: var(--c-sticky-bg);
+    color: var(--c-sticky-ink);
+    box-shadow:
+      inset 0 1px 0 var(--sk-highlight),
+      0 1px 1px var(--c-shadow),
+      0 10px 14px -12px var(--c-shadow);
+    border-bottom-right-radius: 18px 6px;
+  }
+
   .sk-cork {
-    background-color: color-mix(in srgb, var(--c-warning-soft) 52%, var(--c-soft));
+    background-color: var(--sk-cork);
     background-image:
-      radial-gradient(color-mix(in srgb, var(--c-tertiary) 8%, transparent) 1px, transparent 1px),
-      radial-gradient(color-mix(in srgb, var(--c-primary) 6%, transparent) 1px, transparent 1px);
-    background-size: 16px 16px;
-    background-position: 0 0, 8px 8px;
-    border: 4px solid var(--sk-wood);
-    border-radius: var(--radius-tile);
-    box-shadow: inset 0 2px 8px var(--c-shadow);
+      radial-gradient(
+        circle at 20% 30%,
+        color-mix(in srgb, var(--c-tertiary) 10%, transparent) 0 1px,
+        transparent 1.5px
+      ),
+      radial-gradient(
+        circle at 70% 60%,
+        color-mix(in srgb, #fff 12%, transparent) 0 1px,
+        transparent 1.5px
+      );
+    background-size:
+      7px 7px,
+      11px 11px;
+    box-shadow: var(--sk-well-shadow);
   }
 
   .sk-shelf {
-    background: linear-gradient(to bottom, var(--sk-wood), var(--sk-wood-edge));
-    border-radius: 6px;
-    box-shadow:
-      inset 0 1px 0 var(--sk-top-highlight),
-      0 4px 10px -4px var(--c-shadow);
+    height: 12px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, var(--sk-wood) 0 70%, var(--sk-wood-edge) 70% 100%);
+    box-shadow: 0 8px 10px -6px var(--c-shadow);
   }
 
-  /* Cloth Book Spine (Diary Month Shelf & Bookshelf) */
-  .sk-spine {
-    --spine: var(--c-primary);
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--spine) 80%, #000000) 0%,
-      var(--spine) 16%,
-      color-mix(in srgb, var(--spine) 92%, #ffffff) 48%,
-      var(--spine) 84%,
-      color-mix(in srgb, var(--spine) 75%, #000000) 100%
+  /* Raised tactile button (Finch-style check); presses down on :active */
+  .sk-raised {
+    border-radius: 12px;
+    background-color: var(--c-card-pure);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sk-light) 30%, transparent),
+      transparent 60%
     );
-    border-radius: 6px 6px 3px 3px;
-    box-shadow: var(--sk-card-shadow);
-  }
-
-  .sk-spine-plate {
-    background-color: var(--c-card-pure);
-    color: var(--c-tertiary);
-    border: 1px solid var(--c-border);
-    border-radius: 4px;
-  }
-
-  /* Polaroid & Postage Stamp Photo Frames */
-  .sk-polaroid {
-    background-color: var(--c-card-pure);
-    padding: 0.625rem 0.625rem 1.75rem;
-    border: 1px solid var(--c-border);
-    border-radius: 6px;
-    box-shadow: var(--sk-card-shadow);
-  }
-
-  .sk-photo-well {
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: inset 0 1px 4px color-mix(in srgb, var(--c-tertiary) 18%, transparent);
-  }
-
-  .sk-stamp-wrap {
-    filter: drop-shadow(0 4px 8px var(--c-shadow));
-  }
-
-  .sk-stamp {
-    background-color: var(--c-card-pure);
-    padding: 0.5rem;
-    background-image: radial-gradient(circle at 0 50%, transparent 4px, var(--c-card-pure) 4.5px);
-    border: 2px dashed var(--c-border-strong);
-    border-radius: 4px;
-  }
-
-  /* Vinyl Record Visual (Diary Song Attachment — Visual Only, C6) */
-  .sk-vinyl {
-    border-radius: 50%;
-    background:
-      repeating-radial-gradient(
-        circle at center,
-        var(--sk-vinyl) 0 3px,
-        var(--sk-vinyl-groove) 3px 4px
-      );
-    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
-  }
-
-  /* Book Genre Paper Tag (ADR-065) */
-  .paper-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding-block: 0.25rem;
-    padding-inline: 0.625rem;
-    font-size: var(--text-xs);
-    font-weight: 700;
-    border-radius: 6px;
     border: 1px solid var(--c-border-strong);
-    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-raised);
+    transition:
+      transform 120ms var(--ease-soft),
+      box-shadow 120ms var(--ease-soft),
+      background-color 160ms ease;
+  }
+  .sk-raised:active:not(:disabled),
+  .sk-raised[aria-pressed='true'] {
+    transform: translateY(1.5px);
+    box-shadow: var(--sk-pressed);
+  }
+
+  /* Handwriting: only for the user's own words (diary, notes, captions) */
+  .font-hand {
+    font-family: 'Patrick Hand', 'Poppins', system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Bottom room so the last item can scroll clear of the floating + button.
+   Phone: + sits 88px up and is 56px tall, so 88 + 56 + 24 of air. Tablet/laptop: 24 + 56 + 24. */
+  .fab-safe {
+    /* Phone: room for the bottom bar (the "+" now lives inside it, ADR-061). */
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 768px) {
+    .fab-safe {
+      padding-bottom: 104px;
+    }
+  }
+}
+
+/* Cloth book spine (ADR-058): linen weave, rounded spine light, debossed head/tail bands.
+   Set --spine on the element; every tint is mixed from it. */
+@layer materials {
+  .sk-spine {
+    --spine: var(--c-primary-btn);
+    position: relative;
+    border-radius: 5px 5px 2px 2px;
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, #000 22%, transparent) 0%,
+        transparent 16%,
+        color-mix(in srgb, #fff 16%, transparent) 34%,
+        transparent 56%,
+        color-mix(in srgb, #000 16%, transparent) 100%
+      ),
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--spine) 90%, #000) 0 1px,
+        var(--spine) 1px 3px
+      ),
+      var(--spine);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent),
+      3px 0 5px -3px var(--c-shadow),
+      0 2px 3px -1px var(--c-shadow);
+  }
+  .sk-spine::before,
+  .sk-spine::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--spine) 70%, #000);
+    box-shadow: 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+  }
+  .sk-spine::before {
+    top: 9px;
+  }
+  .sk-spine::after {
+    bottom: 9px;
+  }
+  .sk-spine--empty {
+    --spine: color-mix(in srgb, var(--cloth, var(--c-border-strong)) 32%, var(--c-card-pure));
+  }
+  .sk-spine-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
     color: var(--c-tertiary);
+  }
+  /* Paper label glued on the spine, so the month name reads on any cloth color */
+  .sk-spine-plate {
+    background: var(--sk-paper);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--spine) 50%, transparent),
+      0 1px 0 color-mix(in srgb, #000 18%, transparent);
+  }
+  .sk-spine--empty .sk-spine-plate {
+    background: transparent;
+    box-shadow: none;
+  }
+  .sk-spine--empty .sk-spine-label {
+    color: var(--c-tertiary);
+  }
+}
+
+/* Ruled writing area (ADR-058): the lines live on the textarea and scroll with the text */
+@layer materials {
+  .sk-lined {
+    --sk-line: 30px;
+    line-height: var(--sk-line);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--sk-line) - 1px),
+      var(--sk-paper-line) calc(var(--sk-line) - 1px),
+      var(--sk-paper-line) var(--sk-line)
+    );
+    background-attachment: local;
+  }
+  /* Washi tape strip: matte, slightly see-through, torn ends */
+  .sk-washi {
+    position: absolute;
+    width: 92px;
+    height: 24px;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, #fff 18%, transparent) 0 6px,
+        transparent 6px 12px
+      ),
+      color-mix(in srgb, var(--c-sticky-tape) 82%, transparent);
+    clip-path: polygon(
+      3% 0,
+      97% 4%,
+      100% 30%,
+      96% 55%,
+      100% 82%,
+      95% 100%,
+      4% 96%,
+      0 70%,
+      4% 45%,
+      0 18%
+    );
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--c-shadow) 60%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+/* Vinyl (ADR-058): matte black record, fine grooves, a fixed diagonal sheen, cardboard sleeve */
+@layer themes {
+  :root {
+    --sk-vinyl: #1b1918;
+    --sk-vinyl-groove: #2a2725;
+    --sk-metal: #c9c3bb;
+    --sk-metal-dark: #8d867e;
+    --sk-sleeve: color-mix(in srgb, var(--c-sticky-border) 55%, var(--c-card-pure));
+  }
+}
+@layer themes {
+  [data-mode='dark'] {
+    --sk-vinyl: #0f0e0d;
+    --sk-vinyl-groove: #1f1d1b;
+    --sk-sleeve: color-mix(in srgb, var(--c-sticky-border) 40%, var(--c-card-pure));
+  }
+}
+@layer materials {
+  .sk-vinyl {
+    border-radius: 9999px;
+    background: repeating-radial-gradient(
+      circle at 50% 50%,
+      var(--sk-vinyl) 0 1.2px,
+      var(--sk-vinyl-groove) 1.2px 2.4px
+    );
+    box-shadow:
+      0 6px 14px -4px var(--c-shadow),
+      0 2px 3px color-mix(in srgb, var(--c-shadow) 80%, transparent),
+      inset 0 0 0 3px var(--sk-vinyl);
+  }
+  .sk-vinyl-sheen {
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      transparent 30%,
+      color-mix(in srgb, #fff 14%, transparent) 45%,
+      transparent 52%,
+      transparent 70%,
+      color-mix(in srgb, #fff 8%, transparent) 78%,
+      transparent 86%
+    );
+    pointer-events: none;
+  }
+  .sk-sleeve {
+    border-radius: 6px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, #000 3%, transparent) 0 2px,
+        transparent 2px 5px
+      ),
+      var(--sk-sleeve);
+    box-shadow: var(--sk-elevated);
+  }
+}
+
+/* Polaroid cardstock and postage stamp (ADR-058) */
+@layer materials {
+  .sk-polaroid {
+    background: color-mix(in srgb, var(--sk-paper) 70%, #fff);
+    padding: 8px 8px 0;
+    border-radius: 3px;
+    box-shadow: var(--sk-elevated);
+  }
+  [data-mode='dark'] .sk-polaroid {
+    background: color-mix(in srgb, var(--sk-paper) 85%, #fff);
+  }
+  .sk-photo-well {
+    box-shadow:
+      inset 0 1px 3px var(--c-shadow),
+      inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent);
+  }
+  .sk-stamp-wrap {
+    filter: drop-shadow(0 1px 1px var(--c-shadow))
+      drop-shadow(0 5px 7px color-mix(in srgb, var(--c-shadow) 55%, transparent));
+  }
+  .sk-stamp {
+    padding: 9px;
+    background: color-mix(in srgb, var(--sk-paper) 75%, #fff);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      radial-gradient(circle, #0000 3.4px, #000 3.9px) -6px -6px / 12px 12px;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      radial-gradient(circle, #0000 3.4px, #000 3.9px) -6px -6px / 12px 12px;
   }
 }

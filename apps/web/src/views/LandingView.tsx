@@ -1,22 +1,11 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { ColorMode, ThemeName } from '@chestlist/domain/types';
-import { ChestIcon } from '../components/Navbar';
-import { Icon3D, type Icon3DName } from '../components/ui/Icon3D';
-import { STITCH_THEMES } from '../lib/themes';
+import { ClayMedallion, Crest, DateBlock, StitchButton } from '../components/ui';
+import { FrontDoorThemes } from '../components/frontdoor/FrontDoorThemes';
+import { WeekPreview } from '../components/frontdoor/WeekPreview';
 import { PRIMARY_SPACES } from '../layout/navigation';
-import { SPACE_ICON_3D } from '../layout/VerticalSidebar';
-import {
-  ArrowRight,
-  Lock,
-  Moon,
-  Palette,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  Layers,
-  CheckCircle2,
-} from 'lucide-react';
+import { SPACE_CLAY_ICON } from '../layout/VerticalSidebar';
 
 interface LandingViewProps {
   currentTheme: ThemeName;
@@ -28,12 +17,21 @@ interface LandingViewProps {
   onGoToSignUp?: () => void;
 }
 
-const PREVIEW_TABS = [
-  { id: 'overview', label: 'Overview', icon: 'house' as Icon3DName },
-  { id: 'finances', label: 'Finances', icon: 'purse' as Icon3DName },
-  { id: 'planner', label: 'Planner', icon: 'spiral-calendar' as Icon3DName },
-] as const;
+const SHELF = [
+  { title: 'Noli Me Tangere', cloth: 'var(--c-primary-btn)', h: 150, w: 42 },
+  { title: 'Ilustrado', cloth: 'var(--c-secondary)', h: 132, w: 34 },
+  { title: 'Smaller and Smaller Circles', cloth: 'var(--c-primary)', h: 218, w: 46 },
+  { title: 'Dekada ’70', cloth: 'var(--c-brass-deep)', h: 140, w: 36 },
+  { title: 'America Is in the Heart', cloth: 'var(--c-positive)', h: 188, w: 44 },
+];
 
+const HOURS = [
+  { at: '9:00', what: 'Statistics lecture', tape: 'var(--cat-school)' },
+  { at: '13:00', what: 'Lunch with Mika', tape: 'var(--cat-food)' },
+  { at: '16:30', what: 'Walk home, no Grab', tape: 'var(--cat-groceries)' },
+];
+
+/** Signed-out front page: a working sample week, then the props that make each space (ADR-082). */
 export const LandingView: React.FC<LandingViewProps> = ({
   currentTheme,
   onThemeChange,
@@ -41,462 +39,215 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onToggleColorMode,
   onGoToLogin,
   onGoToSignUp,
-}) => {
-  const [previewTab, setPreviewTab] = useState<(typeof PREVIEW_TABS)[number]['id']>('overview');
-  const activeThemeMeta =
-    STITCH_THEMES.find((t) => t.id === currentTheme) ?? STITCH_THEMES[0];
-
-  // In the top bar from 640px up; on phones it sits under the main buttons, where it fits.
-  const themeSwatches = (visibility: string) => (
-    <div
-      className={`${visibility} items-center gap-1 p-1 rounded-full bg-[var(--c-soft)] border border-[var(--c-border)]`}
-      role="group"
-      aria-label="Preview theme palette"
-    >
-      {STITCH_THEMES.map((t) => {
-        const isActive = currentTheme === t.id;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => onThemeChange(t.id)}
-            className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary-btn)] ${
-              isActive
-                ? 'ring-2 ring-offset-1 ring-offset-[var(--c-card-pure)] ring-[var(--c-tertiary)] scale-110'
-                : 'opacity-75 hover:opacity-100 hover:scale-105'
-            }`}
-            style={{ backgroundColor: t.primary }}
-            title={`Switch to ${t.label}`}
-            aria-label={`Preview ${t.label} theme`}
-            aria-pressed={isActive}
-          />
-        );
-      })}
-    </div>
-  );
-
-  return (
-    <div className="chest-fluid-stage min-h-screen flex flex-col text-[var(--c-tertiary)] transition-colors duration-300">
-      {/* Floating Frosted Ceramic Top Bar */}
-      <div className="sticky top-3 z-40 px-3 sm:px-6 pt-3">
-        <header className="chest-v4-pillbar max-w-6xl mx-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] flex items-center justify-center text-[var(--c-primary-ink)] shrink-0">
-              <ChestIcon className="w-4.5 h-4.5" />
-            </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display text-xl font-semibold tracking-tight text-[var(--c-tertiary)] leading-none">
-                Chestlist
-              </span>
-              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]">
-                v4
-              </span>
-            </div>
-          </div>
-
-          {/* Right Controls: 4 Themes + Warm Dark + Log in / Sign up */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {themeSwatches('hidden sm:flex')}
-
-            {onToggleColorMode && (
-              <button
-                type="button"
-                onClick={onToggleColorMode}
-                aria-pressed={colorMode === 'dark'}
-                aria-label={
-                  colorMode === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Warm Dark Mode'
-                }
-                title={colorMode === 'dark' ? 'Warm Light Mode' : 'Warm Dark Mode'}
-                className="w-9 h-9 rounded-full bg-[var(--c-card)] border border-[var(--c-border-strong)] flex items-center justify-center text-[var(--c-primary-ink)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
-              >
-                {colorMode === 'dark' ? (
-                  <Sun className="w-4 h-4" />
-                ) : (
-                  <Moon className="w-4 h-4" />
-                )}
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onGoToLogin}
-              className="min-h-[40px] pointer-coarse:min-h-11 px-3.5 sm:px-4 py-1.5 rounded-full whitespace-nowrap text-xs font-bold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] transition-colors cursor-pointer"
+}) => (
+  <div className="flex min-h-screen flex-col">
+    <header className="sticky top-3 z-30 mx-auto w-[calc(100%-24px)] max-w-[1180px]">
+      <nav
+        aria-label="Main"
+        className="chest-v4-pillbar flex items-center justify-between gap-3 rounded-full py-2 pl-2.5 pr-2.5"
+      >
+        <span className="flex items-center gap-2.5">
+          <Crest size={44} />
+          <span className="font-display text-[22px] leading-none">Chestlist</span>
+        </span>
+        <span className="flex items-center gap-2">
+          {onGoToSignUp && (
+            <StitchButton
+              variant="ghost"
+              onClick={onGoToSignUp}
+              className="hidden rounded-full min-[420px]:inline-flex"
             >
-              Log in
-            </button>
+              Sign up
+            </StitchButton>
+          )}
+          <StitchButton onClick={onGoToLogin} className="rounded-full px-5">
+            Log in
+          </StitchButton>
+        </span>
+      </nav>
+    </header>
 
-            {onGoToSignUp && (
-              <button
-                type="button"
-                onClick={onGoToSignUp}
-                className="min-h-[40px] pointer-coarse:min-h-11 px-4 sm:px-5 py-1.5 rounded-full chest-button-primary text-xs font-bold cursor-pointer hidden sm:inline-flex items-center gap-1.5"
-              >
-                <span>Sign up</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+    <main className="mx-auto w-full max-w-[1180px] flex-1 space-y-16 px-4 pb-16 pt-12 sm:space-y-24 sm:px-6 sm:pt-16">
+      <section className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div>
+          <h1 className="font-display text-balance text-[42px] leading-[1.06] tracking-[-0.025em] sm:text-[58px]">
+            Know what&rsquo;s left before you spend it
+          </h1>
+          <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-[var(--c-muted)]">
+            Chestlist keeps your weekly allowance, your day and your diary in one place. Write down
+            what you bought and it tells you how much you can spend until Sunday.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            {onGoToSignUp ? (
+              <>
+                <StitchButton size="lg" onClick={onGoToSignUp}>
+                  Create an account
+                  <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                </StitchButton>
+                <StitchButton size="lg" variant="outlined" onClick={onGoToLogin}>
+                  I have an account
+                </StitchButton>
+              </>
+            ) : (
+              <StitchButton size="lg" onClick={onGoToLogin}>
+                Log in to your chest
+                <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              </StitchButton>
             )}
           </div>
-        </header>
-      </div>
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-16 sm:space-y-24">
-        {/* HERO — Asymmetric Editorial + Live Interactive Workspace Preview */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6 text-center lg:text-left"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] text-xs font-bold text-[var(--c-primary-ink)]">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Eight-space Life &amp; Finance OS · {activeThemeMeta.label}</span>
-            </div>
-
-            <h1 className="font-display chest-landing-display font-medium text-[var(--c-tertiary)]">
-              A calm, tactile home for your money, days, and keepsakes.
-            </h1>
-
-            <p className="text-sm sm:text-base text-[var(--c-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
-              Track your weekly peso allowance, Alkansya savings, time blocks, energy &amp; cycle
-              rhythm, encrypted diary, books, learning, and bucket list—styled in four warm matte
-              palettes that never shout.
+          {!onGoToSignUp && (
+            <p className="mt-3 text-[14px] text-[var(--c-muted)]">
+              New accounts are closed for now.
             </p>
+          )}
+        </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onGoToSignUp ?? onGoToLogin}
-                className="w-full sm:w-auto min-h-[46px] chest-button-primary px-7 py-3 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2"
-              >
-                <span>{onGoToSignUp ? 'Create your chest' : 'Log in to your chest'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+        <WeekPreview
+          footer={
+            <>
+              <p className="text-[14px] font-medium">See it in your colors</p>
+              <FrontDoorThemes
+                currentTheme={currentTheme}
+                onThemeChange={onThemeChange}
+                colorMode={colorMode}
+                onToggleColorMode={onToggleColorMode}
+              />
+            </>
+          }
+        />
+      </section>
 
-              {onGoToSignUp && (
-                <button
-                  type="button"
-                  onClick={onGoToLogin}
-                  className="w-full sm:w-auto min-h-[46px] chest-button-secondary px-6 py-3 text-sm font-bold cursor-pointer"
-                >
-                  Log in
-                </button>
-              )}
-            </div>
-
-            <div className="flex justify-center sm:hidden">{themeSwatches('flex')}</div>
-
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs font-semibold text-[var(--c-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[var(--c-secondary-ink)]" aria-hidden="true" />
-                Integer-centavo precision
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
-                AES-256-GCM diary
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Palette className="w-4 h-4 text-[var(--c-primary-ink)]" aria-hidden="true" />
-                4 themes × Warm Dark
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Interactive Mini Workspace Preview Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
-          >
-            <div className="chest-v4-card p-4 sm:p-5 space-y-4">
-              {/* Preview Header Tabs */}
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--c-border)]">
-                <div
-                  className="sk-well relative isolate inline-flex items-center gap-1 p-1 rounded-[14px]"
-                  role="tablist"
-                  aria-label="Preview Chestlist spaces"
-                >
-                  {PREVIEW_TABS.map((tab) => {
-                    const active = previewTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setPreviewTab(tab.id)}
-                        className={`relative px-2 sm:px-3 py-1.5 rounded-[10px] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                          active
-                            ? 'text-[var(--c-tertiary)] font-extrabold'
-                            : 'text-[var(--c-muted)] hover:text-[var(--c-tertiary)]'
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="landing-preview-pill"
-                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                            className="absolute inset-0 -z-10 rounded-[10px] bg-[var(--c-card-pure)] border border-[var(--c-border)] sk-elevated"
-                          />
-                        )}
-                        <Icon3D name={tab.icon} size={16} />
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className="text-xs font-bold text-[var(--c-muted)] hidden sm:inline">
-                  Live theme preview
-                </span>
-              </div>
-
-              {/* Dynamic Preview Content */}
-              {previewTab === 'overview' && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--c-muted)]">
-                          Left this week
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
-                          On pace
-                        </span>
-                      </div>
-                      <p className="text-2xl tabular-numbers text-[var(--c-tertiary)]">₱2,350</p>
-                      <div className="h-2 rounded-full bg-[var(--c-soft)] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[var(--c-secondary)]"
-                          style={{ width: '53%' }}
-                        />
-                      </div>
-                      <p className="text-xs font-semibold text-[var(--c-muted)]">
-                        Alkansya cushion: ₱8,400
-                      </p>
-                    </div>
-
-                    <div className="sk-sticky rounded-[18px] p-4 flex flex-col justify-between gap-2 border border-[var(--c-sticky-border)]">
-                      <span className="text-xs font-extrabold text-[var(--c-sticky-muted)]">
-                        Daily affirmation
-                      </span>
-                      <p className="font-display text-base leading-snug text-[var(--c-sticky-ink)]">
-                        &ldquo;Steady steps beat rushed perfection.&rdquo;
-                      </p>
-                      <span className="text-xs font-semibold text-[var(--c-sticky-muted)]">
-                        4-day check-in streak
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon3D name="books" size={28} />
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[var(--c-tertiary)] truncate">
-                          Deep Study · Chapter 4 Notes
-                        </p>
-                        <p className="text-xs font-semibold text-[var(--c-muted)]">
-                          9:30 AM – 10:30 AM · Top 3 focus
-                        </p>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] shrink-0">
-                      Next
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {previewTab === 'finances' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-2.5">
-                    <p className="text-xs font-extrabold text-[var(--c-muted)]">
-                      Weekly category limits
-                    </p>
-                    {[
-                      { name: 'Food', pct: 75, spent: '₱900 / ₱1,200' },
-                      { name: 'Transport', pct: 60, spent: '₱360 / ₱600' },
-                      { name: 'Education', pct: 52, spent: '₱260 / ₱500' },
-                    ].map((row) => (
-                      <div key={row.name} className="space-y-1">
-                        <div className="flex justify-between text-xs font-bold">
-                          <span>{row.name}</span>
-                          <span className="text-[var(--c-muted)]">{row.spent}</span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-[var(--c-soft)] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[var(--c-primary-btn)]"
-                            style={{ width: `${row.pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="sk-receipt-wrap">
-                    <div className="sk-receipt rounded-t-[16px] border border-[var(--c-border)] p-4 font-mono text-xs space-y-1.5">
-                      <p className="text-center font-bold tracking-wider pb-1.5 border-b border-dashed border-[var(--c-border-strong)]">
-                        THIS WEEK
-                      </p>
-                      <div className="flex justify-between">
-                        <span>Sisig</span>
-                        <span>₱180</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Milk tea</span>
-                        <span>₱120</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Jeep &amp; Grab</span>
-                        <span>₱420</span>
-                      </div>
-                      <div className="flex justify-between font-bold pt-1.5 border-t border-dashed border-[var(--c-border-strong)]">
-                        <span>LEFT</span>
-                        <span className="text-[var(--c-secondary-ink)]">₱2,350</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {previewTab === 'planner' && (
-                <div className="space-y-2.5">
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {[
-                      { label: 'Focus timer', val: '25:00' },
-                      { label: 'Top 3 done', val: '2 / 3' },
-                      { label: 'Water', val: '5 / 8' },
-                    ].map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3 text-center"
-                      >
-                        <p className="text-[11px] font-bold text-[var(--c-muted)]">{stat.label}</p>
-                        <p className="text-lg tabular-numbers text-[var(--c-tertiary)] mt-0.5">
-                          {stat.val}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="rounded-[18px] bg-[var(--c-primary-soft)] border border-[var(--c-border)] p-3.5 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-extrabold text-[var(--c-primary-ink)]">
-                        Quiet focus mode
-                      </p>
-                      <p className="text-xs font-semibold text-[var(--c-muted)]">
-                        No ticking alarms · Planned vs. actual rhythm
-                      </p>
-                    </div>
-                    <Icon3D name="alarm-clock" size={30} />
-                  </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </section>
-
-        {/* ALL 8 SPACES BENTO */}
-        <section className="space-y-6">
-          <div className="max-w-2xl space-y-2">
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[var(--c-tertiary)]">
-              Eight quiet spaces, one cohesive rhythm.
-            </h2>
-            <p className="text-sm text-[var(--c-muted)] font-medium">
-              Every daily tracker, collection, and keepsake shares the same calm typography,
-              centavo-exact math, and zero-clutter navigation on desktop and 360px phones.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {PRIMARY_SPACES.map((space) => (
-              <div
-                key={space.id}
-                className="chest-v4-card chest-v4-card--interactive p-4 flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="w-11 h-11 rounded-[15px] bg-[var(--c-card-pure)] border border-[var(--c-border)] flex items-center justify-center sk-elevated">
-                    <Icon3D name={SPACE_ICON_3D[space.id]} size={28} />
-                  </div>
-                  {space.extra && (
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--c-soft)] text-[var(--c-muted)]">
-                      Collection
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
-                    {space.label}
-                  </h3>
-                  <p className="text-xs font-medium text-[var(--c-muted)] mt-1 leading-relaxed">
-                    {space.tagline}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* POLYGLOT & PRIVACY CRAFT STRIP */}
-        <section className="chest-v4-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
-              Private by architecture
-            </h3>
-            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
-              Diary entries encrypt server-side with AES-256-GCM behind your personal PIN, and
-              Discrete Mode masks peso amounts and cycle labels in one tap.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)] flex items-center justify-center">
-              <Layers className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
-              Polyglot v4 engine
-            </h3>
-            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
-              React 19 and Hono v4 paired with a compiled Dart 3 AOT engine for analytics, pacing,
-              and catalog search—plus layered Modern CSS and WCAG 2.1 AA contrast.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-[14px] bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] flex items-center justify-center">
-              <Palette className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <h3 className="font-display text-lg font-medium text-[var(--c-tertiary)]">
-              Warm matte, day &amp; night
-            </h3>
-            <p className="text-xs text-[var(--c-muted)] leading-relaxed font-medium">
-              Blush &amp; Espresso, Pistachio Cream, Honeybee Amber, and Sakura Blossom—each paired
-              with a true Warm Dark palette that never uses harsh pure black.
-            </p>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-[var(--c-border)] px-4 sm:px-8 py-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-[var(--c-muted)]">
-          <div className="flex items-center gap-2">
-            <ChestIcon className="w-4 h-4 text-[var(--c-primary-ink)]" />
-            <span>Chestlist v4 · Warm matte life &amp; finance workspace</span>
-          </div>
+      <section className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
+        <div className="sk-card at-card order-2 lg:order-1">
           <div className="flex items-center gap-4">
-            <a href="/privacy.html" className="hover:text-[var(--c-tertiary)] transition-colors">
-              Privacy Policy
-            </a>
-            <a href="/terms.html" className="hover:text-[var(--c-tertiary)] transition-colors">
-              Terms of Service
-            </a>
+            <DateBlock date="2026-12-16" />
+            <p className="font-display text-[22px] leading-tight">Wednesday, December 16</p>
+          </div>
+          <ul className="mt-6 space-y-2.5">
+            {HOURS.map((h) => (
+              <li key={h.at} className="flex items-center gap-4">
+                <span className="tabular w-12 text-right text-[13px] text-[var(--c-muted)]">
+                  {h.at}
+                </span>
+                <span
+                  className="relative isolate flex min-h-[52px] flex-1 items-center px-4 text-[14px] font-medium"
+                  style={{ '--tape': h.tape } as React.CSSProperties}
+                >
+                  <span aria-hidden="true" className="at-block" />
+                  {h.what}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="order-1 lg:order-2">
+          <h2 className="font-display text-[32px] leading-tight sm:text-[38px]">
+            Plan the day beside the money
+          </h2>
+          <p className="mt-3 max-w-[48ch] text-[16px] leading-relaxed text-[var(--c-muted)]">
+            Put tasks and time blocks on the same day as your bills. Stamp a habit when it&rsquo;s
+            done, and move what you missed to tomorrow.
+          </p>
+        </div>
+      </section>
+
+      <section className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
+        <div>
+          <h2 className="font-display text-[32px] leading-tight sm:text-[38px]">
+            A diary that stays shut
+          </h2>
+          <p className="mt-3 max-w-[48ch] text-[16px] leading-relaxed text-[var(--c-muted)]">
+            Entries are encrypted and open only with your PIN. Nothing from them shows on your other
+            pages. If someone is looking over your shoulder, Discrete Mode hides your peso amounts.
+          </p>
+        </div>
+        <div className="relative mx-auto w-full max-w-[500px] pt-3">
+          <span
+            aria-hidden="true"
+            className="sk-washi absolute left-1/2 top-0 z-10 h-6 w-28 -translate-x-1/2 -rotate-2"
+          />
+          <div className="sk-paper sk-paper--ruled sk-paper--margin sk-paper--stacked rounded-[10px] py-[28px] pl-[56px] pr-6 font-hand text-[19px] !leading-[28px]">
+            <p>Wednesday</p>
+            <p>
+              Finished the lab report before lunch. Walked home instead of booking a ride and passed
+              the bakery. Bought two ensaymada, gave one to Lola.
+            </p>
+            <p>&nbsp;</p>
           </div>
         </div>
-      </footer>
-    </div>
-  );
-};
+      </section>
+
+      <section className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
+        <div aria-hidden="true" className="order-2 lg:order-1">
+          <div className="flex items-end justify-center gap-1 px-6">
+            {SHELF.map((book, i) => (
+              <span
+                key={book.title}
+                className="sk-spine flex items-center justify-center overflow-hidden"
+                style={
+                  {
+                    '--spine': book.cloth,
+                    height: book.h,
+                    width: book.w,
+                    ...(i === SHELF.length - 1 && {
+                      transform: 'rotate(5deg)',
+                      transformOrigin: 'bottom left',
+                      marginLeft: 6,
+                    }),
+                  } as React.CSSProperties
+                }
+              >
+                <span className="sk-spine-plate flex max-h-[80%] items-center rounded-[2px] px-0.5 py-1.5">
+                  <span className="sk-spine-label truncate text-[11px] font-medium leading-tight">
+                    {book.title}
+                  </span>
+                </span>
+              </span>
+            ))}
+          </div>
+          <div className="sk-shelf" />
+        </div>
+        <div className="order-1 lg:order-2">
+          <h2 className="font-display text-[32px] leading-tight sm:text-[38px]">
+            Somewhere to keep what you finish
+          </h2>
+          <p className="mt-3 max-w-[48ch] text-[16px] leading-relaxed text-[var(--c-muted)]">
+            Books go on a shelf with the pages you read. Courses, photos and the things you want to
+            do someday each have their own place too.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="spaces-heading" className="at-folio px-7 py-9 sm:px-12 sm:py-12">
+        <h2 id="spaces-heading" className="font-display relative z-[1] text-[28px] leading-tight">
+          What&rsquo;s in the chest
+        </h2>
+        <ul className="relative z-[1] mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {PRIMARY_SPACES.map((space) => (
+            <li key={space.id} className="flex items-center gap-4">
+              <ClayMedallion icon={SPACE_CLAY_ICON[space.id]} size={48} />
+              <span>
+                <span className="block text-[16px] font-semibold">{space.label}</span>
+                <span className="block text-[14px] leading-snug text-[var(--c-tertiary)]">
+                  {space.tagline}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[var(--c-border-strong)] px-4 py-5 text-[14px] sm:px-6">
+      <span className="font-display text-[17px]">Chestlist</span>
+      <span className="flex gap-2">
+        <a href="/privacy.html" className="inline-flex min-h-11 items-center px-2 hover:underline">
+          Privacy
+        </a>
+        <a href="/terms.html" className="inline-flex min-h-11 items-center px-2 hover:underline">
+          Terms
+        </a>
+      </span>
+    </footer>
+  </div>
+);

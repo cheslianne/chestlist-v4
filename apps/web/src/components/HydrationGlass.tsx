@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Droplets, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { cn } from '../lib/cn';
 
 interface HydrationGlassProps {
@@ -51,7 +51,7 @@ export const HydrationGlass: React.FC<HydrationGlassProps> = ({ cups, target, on
           d="M14 12 L106 12 L96 150 Q95 156 89 156 L31 156 Q25 156 24 150 Z"
           fill="var(--c-card-pure)"
           stroke="var(--c-border-strong)"
-          strokeWidth="2.5"
+          strokeWidth="5"
           strokeLinejoin="round"
         />
 
@@ -107,24 +107,42 @@ export const HydrationGlass: React.FC<HydrationGlassProps> = ({ cups, target, on
           strokeLinecap="round"
           opacity="0.5"
         />
+        {/* ceramic rim: top light above, a soft lip below */}
+        <ellipse
+          cx="60"
+          cy="13"
+          rx="48"
+          ry="6.5"
+          fill="none"
+          stroke="var(--c-card-pure)"
+          strokeWidth="5"
+        />
+        <ellipse
+          cx="60"
+          cy="14.5"
+          rx="48"
+          ry="6.5"
+          fill="none"
+          stroke="var(--c-border-strong)"
+          strokeWidth="1.5"
+        />
       </svg>
 
       <div className="flex-1 min-w-0 space-y-2">
-        <p className="text-2xl font-extrabold tabular-numbers text-[var(--c-tertiary)] leading-none">
+        <p className="text-2xl font-semibold tabular-numbers text-[var(--c-tertiary)] leading-none">
           {cups}
-          <span className="text-sm font-bold text-[var(--c-muted)]"> / {safeTarget} cups</span>
+          <span className="text-sm font-medium text-[var(--c-muted)]"> / {safeTarget} cups</span>
         </p>
         <p role="status" className="text-[12px] font-semibold text-[var(--c-muted)]">
-          {done ? 'Goal reached. Nice one!' : `${safeTarget - cups} more to go today`}
+          {done ? 'Goal reached' : `${safeTarget - cups} more to go today`}
         </p>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onChange(Math.min(cups + 1, 40))}
-            className="inline-flex items-center gap-1.5 min-h-10 pointer-coarse:min-h-11 px-3.5 rounded-full text-xs font-extrabold bg-[var(--c-water-btn)] text-[var(--c-on-water)] hover:opacity-90 active:scale-[0.97] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 sk-btn min-h-11 cursor-pointer rounded-[12px] px-4 text-[14px] font-semibold text-[var(--c-on-water)] [--key:var(--c-water-btn)]"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Add a cup</span>
           </button>
           <button
@@ -133,7 +151,7 @@ export const HydrationGlass: React.FC<HydrationGlassProps> = ({ cups, target, on
             disabled={cups === 0}
             aria-label="Remove one cup"
             className={cn(
-              'inline-flex items-center justify-center w-10 h-10 rounded-full border border-[var(--c-border)] bg-[var(--c-card-pure)] text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer',
+              'sk-raised inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--c-tertiary)]',
               'disabled:opacity-40 disabled:cursor-not-allowed'
             )}
           >

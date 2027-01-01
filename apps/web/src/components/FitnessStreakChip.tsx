@@ -50,17 +50,17 @@ export const FitnessStreakChip: React.FC<FitnessStreakChipProps> = ({
         className={cn(
           'inline-flex h-7 w-7 items-center justify-center rounded-full',
           lit
-            ? 'bg-[var(--c-primary-btn)] text-white'
+            ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)]'
             : 'bg-[var(--c-soft)] text-[var(--c-primary-ink)]'
         )}
       >
         <Flame className={cn('w-4 h-4', lit && 'fill-current')} strokeWidth={2.25} />
       </span>
       <span className="flex flex-col items-start leading-tight text-left">
-        <span className="text-[13px] font-extrabold text-[var(--c-tertiary)] tabular-numbers">
+        <span className="text-[13px] font-semibold text-[var(--c-tertiary)] tabular-numbers">
           {title}
         </span>
-        <span className="text-[12px] font-bold text-[var(--c-muted)]">{hint}</span>
+        <span className="text-[12px] font-medium text-[var(--c-muted)]">{hint}</span>
       </span>
       {/* Visible text stays the accessible name (WCAG 2.5.3); this only adds where it goes. */}
       <span className="sr-only">, opens Energy &amp; Cycle</span>

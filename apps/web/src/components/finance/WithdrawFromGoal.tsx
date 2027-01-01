@@ -70,13 +70,13 @@ export const WithdrawFromGoal: React.FC<WithdrawFromGoalProps> = ({
         <div>
           <label
             htmlFor="withdraw-amount"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Amount
           </label>
           <div className="relative">
             <span
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--c-muted)]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--c-muted)]"
               aria-hidden="true"
             >
               ₱
@@ -102,7 +102,7 @@ export const WithdrawFromGoal: React.FC<WithdrawFromGoalProps> = ({
         <div>
           <label
             htmlFor="withdraw-to"
-            className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+            className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
           >
             Send it to
           </label>

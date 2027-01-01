@@ -40,10 +40,7 @@ function healBrokenDemoSvgUrl(url: string): string {
  * so the Monthly Photo Calendar and Flip-Through Book look warm & inviting on first preview.
  */
 function makeDemoSampleArt(bg1: string, bg2: string, accent: string, title: string): string {
-  const safeTitle = title
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -100,8 +97,18 @@ function loadDemoBookshelf(): DemoBookshelfState {
   const now = new Date().toISOString();
 
   const bookId = `demo-book-${year}-${month}`;
-  const sampleCoffee = makeDemoSampleArt('#F3DFD8', '#E5C5B8', '#B85D43', 'Morning iced coffee & quiet notes');
-  const sampleSunset = makeDemoSampleArt('#DFECEA', '#C3DDD8', '#2C5E5A', 'Campus golden hour walk');
+  const sampleCoffee = makeDemoSampleArt(
+    '#F3DFD8',
+    '#E5C5B8',
+    '#B85D43',
+    'Morning iced coffee & quiet notes'
+  );
+  const sampleSunset = makeDemoSampleArt(
+    '#DFECEA',
+    '#C3DDD8',
+    '#2C5E5A',
+    'Campus golden hour walk'
+  );
 
   const initial: DemoBookshelfState = {
     books: [
@@ -109,7 +116,7 @@ function loadDemoBookshelf(): DemoBookshelfState {
         id: bookId,
         year,
         month,
-        title: `${getDefaultBookTitle(year, month)} · Warm Moments`,
+        title: `${getDefaultBookTitle(year, month)} warm moments`,
         spineColor: '#B85D43',
         spinePattern: 'ribbon',
         favoriteQuote: 'Collect little ordinary afternoons — they become the best chapters.',
@@ -261,8 +268,7 @@ export async function fetchBookshelfYear(year: number): Promise<BookshelfYearPay
       const bookDays = state.days.filter((d) => d.bookId === book.id);
       const photoCount = bookDays.reduce((sum, d) => sum + d.photos.length, 0);
       const favoriteCount = bookDays.filter((d) => d.isFavorite).length;
-      const coverThumbUrl =
-        bookDays.find((d) => d.photos.length > 0)?.photos[0]?.thumbUrl ?? null;
+      const coverThumbUrl = bookDays.find((d) => d.photos.length > 0)?.photos[0]?.thumbUrl ?? null;
 
       return {
         id: book.id,
@@ -567,4 +573,3 @@ export async function deleteMemoryDay(memoryDate: string): Promise<void> {
     method: 'DELETE',
   });
 }
-

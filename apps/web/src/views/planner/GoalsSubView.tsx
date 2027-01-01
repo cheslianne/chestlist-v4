@@ -31,7 +31,7 @@ import type { CompassDimension, GoalStatus, LifeArea } from '@chestlist/domain/t
 import { cn } from '../../lib/cn';
 import { FutureLetterCard } from './FutureLetterCard';
 
-const labelClass = 'mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]';
+const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]';
 const fieldClass = 'chest-input min-h-[42px] w-full px-3 py-2 text-[14px] pointer-coarse:min-h-11';
 
 interface GoalsSubViewProps {
@@ -257,7 +257,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
           </button>
           <span
             aria-live="polite"
-            className="min-w-14 text-center text-[14px] font-bold text-[var(--c-tertiary)] tabular"
+            className="min-w-14 text-center text-[14px] font-semibold text-[var(--c-tertiary)] tabular"
           >
             {year}
           </span>
@@ -282,7 +282,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
       >
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="word-heading" className="pt-1.5 text-[14px] font-bold text-[var(--c-muted)]">
+            <h2 id="word-heading" className="pt-1.5 text-[14px] font-medium text-[var(--c-muted)]">
               Word of {year}
             </h2>
             {data?.visionYear?.wordOfYear && (
@@ -299,7 +299,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
           </div>
           {data?.visionYear?.wordOfYear ? (
             <>
-              <p className="font-hand text-[52px] leading-[1.05] text-[var(--c-tertiary)] [overflow-wrap:anywhere] sm:text-[72px]">
+              <p className="font-display text-[40px] leading-[1.05] text-[var(--c-tertiary)] [overflow-wrap:anywhere] sm:text-[72px]">
                 {data.visionYear.wordOfYear}
               </p>
               {data.visionYear.yearlyFocus && (
@@ -321,9 +321,9 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
         </div>
 
         <div className="border-[var(--c-border)] max-lg:border-t max-lg:pt-5 lg:border-s lg:ps-10">
-          <p className="text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular">
+          <p className="text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular">
             {donut.achieved}
-            <span className="ms-2 text-[15px] font-bold tracking-normal text-[var(--c-muted)]">
+            <span className="ms-2 text-[15px] font-medium tracking-normal text-[var(--c-muted)]">
               of {donut.total} {donut.total === 1 ? 'goal' : 'goals'} reached
             </span>
           </p>
@@ -352,7 +352,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                   <span className={cn('h-2.5 w-2.5 rounded-full', row.dot)} aria-hidden="true" />
                   {row.label}
                 </dt>
-                <dd className="font-bold tabular">{row.value}</dd>
+                <dd className="font-semibold tabular">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -385,7 +385,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                     : 'border-[var(--c-border)] bg-[var(--c-card)] hover:bg-[var(--c-card-pure)]'
                 )}
               >
-                <span className="flex items-center gap-2 text-[13px] font-bold text-[var(--c-tertiary)]">
+                <span className="flex items-center gap-2 text-[13px] font-semibold text-[var(--c-tertiary)]">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: area.color }}
@@ -411,7 +411,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
 
         {filteredGoals.length === 0 ? (
           <EmptyState
-            icon="glowing-star"
+            icon="star"
             title={areaName ? `No ${areaName} goals yet` : `What do you want from ${year}?`}
             as="h3"
             action={
@@ -469,7 +469,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                         style={{ width: `${prog.percentage}%` }}
                       />
                     </div>
-                    <span className="text-[14px] font-extrabold text-[var(--c-tertiary)] tabular">
+                    <span className="text-[14px] font-semibold text-[var(--c-tertiary)] tabular">
                       {prog.percentage}%
                     </span>
                     <select
@@ -500,7 +500,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                             className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
                             aria-hidden="true"
                           />
-                          <span className="min-w-0 flex-1 font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                          <span className="min-w-0 flex-1 font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                             {p.title}
                           </span>
                           <span className="font-semibold text-[var(--c-muted)] tabular">
@@ -633,7 +633,9 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[14px] font-bold text-[var(--c-tertiary)]">{meta.label}</h3>
+                    <h3 className="text-[14px] font-semibold text-[var(--c-tertiary)]">
+                      {meta.label}
+                    </h3>
                     <button
                       type="button"
                       onClick={() => openCompassForm(area)}
@@ -652,7 +654,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
                             <p className="text-[12px] font-semibold text-[var(--c-tertiary)] opacity-80">
                               {dimensionLabel(item.dimension)}
                             </p>
-                            <p className="text-[14px] font-bold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                            <p className="text-[14px] font-semibold leading-snug text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
                               {item.title}
                             </p>
                             {item.description && (
@@ -691,7 +693,9 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
               {compassItems.map((item) => (
                 <tr key={item.id} className="chest-ledger__row text-[var(--c-tertiary)]">
                   <td>
-                    <p className="text-[14px] font-bold [overflow-wrap:anywhere]">{item.title}</p>
+                    <p className="text-[14px] font-semibold [overflow-wrap:anywhere]">
+                      {item.title}
+                    </p>
                     {item.description && (
                       <p className="text-[13px] font-medium text-[var(--c-muted)]">
                         {item.description}
@@ -811,7 +815,7 @@ export const GoalsSubView: React.FC<GoalsSubViewProps> = ({
               placeholder="e.g. Steady"
               maxLength={80}
               autoComplete="off"
-              className={cn(fieldClass, 'font-hand text-[20px]')}
+              className={cn(fieldClass, 'text-[16px]')}
             />
           </div>
           <div>

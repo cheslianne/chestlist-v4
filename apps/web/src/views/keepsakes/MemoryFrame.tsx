@@ -32,10 +32,20 @@ export const MemoryFrame: React.FC<{
 
   if (frameStyle === 'instant_print') {
     return (
-      <span data-frame="instant_print" className={cn('sk-polaroid block', s.polaroid, fill && 'h-full', className)}>
-        {img(cn('sk-photo-well block w-full object-cover', fill ? 'h-full' : 'max-h-[60vh] object-contain'))}
+      <span
+        data-frame="instant_print"
+        className={cn('sk-polaroid block', s.polaroid, fill && 'h-full', className)}
+      >
+        {img(
+          cn(
+            'sk-photo-well block w-full object-cover',
+            fill ? 'h-full' : 'max-h-[60vh] object-contain'
+          )
+        )}
         {size === 'lg' && dateLabel && (
-          <span className="absolute bottom-3 left-4 font-hand text-[22px] text-[var(--c-tertiary)]">{dateLabel}</span>
+          <span className="absolute bottom-3 left-4 font-display text-[18px] text-[var(--c-tertiary)]">
+            {dateLabel}
+          </span>
         )}
       </span>
     );
@@ -43,11 +53,16 @@ export const MemoryFrame: React.FC<{
 
   if (frameStyle === 'postage_stamp') {
     return (
-      <span data-frame="postage_stamp" className={cn('sk-stamp-wrap block', fill && 'h-full', className)}>
+      <span
+        data-frame="postage_stamp"
+        className={cn('sk-stamp-wrap block', fill && 'h-full', className)}
+      >
         <span className={cn('sk-stamp relative block', s.stamp, fill && 'h-full')}>
           <span
             className={cn('block overflow-hidden', fill && 'h-full')}
-            style={accentColor ? { outline: `2px solid ${accentColor}`, outlineOffset: -2 } : undefined}
+            style={
+              accentColor ? { outline: `2px solid ${accentColor}`, outlineOffset: -2 } : undefined
+            }
           >
             {img(cn('block w-full object-cover', fill ? 'h-full' : 'max-h-[60vh] object-contain'))}
           </span>
@@ -55,10 +70,21 @@ export const MemoryFrame: React.FC<{
             <span
               aria-hidden="true"
               className="absolute top-1 right-1 rounded-full border-2 flex items-center justify-center rotate-[-14deg] opacity-60"
-              style={{ width: s.postmark, height: s.postmark, borderColor: 'var(--c-tertiary)', color: 'var(--c-tertiary)' }}
+              style={{
+                width: s.postmark,
+                height: s.postmark,
+                borderColor: 'var(--c-tertiary)',
+                color: 'var(--c-tertiary)',
+              }}
             >
-              <span className="absolute inset-[4px] rounded-full border" style={{ borderColor: 'var(--c-tertiary)' }} />
-              <span className="font-extrabold tabular leading-none" style={{ fontSize: Math.max(9, s.postmark / 6) }}>
+              <span
+                className="absolute inset-[4px] rounded-full border"
+                style={{ borderColor: 'var(--c-tertiary)' }}
+              />
+              <span
+                className="font-semibold tabular leading-none"
+                style={{ fontSize: Math.max(9, s.postmark / 6) }}
+              >
                 {dateLabel}
               </span>
             </span>
@@ -71,7 +97,11 @@ export const MemoryFrame: React.FC<{
   return (
     <span
       data-frame="clean_minimal"
-      className={cn('block overflow-hidden rounded-[12px] border border-[var(--c-border-strong)]', fill && 'h-full', className)}
+      className={cn(
+        'block overflow-hidden rounded-[12px] border border-[var(--c-border-strong)]',
+        fill && 'h-full',
+        className
+      )}
       style={accentColor ? { borderColor: accentColor } : undefined}
     >
       {img(cn('block w-full object-cover', fill ? 'h-full' : 'max-h-[60vh] object-contain'))}

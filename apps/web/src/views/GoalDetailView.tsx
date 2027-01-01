@@ -211,7 +211,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </p>
           )}
 
-          <p className="mt-6 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[56px]">
+          <p className="mt-6 text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[56px]">
             <CountUpNumber centavos={goal.savedCentavos} />
           </p>
           <p className="mt-2 text-[14px] font-semibold text-[var(--c-muted)] tabular">
@@ -245,7 +245,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               </>
             ) : (
               <>
-                <strong className="font-extrabold tabular">
+                <strong className="font-semibold tabular">
                   {formatPHP(goal.requiredPerDayCentavos)} a day
                 </strong>{' '}
                 ({formatPHP(goal.requiredPerWeekCentavos)} a week) gets you there by{' '}
@@ -316,7 +316,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       <td className="text-[13px] font-medium max-sm:hidden">
                         {friendlyDate(dep.date, 'short')}
                       </td>
-                      <td className="text-[14px] font-bold [overflow-wrap:anywhere]">
+                      <td className="text-[14px] font-semibold [overflow-wrap:anywhere]">
                         {out ? 'Taken out' : 'Deposit'}
                         {dep.fromAccount && `${out ? ' to' : ' from'} ${dep.fromAccount}`}
                         <span className="block text-[13px] font-medium text-[var(--c-muted)] sm:hidden">
@@ -325,7 +325,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                       </td>
                       <td
                         className={cn(
-                          'chest-ledger__num text-[14px] font-bold',
+                          'chest-ledger__num text-[14px] font-semibold',
                           out && 'text-[var(--c-muted)]'
                         )}
                       >
@@ -360,12 +360,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               <div>
                 <label
                   htmlFor="deposit-amount-field"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Amount
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--color-muted)]">
                     ₱
                   </span>
                   <input
@@ -404,7 +404,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               <div>
                 <label
                   htmlFor="deposit-date-field"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Date
                 </label>
@@ -432,7 +432,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
                 {isTransferChecked && (
                   <div className="mt-2.5 pl-6 animate-in fade-in duration-150">
-                    <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+                    <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
                       Account
                     </label>
                     <select
@@ -442,7 +442,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     >
                       {accounts.map((a) => (
                         <option key={a.id} value={a.name}>
-                          {a.name} · {fromDbAccountType(a.type)} ({formatPHP(a.balanceCentavos)})
+                          {a.name}, {fromDbAccountType(a.type)} ({formatPHP(a.balanceCentavos)})
                         </option>
                       ))}
                     </select>
@@ -486,7 +486,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
       >
         <form onSubmit={handleEditSubmit} noValidate className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
               Name
             </label>
             <input
@@ -499,7 +499,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
               Target
             </label>
             <input
@@ -514,7 +514,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]">
               Deadline
             </label>
             <input

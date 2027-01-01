@@ -398,7 +398,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
 
       {activeDebts.length === 0 ? (
         <EmptyState
-          icon="credit-card"
+          icon="wallet"
           title="Nothing to pay back"
           action={
             <StitchButton onClick={() => setIsAddModalOpen(true)}>
@@ -418,8 +418,8 @@ export const DebtView: React.FC<DebtViewProps> = ({
             className="chest-panel-lead grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
           >
             <div className="flex min-w-0 flex-col">
-              <p className="text-[14px] font-bold text-[var(--c-muted)]">Left to pay</p>
-              <p className="mt-1.5 text-[46px] font-extrabold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
+              <p className="text-[14px] font-medium text-[var(--c-muted)]">Left to pay</p>
+              <p className="mt-1.5 text-[46px] font-semibold leading-none tracking-[-0.035em] text-[var(--c-tertiary)] tabular sm:text-[60px]">
                 {formatPHP(Math.round(shownRemaining))}
               </p>
               <div className="mt-6 lg:mt-auto lg:pt-6">
@@ -460,7 +460,9 @@ export const DebtView: React.FC<DebtViewProps> = ({
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[14px] font-bold text-[var(--c-tertiary)]">Next payment</h2>
+                  <h2 className="text-[14px] font-semibold text-[var(--c-tertiary)]">
+                    Next payment
+                  </h2>
                   {renderStatusChip(nextDue)}
                 </div>
                 <div className="min-w-0">
@@ -508,7 +510,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                   </div>
 
                   <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold text-[var(--c-muted)] tabular">
-                    <span className="text-[28px] font-extrabold leading-none tracking-[-0.025em] text-[var(--c-tertiary)]">
+                    <span className="text-[28px] font-semibold leading-none tracking-[-0.025em] text-[var(--c-tertiary)]">
                       {formatPHP(item.remainingCentavos)}
                     </span>
                     left of {formatPHP(item.totalCentavos)}
@@ -664,7 +666,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                   <li key={debt.id} className="relative space-y-3 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[var(--c-tertiary)]">
+                        <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[var(--c-tertiary)]">
                           {debt.title}
                           {renderStatusChip(debt)}
                         </h3>
@@ -723,7 +725,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               <div className="flex items-center justify-between mb-1">
                 <label
                   htmlFor="debt-pay-amount"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Amount
                 </label>
@@ -737,7 +739,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               </div>
 
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[var(--color-muted)]">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--color-muted)]">
                   ₱
                 </span>
                 <input
@@ -776,7 +778,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
                       type="button"
                       onClick={performSavePayment}
                       disabled={isSubmittingPay}
-                      className="px-2.5 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-white font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                      className="px-2.5 py-0.5 rounded-[6px] bg-[var(--c-alert)] text-[var(--c-card-pure)] font-semibold hover:brightness-95 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       Retry
                     </button>
@@ -790,7 +792,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               <div>
                 <label
                   htmlFor="debt-pay-date"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Date
                 </label>
@@ -806,7 +808,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               <div>
                 <label
                   htmlFor="debt-pay-time"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Time
                 </label>
@@ -825,7 +827,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               <div>
                 <label
                   htmlFor="debt-pay-channel"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Paid through
                 </label>
@@ -876,7 +878,7 @@ export const DebtView: React.FC<DebtViewProps> = ({
               <div>
                 <label
                   htmlFor="debt-pay-from-account"
-                  className="mb-1.5 block text-[13px] font-bold text-[var(--c-tertiary)]"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   Take it from (optional)
                 </label>
@@ -1027,7 +1029,7 @@ const PaymentsTable: React.FC<{
         const paidWith = pay.paidFromAccount ?? pay.channel;
         return (
           <tr key={pay.id} className="chest-ledger__row">
-            <td className="text-[14px] font-bold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+            <td className="text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
               {showDebt ? pay.debtTitle : when}
               <span className="mt-0.5 block text-[12px] font-semibold text-[var(--c-muted)] sm:hidden">
                 {showDebt ? `${when}, ${paidWith}` : paidWith}
@@ -1041,7 +1043,7 @@ const PaymentsTable: React.FC<{
             <td className="text-[13px] font-medium text-[var(--c-tertiary)] max-sm:hidden">
               {paidWith}
             </td>
-            <td className="chest-ledger__num text-[14px] font-bold text-[var(--c-tertiary)]">
+            <td className="chest-ledger__num text-[14px] font-semibold text-[var(--c-tertiary)]">
               {formatPHP(pay.amountCentavos)}
             </td>
             <td className="w-12 !px-0 text-end">

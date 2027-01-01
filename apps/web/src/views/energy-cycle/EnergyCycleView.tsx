@@ -1,35 +1,28 @@
 import React, { useRef, useState } from 'react';
 import {
   Sparkles,
-  Moon,
   Upload,
   CheckCircle2,
   Trash2,
   ShieldCheck,
-  CloudSun,
-  Wand2,
-  TrendingUp,
   Loader2,
   AlertCircle,
-  Heart,
   Clock,
   Info,
   ChevronDown,
   ChevronUp,
-  Cloud,
   RefreshCw,
   Link2,
   Unlink,
   FileJson,
 } from 'lucide-react';
 import {
+  SpacePage,
   AnimatedLineChart,
   MoodSticker,
-  StitchAnimatedTabs,
   StitchButton,
   StitchCard,
-  StitchMedallion,
-  StitchTabPanel,
+  ClayMedallion,
 } from '../../components/ui';
 import { EMOTIONS } from '@chestlist/domain/checkins';
 import {
@@ -97,7 +90,6 @@ interface EnergyCycleViewProps {
 
 const ENERGY_CYCLE_PANEL_ID = 'energy-cycle-subtab-panel';
 
-
 export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
   activeSubTab,
   onSubTabChange,
@@ -134,7 +126,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
     setScreenshotError(null);
     setExportProgress(null);
     try {
-      const summary = await readHuaweiExportFiles(files, { password, onProgress: setExportProgress });
+      const summary = await readHuaweiExportFiles(files, {
+        password,
+        onProgress: setExportProgress,
+      });
       let payload: unknown = summary;
       if (summary.days.length === 0 && summary.activities.length === 0) {
         // Not a raw Huawei export: let the server try a hand-made daily-summary JSON instead.
@@ -566,7 +561,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
     .filter((l) => l.sleepMinutes)
     .sort((a, b) => (a.logDate < b.logDate ? -1 : 1))
     .map((l) => ({
-      label: new Date(`${l.logDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      label: new Date(`${l.logDate}T00:00:00`).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      }),
       value: Math.round(((l.sleepMinutes ?? 0) / 60) * 10) / 10,
     }));
   const sleepQuality = data?.sleepQuality;
@@ -574,43 +572,31 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
   const cycleStatus = data?.cycleStatus;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Space Header + Horizontal Sub-Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2 sm:pb-3 border-b border-[var(--c-border-strong)]">
-        <div className="flex items-center gap-3.5">
-          <StitchMedallion className="hidden sm:inline-flex" tone="secondary" size="md">
-            <Sparkles className="w-5 h-5" strokeWidth={2.2} />
-          </StitchMedallion>
-          <div>
-            <h1 className="font-display text-[26px] leading-tight sm:text-[34px] text-[var(--c-tertiary)]">
-              Energy &amp; Cycle
-            </h1>
-          </div>
-        </div>
-
-        <StitchAnimatedTabs
-          value={activeSubTab}
-          onValueChange={(v) => onSubTabChange(v as EnergyCycleSubTab)}
-          ariaLabel="Energy & Cycle sections"
-          panelId={ENERGY_CYCLE_PANEL_ID}
-          layoutId="energy-cycle-subtabs"
-          items={[
-            { value: 'dashboard', label: 'Dashboard' },
-            { value: 'mood-patterns', label: 'Mood & Patterns' },
-            { value: 'trackers', label: 'Trackers' },
-          ]}
-        />
-      </div>
-
-      {/* Mandatory Non-Medical Wellness Disclaimer */}
-      <div className="rounded-[14px] bg-[var(--c-card)] border border-[var(--c-border)] px-3 sm:px-3.5 py-2 sm:py-2.5 flex items-center gap-2 text-[12px] font-semibold sm:font-bold text-[var(--c-muted)]">
-        <Info className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0" aria-hidden="true" />
-        {/* Phones get the short form; it keeps every required part (ADR-020, ADR-061). */}
-        <span className="sm:hidden">Not medical advice, diagnosis, or contraception.</span>
-        <span className="hidden sm:inline">{CYCLE_NON_MEDICAL_DISCLAIMER}</span>
-      </div>
-
-      <StitchTabPanel panelId={ENERGY_CYCLE_PANEL_ID} activeValue={activeSubTab}>
+    <SpacePage
+      title="Energy & Cycle"
+      icon="bolt"
+      activeTab={activeSubTab}
+      onTabChange={(v) => onSubTabChange(v as EnergyCycleSubTab)}
+      tabsLabel="Energy & Cycle sections"
+      panelId={ENERGY_CYCLE_PANEL_ID}
+      tabs={[
+        { value: 'dashboard', label: 'Dashboard' },
+        { value: 'mood-patterns', label: 'Mood & Patterns' },
+        { value: 'trackers', label: 'Trackers' },
+      ]}
+      notice={
+        <p className="flex items-center gap-2 text-[13px] text-[var(--c-muted)]">
+          <Info
+            className="h-[18px] w-[18px] shrink-0 text-[var(--c-secondary-ink)]"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          {/* Phones get the short form; it keeps every required part (ADR-020, ADR-061). */}
+          <span className="sm:hidden">Not medical advice, diagnosis, or contraception.</span>
+          <span className="hidden sm:inline">{CYCLE_NON_MEDICAL_DISCLAIMER}</span>
+        </p>
+      }
+    >
       {activeSubTab === 'trackers' ? (
         <TrackersView />
       ) : activeSubTab === 'dashboard' ? (
@@ -621,26 +607,29 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             <StitchCard className="lg:col-span-5 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
+                  <p className="text-[12px] font-semibold text-[var(--c-primary-ink)]">
                     {friendlyDate(selectedDate)}
                   </p>
                   <h2 className="font-display text-[21px] text-[var(--c-tertiary)] mt-0.5">
-                    Daily Energy Battery
+                    Energy battery
                   </h2>
                 </div>
                 <div className="text-right">
-                  <span className="text-[12px] font-extrabold text-[var(--c-muted)] block">
+                  <span className="text-[12px] font-semibold text-[var(--c-muted)] block">
                     Focus budget
                   </span>
-                  <span className="text-xl font-extrabold tabular-numbers text-[var(--c-secondary-ink)]">
+                  <span className="text-xl font-semibold tabular-numbers text-[var(--c-secondary-ink)]">
                     {formatSleepDuration(data?.recommendedCapacityMinutes ?? 180)}
                   </span>
                 </div>
               </div>
 
               {/* Centres the battery in the height the Sleep card sets, so no empty gap sits under it. */}
-              <div className="flex flex-1 flex-col justify-center">
-                <EnergyBattery value={activeEnergy} onChange={(lvl) => void handleSelectEnergy(lvl)} />
+              <div className="flex flex-1 flex-col lg:pt-4">
+                <EnergyBattery
+                  value={activeEnergy}
+                  onChange={(lvl) => void handleSelectEnergy(lvl)}
+                />
               </div>
             </StitchCard>
 
@@ -648,15 +637,12 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             <StitchCard className="lg:col-span-7 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="primary" size="sm">
-                    <Moon className="w-4 h-4" />
-                  </StitchMedallion>
+                  <ClayMedallion icon="moon" size={44} />
                   <div>
-                    <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                      Sleep Log &amp; Huawei Health Import
-                    </h2>
+                    <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Sleep</h2>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      Enter hours manually, upload a Huawei sleep screenshot, or import your Huawei data export (ZIP)
+                      Enter hours manually, upload a Huawei sleep screenshot, or import your Huawei
+                      data export (ZIP)
                     </p>
                   </div>
                 </div>
@@ -691,7 +677,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     ) : (
                       <>
                         <Upload className="w-4 h-4 shrink-0" />
-                        <span>Huawei Screenshot</span>
+                        <span>Huawei screenshot</span>
                       </>
                     )}
                   </StitchButton>
@@ -713,7 +699,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     ) : (
                       <>
                         <FileJson className="w-4 h-4 shrink-0" />
-                        <span>Huawei Export</span>
+                        <span>Huawei export</span>
                       </>
                     )}
                   </StitchButton>
@@ -726,7 +712,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-3.5 space-y-2.5"
                 >
                   <div>
-                    <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                    <p className="text-xs font-semibold text-[var(--c-tertiary)]">
                       Enter your Huawei export password
                     </p>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -749,7 +735,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       className="h-9 flex-1 min-w-[160px] rounded-[11px] border border-[var(--c-border-strong)] bg-[var(--c-card)] px-3 text-sm font-semibold text-[var(--c-tertiary)]"
                       autoFocus
                     />
-                    <StitchButton type="submit" size="sm" disabled={importingJson || !exportPassword}>
+                    <StitchButton
+                      type="submit"
+                      size="sm"
+                      disabled={importingJson || !exportPassword}
+                    >
                       {importingJson ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Import'}
                     </StitchButton>
                     <StitchButton
@@ -772,46 +762,48 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 <SleepDial
                   bedtime={bedtime}
                   wakeTime={wakeTime}
-                  minutes={sleepHours !== '' ? Number(sleepHours) * 60 + Number(sleepMins || 0) : null}
+                  minutes={
+                    sleepHours !== '' ? Number(sleepHours) * 60 + Number(sleepMins || 0) : null
+                  }
                 />
                 <div className="space-y-3 min-w-0">
-              {/* Color-Coded Sleep Quality Banner */}
-              <div
-                className={cn(
-                  'rounded-[16px] p-3.5 border flex flex-wrap items-center justify-between gap-2',
-                  sleepQuality?.tone === 'alert'
-                    ? 'bg-[var(--c-alert-soft)] border-[var(--c-alert)]/30'
-                    : sleepQuality?.tone === 'secondary'
-                      ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)]/30'
-                      : 'bg-[var(--c-card-pure)] border-[var(--c-border)]'
-                )}
-              >
-                <div>
-                  <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
-                    {sleepQuality?.label || 'No sleep logged yet'}
-                  </p>
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    {sleepQuality?.shortHint ||
-                      'Log your hours to unlock color-coded recovery pacing.'}
-                  </p>
-                </div>
-                <span className="text-lg font-extrabold tabular-numbers text-[var(--c-tertiary)]">
-                  {sleepQuality?.hoursFormatted || '—'}
-                </span>
-              </div>
-              {data?.dailyLog?.source === 'huawei_api' &&
-                data.dailyLog.sleepMinutes != null &&
-                !data.dailyLog.bedtime && (
-                  <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    From your watch sync, which may include naps. For the exact night sleep, add this
-                    day&rsquo;s Huawei Screenshot or your Huawei Export.
-                  </p>
-                )}
+                  {/* Color-Coded Sleep Quality Banner */}
+                  <div
+                    className={cn(
+                      'rounded-[16px] p-3.5 border flex flex-wrap items-center justify-between gap-2',
+                      sleepQuality?.tone === 'alert'
+                        ? 'bg-[var(--c-alert-soft)] border-[var(--c-alert)]/30'
+                        : sleepQuality?.tone === 'secondary'
+                          ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)]/30'
+                          : 'bg-[var(--c-card-pure)] border-[var(--c-border)]'
+                    )}
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[var(--c-tertiary)]">
+                        {sleepQuality?.label || 'No sleep logged yet'}
+                      </p>
+                      <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                        {sleepQuality?.shortHint ||
+                          'Log your hours to unlock color-coded recovery pacing.'}
+                      </p>
+                    </div>
+                    <span className="text-lg font-semibold tabular-numbers text-[var(--c-tertiary)]">
+                      {sleepQuality?.hoursFormatted || '—'}
+                    </span>
+                  </div>
+                  {data?.dailyLog?.source === 'huawei_api' &&
+                    data.dailyLog.sleepMinutes != null &&
+                    !data.dailyLog.bedtime && (
+                      <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                        From your watch sync, which may include naps. For the exact night sleep, add
+                        this day&rsquo;s Huawei screenshot or your Huawei export.
+                      </p>
+                    )}
                 </div>
               </div>
 
               {screenshotError && (
-                <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3 py-2 text-xs font-bold text-[var(--c-alert)] flex items-center gap-2">
+                <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3 py-2 text-xs font-semibold text-[var(--c-alert)] flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{screenshotError}</span>
                 </div>
@@ -822,13 +814,13 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-primary-btn)] p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-extrabold text-[var(--c-primary-ink)]">
-                        Huawei Health preview · confirm before saving
+                      <p className="text-xs font-semibold text-[var(--c-primary-ink)]">
+                        Huawei Health preview, confirm before saving
                       </p>
-                      <p className="text-sm font-extrabold text-[var(--c-tertiary)] mt-1">
+                      <p className="text-sm font-semibold text-[var(--c-tertiary)] mt-1">
                         {formatSleepDuration(huaweiProposal.sleepMinutes)}
                         {huaweiProposal.sleepScore != null
-                          ? ` · Sleep Score ${huaweiProposal.sleepScore}`
+                          ? `, Sleep Score ${huaweiProposal.sleepScore}`
                           : ''}
                       </p>
                       <p className="text-xs font-semibold text-[var(--c-muted)] mt-0.5">
@@ -836,7 +828,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 text-[12px] font-bold text-[var(--c-tertiary)]">
+                  <div className="flex flex-wrap gap-2 text-[12px] font-semibold text-[var(--c-tertiary)]">
                     {huaweiProposal.bedtime && (
                       <span className="px-2.5 py-1 rounded-full bg-[var(--c-card-pure)]">
                         Bedtime {huaweiProposal.bedtime}
@@ -878,7 +870,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               <form onSubmit={handleSaveSleep} className="space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
                   <label className="space-y-1 min-w-0">
-                    <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Hours</span>
+                    <span className="text-[12px] font-semibold text-[var(--c-muted)]">Hours</span>
                     <input
                       type="number"
                       min={0}
@@ -890,7 +882,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     />
                   </label>
                   <label className="space-y-1 min-w-0">
-                    <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Minutes</span>
+                    <span className="text-[12px] font-semibold text-[var(--c-muted)]">Minutes</span>
                     <input
                       type="number"
                       min={0}
@@ -902,7 +894,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     />
                   </label>
                   <label className="space-y-1 min-w-0">
-                    <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Bedtime</span>
+                    <span className="text-[12px] font-semibold text-[var(--c-muted)]">Bedtime</span>
                     <input
                       type="time"
                       value={bedtime}
@@ -914,7 +906,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     />
                   </label>
                   <label className="space-y-1 min-w-0">
-                    <span className="text-[12px] font-extrabold text-[var(--c-muted)]">Wake-up</span>
+                    <span className="text-[12px] font-semibold text-[var(--c-muted)]">Wake-up</span>
                     <input
                       type="time"
                       value={wakeTime}
@@ -927,8 +919,13 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   </label>
                 </div>
                 <div className="flex justify-end">
-                  <StitchButton type="submit" size="sm" disabled={savingSleep} className="w-full sm:w-auto">
-                    {savingSleep ? 'Saving...' : 'Save Sleep'}
+                  <StitchButton
+                    type="submit"
+                    size="sm"
+                    disabled={savingSleep}
+                    className="w-full sm:w-auto"
+                  >
+                    {savingSleep ? 'Saving…' : 'Save sleep'}
                   </StitchButton>
                 </div>
               </form>
@@ -936,7 +933,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[var(--c-secondary-ink)] shrink-0" />
                 <span>
-                  Screenshots are read strictly in memory and discarded immediately — never stored. Get the export ZIP from Huawei Health → Me → Profile Picture → Privacy Center → Request Your Data → Health; it's opened on this device and only a daily summary is uploaded.
+                  Screenshots are read strictly in memory and discarded immediately — never stored.
+                  Get the export ZIP from Huawei Health → Me → Profile Picture → Privacy Center →
+                  Request Your Data → Health; it's opened on this device and only a daily summary is
+                  uploaded.
                 </span>
               </p>
             </StitchCard>
@@ -965,26 +965,25 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
           {/* Row 1a+: Today's movement from Huawei Health (ADR-047) */}
           <MovementCard date={selectedDate} refreshKey={data} />
 
-          {/* Row 1b: AI Day Recommendation (Energy Day Coach right on Dashboard!) */}
+          {/* Row 1b: Plan my day (Energy Day Coach right on Dashboard!) */}
           <StitchCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <StitchMedallion tone="primary" size="md">
-                  <Wand2 className="w-5 h-5" />
-                </StitchMedallion>
+                <ClayMedallion icon="bulb" size={44} />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-[19px] sm:text-[21px] text-[var(--c-tertiary)]">
-                      AI Day Recommendation
+                      Plan my day
                     </h2>
                     {dayPlan && (
-                      <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
+                      <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]">
                         {dayPlan.source === 'deterministic' ? 'Smart pacing' : 'AI coach'}
                       </span>
                     )}
                   </div>
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Turns today’s sleep, energy level, and open tasks into a calm, realistic schedule
+                    Turns today’s sleep, energy level, and open tasks into a calm, realistic
+                    schedule
                   </p>
                 </div>
               </div>
@@ -1001,7 +1000,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    <span>{dayPlan ? 'Refresh Plan' : 'Plan My Day'}</span>
+                    <span>{dayPlan ? 'Refresh Plan' : 'Plan my day'}</span>
                   </>
                 )}
               </StitchButton>
@@ -1010,10 +1009,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             {dayPlan ? (
               <div className="space-y-3.5">
                 <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] p-3.5 space-y-1">
-                  <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                    {dayPlan.energyContext} · {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
+                  <p className="text-[12px] font-semibold text-[var(--c-primary-ink)]">
+                    {dayPlan.energyContext},{' '}
+                    {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
                   </p>
-                  <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
+                  <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
                     {dayPlan.summary}
                   </p>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1028,10 +1028,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         key={`dash-block-${b.title}-${idx}`}
                         className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
                       >
-                        <span className="font-extrabold text-[var(--c-tertiary)] truncate">
+                        <span className="font-semibold text-[var(--c-tertiary)] truncate">
                           {b.title}
                         </span>
-                        <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers shrink-0">
+                        <span className="text-[12px] font-medium text-[var(--c-muted)] tabular-numbers shrink-0">
                           {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)}
                         </span>
                       </div>
@@ -1052,7 +1052,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSubTabChange('mood-patterns')}
-                    className="text-xs font-extrabold text-[var(--c-primary-ink)] hover:underline cursor-pointer px-2"
+                    className="text-xs font-semibold text-[var(--c-primary-ink)] hover:underline cursor-pointer px-2"
                   >
                     View 14–60 day patterns →
                   </button>
@@ -1060,7 +1060,9 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               </div>
             ) : (
               <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                Tap <strong>Plan My Day</strong> to get a tailored focus budget, gentle time blocks, and task pacing based on your sleep and energy today — nothing changes in your Planner until you click Apply.
+                Tap <strong>Plan my day</strong> to get a tailored focus budget, gentle time blocks,
+                and task pacing based on your sleep and energy today — nothing changes in your
+                Planner until you click Apply.
               </p>
             )}
           </StitchCard>
@@ -1069,15 +1071,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
           <StitchCard className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <StitchMedallion tone="primary" size="md">
-                  <Heart className="w-5 h-5" />
-                </StitchMedallion>
+                <ClayMedallion icon="flower" size={44} />
                 <div>
-                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                    Menstrual Cycle &amp; Phase Pacing
-                  </h2>
+                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Cycle</h2>
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Optional private wellness tracker — encrypted notes, hidden under Discrete Mode on Overview.
+                    Optional. Notes are encrypted, and Discrete Mode hides the phase on Overview.
                   </p>
                 </div>
               </div>
@@ -1098,11 +1096,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               /* Opt-in Consent Gate (RA 10173 SPI) */
               <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <p className="text-sm font-extrabold text-[var(--c-tertiary)]">
+                  <p className="text-sm font-semibold text-[var(--c-tertiary)]">
                     Turn on private cycle phase pacing?
                   </p>
                   <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                    Chestlist can estimate your Menstrual, Follicular, Ovulatory, and Luteal phases so your daily focus budget stays kind on lower-energy days. Cycle logs stay strictly tied to your account, optional notes are encrypted, and you can pause or delete logs anytime.
+                    Chestlist can estimate your Menstrual, Follicular, Ovulatory, and Luteal phases
+                    so your daily focus budget stays kind on lower-energy days. Cycle logs stay
+                    strictly tied to your account, optional notes are encrypted, and you can pause
+                    or delete logs anytime.
                   </p>
                 </div>
 
@@ -1113,8 +1114,9 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     onChange={(e) => setConsentChecked(e.target.checked)}
                     className="mt-0.5 w-4 h-4 accent-[var(--c-primary-btn)]"
                   />
-                  <span className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
-                    I understand this is a personal wellness and planning tool (not medical advice) and I consent to storing my cycle dates privately in Chestlist.
+                  <span className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
+                    I understand this is a personal wellness and planning tool (not medical advice)
+                    and I consent to storing my cycle dates privately in Chestlist.
                   </span>
                 </label>
 
@@ -1122,7 +1124,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   disabled={!consentChecked || savingCycleSettings}
                   onClick={() => void handleToggleCycleTracking(true)}
                 >
-                  {savingCycleSettings ? 'Enabling...' : 'Enable Cycle Tracking'}
+                  {savingCycleSettings ? 'Enabling...' : 'Turn on cycle tracking'}
                 </StitchButton>
               </div>
             ) : (
@@ -1133,23 +1135,23 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                        <span className="text-[12px] font-semibold text-[var(--c-muted)]">
                           Current estimate
                         </span>
                         <h3 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
                           {cycleStatus?.phase
                             ? discreteMode
                               ? cycleStatus.discreteLabel
-                              : `${cycleStatus.phase} · Day ${cycleStatus.cycleDay}`
+                              : `${cycleStatus.phase}, Day ${cycleStatus.cycleDay}`
                             : 'Ready for your first log'}
                         </h3>
                       </div>
                       {cycleStatus?.nextPeriodDate && (
                         <div className="text-right">
-                          <span className="text-[12px] font-extrabold text-[var(--c-muted)] block">
+                          <span className="text-[12px] font-semibold text-[var(--c-muted)] block">
                             Next predicted
                           </span>
-                          <span className="text-xs font-extrabold text-[var(--c-primary-ink)] tabular-numbers">
+                          <span className="text-xs font-semibold text-[var(--c-primary-ink)] tabular-numbers">
                             {friendlyDate(cycleStatus.nextPeriodDate, 'short')}
                             {cycleStatus.daysUntilNextPeriod != null
                               ? ` (${cycleStatus.daysUntilNextPeriod}d)`
@@ -1168,12 +1170,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     onSubmit={handleAddCycleLog}
                     className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-3"
                   >
-                    <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                    <p className="text-xs font-semibold text-[var(--c-tertiary)]">
                       Log Period Dates
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">Start date</span>
+                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                          Start date
+                        </span>
                         <input
                           id="cycle-period-start"
                           type="date"
@@ -1184,7 +1188,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
                           End date (optional)
                         </span>
                         <input
@@ -1196,7 +1200,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       </label>
                     </div>
                     <label className="block space-y-1">
-                      <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
                         Private note (optional, encrypted)
                       </span>
                       <input
@@ -1209,14 +1213,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       />
                     </label>
                     <StitchButton type="submit" size="sm" disabled={savingCycleLog}>
-                      {savingCycleLog ? 'Saving...' : 'Save Period Log'}
+                      {savingCycleLog ? 'Saving…' : 'Save Period Log'}
                     </StitchButton>
                   </form>
 
                   {/* Cycle & Period Length Tuning */}
                   <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex flex-wrap items-end gap-3">
                     <label className="space-y-1 flex-1 min-w-[110px]">
-                      <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
                         Avg cycle (20–45d)
                       </span>
                       <input
@@ -1229,7 +1233,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       />
                     </label>
                     <label className="space-y-1 flex-1 min-w-[110px]">
-                      <span className="text-[12px] font-bold text-[var(--c-muted)]">
+                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
                         Avg period (2–10d)
                       </span>
                       <input
@@ -1271,7 +1275,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                   {/* Logged Periods History */}
                   {(data?.cycleLogs ?? []).length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                      <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                         Saved period logs
                       </p>
                       {(data?.cycleLogs ?? []).slice(0, 5).map((log) => (
@@ -1280,12 +1284,16 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                           className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-extrabold text-[var(--c-tertiary)] tabular-numbers">
+                            <p className="font-semibold text-[var(--c-tertiary)] tabular-numbers">
                               {friendlyDate(log.periodStartDate, 'short')}
-                              {log.periodEndDate ? ` to ${friendlyDate(log.periodEndDate, 'short')}` : ''}
+                              {log.periodEndDate
+                                ? ` to ${friendlyDate(log.periodEndDate, 'short')}`
+                                : ''}
                             </p>
                             {log.source === 'huawei_api' && (
-                              <p className="text-[12px] font-bold text-[var(--c-muted)]">From Huawei Health</p>
+                              <p className="text-[12px] font-medium text-[var(--c-muted)]">
+                                From Huawei Health
+                              </p>
                             )}
                             {log.notes && (
                               <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
@@ -1319,9 +1327,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <StitchMedallion tone="primary" size="md">
-                  <Cloud className="w-5 h-5" />
-                </StitchMedallion>
+                <ClayMedallion icon="cloud" size={44} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
@@ -1329,7 +1335,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     </h2>
                     <span
                       className={cn(
-                        'text-[12px] font-extrabold px-2 py-0.5 rounded-full',
+                        'text-[12px] font-semibold px-2 py-0.5 rounded-full',
                         huaweiCloudStatus?.status === 'connected'
                           ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
                           : huaweiCloudStatus?.status === 'reconnect_required'
@@ -1345,7 +1351,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Once connected, steps, distance, calories, active time, goals and workouts sync each time you open Chestlist, starting from the day you connect. Sleep, resting heart rate and stress come from your Huawei export, and period dates from your cycle log.
+                    Once connected, steps, distance, calories, active time, goals and workouts sync
+                    each time you open Chestlist, starting from the day you connect. Sleep, resting
+                    heart rate and stress come from your Huawei export, and period dates from your
+                    cycle log.
                   </p>
                 </div>
               </div>
@@ -1359,7 +1368,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             {huaweiCloudOpen && (
               <div className="pt-3 border-t border-[var(--c-border)] space-y-4">
                 {huaweiCloudError && (
-                  <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3.5 py-2.5 text-xs font-bold text-[var(--c-alert)] flex items-start gap-2">
+                  <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--c-alert)] flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{huaweiCloudError}</span>
                   </div>
@@ -1367,7 +1376,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
                 <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                    <p className="text-xs font-semibold text-[var(--c-tertiary)]">
                       {huaweiCloudStatus?.status === 'connected'
                         ? 'Huawei Health is connected'
                         : huaweiCloudStatus?.status === 'reconnect_required'
@@ -1428,18 +1437,19 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
                 {/* Other ways in, while cloud sync is unavailable */}
                 <div className="rounded-[16px] bg-[var(--c-soft)]/60 border border-[var(--c-border)] p-4 space-y-2">
-                  <p className="text-xs font-extrabold text-[var(--c-tertiary)]">
+                  <p className="text-xs font-semibold text-[var(--c-tertiary)]">
                     Other ways to bring in Huawei data
                   </p>
                   <ul className="list-disc list-inside text-[12px] font-semibold text-[var(--c-muted)] space-y-1 leading-relaxed">
                     <li>
-                      <strong className="text-[var(--c-tertiary)]">Huawei Screenshot</strong> at the top of this
-                      page reads one night&rsquo;s sleep (duration, bedtime, wake-up and stages).
+                      <strong className="text-[var(--c-tertiary)]">Huawei screenshot</strong> at the
+                      top of this page reads one night&rsquo;s sleep (duration, bedtime, wake-up and
+                      stages).
                     </li>
                     <li>
-                      <strong className="text-[var(--c-tertiary)]">Huawei Export</strong> imports your full history: in
-                      Huawei Health, tap Me › your profile picture › Privacy center › Request your data › Health, then
-                      upload the ZIP Huawei emails you.
+                      <strong className="text-[var(--c-tertiary)]">Huawei export</strong> imports
+                      your full history: in Huawei Health, tap Me › your profile picture › Privacy
+                      center › Request your data › Health, then upload the ZIP Huawei emails you.
                     </li>
                   </ul>
                 </div>
@@ -1454,12 +1464,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <StitchCard className="lg:col-span-7 space-y-4">
               <div className="flex items-center gap-2.5">
-                <StitchMedallion tone="primary" size="sm">
-                  <CloudSun className="w-4 h-4" />
-                </StitchMedallion>
+                <ClayMedallion icon="cloud" size={44} />
                 <div>
                   <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
-                    Mood, Weather &amp; Note
+                    Mood, weather and note
                   </h2>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                     Moods are logged once, in the night check-in on Overview.
@@ -1468,17 +1476,20 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               </div>
 
               <div className="space-y-2">
-                <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                <span className="text-[12px] font-semibold text-[var(--c-muted)]">
                   Moods from your night check-in
                 </span>
                 {(data?.todayCheckinMoods ?? []).length > 0 ? (
-                  <ul className="flex flex-wrap gap-1.5" aria-label="Moods logged in the night check-in">
+                  <ul
+                    className="flex flex-wrap gap-1.5"
+                    aria-label="Moods logged in the night check-in"
+                  >
                     {(data?.todayCheckinMoods ?? []).map((label) => {
                       const emotion = EMOTIONS.find((e) => e.label === label);
                       return (
                         <li
                           key={label}
-                          className="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-xs font-extrabold sk-raised text-[var(--c-tertiary)]"
+                          className="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-xs font-semibold sk-raised text-[var(--c-tertiary)]"
                         >
                           <MoodSticker moodKey={emotion?.key ?? ''} size={28} />
                           {label}
@@ -1499,7 +1510,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               </div>
 
               <div className="space-y-2">
-                <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                <span className="text-[12px] font-semibold text-[var(--c-muted)]">
                   Weather outside
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1512,7 +1523,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                         onClick={() => setSelectedWeather(w)}
                         aria-pressed={active}
                         className={cn(
-                          'px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer',
+                          'px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer',
                           active
                             ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border-transparent'
                             : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
@@ -1526,8 +1537,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               </div>
 
               <label className="block space-y-1">
-                <span className="text-[12px] font-extrabold text-[var(--c-muted)]">
-                  Short Mood Note
+                <span className="text-[12px] font-semibold text-[var(--c-muted)]">
+                  Short mood note
                 </span>
                 <textarea
                   rows={2}
@@ -1539,8 +1550,12 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 />
               </label>
 
-              <StitchButton size="sm" disabled={savingMood} onClick={() => void handleSaveMoodWeather()}>
-                {savingMood ? 'Saving...' : 'Save Weather & Note'}
+              <StitchButton
+                size="sm"
+                disabled={savingMood}
+                onClick={() => void handleSaveMoodWeather()}
+              >
+                {savingMood ? 'Saving…' : 'Save weather and note'}
               </StitchButton>
             </StitchCard>
 
@@ -1559,15 +1574,13 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             <StitchCard className="lg:col-span-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="primary" size="sm">
-                    <Wand2 className="w-4 h-4" />
-                  </StitchMedallion>
+                  <ClayMedallion icon="bulb" size={44} />
                   <div>
                     <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Energy Day Coach
+                      Plan my day
                     </h2>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      Matches your Planner tasks to today’s real energy budget
+                      Fits your tasks to how much energy you have
                     </p>
                   </div>
                 </div>
@@ -1582,7 +1595,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       <span>Planning...</span>
                     </>
                   ) : (
-                    <span>Plan My Day</span>
+                    <span>Plan my day</span>
                   )}
                 </StitchButton>
               </div>
@@ -1590,10 +1603,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
               {dayPlan ? (
                 <div className="space-y-3.5">
                   <div className="rounded-[16px] bg-[var(--c-primary-soft)] border border-[var(--c-border-strong)] p-3.5 space-y-1">
-                    <p className="text-[12px] font-extrabold text-[var(--c-primary-ink)]">
-                      {dayPlan.energyContext} · {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
+                    <p className="text-[12px] font-semibold text-[var(--c-primary-ink)]">
+                      {dayPlan.energyContext},{' '}
+                      {formatSleepDuration(dayPlan.recommendedCapacityMinutes)} focus budget
                     </p>
-                    <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed">
+                    <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
                       {dayPlan.summary}
                     </p>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
@@ -1603,7 +1617,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
                   {dayPlan.suggestedBlocks.length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)] flex items-center gap-1">
+                      <p className="text-[12px] font-semibold text-[var(--c-muted)] flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Suggested Gentle Blocks</span>
                       </p>
@@ -1612,10 +1626,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                           key={`${b.title}-${idx}`}
                           className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between text-xs"
                         >
-                          <span className="font-extrabold text-[var(--c-tertiary)] truncate">
+                          <span className="font-semibold text-[var(--c-tertiary)] truncate">
                             {b.title}
                           </span>
-                          <span className="text-[12px] font-bold text-[var(--c-muted)] tabular-numbers shrink-0">
+                          <span className="text-[12px] font-medium text-[var(--c-muted)] tabular-numbers shrink-0">
                             {formatMinuteOfDay(b.startMinute)} – {formatMinuteOfDay(b.endMinute)}
                           </span>
                         </div>
@@ -1625,13 +1639,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
                   {dayPlan.suggestedDeferrals.length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                      <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                         Okay to slide to a stronger day
                       </p>
                       {dayPlan.suggestedDeferrals.map((d) => (
                         <p key={d.taskId} className="text-xs font-semibold text-[var(--c-muted)]">
-                          • <span className="font-bold text-[var(--c-tertiary)]">{d.title}</span> →{' '}
-                          {friendlyDate(d.suggestedDate, 'short')} ({d.reason})
+                          •{' '}
+                          <span className="font-semibold text-[var(--c-tertiary)]">{d.title}</span>{' '}
+                          → {friendlyDate(d.suggestedDate, 'short')} ({d.reason})
                         </p>
                       ))}
                     </div>
@@ -1649,7 +1664,9 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               ) : (
                 <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                  Click <strong>Plan My Day</strong> anytime to turn your sleep, energy level, and open tasks into a calm, realistic schedule — nothing changes until you click Apply.
+                  Click <strong>Plan my day</strong> anytime to turn your sleep, energy level, and
+                  open tasks into a calm, realistic schedule — nothing changes until you click
+                  Apply.
                 </p>
               )}
             </StitchCard>
@@ -1658,15 +1675,13 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             <StitchCard className="lg:col-span-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <StitchMedallion tone="secondary" size="sm">
-                    <TrendingUp className="w-4 h-4" />
-                  </StitchMedallion>
+                  <ClayMedallion icon="chart" size={44} />
                   <div>
                     <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Personal Rhythm Patterns
+                      Your patterns
                     </h2>
                     <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      14–60 day non-medical insights from your logs
+                      How your sleep, moods and energy line up. Not medical advice.
                     </p>
                   </div>
                 </div>
@@ -1678,7 +1693,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                       type="button"
                       onClick={() => setPatternDays(d)}
                       className={cn(
-                        'px-2.5 py-1 rounded-[9px] text-[12px] font-extrabold border cursor-pointer',
+                        'px-2.5 py-1 rounded-[9px] text-[12px] font-semibold border cursor-pointer',
                         patternDays === d
                           ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border-transparent'
                           : 'bg-[var(--c-card-pure)] text-[var(--c-muted)] border-[var(--c-border)]'
@@ -1700,8 +1715,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
               {sleepLine.length >= 2 && (
                 <div className="space-y-1">
-                  <p className="text-[13px] font-bold text-[var(--c-muted)]">
-                    Sleep, last 30 days · dashed line is 7 hours
+                  <p className="text-[13px] font-medium text-[var(--c-muted)]">
+                    Sleep, last 30 days, dashed line is 7 hours
                   </p>
                   <AnimatedLineChart
                     points={sleepLine}
@@ -1716,11 +1731,11 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
 
               {patternReport ? (
                 <div className="space-y-3">
-                  <p className="text-xs font-bold text-[var(--c-tertiary)] leading-relaxed rounded-[14px] bg-[var(--c-secondary-soft)] p-3.5">
+                  <p className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed rounded-[14px] bg-[var(--c-secondary-soft)] p-3.5">
                     {patternReport.summary}
                   </p>
                   <div className="space-y-1.5">
-                    <p className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                       What stood out
                     </p>
                     <ul className="space-y-1">
@@ -1732,7 +1747,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     </ul>
                   </div>
                   <div className="space-y-1.5">
-                    <p className="text-[12px] font-extrabold text-[var(--c-muted)]">
+                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
                       Gentle ideas to try
                     </p>
                     <ul className="space-y-1">
@@ -1746,14 +1761,14 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 </div>
               ) : (
                 <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                  Pick a 14, 30, or 60-day window and tap <strong>Analyze</strong> to spot how your sleep hours, weather, moods, and cycle rhythm line up with your strongest days.
+                  Pick a 14, 30, or 60-day window and tap <strong>Analyze</strong> to spot how your
+                  sleep hours, weather, moods, and cycle rhythm line up with your strongest days.
                 </p>
               )}
             </StitchCard>
           </div>
         </div>
       )}
-      </StitchTabPanel>
-    </div>
+    </SpacePage>
   );
 };

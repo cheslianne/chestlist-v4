@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpDown, ChevronDown, ExternalLink, LayoutGrid, Plus, Table as TableIcon } from 'lucide-react';
 import {
+  ArrowUpDown,
+  ChevronDown,
+  ExternalLink,
+  LayoutGrid,
+  Plus,
+  Table as TableIcon,
+} from 'lucide-react';
+import {
+  SpaceHeader,
   ConfirmDeleteButton,
   EmptyState,
   StitchButton,
@@ -32,7 +40,8 @@ import { cn } from '../../lib/cn';
 import { friendlyDate } from '@chestlist/domain/dates';
 
 const COURSES_KEY = ['learning-courses'] as const;
-const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
+const mins = (m: number) =>
+  m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`;
 
 type SortKey = 'title' | 'status' | 'progress' | 'platform' | 'target' | 'week';
 
@@ -40,7 +49,9 @@ type SortKey = 'title' | 'status' | 'progress' | 'platform' | 'target' | 'week';
  * Learning (ADR-064), its own space in the sidebar: courses with modules to tick, minutes studied per day,
  * shown as cards or as a sortable table.
  */
-export const LearningView: React.FC<{ showToast?: (message: string) => void }> = ({ showToast }) => {
+export const LearningView: React.FC<{ showToast?: (message: string) => void }> = ({
+  showToast,
+}) => {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: COURSES_KEY, queryFn: fetchCourses });
   const refresh = () => qc.invalidateQueries({ queryKey: COURSES_KEY });
@@ -59,40 +70,46 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-[26px] leading-tight sm:text-[34px] text-[var(--c-tertiary)]">Learning</h1>
-          <p className="text-[13px] font-semibold text-[var(--c-muted)]">
-            {courses.length
-              ? `${mins(weekMinutes)} studied in the last 7 days across ${courses.length} course${courses.length === 1 ? '' : 's'}.`
-              : 'Track the courses you take, one module at a time.'}
-          </p>
-        </div>
+      <SpaceHeader
+        title="Learning"
+        icon="cap"
+        description={
+          courses.length
+            ? `${mins(weekMinutes)} studied in the last 7 days across ${courses.length} course${courses.length === 1 ? '' : 's'}.`
+            : 'Track the courses you take, one module at a time.'
+        }
+      >
         {courses.length > 0 && (
-        <div role="group" aria-label="Show courses as" className="inline-flex rounded-full bg-[var(--c-soft)] p-1">
-          {(
-            [
-              ['cards', 'Cards', LayoutGrid],
-              ['table', 'Table', TableIcon],
-            ] as const
-          ).map(([v, label, Icon]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={layout === v}
-              onClick={() => setLayout(v)}
-              className={cn(
-                'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-                layout === v ? 'bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)]' : 'text-[var(--c-tertiary)]'
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
+          <div
+            role="group"
+            aria-label="Show courses as"
+            className="inline-flex rounded-full sk-well p-1"
+          >
+            {(
+              [
+                ['cards', 'Cards', LayoutGrid],
+                ['table', 'Table', TableIcon],
+              ] as const
+            ).map(([v, label, Icon]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={layout === v}
+                onClick={() => setLayout(v)}
+                className={cn(
+                  'inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+                  layout === v
+                    ? 'at-picked !rounded-full text-[var(--c-tertiary)]'
+                    : 'text-[var(--c-tertiary)]'
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
         )}
-      </header>
+      </SpaceHeader>
 
       <AddCourseForm
         empty={!q.isLoading && !q.isError && courses.length === 0}
@@ -104,7 +121,11 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
       ) : q.isError ? (
         <p role="alert" className="text-[13px] font-semibold text-[var(--c-alert)]">
           Your courses did not load.{' '}
-          <button type="button" onClick={() => void q.refetch()} className="font-extrabold underline cursor-pointer">
+          <button
+            type="button"
+            onClick={() => void q.refetch()}
+            className="font-semibold underline cursor-pointer"
+          >
             Try again
           </button>
         </p>
@@ -114,13 +135,28 @@ export const LearningView: React.FC<{ showToast?: (message: string) => void }> =
         <ul className="grid gap-4 lg:grid-cols-2">
           <AnimatePresence initial={false}>
             {courses.map((c) => (
-              <motion.li key={c.id} layout transition={springSoft} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <motion.li
+                key={c.id}
+                layout
+                transition={springSoft}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+              >
                 <CourseCard
                   course={c}
-                  onStatus={(status) => run(() => updateCourse(c.id, { status }), 'Could not update the course.')}
-                  onModule={(id, done) => run(() => setModuleDone(id, done), 'Could not update the module.')}
-                  onAddModule={(title) => run(() => addModule(c.id, title), 'Could not add the module.')}
-                  onDeleteModule={(id) => run(() => deleteModule(id), 'Could not remove the module.')}
+                  onStatus={(status) =>
+                    run(() => updateCourse(c.id, { status }), 'Could not update the course.')
+                  }
+                  onModule={(id, done) =>
+                    run(() => setModuleDone(id, done), 'Could not update the module.')
+                  }
+                  onAddModule={(title) =>
+                    run(() => addModule(c.id, title), 'Could not add the module.')
+                  }
+                  onDeleteModule={(id) =>
+                    run(() => deleteModule(id), 'Could not remove the module.')
+                  }
                   onLog={(m) =>
                     run(async () => {
                       await logStudy(c.id, m);
@@ -155,9 +191,16 @@ const CourseCard: React.FC<{
     <article className="sk-card space-y-3 rounded-[24px] border bg-[var(--c-card)] p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-[19px] leading-tight text-[var(--c-tertiary)]">{course.title}</h3>
+          <h3 className="font-display text-[19px] leading-tight text-[var(--c-tertiary)]">
+            {course.title}
+          </h3>
           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-            {[course.platform, course.targetDate ? `finish by ${friendlyDate(course.targetDate, 'short')}` : null].filter(Boolean).join(' · ') || 'No platform set'}
+            {[
+              course.platform,
+              course.targetDate ? `finish by ${friendlyDate(course.targetDate, 'short')}` : null,
+            ]
+              .filter(Boolean)
+              .join(', ') || 'No platform set'}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -172,18 +215,25 @@ const CourseCard: React.FC<{
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           )}
-          <ConfirmDeleteButton itemLabel={`course: ${course.title}`} onConfirm={() => void onDelete()} />
+          <ConfirmDeleteButton
+            itemLabel={`course: ${course.title}`}
+            onConfirm={() => void onDelete()}
+          />
         </div>
       </div>
 
       <div className="space-y-1">
-        <div className="flex justify-between text-[12px] font-extrabold tabular-numbers">
+        <div className="flex justify-between text-[12px] font-semibold tabular-numbers">
           <span className="text-[var(--c-muted)]">
             {p.total ? `${p.done} of ${p.total} modules` : 'No modules yet'}
           </span>
           <span className="text-[var(--c-secondary-ink)]">{p.percent}%</span>
         </div>
-        <StitchProgressTrack value={p.percent} tone={p.percent === 100 ? 'secondary' : 'primary'} label={`${course.title} progress`} />
+        <StitchProgressTrack
+          value={p.percent}
+          tone={p.percent === 100 ? 'secondary' : 'primary'}
+          label={`${course.title} progress`}
+        />
       </div>
 
       {next && (
@@ -194,15 +244,13 @@ const CourseCard: React.FC<{
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[12px] font-bold text-[var(--c-muted)]">
-          Studied today?
-        </span>
+        <span className="text-[12px] font-medium text-[var(--c-muted)]">Studied today?</span>
         {[15, 30, 60].map((m) => (
           <StitchButton key={m} variant="outlined" size="sm" onClick={() => void onLog(m)}>
             +{mins(m)}
           </StitchButton>
         ))}
-        <span className="ml-auto text-[12px] font-bold tabular-numbers text-[var(--c-muted)]">
+        <span className="ml-auto text-[12px] font-medium tabular-numbers text-[var(--c-muted)]">
           {mins(course.minutesThisWeek)} this week
         </span>
       </div>
@@ -212,7 +260,7 @@ const CourseCard: React.FC<{
           value={course.status}
           onChange={(e) => void onStatus(e.target.value as CourseStatus)}
           aria-label={`Status of ${course.title}`}
-          className="chest-input px-2 py-1 text-[12px] font-bold"
+          className="chest-input px-2 py-1 text-[12px] font-semibold"
         >
           {COURSE_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -224,16 +272,24 @@ const CourseCard: React.FC<{
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="ml-auto inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-full px-3 text-[12px] font-extrabold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+          className="ml-auto inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-[var(--c-tertiary)] hover:bg-[var(--c-soft)] cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
         >
           Modules
-          <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+          <ChevronDown
+            className={cn('h-4 w-4 transition-transform', open && 'rotate-180')}
+            aria-hidden="true"
+          />
         </button>
       </div>
 
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
             <ul className="space-y-1">
               {[...course.modules]
                 .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -245,10 +301,18 @@ const CourseCard: React.FC<{
                       onCheckedChange={(next) => void onModule(m.id, next)}
                       label={`${m.done ? 'Not done' : 'Done'}: ${m.title}`}
                     />
-                    <span className={cn('flex-1 text-[13px] font-bold', m.done ? 'text-[var(--c-muted)] line-through' : 'text-[var(--c-tertiary)]')}>
+                    <span
+                      className={cn(
+                        'flex-1 text-[13px] font-semibold',
+                        m.done ? 'text-[var(--c-muted)] line-through' : 'text-[var(--c-tertiary)]'
+                      )}
+                    >
                       {m.title}
                     </span>
-                    <ConfirmDeleteButton itemLabel={`module: ${m.title}`} onConfirm={() => void onDeleteModule(m.id)} />
+                    <ConfirmDeleteButton
+                      itemLabel={`module: ${m.title}`}
+                      onConfirm={() => void onDeleteModule(m.id)}
+                    />
                   </li>
                 ))}
             </ul>
@@ -326,11 +390,13 @@ const CourseTable: React.FC<{ courses: Course[] }> = ({ courses }) => {
                 key={col.key}
                 scope="col"
                 aria-sort={sort.key === col.key ? (sort.asc ? 'ascending' : 'descending') : 'none'}
-                className="px-4 py-3 font-extrabold text-[var(--c-muted)]"
+                className="px-4 py-3 font-semibold text-[var(--c-muted)]"
               >
                 <button
                   type="button"
-                  onClick={() => setSort((s) => ({ key: col.key, asc: s.key === col.key ? !s.asc : true }))}
+                  onClick={() =>
+                    setSort((s) => ({ key: col.key, asc: s.key === col.key ? !s.asc : true }))
+                  }
                   className="inline-flex items-center gap-1 cursor-pointer rounded-[6px] outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
                 >
                   {col.label}
@@ -338,7 +404,7 @@ const CourseTable: React.FC<{ courses: Course[] }> = ({ courses }) => {
                 </button>
               </th>
             ))}
-            <th scope="col" className="px-4 py-3 font-extrabold text-[var(--c-muted)]">
+            <th scope="col" className="px-4 py-3 font-semibold text-[var(--c-muted)]">
               Next module
             </th>
           </tr>
@@ -348,24 +414,37 @@ const CourseTable: React.FC<{ courses: Course[] }> = ({ courses }) => {
             const p = courseProgress(c);
             return (
               <tr key={c.id} className="border-b border-[var(--c-border)] last:border-0">
-                <th scope="row" className="px-4 py-3 font-bold text-[var(--c-tertiary)]">
+                <th scope="row" className="px-4 py-3 font-semibold text-[var(--c-tertiary)]">
                   {c.title}
                 </th>
                 <td className="px-4 py-3">
-                  <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-extrabold text-[var(--c-tertiary)]">
+                  <span className="rounded-full bg-[var(--c-soft)] px-2 py-0.5 text-[12px] font-semibold text-[var(--c-tertiary)]">
                     {COURSE_STATUS_LABEL[c.status]}
                   </span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <StitchProgressTrack value={p.percent} tone="secondary" label={`${c.title} progress`} className="w-24" />
-                    <span className="tabular-numbers font-bold text-[var(--c-muted)]">{p.percent}%</span>
+                    <StitchProgressTrack
+                      value={p.percent}
+                      tone="secondary"
+                      label={`${c.title} progress`}
+                      className="w-24"
+                    />
+                    <span className="tabular-numbers font-medium text-[var(--c-muted)]">
+                      {p.percent}%
+                    </span>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-[var(--c-tertiary)]">{c.platform ?? ''}</td>
-                <td className="px-4 py-3 tabular-numbers text-[var(--c-tertiary)]">{c.targetDate ?? ''}</td>
-                <td className="px-4 py-3 tabular-numbers text-[var(--c-tertiary)]">{mins(c.minutesThisWeek)}</td>
-                <td className="px-4 py-3 text-[var(--c-tertiary)]">{nextModule(c)?.title ?? (p.total ? 'All done' : '')}</td>
+                <td className="px-4 py-3 tabular-numbers text-[var(--c-tertiary)]">
+                  {c.targetDate ?? ''}
+                </td>
+                <td className="px-4 py-3 tabular-numbers text-[var(--c-tertiary)]">
+                  {mins(c.minutesThisWeek)}
+                </td>
+                <td className="px-4 py-3 text-[var(--c-tertiary)]">
+                  {nextModule(c)?.title ?? (p.total ? 'All done' : '')}
+                </td>
               </tr>
             );
           })}
@@ -403,7 +482,7 @@ const AddCourseForm: React.FC<{
     );
     if (!empty) return button;
     return (
-      <EmptyState icon="graduation-cap" title="Your first course goes here" action={button} className="mt-8">
+      <EmptyState icon="cap" title="Your first course goes here" action={button} className="mt-8">
         Add a course and list its modules. You can then tick them off and log the minutes you study.
       </EmptyState>
     );
@@ -440,25 +519,56 @@ const AddCourseForm: React.FC<{
           .finally(() => setBusy(false));
       }}
     >
-      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
         Course name
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} autoComplete="off" className="chest-input px-3 py-2 text-[14px]" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={140}
+          autoComplete="off"
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
-      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
         Platform (optional)
-        <input value={platform} onChange={(e) => setPlatform(e.target.value)} maxLength={60} autoComplete="off" placeholder="Coursera, YouTube, school" className="chest-input px-3 py-2 text-[14px]" />
+        <input
+          value={platform}
+          onChange={(e) => setPlatform(e.target.value)}
+          maxLength={60}
+          autoComplete="off"
+          placeholder="Coursera, YouTube, school"
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
-      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
         Link (optional)
-        <input value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} inputMode="url" autoComplete="off" placeholder="https://" className="chest-input px-3 py-2 text-[14px]" />
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          maxLength={500}
+          inputMode="url"
+          autoComplete="off"
+          placeholder="https://"
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
-      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)]">
+      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)]">
         Finish by (optional)
-        <input type="date" value={target} onChange={(e) => setTarget(e.target.value)} className="chest-input px-3 py-2 text-[14px]" />
+        <input
+          type="date"
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
-      <label className="flex flex-col gap-1 text-[12px] font-bold text-[var(--c-muted)] sm:col-span-2">
+      <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--c-muted)] sm:col-span-2">
         Modules, one per line (optional)
-        <textarea value={modules} onChange={(e) => setModules(e.target.value)} rows={4} className="chest-input px-3 py-2 text-[14px]" />
+        <textarea
+          value={modules}
+          onChange={(e) => setModules(e.target.value)}
+          rows={4}
+          className="chest-input px-3 py-2 text-[14px]"
+        />
       </label>
       <div className="flex gap-2 sm:col-span-2">
         <StitchButton type="submit" disabled={busy || !title.trim()}>

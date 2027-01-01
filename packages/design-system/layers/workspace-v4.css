@@ -8,14 +8,22 @@
   /* Tier 1: the one lead panel on a page. Tier 2 is .chest-card. Tier 3, below, has no box. */
   .chest-panel-lead {
     border-radius: 28px;
-    border: 1px solid color-mix(in oklab, var(--c-border-strong) 82%, transparent);
-    background-color: var(--c-card-pure);
-    background-image: radial-gradient(
-      42rem 20rem at 0% 0%,
-      color-mix(in oklab, var(--c-primary-soft) 82%, transparent),
-      transparent 70%
+    border: 1px solid color-mix(in srgb, var(--c-thread) 50%, transparent);
+    background-color: var(--c-card);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sk-light) 62%, transparent) 0,
+      transparent 110px
     );
-    box-shadow: var(--chest-v4-shadow-lift);
+    box-shadow: var(--sk-card-lift);
+  }
+
+  [data-mode='dark'] .chest-panel-lead {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c-primary) 9%, transparent) 0,
+      transparent 110px
+    );
   }
 
   .chest-section-title {
@@ -35,7 +43,7 @@
     gap: 2px;
     padding: 4px;
     border-radius: 14px;
-    background-color: var(--c-soft);
+    background-color: var(--c-well);
     box-shadow: var(--sk-well-shadow);
   }
 
@@ -51,14 +59,14 @@
     padding-inline: 0.875rem;
     border-radius: 10px;
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
     color: var(--c-muted);
     cursor: pointer;
     transition: color 150ms ease;
 
     &:hover,
-    &[aria-pressed="true"] {
+    &[aria-pressed='true'] {
       color: var(--c-tertiary);
     }
   }
@@ -76,7 +84,7 @@
     border-radius: 10px;
     border: 1px solid var(--c-border);
     background-color: var(--c-card-pure);
-    box-shadow: var(--sk-btn-shadow);
+    box-shadow: var(--sk-elevated);
   }
 
   /* Quiet row action: no fill until pointed at or focused */
@@ -98,7 +106,7 @@
       background-color: var(--c-soft);
     }
 
-    &[data-tone="danger"]:hover {
+    &[data-tone='danger']:hover {
       color: var(--c-alert);
       background-color: var(--c-alert-soft);
     }
@@ -159,27 +167,13 @@
     }
   }
 
-  /* Category tile: a pastel square with the clay icon; the name is always written beside it */
-  .chest-cat-tile {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    inline-size: 38px;
-    block-size: 38px;
-    border-radius: 13px;
-    background-color: color-mix(in oklab, var(--cat, var(--c-soft)) 78%, var(--c-card-pure));
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, #ffffff 46%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--c-tertiary) 10%, transparent);
-  }
-
-  /* Meter: recessed track, flat fill */
+  /* Meter: carved track, glossy enamel fill */
   .chest-meter {
     position: relative;
-    block-size: 10px;
+    block-size: 12px;
+    padding: 2px;
     border-radius: 9999px;
-    background-color: var(--c-soft);
+    background-color: var(--c-well);
     box-shadow: var(--sk-well-shadow);
     overflow: hidden;
   }
@@ -188,6 +182,12 @@
     block-size: 100%;
     border-radius: inherit;
     transform-origin: left center;
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 44%, transparent),
+      transparent 50%,
+      color-mix(in srgb, #000 10%, transparent)
+    );
   }
 
   /* Dialog: centred card from 640px, a sheet from the bottom edge below it */
@@ -195,7 +195,7 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    background-color: color-mix(in oklab, #1d1412 48%, transparent);
+    background-color: var(--c-scrim);
   }
 
   .chest-dialog-panel {
@@ -258,35 +258,35 @@
     }
   }
 
-  .chest-overlay[data-state="open"] {
+  .chest-overlay[data-state='open'] {
     animation: chest-fade 200ms ease-out;
   }
 
-  .chest-overlay[data-state="closed"] {
+  .chest-overlay[data-state='closed'] {
     animation: chest-fade 150ms ease-in reverse forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chest-dialog-panel[data-state="open"] {
+    .chest-dialog-panel[data-state='open'] {
       animation: chest-fade 120ms ease-out;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .chest-dialog-panel[data-state="open"] {
+    .chest-dialog-panel[data-state='open'] {
       animation: chest-dialog-in 240ms var(--ease-soft);
     }
 
-    .chest-dialog-panel[data-state="closed"] {
+    .chest-dialog-panel[data-state='closed'] {
       animation: chest-dialog-out 150ms ease-in forwards;
     }
 
     @media (max-width: 639.98px) {
-      .chest-dialog-panel[data-state="open"] {
+      .chest-dialog-panel[data-state='open'] {
         animation: chest-sheet-in 320ms var(--ease-soft);
       }
 
-      .chest-dialog-panel[data-state="closed"] {
+      .chest-dialog-panel[data-state='closed'] {
         animation: chest-sheet-out 200ms ease-in forwards;
       }
     }

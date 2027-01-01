@@ -52,8 +52,26 @@ interface ManageCategoriesModalProps {
 }
 
 const EMOJI_PRESETS = [
-  '🍽️', '☕', '🎉', '🐾', '🚌', '🎬', '🏠', '👕', '✨', '💊',
-  '📚', '💡', '🎁', '📦', '🛍️', '🎮', '🏋️', '✈️', '🎵', '🧾',
+  '🍽️',
+  '☕',
+  '🎉',
+  '🐾',
+  '🚌',
+  '🎬',
+  '🏠',
+  '👕',
+  '✨',
+  '💊',
+  '📚',
+  '💡',
+  '🎁',
+  '📦',
+  '🛍️',
+  '🎮',
+  '🏋️',
+  '✈️',
+  '🎵',
+  '🧾',
 ];
 
 export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
@@ -285,10 +303,14 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
       const movedExpenses = pendingRemoval.expenseCount > 0 && !payload.keepExistingOnExpenses;
 
       if (pendingRemoval.kind === 'category') {
-        await removeOrHideCategory(pendingRemoval.category.id, payload.moveToTargetId || undefined, {
-          keepExistingOnExpenses: payload.keepExistingOnExpenses,
-          learnedRuleAction: payload.learnedRuleAction,
-        });
+        await removeOrHideCategory(
+          pendingRemoval.category.id,
+          payload.moveToTargetId || undefined,
+          {
+            keepExistingOnExpenses: payload.keepExistingOnExpenses,
+            learnedRuleAction: payload.learnedRuleAction,
+          }
+        );
         if (editingCatId === pendingRemoval.category.id) {
           setEditingCatId(null);
         }
@@ -398,8 +420,9 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-150">
-      <div ref={dialogRef}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--c-scrim)] backdrop-blur-xs animate-in fade-in duration-150">
+      <div
+        ref={dialogRef}
         className="bg-[var(--c-card-pure)] rounded-[24px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-150 overflow-hidden"
         role="dialog"
         aria-modal="true"
@@ -412,7 +435,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
               id="manage-categories-title"
               className="font-display text-[19px] leading-snug text-[var(--color-text)]"
             >
-              Settings · Categories
+              Settings, Categories
             </h2>
             <p className="text-xs text-[var(--color-muted)] mt-0.5">
               Customize primary categories, subcategories, and learned AI rules
@@ -426,7 +449,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                 setIsAddingCategory(!isAddingCategory);
                 setEditingCatId(null);
               }}
-              className="chest-button-primary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="sk-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
               aria-label="Add primary category"
             >
               <Plus className="w-4 h-4" />
@@ -447,7 +470,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
         <div className="px-5 sm:px-6 py-3 bg-[var(--color-container)]/25 border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[var(--color-text)]">Subcategory</span>
+              <span className="text-xs font-semibold text-[var(--color-text)]">Subcategory</span>
               <span className="text-[12px] text-[var(--color-muted)]">
                 {useSubcategories
                   ? 'Show & suggest subcategories (e.g. Food › Lunch)'
@@ -497,7 +520,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
               className="p-4 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 animate-in fade-in"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--color-text)]">
+                <span className="text-xs font-semibold text-[var(--color-text)]">
                   New primary category
                 </span>
                 <button
@@ -566,7 +589,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                       key={swatch}
                       type="button"
                       onClick={() => setNewCatColor(swatch)}
-                      className={`w-7 h-7 rounded-full border border-black/15 cursor-pointer transition-transform ${
+                      className={`w-7 h-7 rounded-full border border-[var(--c-border-strong)] cursor-pointer transition-transform ${
                         newCatColor === swatch
                           ? 'ring-2 ring-[var(--color-primary)] scale-110'
                           : 'hover:scale-105'
@@ -576,7 +599,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                     />
                   ))}
                   <span
-                    className="ml-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-black/10"
+                    className="ml-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-[var(--c-border-strong)]"
                     style={{ backgroundColor: newCatColor, color: '#3A2E33' }}
                   >
                     <CategoryIcon icon={newCatEmoji || '🏷️'} />
@@ -589,7 +612,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSavingNewCat || !newCatName.trim()}
-                  className="chest-button-primary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="sk-btn px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {isSavingNewCat ? 'Saving...' : 'Create category'}
                 </button>
@@ -601,7 +624,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
           {editingCategory && (
             <div className="p-4 rounded-[18px] bg-[var(--color-surface)] border-2 border-[var(--color-primary)]/40 space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-                <span className="text-xs font-bold text-[var(--color-text)]">
+                <span className="text-xs font-semibold text-[var(--color-text)]">
                   Editing: {editingCategory.label}
                 </span>
                 <button
@@ -642,7 +665,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSaveCategoryDetails}
-                    className="chest-button-primary w-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                    className="sk-btn w-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Save</span>
@@ -656,7 +679,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                     key={swatch}
                     type="button"
                     onClick={() => setEditCatColor(swatch)}
-                    className={`w-6 h-6 rounded-full border border-black/15 cursor-pointer ${
+                    className={`w-6 h-6 rounded-full border border-[var(--c-border-strong)] cursor-pointer ${
                       editCatColor === swatch ? 'ring-2 ring-[var(--color-primary)] scale-110' : ''
                     }`}
                     style={{ backgroundColor: swatch }}
@@ -668,8 +691,9 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
               {/* Subcategories editor inside edit panel */}
               <div className="pt-2 border-t border-[var(--color-border)] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-bold text-[var(--color-muted)]">
-                    Subcategories ({editingCategory.subcategories.filter((s) => !s.isArchived).length})
+                  <span className="text-[12px] font-semibold text-[var(--color-muted)]">
+                    Subcategories (
+                    {editingCategory.subcategories.filter((s) => !s.isArchived).length})
                   </span>
                 </div>
 
@@ -685,7 +709,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                   <button
                     type="submit"
                     disabled={!newSubLabel.trim()}
-                    className="chest-button-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    className="sk-raised sk-press px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -743,7 +767,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => void handleSaveSubEdit(sub.id)}
-                                className="px-2 py-1 rounded-[8px] bg-[var(--color-primary)] text-white text-[12px] font-semibold cursor-pointer"
+                                className="px-2 py-1 rounded-[8px] bg-[var(--color-primary)] text-[var(--c-on-primary)] text-[12px] font-semibold cursor-pointer"
                               >
                                 Save
                               </button>
@@ -783,8 +807,14 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                                 ? 'inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] text-[12px] font-semibold cursor-pointer'
                                 : 'p-1 rounded hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] cursor-pointer'
                             }
-                            aria-label={sub.userId === null ? `Hide ${sub.label}` : `Delete ${sub.label}`}
-                            title={sub.userId === null ? 'Hide default subcategory' : 'Delete subcategory'}
+                            aria-label={
+                              sub.userId === null ? `Hide ${sub.label}` : `Delete ${sub.label}`
+                            }
+                            title={
+                              sub.userId === null
+                                ? 'Hide default subcategory'
+                                : 'Delete subcategory'
+                            }
                           >
                             {sub.userId === null ? (
                               <>
@@ -854,7 +884,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-black/10"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--c-border-strong)]"
                             style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                           >
                             <CategoryIcon icon={cat.icon} />
@@ -896,7 +926,9 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                               ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] bg-[var(--c-soft)] hover:bg-[var(--c-soft)] text-[var(--color-muted)] hover:text-[var(--color-text)] text-xs font-semibold transition-colors cursor-pointer'
                               : 'inline-flex items-center justify-center p-1.5 rounded-[10px] bg-[var(--c-alert-soft)] hover:bg-[var(--c-alert-soft)] text-[var(--c-alert)] transition-colors cursor-pointer'
                           }
-                          aria-label={cat.userId === null ? `Hide ${cat.label}` : `Delete ${cat.label}`}
+                          aria-label={
+                            cat.userId === null ? `Hide ${cat.label}` : `Delete ${cat.label}`
+                          }
                           title={cat.userId === null ? 'Hide default category' : 'Delete category'}
                         >
                           {cat.userId === null ? (
@@ -919,7 +951,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
           {/* Hidden Categories & Subcategories */}
           {(archivedDefaults.length > 0 || archivedDefaultSubcategories.length > 0) && (
             <div className="pt-3 border-t border-[var(--color-border)] space-y-2.5">
-              <h3 className="text-[12px] font-bold text-[var(--color-muted)]">
+              <h3 className="text-[12px] font-semibold text-[var(--color-muted)]">
                 Hidden categories ({archivedDefaults.length + archivedDefaultSubcategories.length})
               </h3>
               <div className="space-y-1.5">
@@ -930,7 +962,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-black/10"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--c-border-strong)]"
                         style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                       >
                         <CategoryIcon icon={cat.icon} />
@@ -989,7 +1021,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
           {/* Learned Rules Section */}
           <div className="pt-4 border-t border-[var(--color-border)] space-y-2.5">
             <div>
-              <h3 className="text-xs font-bold text-[var(--color-text)]">
+              <h3 className="text-xs font-semibold text-[var(--color-text)]">
                 Learned rules ({learnedRules.length})
               </h3>
               <p className="text-[12px] text-[var(--color-muted)]">
@@ -999,7 +1031,8 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
 
             {learnedRules.length === 0 ? (
               <p className="text-xs text-[var(--color-muted)] italic py-2">
-                No learned rules yet. Change a suggested category on the Add Expense form to teach Chestlist.
+                No learned rules yet. Change a suggested category on the Add Expense form to teach
+                Chestlist.
               </p>
             ) : (
               <div className="space-y-1.5">
@@ -1021,7 +1054,7 @@ export const ManageCategoriesModal: React.FC<ManageCategoriesModalProps> = ({
                         <span className="text-[var(--color-muted)]">→</span>
                         {cat ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold border border-black/10"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold border border-[var(--c-border-strong)]"
                             style={{ backgroundColor: cat.color, color: '#3A2E33' }}
                           >
                             <CategoryIcon icon={cat.icon} />
