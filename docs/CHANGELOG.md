@@ -17,6 +17,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Time plan and tasks are linked (`ADR-083`):** adding a time block also lists it under Tasks. Renaming it or ticking it done in one place updates the other, and older blocks have an Add to tasks button.
+- **Tasks can be arranged (`ADR-083`):** drag a task, or use Arrange and its up and down buttons. Starred tasks are High and stay on top, and a task moved among another priority takes it.
+- **Calendar shows top priority only (`ADR-083`):** your High, Urgent and starred plans, beside Google events, imported timetables and money dates.
 - **Boutique Tactile Atelier look (`ADR-082`):** Every space and the signed-out pages share porcelain cards, keycap buttons, carved wells, clay icons and enamel details, on a stitched linen sidebar with a ceramic and brass crest. It replaces the ring notebook. The stacked wallet cards are unchanged.
 - **Stronger themes:** all 4 themes have warmer canvases and clearer accents in light and Warm Dark, and expense categories have their own pastel colors.
 - **Overview:** a tear-off date, habits you can stamp in place, a water glass and an energy battery. An empty vision board no longer takes the top of the page.

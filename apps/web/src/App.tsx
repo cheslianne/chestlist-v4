@@ -37,6 +37,7 @@ import { DEFAULT_THEME, normalizeThemeName } from './lib/themes';
 import { getManilaDateString } from '@chestlist/domain/dates';
 import { expensesInWeek } from '@chestlist/domain/budget';
 import { PRIORITY_META } from '@chestlist/domain/planner';
+import { starredPriority } from '@chestlist/domain/taskList';
 import type { DayPlanProposal } from '@chestlist/domain/energy';
 import type { YearlyHabitDashboard } from '@chestlist/domain/habits';
 import { useDiscreteMode } from './hooks/useDiscreteMode';
@@ -806,8 +807,10 @@ function ChestlistApp() {
   // Apply Gemini Energy Day Coach Proposal to Planner -> Today
   const handleApplyDayPlanToPlanner = async (plan: DayPlanProposal) => {
     for (const taskId of plan.suggestedTop3TaskIds) {
+      const task = plannerData?.tasks.find((t) => t.id === taskId);
       await updatePlannerTask(taskId, {
         isTopThree: true,
+        ...(task && { priority: starredPriority(task.priority) }),
         scheduledDate: plan.date,
       }).catch(() => {});
     }

@@ -271,6 +271,9 @@ export interface LifeStore {
   ): Promise<DailyPlan>;
 
   listTimeBlocks(userId: string, fromDate: string, toDate: string): Promise<TimeBlock[]>;
+  getTimeBlock(userId: string, blockId: string): Promise<TimeBlock | null>;
+  /** Every block linked to a task, on any day (ADR-083). */
+  listTaskBlocks(userId: string, taskId: string): Promise<TimeBlock[]>;
   createTimeBlock(userId: string, input: Omit<TimeBlock, 'id'>): Promise<TimeBlock>;
   updateTimeBlock(
     userId: string,
@@ -1590,6 +1593,27 @@ export class SupabaseLifeStore implements LifeStore {
     return (data || []).map((row) => this.mapTimeBlockRow(row as Record<string, unknown>));
   }
 
+  async getTimeBlock(userId: string, blockId: string): Promise<TimeBlock | null> {
+    const { data, error } = await this.admin
+      .from('time_blocks')
+      .select('*')
+      .eq('id', blockId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? this.mapTimeBlockRow(data as Record<string, unknown>) : null;
+  }
+
+  async listTaskBlocks(userId: string, taskId: string): Promise<TimeBlock[]> {
+    const { data, error } = await this.admin
+      .from('time_blocks')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('task_id', taskId);
+    if (error) throw error;
+    return (data || []).map((row) => this.mapTimeBlockRow(row as Record<string, unknown>));
+  }
+
   async createTimeBlock(userId: string, input: Omit<TimeBlock, 'id'>): Promise<TimeBlock> {
     const { data, error } = await this.admin
       .from('time_blocks')
@@ -2595,6 +2619,14 @@ export class InMemoryLifeStore implements LifeStore {
           ? a.planDate.localeCompare(b.planDate)
           : a.startMinute - b.startMinute
       );
+  }
+
+  async getTimeBlock(userId: string, blockId: string): Promise<TimeBlock | null> {
+    return (this.timeBlocks.get(userId) ?? []).find((b) => b.id === blockId) ?? null;
+  }
+
+  async listTaskBlocks(userId: string, taskId: string): Promise<TimeBlock[]> {
+    return (this.timeBlocks.get(userId) ?? []).filter((b) => b.taskId === taskId);
   }
 
   async createTimeBlock(userId: string, input: Omit<TimeBlock, 'id'>): Promise<TimeBlock> {
