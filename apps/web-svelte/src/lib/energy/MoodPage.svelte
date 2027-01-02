@@ -5,9 +5,11 @@
   import DayPicker from '../ui/DayPicker.svelte';
   import Loaded from '../ui/Loaded.svelte';
   import Medallion from '../ui/Medallion.svelte';
+  import NoteList from '../ui/NoteList.svelte';
   import DayPlanCard from './DayPlanCard.svelte';
   import MoodMonth from './MoodMonth.svelte';
   import MoodPicker from './MoodPicker.svelte';
+  import { moodNotes } from './moods.js';
   import PatternsCard from './PatternsCard.svelte';
   import WeatherNote from './WeatherNote.svelte';
 
@@ -32,7 +34,14 @@
         <hr class="ui-rule" />
         {#key day.date}<WeatherNote log={data.dailyLog} date={day.date} />{/key}
       </section>
-      <MoodMonth moodsByDate={data.moodsByDate ?? {}} />
+      <MoodMonth moodsByDate={data.moodsByDate ?? {}}>
+        <NoteList
+          title="Your notes, last 30 days"
+          days={moodNotes(data.recentLogs ?? [])}
+          empty="Notes you save with your mood are listed here."
+          onpick={day.pick}
+        />
+      </MoodMonth>
     </div>
     <div class="energy-pair">
       <PatternsCard {data} date={day.date} />

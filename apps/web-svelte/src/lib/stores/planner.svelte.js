@@ -7,11 +7,14 @@ import {
   starredPriority,
   taskDay,
 } from '@chestlist/domain/taskList';
+import { planFirstThing } from '@chestlist/domain/dayNotes';
+import { addCalendarDays, friendlyDate } from '@chestlist/domain/dates';
 import { isHabitDueOn } from '@chestlist/domain/habits';
 import { PRIORITY_META } from '@chestlist/domain/planner';
 import { meals as mealsApi, planner as api, routines as routinesApi } from '../api/planner.js';
 import { awardStars } from '../api/companion.js';
 import { habits as habitsApi } from '../api/habits.js';
+import { changedFields } from '../planner/choices.js';
 import { showToast } from '../state/toast.svelte.js';
 import { act } from './act.js';
 import { clock } from './clock.svelte.js';
@@ -199,6 +202,49 @@ export function setWater(date, cups, target) {
 export async function saveDay(date, fields) {
   await api.saveDay(date, fields);
   await refreshPlanner();
+}
+
+/** Puts "First thing tomorrow" on the next day's tasks (ADR-092). Returns what happened to it. */
+export async function listFirstThing(date, before, next) {
+  const nextDay = addCalendarDays(date, 1);
+  const change =
+    nextDay < clock.today ? { kind: 'none' } : planFirstThing(allTasks(), nextDay, before, next);
+  if (change.kind === 'rename') await api.updateTask(change.taskId, { title: change.title });
+  if (change.kind === 'create') {
+    await api.createTask({
+      title: change.title,
+      priority: 'high',
+      scheduledDate: nextDay,
+      dueDate: nextDay,
+    });
+  }
+  if (change.kind !== 'none') await refreshPlanner();
+  return change;
+}
+
+/**
+ * Saves what changed, so a win from the night check-in is kept. Returns what to tell the person;
+ * a task that could not be added does not undo the saved notes.
+ */
+export async function saveDayNotes(date, before, next) {
+  const fields = changedFields(before, next);
+  await api.saveDay(date, fields);
+  let message = 'Notes saved.';
+  if (fields.eodTomorrowPlan !== undefined) {
+    try {
+      const change = await listFirstThing(date, before.eodTomorrowPlan, next.eodTomorrowPlan);
+      if (change.kind === 'rename') message = 'Notes saved. The task for the next day is updated.';
+      if (change.kind === 'create') {
+        const when = friendlyDate(addCalendarDays(date, 1), 'short');
+        message = `Notes saved. “${change.title}” is a task for ${when}.`;
+      }
+    } catch (error) {
+      console.error('[Chestlist][first-thing]', error?.code ?? error?.name);
+      message = 'Notes saved, but the task for the next day was not added. Tap Add to tasks.';
+    }
+  }
+  await refreshPlanner();
+  return message;
 }
 
 export const tasksFor = (data, date) => splitTaskList(data?.tasks ?? [], date, clock.today);

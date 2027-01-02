@@ -30,7 +30,14 @@
         <DayTasks {data} date={day.date} />
         <Routines date={day.date} />
         <FocusCard {data} date={day.date} />
-        {#key day.date}<DayNotes plan={data.dailyPlan} date={day.date} />{/key}
+        {#key day.date}
+          <DayNotes
+            plan={data.dailyPlan}
+            tasks={data.tasks}
+            past={data.pastDayNotes ?? []}
+            date={day.date}
+          />
+        {/key}
       </div>
       <div class="at-stack">
         <TimePlan {data} date={day.date} />

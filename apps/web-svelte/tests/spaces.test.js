@@ -11,7 +11,7 @@ vi.mock('../src/lib/supabase.js', () => ({
 
 const { dialArc, dialPoint, toMinute } = await import('../src/lib/energy/dial.js');
 const { readStats } = await import('../src/lib/energy/stats.js');
-const { countMoods, toggleMood } = await import('../src/lib/energy/moods.js');
+const { countMoods, moodNotes, toggleMood } = await import('../src/lib/energy/moods.js');
 const { isRealDate, stripes, trackerGroups, trackerSummary } =
   await import('../src/lib/energy/trackers.js');
 const { ExportPasswordError, readHuaweiExport } =
@@ -73,6 +73,17 @@ describe('Energy and Cycle', () => {
       { label: 'tired', count: 2 },
       { label: 'happy', count: 1 },
     ]);
+  });
+
+  it('lists mood notes newest first and skips days without one', () => {
+    const log = (logDate, moodReflection) => ({ logDate, moodReflection, weather: 'Cloudy' });
+    const days = moodNotes([
+      log('2026-12-30', 'old'),
+      log('2026-12-31', ' '),
+      log('2027-01-02', 'new'),
+    ]);
+    expect(days.map(({ date }) => date)).toEqual(['2027-01-02', '2026-12-30']);
+    expect(days[0]).toMatchObject({ sub: 'Cloudy', lines: [{ text: 'new' }] });
   });
 
   it('lists every tracker in one grouped list, with no empty group', () => {

@@ -17,3 +17,14 @@ export function countMoods(moodsByDate, month) {
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
+
+/** The notes saved with the moods, newest first, as days for `NoteList`. */
+export const moodNotes = (logs) =>
+  logs
+    .filter((log) => log.moodReflection?.trim())
+    .sort((a, b) => b.logDate.localeCompare(a.logDate))
+    .map((log) => ({
+      date: log.logDate,
+      sub: log.weather,
+      lines: [{ label: '', text: log.moodReflection }],
+    }));
