@@ -7,6 +7,14 @@ export interface ServerPinVerifyResult {
   remainingLockoutSeconds: number;
 }
 
+/** The server says the Diary is locked. Never show this as an empty diary. */
+export class DiaryLockedError extends Error {
+  constructor() {
+    super('Your Private Diary is locked. Enter your PIN to open it.');
+    this.name = 'DiaryLockedError';
+  }
+}
+
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (isSupabaseConfigured) {
@@ -126,7 +134,7 @@ export async function resetServerNotesPinWithPassword(
 export async function fetchServerDiaryEntries(): Promise<DiaryEntry[]> {
   const res = await notesFetch<{ entries: DiaryEntry[] }>('/entries', { method: 'GET' });
   if (res.status === 423) {
-    return [];
+    throw new DiaryLockedError();
   }
   if (!res.ok || !res.data) {
     throw new Error(res.error?.message || 'Could not load your Private Diary.');

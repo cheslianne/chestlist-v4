@@ -1,13 +1,12 @@
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { Hono, type Context, type MiddlewareHandler } from 'hono';
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { Hono, type MiddlewareHandler } from 'hono';
+import { deleteCookie, getCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { ServerConfig } from '../../config.ts';
 import type { TokenVerifier } from '../../middleware/authJwt.ts';
 import type { NotesSecurityStore, StoredDiaryEntry } from '../../services/notesStore.ts';
 import {
-  NOTES_UNLOCK_TTL_MS,
   computeFailedPinTransition,
   generateUnlockToken,
   hashPinScrypt,
@@ -15,7 +14,11 @@ import {
   verifyPinScrypt,
 } from '../../services/pin.ts';
 import { createHonoAuthMiddleware, readJsonBodySafe, type HonoAuthEnv } from '../middleware.ts';
-import { createHonoNotesUnlockMiddleware, NOTES_UNLOCK_COOKIE_NAME } from '../notesUnlock.ts';
+import {
+  createHonoNotesUnlockMiddleware,
+  NOTES_UNLOCK_COOKIE_NAME,
+  setUnlockCookie,
+} from '../notesUnlock.ts';
 
 const pinSchema = z.object({
   pin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits.'),
@@ -73,16 +76,6 @@ export function createSupabasePasswordVerifier(config: ServerConfig): PasswordVe
   };
 }
 
-function setUnlockCookie(c: Context, rawToken: string, isProd: boolean): void {
-  setCookie(c, NOTES_UNLOCK_COOKIE_NAME, rawToken, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'Lax',
-    path: '/',
-    maxAge: Math.floor(NOTES_UNLOCK_TTL_MS / 1000),
-  });
-}
-
 export function createHonoNotesRouter(options: {
   config: ServerConfig;
   store: NotesSecurityStore;
@@ -101,7 +94,7 @@ export function createHonoNotesRouter(options: {
   } = options;
 
   const auth = createHonoAuthMiddleware(verifyToken);
-  const requireNotesUnlock = createHonoNotesUnlockMiddleware(store, nowFn);
+  const requireNotesUnlock = createHonoNotesUnlockMiddleware(store, config.isProd, nowFn);
 
   // PIN tries for one account wait their turn, so guesses sent all at once are still counted
   // one by one and cannot get past the lockout (ADR-067). One server runs Chestlist.
@@ -132,6 +125,7 @@ export function createHonoNotesRouter(options: {
         const isUnlocked = rawCookie
           ? await store.validateAndSlideSession(userId, hashUnlockToken(rawCookie), now)
           : false;
+        if (isUnlocked) setUnlockCookie(c, rawCookie, config.isProd);
 
         const lockedUntil =
           security?.lockedUntilMs && security.lockedUntilMs > now ? security.lockedUntilMs : 0;

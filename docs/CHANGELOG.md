@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Fixed
+- **Older diary entries stay open:** the Diary unlock ended 10 minutes after the PIN even while in use, and the page then showed 0 entries and only the current year. The unlock now lasts as long as you are using Chestlist, and a locked Diary asks for the PIN instead of looking empty.
+- **A diary that cannot load says so** and keeps the entries already on screen.
 - **Weekly budget resets on Monday:** the allowance, category limits, receipt, donut and Sunday Reset total added up every expense ever logged. They now count only the current Monday to Sunday week (Manila time).
 - **Past weeks shows real weeks:** the list held made-up sample figures. It now totals your own expenses per week, and opening a week lets you see, edit or delete what is in it. Backdated expenses sort under their own day.
 - **Balances past 1,000 transactions:** Chestlist read only the newest 1,000 transactions, so older ones dropped out of account balances. It now reads all of them, and all savings deposits and debt payments.

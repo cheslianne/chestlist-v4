@@ -1,10 +1,21 @@
-import type { MiddlewareHandler } from 'hono';
-import { deleteCookie, getCookie } from 'hono/cookie';
+import type { Context, MiddlewareHandler } from 'hono';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { NotesSecurityStore } from '../services/notesStore.ts';
-import { hashUnlockToken } from '../services/pin.ts';
+import { NOTES_UNLOCK_TTL_MS, hashUnlockToken } from '../services/pin.ts';
 import type { HonoAuthEnv } from './middleware.ts';
 
 export const NOTES_UNLOCK_COOKIE_NAME = 'chestlist_notes_unlock';
+
+/** Sent again on every use, so the browser keeps the cookie as long as the server session. */
+export function setUnlockCookie(c: Context, rawToken: string, isProd: boolean): void {
+  setCookie(c, NOTES_UNLOCK_COOKIE_NAME, rawToken, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: Math.floor(NOTES_UNLOCK_TTL_MS / 1000),
+  });
+}
 
 /**
  * Verifies an active, non-expired 10-minute sliding Diary unlock session cookie.
@@ -12,6 +23,7 @@ export const NOTES_UNLOCK_COOKIE_NAME = 'chestlist_notes_unlock';
  */
 export function createHonoNotesUnlockMiddleware(
   store: NotesSecurityStore,
+  isProd: boolean,
   nowFn: () => number = () => Date.now()
 ): MiddlewareHandler<HonoAuthEnv> {
   return async (c, next) => {
@@ -59,6 +71,7 @@ export function createHonoNotesUnlockMiddleware(
           423
         );
       }
+      setUnlockCookie(c, rawToken, isProd);
       await next();
     } catch {
       return c.json(
