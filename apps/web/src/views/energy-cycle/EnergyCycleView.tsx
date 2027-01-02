@@ -61,6 +61,7 @@ import { EnergyBattery, SleepDial } from './EnergyPieces';
 import { YourStatsCard } from './YourStatsCard';
 import { MoodMonth } from './MoodPieces';
 import { MoodPicker } from './MoodPicker';
+import { RecentMoodNotes, SavedMoodNote } from './MoodNotes';
 import { PhoneFold } from '../../components/ui/PhoneFold';
 import { StitchSegmented } from '../../components/ui/Segmented';
 import {
@@ -302,6 +303,8 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
   const [selectedWeather, setSelectedWeather] = useState<WeatherKind | null>(null);
   const [moodReflection, setMoodReflection] = useState('');
   const [savingMood, setSavingMood] = useState(false);
+  const [editingMoodNote, setEditingMoodNote] = useState(false);
+  const [moodNoteJustSaved, setMoodNoteJustSaved] = useState(false);
 
   // AI Energy Day Coach & Pattern Insights
   const [dayPlan, setDayPlan] = useState<DayPlanProposal | null>(null);
@@ -330,6 +333,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
     setSleepScore(log?.sleepScore != null ? String(log.sleepScore) : '');
     setSelectedWeather(log?.weather ?? null);
     setMoodReflection(log?.moodReflection ?? '');
+    setEditingMoodNote(false);
     setAvgCycleLength(data.cycleSettings.avgCycleLength);
     setAvgPeriodLength(data.cycleSettings.avgPeriodLength);
     setConsentChecked(Boolean(data.cycleSettings.consentAcceptedAt));
@@ -505,8 +509,12 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
         weather: selectedWeather,
         moodReflection: moodReflection.trim(),
       });
+      setMoodNoteJustSaved(true);
       await onRefresh();
-      showToast?.('Weather & note saved.');
+      setEditingMoodNote(false);
+      showToast?.(
+        moodReflection.trim() ? 'Saved. It is listed under Your notes.' : 'Weather and note saved.'
+      );
     } catch (err) {
       showToast?.(err instanceof Error ? err.message : 'Could not save weather & note.');
     } finally {
@@ -555,6 +563,21 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
     } finally {
       setLoadingPatterns(false);
     }
+  };
+
+  const savedMoodLog =
+    data?.dailyLog && (data.dailyLog.weather || data.dailyLog.moodReflection)
+      ? data.dailyLog
+      : null;
+  const startEditingMoodNote = () => {
+    setMoodNoteJustSaved(false);
+    setEditingMoodNote(true);
+  };
+  const cancelEditingMoodNote = () => {
+    setSelectedWeather(savedMoodLog?.weather ?? null);
+    setMoodReflection(savedMoodLog?.moodReflection ?? '');
+    setMoodNoteJustSaved(true);
+    setEditingMoodNote(false);
   };
 
   const activeEnergy = data?.dailyLog?.energyLevel ?? null;
@@ -1516,54 +1539,78 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 showToast={showToast}
               />
 
-              <div className="space-y-2">
-                <span className="text-[13px] font-semibold text-[var(--c-muted)]">
-                  Weather outside
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {WEATHER_OPTIONS.map((w) => {
-                    const active = selectedWeather === w;
-                    return (
-                      <button
-                        key={w}
-                        type="button"
-                        onClick={() => setSelectedWeather(w)}
-                        aria-pressed={active}
-                        className={cn(
-                          'px-3 py-1.5 rounded-full text-[13px] font-semibold border transition-colors cursor-pointer',
-                          active
-                            ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
-                            : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
-                        )}
-                      >
-                        {w}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <label className="block space-y-1">
-                <span className="text-[13px] font-semibold text-[var(--c-muted)]">
-                  Short mood note
-                </span>
-                <textarea
-                  rows={2}
-                  value={moodReflection}
-                  onChange={(e) => setMoodReflection(e.target.value)}
-                  placeholder="One calm line about how today feels..."
-                  maxLength={600}
-                  className="w-full chest-input px-3.5 py-2.5 text-[13px] resize-none"
+              {savedMoodLog && !editingMoodNote ? (
+                <SavedMoodNote
+                  log={savedMoodLog}
+                  onEdit={startEditingMoodNote}
+                  focusEdit={moodNoteJustSaved}
+                  onEditBlur={() => setMoodNoteJustSaved(false)}
                 />
-              </label>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <span className="text-[13px] font-semibold text-[var(--c-muted)]">
+                      Weather outside
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {WEATHER_OPTIONS.map((w) => {
+                        const active = selectedWeather === w;
+                        return (
+                          <button
+                            key={w}
+                            type="button"
+                            onClick={() => setSelectedWeather(w)}
+                            aria-pressed={active}
+                            className={cn(
+                              'px-3 py-1.5 rounded-full text-[13px] font-semibold border transition-colors cursor-pointer',
+                              active
+                                ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent'
+                                : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
+                            )}
+                          >
+                            {w}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-              <StitchButton
-                size="sm"
-                disabled={savingMood}
-                onClick={() => void handleSaveMoodWeather()}
-              >
-                {savingMood ? 'Saving…' : 'Save weather and note'}
-              </StitchButton>
+                  <label className="block space-y-1">
+                    <span className="text-[13px] font-semibold text-[var(--c-muted)]">
+                      Short mood note
+                    </span>
+                    <textarea
+                      rows={2}
+                      autoFocus={editingMoodNote}
+                      value={moodReflection}
+                      onChange={(e) => setMoodReflection(e.target.value)}
+                      placeholder="One calm line about how today feels..."
+                      maxLength={600}
+                      className="w-full chest-input px-3.5 py-2.5 text-[13px] resize-none"
+                    />
+                  </label>
+
+                  <div className="flex gap-2">
+                    <StitchButton
+                      size="sm"
+                      disabled={savingMood}
+                      onClick={() => void handleSaveMoodWeather()}
+                    >
+                      {savingMood ? 'Saving…' : 'Save weather and note'}
+                    </StitchButton>
+                    {savedMoodLog && (
+                      <StitchButton
+                        variant="ghost"
+                        size="sm"
+                        disabled={savingMood}
+                        onClick={cancelEditingMoodNote}
+                      >
+                        Cancel
+                      </StitchButton>
+                    )}
+                  </div>
+                </>
+              )}
             </StitchCard>
 
             {/* 30-Day Mood & Weather Overview */}
@@ -1572,6 +1619,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                 Your moods this month
               </h2>
               <MoodMonth date={selectedDate} moodsByDate={data?.moodsByDate ?? {}} />
+              <RecentMoodNotes logs={data?.recentLogs ?? []} />
             </StitchCard>
           </div>
 
