@@ -114,7 +114,7 @@ export const SPACE_CLAY_ICON: Record<PrimarySpace, ClayIconName> = {
   'energy-cycle': 'bolt',
   finances: 'wallet',
   keepsakes: 'album',
-  library: 'book',
+  library: 'library',
   learning: 'cap',
   'bucket-list': 'star',
 };

@@ -22,6 +22,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Easier to tell apart (`ADR-087`):** Library has a shelf of books, Groceries has a cart, and the phone bar names all five spaces with stronger icons.
+- **One button color (`ADR-087`):** main actions use the theme's dark keycap, other actions are porcelain, and green is kept for putting money into savings.
+- **Pill bars (`ADR-087`):** Your stats, Tasks this week and Energy by month use rounded bars instead of 3D blocks.
+- **Bigger labels in Energy & Cycle:** nothing there is under 13px, except the small axis labels on charts.
+- **2027 in numbers has no empty gaps,** because Energy by month sits beside Life balance and Goals by area.
+- **Achievements are listed once (`ADR-087`):** the shelf shows them all, and tapping one opens its details below.
+- **Bunny stickers for diary moods,** and clay icons for Bookshelf day stickers. Saved moods and stickers are unchanged.
 - **Log a mood in Mood & Patterns (`ADR-086`):** tap up to three moods there. They go to the same check-in as the night card, and do not count as finishing it.
 - **Shorter pages (`ADR-086`):** Overview no longer repeats money and habits. On phones the Energy dashboard has one Stats, Streak and Movement switch, and Cycle and watch sync fold.
 - **Trackers:** one Choose a tracker list above the year grid, which is larger on laptops.

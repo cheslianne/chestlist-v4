@@ -12,13 +12,6 @@ const LEVEL_COLOR = [
   'var(--c-secondary)',
   'var(--c-secondary)',
 ];
-/** Text on each level color; both flip between light and Warm Dark together with the color. */
-const LEVEL_TEXT = [
-  'var(--c-on-secondary)',
-  'var(--c-sticky-ink)',
-  'var(--c-on-secondary)',
-  'var(--c-on-secondary)',
-];
 
 /**
  * Energy battery (ADR-057): a matte battery with four cells; picking a level fills them
@@ -70,7 +63,7 @@ export const EnergyBattery: React.FC<{
       </div>
 
       <div role="radiogroup" aria-label="Energy today" className="grid grid-cols-4 gap-1.5">
-        {ENERGY_PRESETS.map((p, i) => (
+        {ENERGY_PRESETS.map((p) => (
           <button
             key={p.level}
             type="button"
@@ -81,11 +74,6 @@ export const EnergyBattery: React.FC<{
               'rounded-[12px] px-2 py-2 text-[13px] font-semibold cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
               value === p.level ? 'sk-btn' : 'sk-raised text-[var(--c-tertiary)]'
             )}
-            style={
-              value === p.level
-                ? { backgroundColor: LEVEL_COLOR[i], color: LEVEL_TEXT[i] }
-                : undefined
-            }
           >
             {p.shortLabel}
           </button>
@@ -232,7 +220,7 @@ export const SleepDial: React.FC<{ bedtime: string; wakeTime: string; minutes: n
         <span className="text-[20px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
           {h !== null ? `${h}h ${m}m` : '—'}
         </span>
-        <span className="text-[12px] font-semibold text-[var(--c-muted)]">asleep</span>
+        <span className="text-[13px] font-semibold text-[var(--c-muted)]">asleep</span>
       </div>
     </div>
   );

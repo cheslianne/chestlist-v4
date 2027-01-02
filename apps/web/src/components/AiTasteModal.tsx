@@ -226,7 +226,7 @@ const AiTasteModalContent: React.FC<AiTasteModalProps> = ({ onClose, onSaved }) 
                     key={custom}
                     type="button"
                     onClick={() => toggleChip('favoriteArtists', custom, 30)}
-                    className="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border border-[var(--c-secondary)] inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border border-transparent inline-flex items-center gap-1 cursor-pointer"
                     title="Remove artist"
                   >
                     <span>{custom}</span>
@@ -280,7 +280,7 @@ const AiTasteModalContent: React.FC<AiTasteModalProps> = ({ onClose, onSaved }) 
                     onClick={() => toggleChip('favoriteGenres', genre, 20)}
                     className={`px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1 ${
                       selected
-                        ? 'bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border-[var(--c-secondary)] shadow-xs'
+                        ? 'bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border-transparent shadow-xs'
                         : 'bg-[var(--c-card)] text-[var(--c-tertiary)] border-[var(--c-border-strong)] hover:bg-[var(--c-soft)]'
                     }`}
                   >
@@ -299,7 +299,7 @@ const AiTasteModalContent: React.FC<AiTasteModalProps> = ({ onClose, onSaved }) 
                     key={custom}
                     type="button"
                     onClick={() => toggleChip('favoriteGenres', custom, 20)}
-                    className="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--c-secondary)] text-[var(--c-on-secondary)] border border-[var(--c-secondary)] inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] border border-transparent inline-flex items-center gap-1 cursor-pointer"
                   >
                     <span>{custom}</span>
                     <X className="w-3 h-3" />

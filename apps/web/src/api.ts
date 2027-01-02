@@ -43,14 +43,8 @@ import {
   type LearnedPrediction,
   type LearningHistoryItem,
 } from '@chestlist/domain/categoryLearning';
-import {
-  expensesInWeek,
-  sanitizeWeeklyAllowanceCentavos,
-} from '@chestlist/domain/budget';
-import {
-  normalizeDebtType,
-  pickLatestConfirmationDate,
-} from '@chestlist/domain/financeMappers';
+import { expensesInWeek, sanitizeWeeklyAllowanceCentavos } from '@chestlist/domain/budget';
+import { normalizeDebtType, pickLatestConfirmationDate } from '@chestlist/domain/financeMappers';
 import {
   doesAccountMatchChannel,
   filterAccountsByChannel,
@@ -174,7 +168,11 @@ const DEFAULT_CATEGORY_SEEDS: DefaultCategorySeed[] = [
       { id: '00000000-0000-4000-8000-000000010106', key: 'beverages', label: 'Beverages' },
       { id: '00000000-0000-4000-8000-000000010107', key: 'cravings', label: 'Cravings' },
       { id: '00000000-0000-4000-8000-000000010108', key: 'groceries', label: 'Groceries' },
-      { id: '00000000-0000-4000-8000-000000010109', key: 'midnight_snack', label: 'Midnight snack' },
+      {
+        id: '00000000-0000-4000-8000-000000010109',
+        key: 'midnight_snack',
+        label: 'Midnight snack',
+      },
     ],
   },
   {
@@ -186,7 +184,11 @@ const DEFAULT_CATEGORY_SEEDS: DefaultCategorySeed[] = [
     subcategories: [
       { id: '00000000-0000-4000-8000-000000010201', key: 'friends', label: 'Friends' },
       { id: '00000000-0000-4000-8000-000000010202', key: 'family', label: 'Family' },
-      { id: '00000000-0000-4000-8000-000000010203', key: 'org_fellowship', label: 'Org / Fellowship' },
+      {
+        id: '00000000-0000-4000-8000-000000010203',
+        key: 'org_fellowship',
+        label: 'Org / Fellowship',
+      },
       { id: '00000000-0000-4000-8000-000000010204', key: 'dates', label: 'Dates' },
       { id: '00000000-0000-4000-8000-000000010205', key: 'treats', label: 'Treats (libre)' },
     ],
@@ -234,7 +236,11 @@ const DEFAULT_CATEGORY_SEEDS: DefaultCategorySeed[] = [
       { id: '00000000-0000-4000-8000-000000010502', key: 'music', label: 'Music' },
       { id: '00000000-0000-4000-8000-000000010503', key: 'books', label: 'Books' },
       { id: '00000000-0000-4000-8000-000000010504', key: 'games', label: 'Games' },
-      { id: '00000000-0000-4000-8000-000000010505', key: 'apps_subscriptions', label: 'Apps & subscriptions' },
+      {
+        id: '00000000-0000-4000-8000-000000010505',
+        key: 'apps_subscriptions',
+        label: 'Apps & subscriptions',
+      },
       { id: '00000000-0000-4000-8000-000000010506', key: 'events', label: 'Events' },
     ],
   },
@@ -288,7 +294,11 @@ const DEFAULT_CATEGORY_SEEDS: DefaultCategorySeed[] = [
       { id: '00000000-0000-4000-8000-000000010901', key: 'medicine', label: 'Medicine' },
       { id: '00000000-0000-4000-8000-000000010902', key: 'vitamins', label: 'Vitamins' },
       { id: '00000000-0000-4000-8000-000000010903', key: 'hygiene', label: 'Hygiene' },
-      { id: '00000000-0000-4000-8000-000000010904', key: 'clinic_hospital', label: 'Clinic / Hospital' },
+      {
+        id: '00000000-0000-4000-8000-000000010904',
+        key: 'clinic_hospital',
+        label: 'Clinic / Hospital',
+      },
       { id: '00000000-0000-4000-8000-000000010905', key: 'dental', label: 'Dental' },
     ],
   },
@@ -300,7 +310,11 @@ const DEFAULT_CATEGORY_SEEDS: DefaultCategorySeed[] = [
     color: '#C9B8EA',
     subcategories: [
       { id: '00000000-0000-4000-8000-000000011001', key: 'tuition', label: 'Tuition' },
-      { id: '00000000-0000-4000-8000-000000011002', key: 'school_supplies', label: 'School supplies' },
+      {
+        id: '00000000-0000-4000-8000-000000011002',
+        key: 'school_supplies',
+        label: 'School supplies',
+      },
       { id: '00000000-0000-4000-8000-000000011003', key: 'printing', label: 'Printing' },
       { id: '00000000-0000-4000-8000-000000011004', key: 'textbooks', label: 'Textbooks' },
       { id: '00000000-0000-4000-8000-000000011005', key: 'projects', label: 'Projects' },
@@ -381,23 +395,151 @@ export const DEFAULT_CATEGORIES = buildDefaultCategories();
 
 // Legacy & default palette fallback map with dark #3A2E33 text
 export const CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
-  Food: { id: DEFAULT_CATEGORY_SEEDS[0].id, key: 'food', name: 'Food', icon: '🍽️', color: '#F4B6A6', textColor: '#3A2E33', limitCentavos: 120000 },
-  'Social Life': { id: DEFAULT_CATEGORY_SEEDS[1].id, key: 'social_life', name: 'Social Life', icon: '🎉', color: '#F7C99B', textColor: '#3A2E33', limitCentavos: 0 },
-  Pets: { id: DEFAULT_CATEGORY_SEEDS[2].id, key: 'pets', name: 'Pets', icon: '🐾', color: '#D7E8BA', textColor: '#3A2E33', limitCentavos: 0 },
-  Transport: { id: DEFAULT_CATEGORY_SEEDS[3].id, key: 'transport', name: 'Transport', icon: '🚌', color: '#A9CDE8', textColor: '#3A2E33', limitCentavos: 60000 },
-  Culture: { id: DEFAULT_CATEGORY_SEEDS[4].id, key: 'culture', name: 'Culture', icon: '🎬', color: '#BFE3E0', textColor: '#3A2E33', limitCentavos: 30000 },
-  Household: { id: DEFAULT_CATEGORY_SEEDS[5].id, key: 'household', name: 'Household', icon: '🏠', color: '#E7D8C9', textColor: '#3A2E33', limitCentavos: 0 },
-  Apparel: { id: DEFAULT_CATEGORY_SEEDS[6].id, key: 'apparel', name: 'Apparel', icon: '👕', color: '#B8DDB5', textColor: '#3A2E33', limitCentavos: 40000 },
-  Beauty: { id: DEFAULT_CATEGORY_SEEDS[7].id, key: 'beauty', name: 'Beauty', icon: '✨', color: '#FAD2E1', textColor: '#3A2E33', limitCentavos: 0 },
-  Health: { id: DEFAULT_CATEGORY_SEEDS[8].id, key: 'health', name: 'Health', icon: '💊', color: '#F0A9C0', textColor: '#3A2E33', limitCentavos: 50000 },
-  Education: { id: DEFAULT_CATEGORY_SEEDS[9].id, key: 'education', name: 'Education', icon: '📚', color: '#C9B8EA', textColor: '#3A2E33', limitCentavos: 50000 },
-  Bills: { id: DEFAULT_CATEGORY_SEEDS[10].id, key: 'bills', name: 'Bills', icon: '💡', color: '#F2D48F', textColor: '#3A2E33', limitCentavos: 50000 },
-  Gift: { id: DEFAULT_CATEGORY_SEEDS[11].id, key: 'gift', name: 'Gift', icon: '🎁', color: '#E8C5DF', textColor: '#3A2E33', limitCentavos: 0 },
-  Others: { id: DEFAULT_CATEGORY_SEEDS[12].id, key: 'others', name: 'Others', icon: '📦', color: '#D3D3D8', textColor: '#3A2E33', limitCentavos: 50000 },
+  Food: {
+    id: DEFAULT_CATEGORY_SEEDS[0].id,
+    key: 'food',
+    name: 'Food',
+    icon: '🍽️',
+    color: '#F4B6A6',
+    textColor: '#3A2E33',
+    limitCentavos: 120000,
+  },
+  'Social Life': {
+    id: DEFAULT_CATEGORY_SEEDS[1].id,
+    key: 'social_life',
+    name: 'Social Life',
+    icon: '🎉',
+    color: '#F7C99B',
+    textColor: '#3A2E33',
+    limitCentavos: 0,
+  },
+  Pets: {
+    id: DEFAULT_CATEGORY_SEEDS[2].id,
+    key: 'pets',
+    name: 'Pets',
+    icon: '🐾',
+    color: '#D7E8BA',
+    textColor: '#3A2E33',
+    limitCentavos: 0,
+  },
+  Transport: {
+    id: DEFAULT_CATEGORY_SEEDS[3].id,
+    key: 'transport',
+    name: 'Transport',
+    icon: '🚌',
+    color: '#A9CDE8',
+    textColor: '#3A2E33',
+    limitCentavos: 60000,
+  },
+  Culture: {
+    id: DEFAULT_CATEGORY_SEEDS[4].id,
+    key: 'culture',
+    name: 'Culture',
+    icon: '🎬',
+    color: '#BFE3E0',
+    textColor: '#3A2E33',
+    limitCentavos: 30000,
+  },
+  Household: {
+    id: DEFAULT_CATEGORY_SEEDS[5].id,
+    key: 'household',
+    name: 'Household',
+    icon: '🏠',
+    color: '#E7D8C9',
+    textColor: '#3A2E33',
+    limitCentavos: 0,
+  },
+  Apparel: {
+    id: DEFAULT_CATEGORY_SEEDS[6].id,
+    key: 'apparel',
+    name: 'Apparel',
+    icon: '👕',
+    color: '#B8DDB5',
+    textColor: '#3A2E33',
+    limitCentavos: 40000,
+  },
+  Beauty: {
+    id: DEFAULT_CATEGORY_SEEDS[7].id,
+    key: 'beauty',
+    name: 'Beauty',
+    icon: '✨',
+    color: '#FAD2E1',
+    textColor: '#3A2E33',
+    limitCentavos: 0,
+  },
+  Health: {
+    id: DEFAULT_CATEGORY_SEEDS[8].id,
+    key: 'health',
+    name: 'Health',
+    icon: '💊',
+    color: '#F0A9C0',
+    textColor: '#3A2E33',
+    limitCentavos: 50000,
+  },
+  Education: {
+    id: DEFAULT_CATEGORY_SEEDS[9].id,
+    key: 'education',
+    name: 'Education',
+    icon: '📚',
+    color: '#C9B8EA',
+    textColor: '#3A2E33',
+    limitCentavos: 50000,
+  },
+  Bills: {
+    id: DEFAULT_CATEGORY_SEEDS[10].id,
+    key: 'bills',
+    name: 'Bills',
+    icon: '💡',
+    color: '#F2D48F',
+    textColor: '#3A2E33',
+    limitCentavos: 50000,
+  },
+  Gift: {
+    id: DEFAULT_CATEGORY_SEEDS[11].id,
+    key: 'gift',
+    name: 'Gift',
+    icon: '🎁',
+    color: '#E8C5DF',
+    textColor: '#3A2E33',
+    limitCentavos: 0,
+  },
+  Others: {
+    id: DEFAULT_CATEGORY_SEEDS[12].id,
+    key: 'others',
+    name: 'Others',
+    icon: '📦',
+    color: '#D3D3D8',
+    textColor: '#3A2E33',
+    limitCentavos: 50000,
+  },
   // Legacy aliases
-  School: { id: DEFAULT_CATEGORY_SEEDS[9].id, key: 'education', name: 'Education', icon: '📚', color: '#C9B8EA', textColor: '#3A2E33', limitCentavos: 50000 },
-  Shopping: { id: DEFAULT_CATEGORY_SEEDS[6].id, key: 'apparel', name: 'Apparel', icon: '👕', color: '#B8DDB5', textColor: '#3A2E33', limitCentavos: 40000 },
-  Entertainment: { id: DEFAULT_CATEGORY_SEEDS[4].id, key: 'culture', name: 'Culture', icon: '🎬', color: '#BFE3E0', textColor: '#3A2E33', limitCentavos: 30000 },
+  School: {
+    id: DEFAULT_CATEGORY_SEEDS[9].id,
+    key: 'education',
+    name: 'Education',
+    icon: '📚',
+    color: '#C9B8EA',
+    textColor: '#3A2E33',
+    limitCentavos: 50000,
+  },
+  Shopping: {
+    id: DEFAULT_CATEGORY_SEEDS[6].id,
+    key: 'apparel',
+    name: 'Apparel',
+    icon: '👕',
+    color: '#B8DDB5',
+    textColor: '#3A2E33',
+    limitCentavos: 40000,
+  },
+  Entertainment: {
+    id: DEFAULT_CATEGORY_SEEDS[4].id,
+    key: 'culture',
+    name: 'Culture',
+    icon: '🎬',
+    color: '#BFE3E0',
+    textColor: '#3A2E33',
+    limitCentavos: 30000,
+  },
 };
 
 export const GENERIC_USER_ERROR = 'Something went wrong. Please try again.';
@@ -467,7 +609,10 @@ export const ACCOUNT_TYPE_OPTIONS: Array<{
 ];
 
 export function accountTypeToDb(type: string | null | undefined): DbAccountType {
-  const normalized = (type || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalized = (type || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   switch (normalized) {
     case 'bank':
       return 'bank';
@@ -490,12 +635,7 @@ export function fromDbAccountType(dbType: string | null | undefined): AccountTyp
 
 // 2. transactions.type
 export type DbTransactionType =
-  | 'expense'
-  | 'income'
-  | 'transfer'
-  | 'savings_deposit'
-  | 'debt_payment'
-  | 'adjustment';
+  'expense' | 'income' | 'transfer' | 'savings_deposit' | 'debt_payment' | 'adjustment';
 
 export const TRANSACTION_TYPE_TO_DB: Record<AccountTransaction['type'], DbTransactionType> = {
   expense: 'expense',
@@ -519,7 +659,10 @@ export const TRANSACTION_TYPE_LABELS: Record<AccountTransaction['type'] | 'trans
 };
 
 export function transactionTypeToDb(type: string | null | undefined): DbTransactionType {
-  const normalized = (type || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalized = (type || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   switch (normalized) {
     case 'expense':
       return 'expense';
@@ -544,7 +687,10 @@ export function fromDbTransactionType(
   direction?: AccountTransaction['direction'] | string | null,
   description?: string | null
 ): AccountTransaction['type'] {
-  const normalized = (dbType || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalized = (dbType || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   switch (normalized) {
     case 'expense':
       return 'expense';
@@ -562,9 +708,7 @@ export function fromDbTransactionType(
       const dir = (direction || '').trim().toLowerCase();
       if (dir === 'out' || dir === 'outflow') return 'transfer_out';
       if (dir === 'in' || dir === 'inflow') return 'transfer_in';
-      return /^transfer to\b/i.test((description || '').trim())
-        ? 'transfer_out'
-        : 'transfer_in';
+      return /^transfer to\b/i.test((description || '').trim()) ? 'transfer_out' : 'transfer_in';
     }
     case 'adjustment':
     default:
@@ -573,7 +717,10 @@ export function fromDbTransactionType(
 }
 
 export function formatTransactionTypeLabel(type: string | null | undefined): string {
-  const normalized = (type || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalized = (type || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   if (normalized in TRANSACTION_TYPE_LABELS) {
     return TRANSACTION_TYPE_LABELS[normalized as keyof typeof TRANSACTION_TYPE_LABELS];
   }
@@ -618,7 +765,10 @@ export function fromDbTransactionDirection(
   if (normalized === 'in' || normalized === 'inflow') return 'inflow';
   if (normalized === 'out' || normalized === 'outflow') return 'outflow';
 
-  const normalizedType = (dbType || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalizedType = (dbType || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   if (normalizedType === 'income' || normalizedType === 'transfer_in') {
     return 'inflow';
   }
@@ -638,9 +788,7 @@ const LEGACY_CATEGORY_KEY_MAP: Record<string, string> = {
 };
 
 function getAllCategoriesPool(): ExpenseCategory[] {
-  return state?.categories && state.categories.length > 0
-    ? state.categories
-    : DEFAULT_CATEGORIES;
+  return state?.categories && state.categories.length > 0 ? state.categories : DEFAULT_CATEGORIES;
 }
 
 export function resolveExpenseCategory(
@@ -696,7 +844,9 @@ export function resolveExpenseSubcategory(
   return null;
 }
 
-export function transactionCategoryToDb(category: string | null | undefined): DbTransactionCategory {
+export function transactionCategoryToDb(
+  category: string | null | undefined
+): DbTransactionCategory {
   const resolved = resolveExpenseCategory(category);
   return resolved.key || 'others';
 }
@@ -723,7 +873,10 @@ export const DB_TO_TRANSACTION_SOURCE: Record<DbTransactionSource, TransactionSo
 };
 
 export function transactionSourceToDb(source: string | null | undefined): DbTransactionSource {
-  const normalized = (source || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const normalized = (source || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   if (normalized === 'sms_paste' || normalized === 'paste_import') return 'sms_paste';
   if (normalized === 'csv') return 'csv';
   if (normalized === 'system') return 'system';
@@ -763,13 +916,7 @@ export function fromDbTheme(dbTheme: string | null | undefined): ThemeName {
 
 // 6. profiles.song_language
 export type DbSongLanguage =
-  | 'all'
-  | 'mixed'
-  | 'opm'
-  | 'western'
-  | 'korean'
-  | 'chinese'
-  | 'japanese';
+  'all' | 'mixed' | 'opm' | 'western' | 'korean' | 'chinese' | 'japanese';
 
 export const SONG_LANGUAGE_TO_DB: Record<SongLanguage, DbSongLanguage> = {
   All: 'all',
@@ -810,8 +957,10 @@ export function songLanguageToDb(lang: string | null | undefined): DbSongLanguag
   if (normalized === 'opm') return 'opm';
   if (normalized === 'western' || normalized === 'english') return 'western';
   if (normalized === 'korean' || normalized === 'kpop' || normalized === 'k-pop') return 'korean';
-  if (normalized === 'chinese' || normalized === 'mandopop' || normalized === 'cpop') return 'chinese';
-  if (normalized === 'japanese' || normalized === 'jpop' || normalized === 'j-pop') return 'japanese';
+  if (normalized === 'chinese' || normalized === 'mandopop' || normalized === 'cpop')
+    return 'chinese';
+  if (normalized === 'japanese' || normalized === 'jpop' || normalized === 'j-pop')
+    return 'japanese';
   return 'mixed';
 }
 
@@ -886,7 +1035,20 @@ export function getCurrentWeekRange(): WeekRangeInfo {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   const toIso = (d: Date) => {
     const y = d.getFullYear();
@@ -1558,7 +1720,11 @@ function mapTransactionRow(row: any, fallbackTx?: AccountTransaction): AccountTr
       : undefined;
   const resolvedSub =
     resolvedCat && (row.subcategory_id || fallbackTx?.subcategoryId)
-      ? resolveExpenseSubcategory(resolvedCat, null, row.subcategory_id ?? fallbackTx?.subcategoryId)
+      ? resolveExpenseSubcategory(
+          resolvedCat,
+          null,
+          row.subcategory_id ?? fallbackTx?.subcategoryId
+        )
       : null;
 
   return {
@@ -1576,11 +1742,11 @@ function mapTransactionRow(row: any, fallbackTx?: AccountTransaction): AccountTr
     categoryConfidence:
       typeof row.category_confidence === 'number'
         ? row.category_confidence
-        : fallbackTx?.categoryConfidence ?? null,
+        : (fallbackTx?.categoryConfidence ?? null),
     subcategoryConfidence:
       typeof row.subcategory_confidence === 'number'
         ? row.subcategory_confidence
-        : fallbackTx?.subcategoryConfidence ?? null,
+        : (fallbackTx?.subcategoryConfidence ?? null),
     categoryUserConfirmed:
       typeof row.category_user_confirmed === 'boolean'
         ? row.category_user_confirmed
@@ -1678,11 +1844,7 @@ async function insertTransactionRow(
   }
 }
 
-async function insertAccountRow(
-  userId: string,
-  acc: RawAccount,
-  sortOrder: number
-): Promise<void> {
+async function insertAccountRow(userId: string, acc: RawAccount, sortOrder: number): Promise<void> {
   const dbType = accountTypeToDb(acc.type);
   const confirmedAtIso = acc.lastConfirmedDate
     ? buildOccurredAtIso(acc.lastConfirmedDate)
@@ -1757,8 +1919,8 @@ async function updateProfileFields(
     sanitizedUpdates.song_language = songLanguageToDb(sanitizedUpdates.song_language);
   }
 
-  const { error } = await retryOnNetworkError(async () =>
-    await supabase.from('profiles').update(sanitizedUpdates).eq('id', userId)
+  const { error } = await retryOnNetworkError(
+    async () => await supabase.from('profiles').update(sanitizedUpdates).eq('id', userId)
   );
   if (error && isMissingColumnError(error)) {
     // Retry with only base columns that exist prior to schema.sql migration
@@ -1776,8 +1938,8 @@ async function updateProfileFields(
       if (k in sanitizedUpdates) filtered[k] = sanitizedUpdates[k];
     }
     if (Object.keys(filtered).length > 0) {
-      const { error: baseErr } = await retryOnNetworkError(async () =>
-        await supabase.from('profiles').update(filtered).eq('id', userId)
+      const { error: baseErr } = await retryOnNetworkError(
+        async () => await supabase.from('profiles').update(filtered).eq('id', userId)
       );
       if (baseErr) {
         saved = false;
@@ -1800,24 +1962,32 @@ async function updateProfileFields(
   return { saved };
 }
 
-function mapSupabaseAuthUserToProfile(
-  authUser: SupabaseUser,
-  dbProfile?: any
-): UserProfile {
+function mapSupabaseAuthUserToProfile(authUser: SupabaseUser, dbProfile?: any): UserProfile {
   const meta = authUser.user_metadata || {};
   return {
     id: authUser.id,
-    name: dbProfile?.display_name || meta.display_name || meta.full_name || authUser.email?.split('@')[0] || 'Chestlist User',
+    name:
+      dbProfile?.display_name ||
+      meta.display_name ||
+      meta.full_name ||
+      authUser.email?.split('@')[0] ||
+      'Chestlist User',
     email: dbProfile?.email || authUser.email || '',
     theme: fromDbTheme(dbProfile?.theme || meta.theme),
-    colorMode: dbProfile?.color_mode === 'dark' ? 'dark' : dbProfile?.color_mode === 'light' ? 'light' : undefined,
+    colorMode:
+      dbProfile?.color_mode === 'dark'
+        ? 'dark'
+        : dbProfile?.color_mode === 'light'
+          ? 'light'
+          : undefined,
     iconPackTree:
       dbProfile?.icon_pack_tree === 'sakura' ||
       dbProfile?.icon_pack_tree === 'pine' ||
       dbProfile?.icon_pack_tree === 'botanical'
         ? dbProfile.icon_pack_tree
         : undefined,
-    discreteMode: typeof dbProfile?.discrete_mode === 'boolean' ? dbProfile.discrete_mode : undefined,
+    discreteMode:
+      typeof dbProfile?.discrete_mode === 'boolean' ? dbProfile.discrete_mode : undefined,
     showFinanceOnCalendar:
       typeof dbProfile?.show_finance_on_calendar === 'boolean'
         ? dbProfile.show_finance_on_calendar
@@ -1876,17 +2046,15 @@ async function ensureUserInitialized(
 
     try {
       // 1. Check / idempotently ensure profile row exists
-      const { data: existingProfile, error: selErr } = await retryOnNetworkError(async () =>
-        await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', authUser.id)
-          .maybeSingle()
+      const { data: existingProfile, error: selErr } = await retryOnNetworkError(
+        async () => await supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle()
       );
 
       if (selErr) {
         if (isNetworkFetchError(selErr)) {
-          console.warn('[Chestlist][ensureUserInitialized.selectProfile] Offline/network fallback used.');
+          console.warn(
+            '[Chestlist][ensureUserInitialized.selectProfile] Offline/network fallback used.'
+          );
           setProvisioningPending(authUser.id, true);
           return {
             profile: mapSupabaseAuthUserToProfile(authUser, null),
@@ -1919,17 +2087,17 @@ async function ensureUserInitialized(
           recorded_reference_numbers: [],
         };
 
-        const { error: upsertErr } = await retryOnNetworkError(async () =>
-          await supabase
-            .from('profiles')
-            .upsert(fullProfileInsert, { onConflict: 'id', ignoreDuplicates: true })
+        const { error: upsertErr } = await retryOnNetworkError(
+          async () =>
+            await supabase
+              .from('profiles')
+              .upsert(fullProfileInsert, { onConflict: 'id', ignoreDuplicates: true })
         );
 
         if (upsertErr && isMissingColumnError(upsertErr)) {
-          const { error: baseUpsertErr } = await retryOnNetworkError(async () =>
-            await supabase
-              .from('profiles')
-              .upsert(
+          const { error: baseUpsertErr } = await retryOnNetworkError(
+            async () =>
+              await supabase.from('profiles').upsert(
                 {
                   id: authUser.id,
                   email: authUser.email || '',
@@ -1949,27 +2117,27 @@ async function ensureUserInitialized(
           console.error('[Chestlist][ensureUserInitialized.upsertProfile]', upsertErr);
         }
 
-        const { data: reloadedProfile } = await retryOnNetworkError(async () =>
-          await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', authUser.id)
-            .maybeSingle()
+        const { data: reloadedProfile } = await retryOnNetworkError(
+          async () =>
+            await supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle()
         );
         dbRow = reloadedProfile || null;
       }
 
       // 2. Idempotently ensure initial onboarding accounts (Alkansya + optional first account)
-      const { data: existingAccounts, error: accSelErr } = await retryOnNetworkError(async () =>
-        await supabase
-          .from('accounts')
-          .select('id, name, nickname, type')
-          .eq('user_id', authUser.id)
+      const { data: existingAccounts, error: accSelErr } = await retryOnNetworkError(
+        async () =>
+          await supabase
+            .from('accounts')
+            .select('id, name, nickname, type')
+            .eq('user_id', authUser.id)
       );
 
       if (accSelErr) {
         if (isNetworkFetchError(accSelErr)) {
-          console.warn('[Chestlist][ensureUserInitialized.selectAccounts] Offline/network fallback used.');
+          console.warn(
+            '[Chestlist][ensureUserInitialized.selectAccounts] Offline/network fallback used.'
+          );
         } else {
           console.error('[Chestlist][ensureUserInitialized.selectAccounts]', accSelErr);
         }
@@ -2124,7 +2292,7 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
 
     // Start every table read now so they run in parallel: each Supabase round trip is slow,
     // and awaiting them one section at a time made sign-in take many seconds.
-    const startRead = <T,>(query: PromiseLike<T>): Promise<T> => {
+    const startRead = <T>(query: PromiseLike<T>): Promise<T> => {
       const p = Promise.resolve(query);
       p.catch(() => {});
       return p;
@@ -2132,7 +2300,11 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
     const tableReads = isSupabaseConfigured
       ? {
           accounts: startRead(
-            supabase.from('accounts').select('*').eq('user_id', userId).order('sort_order', { ascending: true })
+            supabase
+              .from('accounts')
+              .select('*')
+              .eq('user_id', userId)
+              .order('sort_order', { ascending: true })
           ),
           transactions: startRead(
             fetchAllRows((from, to) =>
@@ -2147,7 +2319,11 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
             )
           ),
           goals: startRead(
-            supabase.from('savings_goals').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+            supabase
+              .from('savings_goals')
+              .select('*')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: false })
           ),
           deposits: startRead(
             fetchAllRows((from, to) =>
@@ -2161,7 +2337,11 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
             )
           ),
           debts: startRead(
-            supabase.from('debts').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+            supabase
+              .from('debts')
+              .select('*')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: false })
           ),
           debtPayments: startRead(
             fetchAllRows((from, to) =>
@@ -2175,7 +2355,11 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
             )
           ),
           checklist: startRead(
-            supabase.from('checklist_items').select('*').eq('user_id', userId).order('sort_order', { ascending: true })
+            supabase
+              .from('checklist_items')
+              .select('*')
+              .eq('user_id', userId)
+              .order('sort_order', { ascending: true })
           ),
         }
       : null;
@@ -2183,8 +2367,16 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
     // Load categories, subcategories, learned rules from Supabase tables if present
     if (isSupabaseConfigured) {
       const [catsRes, subsRes, rulesRes] = await Promise.all([
-        supabase.from('categories').select('*').or(`user_id.is.null,user_id.eq.${userId}`).order('sort_order', { ascending: true }),
-        supabase.from('subcategories').select('*').or(`user_id.is.null,user_id.eq.${userId}`).order('sort_order', { ascending: true }),
+        supabase
+          .from('categories')
+          .select('*')
+          .or(`user_id.is.null,user_id.eq.${userId}`)
+          .order('sort_order', { ascending: true }),
+        supabase
+          .from('subcategories')
+          .select('*')
+          .or(`user_id.is.null,user_id.eq.${userId}`)
+          .order('sort_order', { ascending: true }),
         supabase.from('learned_category_rules').select('*').eq('user_id', userId),
       ]);
 
@@ -2224,7 +2416,9 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
       if (!rulesRes.error && Array.isArray(rulesRes.data)) {
         nextState.learnedRules = rulesRes.data.map((r: any) => ({
           id: r.id,
-          keyword: String(r.keyword || '').trim().toLowerCase(),
+          keyword: String(r.keyword || '')
+            .trim()
+            .toLowerCase(),
           categoryId: r.category_id,
           subcategoryId: r.subcategory_id || null,
           createdAt: parseTimestampMs(r.created_at),
@@ -2236,12 +2430,8 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
     // 1. Profile settings
     let prof = dbProfile;
     if (!prof && isSupabaseConfigured) {
-      const { data, error: profErr } = await retryOnNetworkError(async () =>
-        await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', userId)
-          .maybeSingle()
+      const { data, error: profErr } = await retryOnNetworkError(
+        async () => await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
       );
       if (profErr) {
         if (isNetworkFetchError(profErr)) {
@@ -2290,7 +2480,7 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
       nextState.setupCompletedAt =
         typeof prof.setup_completed_at === 'string' && prof.setup_completed_at
           ? prof.setup_completed_at
-          : fb.setupCompletedAt ?? null;
+          : (fb.setupCompletedAt ?? null);
       nextState.waterGoalCups = normalizeWaterGoal(prof.water_goal_cups ?? fb.waterGoalCups);
 
       nextState.recordedReferenceNumbers = Array.isArray(prof.recorded_reference_numbers)
@@ -2315,7 +2505,10 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
         nextState.weeklyBudgetCentavos = fb.weeklyBudgetCentavos;
       }
       if (fb.categoryLimits) {
-        nextState.categoryLimits = normalizeCategoryLimitsMap(fb.categoryLimits, nextState.categories);
+        nextState.categoryLimits = normalizeCategoryLimitsMap(
+          fb.categoryLimits,
+          nextState.categories
+        );
       }
       if (fb.songLanguageSetting) {
         nextState.songLanguageSetting = fb.songLanguageSetting;
@@ -2376,341 +2569,356 @@ async function loadUserData(userId: string, dbProfile?: any): Promise<void> {
         nextState.notes = fb.diaryEntries;
       }
     } else {
-    // 2. Accounts & Transactions (including Expenses & single-row Savings Transfers)
-    const [accRes, txRes] = await Promise.all([tableReads!.accounts, tableReads!.transactions]);
+      // 2. Accounts & Transactions (including Expenses & single-row Savings Transfers)
+      const [accRes, txRes] = await Promise.all([tableReads!.accounts, tableReads!.transactions]);
 
-    if (txRes.error && !isMissingTableError(txRes.error)) {
-      throwUserSafeError('loadUserData.transactions', txRes.error);
-    }
-    if (accRes.error && !isMissingTableError(accRes.error)) {
-      throwUserSafeError('loadUserData.accounts', accRes.error);
-    }
+      if (txRes.error && !isMissingTableError(txRes.error)) {
+        throwUserSafeError('loadUserData.transactions', txRes.error);
+      }
+      if (accRes.error && !isMissingTableError(accRes.error)) {
+        throwUserSafeError('loadUserData.accounts', accRes.error);
+      }
 
-    const accNameById = new Map<string, string>();
-    if (!accRes.error && Array.isArray(accRes.data)) {
-      for (const row of accRes.data) {
-        if (row.id && row.name) {
-          accNameById.set(row.id, row.name);
+      const accNameById = new Map<string, string>();
+      if (!accRes.error && Array.isArray(accRes.data)) {
+        for (const row of accRes.data) {
+          if (row.id && row.name) {
+            accNameById.set(row.id, row.name);
+          }
+        }
+      } else if (fb.accounts) {
+        for (const a of fb.accounts) {
+          accNameById.set(a.id, a.name);
         }
       }
-    } else if (fb.accounts) {
-      for (const a of fb.accounts) {
-        accNameById.set(a.id, a.name);
+
+      const fbTxById = new Map<string, AccountTransaction>();
+      for (const fbAcc of fb.accounts || []) {
+        for (const fbTx of fbAcc.transactions || []) {
+          fbTxById.set(fbTx.id, fbTx);
+        }
       }
-    }
 
-    const fbTxById = new Map<string, AccountTransaction>();
-    for (const fbAcc of fb.accounts || []) {
-      for (const fbTx of fbAcc.transactions || []) {
-        fbTxById.set(fbTx.id, fbTx);
-      }
-    }
+      const txByAccount: Record<string, AccountTransaction[]> = {};
+      const loadedExpenses: Expense[] = [];
 
-    const txByAccount: Record<string, AccountTransaction[]> = {};
-    const loadedExpenses: Expense[] = [];
+      if (!txRes.error && Array.isArray(txRes.data)) {
+        for (const row of txRes.data) {
+          if (row.deleted_at) continue;
 
-    if (!txRes.error && Array.isArray(txRes.data)) {
-      for (const row of txRes.data) {
-        if (row.deleted_at) continue;
+          const dbType = transactionTypeToDb(row.type);
 
-        const dbType = transactionTypeToDb(row.type);
+          // Single-row savings transfers: account_id = source (outflow), to_account_id = backing (inflow)
+          if (dbType === 'transfer' && row.to_account_id) {
+            const occurred = row.occurred_at || row.created_at;
+            const dateStr = occurred ? getManilaDateString(occurred) : getManilaDateString();
+            const createdMs = parseTimestampMs(row.created_at);
+            const amountCentavos = Math.abs(Number(row.amount_centavos || 0));
+            const srcName = (row.account_id && accNameById.get(row.account_id)) || 'account';
+            const destName = accNameById.get(row.to_account_id) || 'account';
+            const rawDesc = String(row.description || '');
+            const forMatch = rawDesc.match(/^Transfer to .+? for (.+)$/i);
+            const inDesc = forMatch
+              ? `Transfer from ${srcName} for ${forMatch[1]}`
+              : `Transfer from ${srcName}`;
 
-        // Single-row savings transfers: account_id = source (outflow), to_account_id = backing (inflow)
-        if (dbType === 'transfer' && row.to_account_id) {
-          const occurred = row.occurred_at || row.created_at;
-          const dateStr = occurred ? getManilaDateString(occurred) : getManilaDateString();
-          const createdMs = parseTimestampMs(row.created_at);
-          const amountCentavos = Math.abs(Number(row.amount_centavos || 0));
-          const srcName = (row.account_id && accNameById.get(row.account_id)) || 'account';
-          const destName = accNameById.get(row.to_account_id) || 'account';
-          const rawDesc = String(row.description || '');
-          const forMatch = rawDesc.match(/^Transfer to .+? for (.+)$/i);
-          const inDesc = forMatch
-            ? `Transfer from ${srcName} for ${forMatch[1]}`
-            : `Transfer from ${srcName}`;
+            if (row.account_id) {
+              const outTx: AccountTransaction = {
+                id: row.id,
+                accountId: row.account_id,
+                toAccountId: row.to_account_id,
+                type: 'transfer_out',
+                direction: 'outflow',
+                amountCentavos,
+                description: rawDesc || `Transfer to ${destName}`,
+                note: row.notes || undefined,
+                source: row.source ? fromDbTransactionSource(row.source) : undefined,
+                date: dateStr,
+                referenceNumber: row.external_ref || undefined,
+                createdAt: createdMs,
+              };
+              if (!txByAccount[row.account_id]) txByAccount[row.account_id] = [];
+              txByAccount[row.account_id].push(outTx);
+            }
 
-          if (row.account_id) {
-            const outTx: AccountTransaction = {
-              id: row.id,
-              accountId: row.account_id,
-              toAccountId: row.to_account_id,
-              type: 'transfer_out',
-              direction: 'outflow',
-              amountCentavos,
-              description: rawDesc || `Transfer to ${destName}`,
-              note: row.notes || undefined,
-              source: row.source ? fromDbTransactionSource(row.source) : undefined,
-              date: dateStr,
-              referenceNumber: row.external_ref || undefined,
-              createdAt: createdMs,
-            };
-            if (!txByAccount[row.account_id]) txByAccount[row.account_id] = [];
-            txByAccount[row.account_id].push(outTx);
+            if (row.to_account_id !== row.account_id) {
+              const inTx: AccountTransaction = {
+                id: `${row.id}-in`,
+                accountId: row.to_account_id,
+                toAccountId: row.to_account_id,
+                type: 'transfer_in',
+                direction: 'inflow',
+                amountCentavos,
+                description: inDesc,
+                note: row.notes || undefined,
+                source: row.source ? fromDbTransactionSource(row.source) : undefined,
+                date: dateStr,
+                referenceNumber: row.external_ref || undefined,
+                createdAt: createdMs,
+              };
+              if (!txByAccount[row.to_account_id]) txByAccount[row.to_account_id] = [];
+              txByAccount[row.to_account_id].push(inTx);
+            }
+
+            if (
+              row.external_ref &&
+              !nextState.recordedReferenceNumbers.includes(row.external_ref)
+            ) {
+              nextState.recordedReferenceNumbers.push(row.external_ref);
+            }
+            continue;
           }
 
-          if (row.to_account_id !== row.account_id) {
-            const inTx: AccountTransaction = {
-              id: `${row.id}-in`,
-              accountId: row.to_account_id,
-              toAccountId: row.to_account_id,
-              type: 'transfer_in',
-              direction: 'inflow',
-              amountCentavos,
-              description: inDesc,
-              note: row.notes || undefined,
-              source: row.source ? fromDbTransactionSource(row.source) : undefined,
-              date: dateStr,
-              referenceNumber: row.external_ref || undefined,
-              createdAt: createdMs,
-            };
-            if (!txByAccount[row.to_account_id]) txByAccount[row.to_account_id] = [];
-            txByAccount[row.to_account_id].push(inTx);
+          const mapped = mapTransactionRow(row, fbTxById.get(row.id));
+          if (mapped.accountId) {
+            if (!txByAccount[mapped.accountId]) txByAccount[mapped.accountId] = [];
+            txByAccount[mapped.accountId].push(mapped);
+          }
+          if (
+            mapped.referenceNumber &&
+            !nextState.recordedReferenceNumbers.includes(mapped.referenceNumber)
+          ) {
+            nextState.recordedReferenceNumbers.push(mapped.referenceNumber);
           }
 
-          if (row.external_ref && !nextState.recordedReferenceNumbers.includes(row.external_ref)) {
-            nextState.recordedReferenceNumbers.push(row.external_ref);
+          if (dbType === 'expense') {
+            const meta = nextState.expenseCategoryMeta[mapped.id];
+            const resolvedCat = resolveExpenseCategoryWithPool(
+              nextState.categories,
+              meta?.categoryLabel || row.category || mapped.category,
+              row.category_id || meta?.categoryId || mapped.categoryId
+            );
+            const resolvedSub = resolveExpenseSubcategory(
+              resolvedCat,
+              meta?.subcategoryLabel,
+              row.subcategory_id ?? meta?.subcategoryId ?? mapped.subcategoryId
+            );
+
+            loadedExpenses.push({
+              id: mapped.id,
+              title: mapped.description || 'Expense',
+              amountCentavos: Math.abs(mapped.amountCentavos),
+              category: resolvedCat.label,
+              categoryId: resolvedCat.id,
+              subcategoryId: resolvedSub?.id || null,
+              subcategoryLabel: resolvedSub?.label || meta?.subcategoryLabel || null,
+              categoryConfidence:
+                typeof row.category_confidence === 'number'
+                  ? row.category_confidence
+                  : (meta?.categoryConfidence ?? mapped.categoryConfidence ?? null),
+              subcategoryConfidence:
+                typeof row.subcategory_confidence === 'number'
+                  ? row.subcategory_confidence
+                  : (meta?.subcategoryConfidence ?? mapped.subcategoryConfidence ?? null),
+              categoryUserConfirmed:
+                typeof row.category_user_confirmed === 'boolean'
+                  ? row.category_user_confirmed
+                  : (meta?.categoryUserConfirmed ?? mapped.categoryUserConfirmed),
+              merchant: row.merchant ?? meta?.merchant ?? mapped.merchant ?? null,
+              date: mapped.date,
+              account: mapped.accountId ? accNameById.get(mapped.accountId) : undefined,
+              note:
+                mapped.note ||
+                (mapped.referenceNumber ? `Ref: ${mapped.referenceNumber}` : undefined),
+              createdAt: mapped.createdAt,
+            });
           }
-          continue;
         }
-
-        const mapped = mapTransactionRow(row, fbTxById.get(row.id));
-        if (mapped.accountId) {
-          if (!txByAccount[mapped.accountId]) txByAccount[mapped.accountId] = [];
-          txByAccount[mapped.accountId].push(mapped);
-        }
-        if (mapped.referenceNumber && !nextState.recordedReferenceNumbers.includes(mapped.referenceNumber)) {
-          nextState.recordedReferenceNumbers.push(mapped.referenceNumber);
-        }
-
-        if (dbType === 'expense') {
-          const meta = nextState.expenseCategoryMeta[mapped.id];
+        nextState.expenses = loadedExpenses;
+      } else if (isMissingTableError(txRes.error) && Array.isArray(fb.expenses)) {
+        nextState.expenses = fb.expenses.map((e) => {
           const resolvedCat = resolveExpenseCategoryWithPool(
             nextState.categories,
-            meta?.categoryLabel || row.category || mapped.category,
-            row.category_id || meta?.categoryId || mapped.categoryId
+            e.category,
+            e.categoryId
           );
           const resolvedSub = resolveExpenseSubcategory(
             resolvedCat,
-            meta?.subcategoryLabel,
-            row.subcategory_id ?? meta?.subcategoryId ?? mapped.subcategoryId
+            e.subcategoryLabel,
+            e.subcategoryId
           );
-
-          loadedExpenses.push({
-            id: mapped.id,
-            title: mapped.description || 'Expense',
-            amountCentavos: Math.abs(mapped.amountCentavos),
+          return {
+            ...e,
             category: resolvedCat.label,
             categoryId: resolvedCat.id,
             subcategoryId: resolvedSub?.id || null,
-            subcategoryLabel: resolvedSub?.label || meta?.subcategoryLabel || null,
-            categoryConfidence:
-              typeof row.category_confidence === 'number'
-                ? row.category_confidence
-                : meta?.categoryConfidence ?? mapped.categoryConfidence ?? null,
-            subcategoryConfidence:
-              typeof row.subcategory_confidence === 'number'
-                ? row.subcategory_confidence
-                : meta?.subcategoryConfidence ?? mapped.subcategoryConfidence ?? null,
-            categoryUserConfirmed:
-              typeof row.category_user_confirmed === 'boolean'
-                ? row.category_user_confirmed
-                : meta?.categoryUserConfirmed ?? mapped.categoryUserConfirmed,
-            merchant: row.merchant ?? meta?.merchant ?? mapped.merchant ?? null,
-            date: mapped.date,
-            account: mapped.accountId ? accNameById.get(mapped.accountId) : undefined,
-            note: mapped.note || (mapped.referenceNumber ? `Ref: ${mapped.referenceNumber}` : undefined),
-            createdAt: mapped.createdAt,
-          });
-        }
-      }
-      nextState.expenses = loadedExpenses;
-    } else if (isMissingTableError(txRes.error) && Array.isArray(fb.expenses)) {
-      nextState.expenses = fb.expenses.map((e) => {
-        const resolvedCat = resolveExpenseCategoryWithPool(
-          nextState.categories,
-          e.category,
-          e.categoryId
-        );
-        const resolvedSub = resolveExpenseSubcategory(
-          resolvedCat,
-          e.subcategoryLabel,
-          e.subcategoryId
-        );
-        return {
-          ...e,
-          category: resolvedCat.label,
-          categoryId: resolvedCat.id,
-          subcategoryId: resolvedSub?.id || null,
-          subcategoryLabel: resolvedSub?.label || null,
-        };
-      });
-    }
-
-    if (!accRes.error && Array.isArray(accRes.data)) {
-      const fbAccMap = new Map((fb.accounts || []).map((a) => [a.id, a]));
-      nextState.accounts = accRes.data.map((row: any) => {
-        const txs = txByAccount[row.id] || [];
-        const fbAcc = fbAccMap.get(row.id);
-        const latestAdj = txs.find((t) => t.type === 'adjustment');
-        const createdDay = row.created_at ? getManilaDateString(row.created_at) : getManilaDateString();
-        const lastConfirmedDate = pickLatestConfirmationDate({
-          balanceConfirmedAt: row.balance_confirmed_at,
-          lastConfirmedDate: row.last_confirmed_date,
-          fallbackDate: fbAcc?.lastConfirmedDate,
-          latestAdjustmentDate: latestAdj?.date,
-          createdDate: createdDay,
+            subcategoryLabel: resolvedSub?.label || null,
+          };
         });
-
-        return {
-          id: row.id,
-          name: row.name,
-          nickname: row.nickname || undefined,
-          type: fromDbAccountType(row.type),
-          openingBalanceCentavos: Number(row.opening_balance_centavos || 0),
-          last4: row.last4 || fbAcc?.last4 || undefined,
-          lastConfirmedDate,
-          color: row.card_color || '#EFECE6',
-          textColor: row.text_color ?? fbAcc?.textColor ?? undefined,
-          icon: row.icon ?? fbAcc?.icon ?? undefined,
-          isArchived: Boolean(row.is_archived),
-          sortOrder: Number(row.sort_order || 0),
-          transactions: txs,
-        };
-      });
-    } else if (fb.accounts) {
-      nextState.accounts = fb.accounts.map((a) => ({
-        ...a,
-        type: fromDbAccountType(a.type),
-      }));
-    }
-
-    // 3. Savings Goals & Deposits
-    const [goalsRes, depositsRes] = await Promise.all([tableReads!.goals, tableReads!.deposits]);
-
-    if (goalsRes.error && !isMissingTableError(goalsRes.error)) {
-      throwUserSafeError('loadUserData.savingsGoals', goalsRes.error);
-    }
-    if (depositsRes.error && !isMissingTableError(depositsRes.error)) {
-      throwUserSafeError('loadUserData.goalDeposits', depositsRes.error);
-    }
-
-    if (!goalsRes.error && Array.isArray(goalsRes.data)) {
-      const depsByGoal: Record<string, GoalDeposit[]> = {};
-      if (!depositsRes.error && Array.isArray(depositsRes.data)) {
-        for (const d of depositsRes.data) {
-          const kind = d.kind === 'withdrawal' ? 'withdrawal' : 'deposit';
-          const dep: GoalDeposit = {
-            id: d.id,
-            goalId: d.goal_id,
-            amountCentavos: signedGoalMovementCentavos(Number(d.amount_centavos), kind),
-            kind,
-            date: d.date,
-            fromAccount: d.from_account || undefined,
-            createdAt: parseTimestampMs(d.created_at),
-          };
-          if (!depsByGoal[dep.goalId]) depsByGoal[dep.goalId] = [];
-          depsByGoal[dep.goalId].push(dep);
-        }
       }
-      nextState.savingsGoals = goalsRes.data.map((g: any) => ({
-        id: g.id,
-        title: g.title,
-        targetCentavos: Number(g.target_centavos),
-        startDate: g.start_date,
-        deadline: g.deadline,
-        backingAccount: g.backing_account,
-        containerSkin: g.container_skin as ContainerSkin,
-        deposits: depsByGoal[g.id] || [],
-        isCompleted: Boolean(g.is_completed),
-        note: g.note || undefined,
-        emoji: g.emoji || undefined,
-        createdAt: parseTimestampMs(g.created_at),
-      }));
-    } else if (isMissingTableError(goalsRes.error) && Array.isArray(fb.savingsGoals)) {
-      nextState.savingsGoals = fb.savingsGoals;
-    }
 
-    // 4. Debts & Debt Payments
-    const [debtsRes, paymentsRes] = await Promise.all([tableReads!.debts, tableReads!.debtPayments]);
+      if (!accRes.error && Array.isArray(accRes.data)) {
+        const fbAccMap = new Map((fb.accounts || []).map((a) => [a.id, a]));
+        nextState.accounts = accRes.data.map((row: any) => {
+          const txs = txByAccount[row.id] || [];
+          const fbAcc = fbAccMap.get(row.id);
+          const latestAdj = txs.find((t) => t.type === 'adjustment');
+          const createdDay = row.created_at
+            ? getManilaDateString(row.created_at)
+            : getManilaDateString();
+          const lastConfirmedDate = pickLatestConfirmationDate({
+            balanceConfirmedAt: row.balance_confirmed_at,
+            lastConfirmedDate: row.last_confirmed_date,
+            fallbackDate: fbAcc?.lastConfirmedDate,
+            latestAdjustmentDate: latestAdj?.date,
+            createdDate: createdDay,
+          });
 
-    if (debtsRes.error && !isMissingTableError(debtsRes.error)) {
-      throwUserSafeError('loadUserData.debts', debtsRes.error);
-    }
-    if (paymentsRes.error && !isMissingTableError(paymentsRes.error)) {
-      throwUserSafeError('loadUserData.debtPayments', paymentsRes.error);
-    }
-
-    if (!debtsRes.error && Array.isArray(debtsRes.data)) {
-      const paysByDebt: Record<string, DebtPayment[]> = {};
-      if (!paymentsRes.error && Array.isArray(paymentsRes.data)) {
-        for (const p of paymentsRes.data) {
-          const pay: DebtPayment = {
-            id: p.id,
-            debtId: p.debt_id,
-            amountCentavos: Number(p.amount_centavos),
-            date: p.date,
-            time: p.time || undefined,
-            channel: (p.channel || 'GCash') as DebtPayment['channel'],
-            paidFromAccount: p.paid_from_account || undefined,
-            notes: typeof p.notes === 'string' ? p.notes : undefined,
-            transactionId: p.transaction_id || undefined,
-            createdAt: parseTimestampMs(p.created_at),
+          return {
+            id: row.id,
+            name: row.name,
+            nickname: row.nickname || undefined,
+            type: fromDbAccountType(row.type),
+            openingBalanceCentavos: Number(row.opening_balance_centavos || 0),
+            last4: row.last4 || fbAcc?.last4 || undefined,
+            lastConfirmedDate,
+            color: row.card_color || '#EFECE6',
+            textColor: row.text_color ?? fbAcc?.textColor ?? undefined,
+            icon: row.icon ?? fbAcc?.icon ?? undefined,
+            isArchived: Boolean(row.is_archived),
+            sortOrder: Number(row.sort_order || 0),
+            transactions: txs,
           };
-          if (!paysByDebt[pay.debtId]) paysByDebt[pay.debtId] = [];
-          paysByDebt[pay.debtId].push(pay);
-        }
+        });
+      } else if (fb.accounts) {
+        nextState.accounts = fb.accounts.map((a) => ({
+          ...a,
+          type: fromDbAccountType(a.type),
+        }));
       }
-      nextState.debts = debtsRes.data.map((d: any) => ({
-        id: d.id,
-        title: d.title,
-        creditor: d.creditor || undefined,
-        type: normalizeDebtType(d.type),
-        totalCentavos: Number(d.total_centavos),
-        dueDate: d.due_date,
-        dueTime: d.due_time || undefined,
-        remindersEnabled: d.reminders_enabled !== false,
-        notes: d.notes || undefined,
-        payments: paysByDebt[d.id] || [],
-        isArchived: Boolean(d.is_archived),
-        wasCompleted: Boolean(d.was_completed),
-        installmentCount: d.installment_count == null ? null : Number(d.installment_count),
-        createdAt: parseTimestampMs(d.created_at),
-      }));
-    } else if (isMissingTableError(debtsRes.error) && Array.isArray(fb.debts)) {
-      nextState.debts = fb.debts;
-    }
 
-    // 5. Checklist Items
-    const chkRes = await tableReads!.checklist;
+      // 3. Savings Goals & Deposits
+      const [goalsRes, depositsRes] = await Promise.all([tableReads!.goals, tableReads!.deposits]);
 
-    if (chkRes.error && !isMissingTableError(chkRes.error)) {
-      throwUserSafeError('loadUserData.checklist', chkRes.error);
-    }
+      if (goalsRes.error && !isMissingTableError(goalsRes.error)) {
+        throwUserSafeError('loadUserData.savingsGoals', goalsRes.error);
+      }
+      if (depositsRes.error && !isMissingTableError(depositsRes.error)) {
+        throwUserSafeError('loadUserData.goalDeposits', depositsRes.error);
+      }
 
-    if (!chkRes.error && Array.isArray(chkRes.data)) {
-      nextState.checklist = chkRes.data.map((c: any, idx: number) => ({
-        id: c.id,
-        title: c.title,
-        text: c.title,
-        category: (c.category === 'School Activity' ? 'School Activity' : 'General') as ChecklistCategory,
-        status: (c.status || (c.completed ? 'Done' : 'Not started')) as ChecklistStatus,
-        wasStartedBefore: Boolean(c.was_started_before),
-        completed: Boolean(c.completed || c.status === 'Done'),
-        dueDate: c.due_date || undefined,
-        completedAt: c.completed_at ? parseTimestampMs(c.completed_at) : undefined,
-        sortOrder: typeof c.sort_order === 'number' ? c.sort_order : idx,
-      }));
-    } else if (isMissingTableError(chkRes.error) && Array.isArray(fb.checklist)) {
-      nextState.checklist = fb.checklist;
-    }
+      if (!goalsRes.error && Array.isArray(goalsRes.data)) {
+        const depsByGoal: Record<string, GoalDeposit[]> = {};
+        if (!depositsRes.error && Array.isArray(depositsRes.data)) {
+          for (const d of depositsRes.data) {
+            const kind = d.kind === 'withdrawal' ? 'withdrawal' : 'deposit';
+            const dep: GoalDeposit = {
+              id: d.id,
+              goalId: d.goal_id,
+              amountCentavos: signedGoalMovementCentavos(Number(d.amount_centavos), kind),
+              kind,
+              date: d.date,
+              fromAccount: d.from_account || undefined,
+              createdAt: parseTimestampMs(d.created_at),
+            };
+            if (!depsByGoal[dep.goalId]) depsByGoal[dep.goalId] = [];
+            depsByGoal[dep.goalId].push(dep);
+          }
+        }
+        nextState.savingsGoals = goalsRes.data.map((g: any) => ({
+          id: g.id,
+          title: g.title,
+          targetCentavos: Number(g.target_centavos),
+          startDate: g.start_date,
+          deadline: g.deadline,
+          backingAccount: g.backing_account,
+          containerSkin: g.container_skin as ContainerSkin,
+          deposits: depsByGoal[g.id] || [],
+          isCompleted: Boolean(g.is_completed),
+          note: g.note || undefined,
+          emoji: g.emoji || undefined,
+          createdAt: parseTimestampMs(g.created_at),
+        }));
+      } else if (isMissingTableError(goalsRes.error) && Array.isArray(fb.savingsGoals)) {
+        nextState.savingsGoals = fb.savingsGoals;
+      }
 
-    // 6. Diary Entries: intentionally NOT loaded here.
-    //    The diary is server-only (ADR-006): bodies are AES-256-GCM encrypted and Postgres
-    //    denies the browser direct access to diary_entries. Entries arrive through
-    //    getDiaryEntries() -> /api/v1/notes/entries after the PIN unlock. Querying the table
-    //    here failed with 42501 and bounced every sign-in back to the landing page.
-    nextState.diaryEntries = [];
-    nextState.notes = [];
+      // 4. Debts & Debt Payments
+      const [debtsRes, paymentsRes] = await Promise.all([
+        tableReads!.debts,
+        tableReads!.debtPayments,
+      ]);
+
+      if (debtsRes.error && !isMissingTableError(debtsRes.error)) {
+        throwUserSafeError('loadUserData.debts', debtsRes.error);
+      }
+      if (paymentsRes.error && !isMissingTableError(paymentsRes.error)) {
+        throwUserSafeError('loadUserData.debtPayments', paymentsRes.error);
+      }
+
+      if (!debtsRes.error && Array.isArray(debtsRes.data)) {
+        const paysByDebt: Record<string, DebtPayment[]> = {};
+        if (!paymentsRes.error && Array.isArray(paymentsRes.data)) {
+          for (const p of paymentsRes.data) {
+            const pay: DebtPayment = {
+              id: p.id,
+              debtId: p.debt_id,
+              amountCentavos: Number(p.amount_centavos),
+              date: p.date,
+              time: p.time || undefined,
+              channel: (p.channel || 'GCash') as DebtPayment['channel'],
+              paidFromAccount: p.paid_from_account || undefined,
+              notes: typeof p.notes === 'string' ? p.notes : undefined,
+              transactionId: p.transaction_id || undefined,
+              createdAt: parseTimestampMs(p.created_at),
+            };
+            if (!paysByDebt[pay.debtId]) paysByDebt[pay.debtId] = [];
+            paysByDebt[pay.debtId].push(pay);
+          }
+        }
+        nextState.debts = debtsRes.data.map((d: any) => ({
+          id: d.id,
+          title: d.title,
+          creditor: d.creditor || undefined,
+          type: normalizeDebtType(d.type),
+          totalCentavos: Number(d.total_centavos),
+          dueDate: d.due_date,
+          dueTime: d.due_time || undefined,
+          remindersEnabled: d.reminders_enabled !== false,
+          notes: d.notes || undefined,
+          payments: paysByDebt[d.id] || [],
+          isArchived: Boolean(d.is_archived),
+          wasCompleted: Boolean(d.was_completed),
+          installmentCount: d.installment_count == null ? null : Number(d.installment_count),
+          createdAt: parseTimestampMs(d.created_at),
+        }));
+      } else if (isMissingTableError(debtsRes.error) && Array.isArray(fb.debts)) {
+        nextState.debts = fb.debts;
+      }
+
+      // 5. Checklist Items
+      const chkRes = await tableReads!.checklist;
+
+      if (chkRes.error && !isMissingTableError(chkRes.error)) {
+        throwUserSafeError('loadUserData.checklist', chkRes.error);
+      }
+
+      if (!chkRes.error && Array.isArray(chkRes.data)) {
+        nextState.checklist = chkRes.data.map((c: any, idx: number) => ({
+          id: c.id,
+          title: c.title,
+          text: c.title,
+          category: (c.category === 'School Activity'
+            ? 'School Activity'
+            : 'General') as ChecklistCategory,
+          status: (c.status || (c.completed ? 'Done' : 'Not started')) as ChecklistStatus,
+          wasStartedBefore: Boolean(c.was_started_before),
+          completed: Boolean(c.completed || c.status === 'Done'),
+          dueDate: c.due_date || undefined,
+          completedAt: c.completed_at ? parseTimestampMs(c.completed_at) : undefined,
+          sortOrder: typeof c.sort_order === 'number' ? c.sort_order : idx,
+        }));
+      } else if (isMissingTableError(chkRes.error) && Array.isArray(fb.checklist)) {
+        nextState.checklist = fb.checklist;
+      }
+
+      // 6. Diary Entries: intentionally NOT loaded here.
+      //    The diary is server-only (ADR-006): bodies are AES-256-GCM encrypted and Postgres
+      //    denies the browser direct access to diary_entries. Entries arrive through
+      //    getDiaryEntries() -> /api/v1/notes/entries after the PIN unlock. Querying the table
+      //    here failed with 42501 and bounced every sign-in back to the landing page.
+      nextState.diaryEntries = [];
+      nextState.notes = [];
     }
 
     state = nextState;
@@ -3199,16 +3407,14 @@ export async function categorizeExpense(params: {
   };
 
   const learningInput = { description: params.description, merchant: params.merchant };
-  const learningHistory: LearningHistoryItem[] = state.expenses
-    .slice(-600)
-    .map((e) => ({
-      title: e.title,
-      merchant: e.merchant,
-      categoryId: e.categoryId,
-      subcategoryId: e.subcategoryId,
-      confirmed: e.categoryUserConfirmed,
-      createdAt: e.createdAt,
-    }));
+  const learningHistory: LearningHistoryItem[] = state.expenses.slice(-600).map((e) => ({
+    title: e.title,
+    merchant: e.merchant,
+    categoryId: e.categoryId,
+    subcategoryId: e.subcategoryId,
+    confirmed: e.categoryUserConfirmed,
+    createdAt: e.createdAt,
+  }));
 
   // Step 1: Your saved correction rules (exact title, or the rule phrase inside a longer title)
   const ruleMatch = matchLearnedRule(learningInput, state.learnedRules || []);
@@ -3268,9 +3474,10 @@ export async function categorizeExpense(params: {
     };
   }
 
-  const singleAttempt = async (timeoutMs: number): Promise<
-    | { ok: true; data: any }
-    | { ok: false; status: number; code: string; message: string }
+  const singleAttempt = async (
+    timeoutMs: number
+  ): Promise<
+    { ok: true; data: any } | { ok: false; status: number; code: string; message: string }
   > => {
     const timeoutController = new AbortController();
     let didTimeout = false;
@@ -3444,7 +3651,8 @@ export async function categorizeExpense(params: {
     const data = 'data' in attempt ? attempt.data : null;
     const catKey = typeof data?.category === 'string' ? data.category.trim().toLowerCase() : '';
     const catConf = typeof data?.category_confidence === 'number' ? data.category_confidence : 0;
-    const subKey = typeof data?.subcategory === 'string' ? data.subcategory.trim().toLowerCase() : '';
+    const subKey =
+      typeof data?.subcategory === 'string' ? data.subcategory.trim().toLowerCase() : '';
     const subConf =
       typeof data?.subcategory_confidence === 'number' ? data.subcategory_confidence : 0;
 
@@ -3470,8 +3678,7 @@ export async function categorizeExpense(params: {
       matchedSub =
         matchedCat.subcategories.find(
           (s) =>
-            !s.isArchived &&
-            (s.key.toLowerCase() === subKey || s.label.toLowerCase() === subKey)
+            !s.isArchived && (s.key.toLowerCase() === subKey || s.label.toLowerCase() === subKey)
         ) || null;
     }
 
@@ -3651,8 +3858,7 @@ export async function getCategoryExpenseCount(categoryId: string): Promise<numbe
   const cat = state.categories.find((c) => c.id === categoryId);
   return state.expenses.filter(
     (e) =>
-      e.categoryId === categoryId ||
-      (cat && e.category.toLowerCase() === cat.label.toLowerCase())
+      e.categoryId === categoryId || (cat && e.category.toLowerCase() === cat.label.toLowerCase())
   ).length;
 }
 
@@ -3682,9 +3888,7 @@ export async function removeOrHideCategory(
 
   if (targetCat && !keepExisting) {
     const affectedExpenses = state.expenses.filter(
-      (e) =>
-        e.categoryId === categoryId ||
-        e.category.toLowerCase() === cat.label.toLowerCase()
+      (e) => e.categoryId === categoryId || e.category.toLowerCase() === cat.label.toLowerCase()
     );
 
     if (affectedExpenses.length > 0) {
@@ -3756,7 +3960,8 @@ export async function removeOrHideCategory(
     }
   }
 
-  const ruleAction = options?.learnedRuleAction === 'move' && targetCat && !keepExisting ? 'move' : 'remove';
+  const ruleAction =
+    options?.learnedRuleAction === 'move' && targetCat && !keepExisting ? 'move' : 'remove';
   const matchingRules = state.learnedRules.filter((r) => r.categoryId === categoryId);
   if (matchingRules.length > 0) {
     if (ruleAction === 'move' && targetCat) {
@@ -4320,11 +4525,25 @@ export async function getFinancialHealth(): Promise<FinancialHealthOverview> {
     const sorted = [...activeDebts].sort((a, b) => b.dueDate.localeCompare(a.dueDate));
     targetFreeDate = sorted[0].dueDate;
     const [y, m, d] = targetFreeDate.split('-').map(Number);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     targetFreeDateLabel = `${months[m - 1]} ${d}`;
   }
 
-  const dueSoonDebt = activeReminders[0]?.debt || activeDebts.find((d) => d.isDueSoon || d.isDueToday);
+  const dueSoonDebt =
+    activeReminders[0]?.debt || activeDebts.find((d) => d.isDueSoon || d.isDueToday);
   const weekInfo = getCurrentWeekRange();
 
   return {
@@ -4351,9 +4570,7 @@ export async function getExpenses(): Promise<Expense[]> {
   return [...state.expenses].sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function addExpense(
-  expenseData: Omit<Expense, 'id' | 'createdAt'>
-): Promise<Expense> {
+export async function addExpense(expenseData: Omit<Expense, 'id' | 'createdAt'>): Promise<Expense> {
   const userId = await ensureStateLoaded();
   const now = Date.now();
   const resolvedCat = resolveExpenseCategoryWithPool(
@@ -4453,7 +4670,11 @@ export async function updateExpense(
   const hasCatChange = updates.category !== undefined || updates.categoryId !== undefined;
   const resolvedCat = hasCatChange
     ? resolveExpenseCategoryWithPool(state.categories, updates.category, updates.categoryId)
-    : resolveExpenseCategoryWithPool(state.categories, prevExpense.category, prevExpense.categoryId);
+    : resolveExpenseCategoryWithPool(
+        state.categories,
+        prevExpense.category,
+        prevExpense.categoryId
+      );
 
   let nextSubId: string | null = prevExpense.subcategoryId ?? null;
   let nextSubLabel: string | null = prevExpense.subcategoryLabel ?? null;
@@ -4533,7 +4754,9 @@ export async function updateExpense(
   const extendedDbUpdates: Record<string, any> = {
     ...baseDbUpdates,
     ...(hasCatChange ? { category_id: resolvedCat.id } : {}),
-    ...(updates.subcategoryId !== undefined || updates.subcategoryLabel !== undefined || hasCatChange
+    ...(updates.subcategoryId !== undefined ||
+    updates.subcategoryLabel !== undefined ||
+    hasCatChange
       ? { subcategory_id: nextSubId }
       : {}),
     ...(updates.categoryUserConfirmed !== undefined
@@ -4745,10 +4968,10 @@ export async function addSavingsDeposit(
 
   const isCrossAccountTransfer = Boolean(
     fromAccount &&
-      fromAccount.trim().toLowerCase() !== backKey &&
-      transferSrcAcc &&
-      transferDestAcc &&
-      transferSrcAcc.id !== transferDestAcc.id
+    fromAccount.trim().toLowerCase() !== backKey &&
+    transferSrcAcc &&
+    transferDestAcc &&
+    transferSrcAcc.id !== transferDestAcc.id
   );
 
   const depositExternalRef = crypto.randomUUID();
@@ -4764,7 +4987,9 @@ export async function addSavingsDeposit(
               fromAccountId:
                 transferSrcAcc && UUID_RE.test(transferSrcAcc.id) ? transferSrcAcc.id : undefined,
               backingAccountId:
-                transferDestAcc && UUID_RE.test(transferDestAcc.id) ? transferDestAcc.id : undefined,
+                transferDestAcc && UUID_RE.test(transferDestAcc.id)
+                  ? transferDestAcc.id
+                  : undefined,
               externalRef: depositExternalRef,
             },
             depositExternalRef,
@@ -4919,7 +5144,8 @@ export async function withdrawSavings(
               date,
               toAccountName: destAcc?.name ?? toAccount ?? rawGoal.backingAccount,
               toAccountId: destAcc && UUID_RE.test(destAcc.id) ? destAcc.id : undefined,
-              backingAccountId: backingAcc && UUID_RE.test(backingAcc.id) ? backingAcc.id : undefined,
+              backingAccountId:
+                backingAcc && UUID_RE.test(backingAcc.id) ? backingAcc.id : undefined,
               externalRef,
             },
             externalRef,
@@ -5438,7 +5664,8 @@ export async function logDebtPayment(
 
   const afterMetrics = computeDebtMetrics(raw);
   const isNewlyCompleted = Boolean(
-    !raw.wasCompleted && (rpc.usedRpc ? rpc.value.debtSettled : afterMetrics.remainingCentavos === 0)
+    !raw.wasCompleted &&
+    (rpc.usedRpc ? rpc.value.debtSettled : afterMetrics.remainingCentavos === 0)
   );
 
   if (isNewlyCompleted) {
@@ -5583,11 +5810,7 @@ export async function unarchiveDebt(debtId: string): Promise<boolean> {
 export async function deleteDebt(debtId: string): Promise<boolean> {
   const userId = await ensureStateLoaded();
   if (isSupabaseConfigured) {
-    const { error } = await supabase
-      .from('debts')
-      .delete()
-      .eq('id', debtId)
-      .eq('user_id', userId);
+    const { error } = await supabase.from('debts').delete().eq('id', debtId).eq('user_id', userId);
     if (error && !isMissingTableError(error)) {
       throwUserSafeError('deleteDebt', error);
     }
@@ -5688,9 +5911,7 @@ export async function addAccount(data: {
     throw new UserSafeError('Enter an amount greater than or equal to ₱0.');
   }
 
-  const digitsOnlyFromNumber = data.accountNumber
-    ? data.accountNumber.replace(/\D/g, '')
-    : '';
+  const digitsOnlyFromNumber = data.accountNumber ? data.accountNumber.replace(/\D/g, '') : '';
   let last4 = (data.last4 || '').replace(/\D/g, '').slice(-4);
   if (!last4 && digitsOnlyFromNumber.length >= 4) {
     last4 = digitsOnlyFromNumber.slice(-4);
@@ -5929,11 +6150,7 @@ export async function archiveAccount(id: string): Promise<boolean> {
 export async function deleteAccount(id: string): Promise<boolean> {
   const userId = await ensureStateLoaded();
   if (isSupabaseConfigured) {
-    const { error } = await supabase
-      .from('accounts')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId);
+    const { error } = await supabase.from('accounts').delete().eq('id', id).eq('user_id', userId);
     if (error) {
       throwUserSafeError('deleteAccount', error);
     }
@@ -6391,6 +6608,23 @@ export async function addChecklistItem(text: string): Promise<ChecklistItem> {
 
 // ======================== NOTES PIN & DIARY API ========================
 
+/**
+ * Bunny sticker (MoodSticker) for each diary mood. The set has 11 check-in moods, so Grateful
+ * shares the flower bunny with Happy, and Yearning holds the heart.
+ */
+export const DIARY_MOOD_STICKERS: Record<DiaryMood, string> = {
+  Happy: 'happy',
+  Calm: 'normal',
+  Excited: 'excited',
+  Grateful: 'happy',
+  Inspired: 'productive',
+  Tired: 'tired',
+  Anxious: 'nervous',
+  Sad: 'sad',
+  Frustrated: 'annoyed',
+  Yearning: 'stressed',
+};
+
 export const MOOD_CONFIGS: Record<
   DiaryMood,
   { emoji: string; label: string; bg: string; text: string; border: string }
@@ -6403,7 +6637,13 @@ export const MOOD_CONFIGS: Record<
   Tired: { emoji: '😴', label: 'Tired', bg: '#EFECE6', text: '#423C35', border: '#DDD8CE' },
   Anxious: { emoji: '😰', label: 'Anxious', bg: '#D9E8FA', text: '#153C66', border: '#BED8F6' },
   Sad: { emoji: '😢', label: 'Sad', bg: '#E0E7FF', text: '#2A3568', border: '#C7D2FE' },
-  Frustrated: { emoji: '😠', label: 'Frustrated', bg: '#FEE2E2', text: '#7F1D1D', border: '#FECACA' },
+  Frustrated: {
+    emoji: '😠',
+    label: 'Frustrated',
+    bg: '#FEE2E2',
+    text: '#7F1D1D',
+    border: '#FECACA',
+  },
   Yearning: { emoji: '🥺', label: 'Yearning', bg: '#F2DCEB', text: '#3A2E33', border: '#E3BDD8' },
 };
 
@@ -6685,9 +6925,7 @@ export async function resetNotesPinWithPassword(
       return true;
     } catch (err) {
       const message =
-        err instanceof Error && err.message
-          ? err.message
-          : 'Account password is incorrect.';
+        err instanceof Error && err.message ? err.message : 'Account password is incorrect.';
       throw new UserSafeError(message);
     }
   }
@@ -6798,9 +7036,7 @@ function incrementDailyMoodReadingCount(): number {
 function normalizeAiMood(rawMood: unknown, fallbackText: string): DiaryMood {
   const validMoods = Object.keys(MOOD_CONFIGS) as DiaryMood[];
   if (typeof rawMood === 'string') {
-    const found = validMoods.find(
-      (m) => m.toLowerCase() === rawMood.trim().toLowerCase()
-    );
+    const found = validMoods.find((m) => m.toLowerCase() === rawMood.trim().toLowerCase());
     if (found) return found;
   }
   return detectMoodFromText(fallbackText).mood;
@@ -6904,18 +7140,18 @@ export async function analyzeDiaryNote(params: {
     typeof responseData.summary === 'string' && responseData.summary.trim()
       ? responseData.summary.trim()
       : typeof responseData.oneLineSummary === 'string' && responseData.oneLineSummary.trim()
-      ? responseData.oneLineSummary.trim()
-      : typeof responseData.one_line_summary === 'string' && responseData.one_line_summary.trim()
-      ? responseData.one_line_summary.trim()
-      : '';
+        ? responseData.oneLineSummary.trim()
+        : typeof responseData.one_line_summary === 'string' && responseData.one_line_summary.trim()
+          ? responseData.one_line_summary.trim()
+          : '';
   const energy = normalizeAiEnergy(responseData.energy);
   const themes = Array.isArray(responseData.themes)
     ? responseData.themes
         .filter((t: unknown): t is string => typeof t === 'string' && Boolean(t.trim()))
         .map((t: string) => t.trim())
     : typeof responseData.theme === 'string' && responseData.theme.trim()
-    ? [responseData.theme.trim()]
-    : [];
+      ? [responseData.theme.trim()]
+      : [];
 
   return {
     mood,
@@ -6979,40 +7215,40 @@ export async function saveDiaryEntry(data: {
       data.detectedLanguage !== undefined
         ? data.detectedLanguage
         : existingHashMatches
-        ? existing?.detectedLanguage
-        : undefined,
+          ? existing?.detectedLanguage
+          : undefined,
     aiSummary:
       data.aiSummary !== undefined
         ? data.aiSummary
         : existingHashMatches
-        ? existing?.aiSummary
-        : undefined,
+          ? existing?.aiSummary
+          : undefined,
     aiEnergy:
       data.aiEnergy !== undefined
         ? data.aiEnergy
         : existingHashMatches
-        ? existing?.aiEnergy
-        : undefined,
+          ? existing?.aiEnergy
+          : undefined,
     aiThemes:
       data.aiThemes !== undefined
         ? data.aiThemes
         : existingHashMatches
-        ? existing?.aiThemes
-        : undefined,
+          ? existing?.aiThemes
+          : undefined,
     analyzedHash:
       data.analyzedHash !== undefined
         ? data.analyzedHash
         : existingHashMatches
-        ? existing?.analyzedHash
-        : undefined,
+          ? existing?.analyzedHash
+          : undefined,
     location: data.location?.trim() || undefined,
     stickers: data.stickers !== undefined ? data.stickers : existing?.stickers || [],
     attachedSong:
       data.attachedSong === null
         ? undefined
         : data.attachedSong !== undefined
-        ? data.attachedSong
-        : existing?.attachedSong,
+          ? data.attachedSong
+          : existing?.attachedSong,
     createdAt: existing?.createdAt || now,
     updatedAt: now,
     body: content,
@@ -7038,10 +7274,10 @@ export async function saveDiaryEntry(data: {
 
   const hasAiReading = Boolean(
     savedEntry.analyzedHash ||
-      savedEntry.detectedLanguage ||
-      savedEntry.aiSummary ||
-      savedEntry.aiEnergy ||
-      (savedEntry.aiThemes && savedEntry.aiThemes.length > 0)
+    savedEntry.detectedLanguage ||
+    savedEntry.aiSummary ||
+    savedEntry.aiEnergy ||
+    (savedEntry.aiThemes && savedEntry.aiThemes.length > 0)
   );
 
   if (hasAiReading) {
@@ -7071,9 +7307,7 @@ export async function saveDiaryEntry(data: {
   }
 
   if (existingIndex >= 0) {
-    state.diaryEntries = state.diaryEntries.map((e) =>
-      e.id === entryId ? savedEntry : e
-    );
+    state.diaryEntries = state.diaryEntries.map((e) => (e.id === entryId ? savedEntry : e));
   } else {
     state.diaryEntries = [savedEntry, ...state.diaryEntries];
   }
@@ -7370,10 +7604,16 @@ export async function suggestSongs(
   const lower = content.toLowerCase();
   let estimatedEnergy: SongEnergy = inputEnergy || 'medium';
   if (!inputEnergy) {
-    if (/tired|heavy|exhausted|sleepy|drained|weary|late|rain|sad|quiet|rest|nap|sleep|pagod|antok/i.test(lower)) {
+    if (
+      /tired|heavy|exhausted|sleepy|drained|weary|late|rain|sad|quiet|rest|nap|sleep|pagod|antok/i.test(
+        lower
+      )
+    ) {
       estimatedEnergy = 'low';
     } else if (
-      /excited|party|won|yay|celebrate|thrilled|presentation|dance|high mark|omg|shout|hype/i.test(lower)
+      /excited|party|won|yay|celebrate|thrilled|presentation|dance|high mark|omg|shout|hype/i.test(
+        lower
+      )
     ) {
       estimatedEnergy = 'high';
     }
@@ -7455,9 +7695,9 @@ export async function suggestSongs(
 
   const hasPersonalization = Boolean(
     tasteProfile.favoriteArtists.length > 0 ||
-      tasteProfile.favoriteGenres.length > 0 ||
-      tasteProfile.favoriteSongs.length > 0 ||
-      likedSongs.length > 0
+    tasteProfile.favoriteGenres.length > 0 ||
+    tasteProfile.favoriteSongs.length > 0 ||
+    likedSongs.length > 0
   );
 
   const applyFeedbackOrder = (songs: CatalogSong[]): CatalogSong[] => {
@@ -7581,9 +7821,7 @@ export async function fetchSongLyrics(input: {
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return empty;
-    const data = (await res.json()) as Partial<
-      import('@chestlist/domain/types').SongLyricsResult
-    >;
+    const data = (await res.json()) as Partial<import('@chestlist/domain/types').SongLyricsResult>;
     return {
       synced: Boolean(data.synced),
       lines: Array.isArray(data.lines) ? data.lines : [],
@@ -7595,10 +7833,7 @@ export async function fetchSongLyrics(input: {
   }
 }
 
-export async function fetchSongPreview(input: {
-  title: string;
-  artist: string;
-}): Promise<{
+export async function fetchSongPreview(input: { title: string; artist: string }): Promise<{
   previewUrl: string | null;
   artworkUrl: string | null;
   externalUrl: string | null;
@@ -7623,7 +7858,8 @@ export async function fetchSongPreview(input: {
     return {
       previewUrl: typeof data.previewUrl === 'string' && data.previewUrl ? data.previewUrl : null,
       artworkUrl: typeof data.artworkUrl === 'string' && data.artworkUrl ? data.artworkUrl : null,
-      externalUrl: typeof data.externalUrl === 'string' && data.externalUrl ? data.externalUrl : null,
+      externalUrl:
+        typeof data.externalUrl === 'string' && data.externalUrl ? data.externalUrl : null,
       durationMs: typeof data.durationMs === 'number' ? data.durationMs : null,
     };
   } catch {
@@ -8640,7 +8876,8 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
         'Account sign-up requires Supabase connection. Please configure Supabase credentials.'
       );
     }
-    const notesPinHash = input.notesPin && input.notesPin.length === 4 ? hashPin(input.notesPin) : '';
+    const notesPinHash =
+      input.notesPin && input.notesPin.length === 4 ? hashPin(input.notesPin) : '';
     const users = readLocalUsers();
     if (users.some((u) => u.email === normalizedEmail)) {
       throw new UserSafeError('That email is already in use.');
@@ -8821,7 +9058,9 @@ export async function logIn(input: LoginInput): Promise<UserProfile> {
     }
     const msg = (error?.message || '').toLowerCase();
     if (msg.includes('email not confirmed')) {
-      throw new UserSafeError('Please confirm your email via the link in your inbox before logging in.');
+      throw new UserSafeError(
+        'Please confirm your email via the link in your inbox before logging in.'
+      );
     }
 
     failedLoginCount += 1;
@@ -8844,9 +9083,7 @@ export async function logIn(input: LoginInput): Promise<UserProfile> {
 export async function signInWithOAuth(provider: 'google' | 'apple'): Promise<void> {
   if (!isSupabaseConfigured) {
     const label = provider === 'google' ? 'Google' : 'Apple';
-    throw new UserSafeError(
-      `${label} sign-in requires Supabase Auth configuration.`
-    );
+    throw new UserSafeError(`${label} sign-in requires Supabase Auth configuration.`);
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
@@ -8888,7 +9125,10 @@ export async function setNewPassword(password: string, current?: string): Promis
   if (current !== undefined) {
     const { data } = await supabase.auth.getUser();
     const ok = data.user?.email ? await isCurrentPassword(data.user.email, current) : null;
-    if (ok === null) throw new UserSafeError('Could not check your current password. Please try again in a minute.');
+    if (ok === null)
+      throw new UserSafeError(
+        'Could not check your current password. Please try again in a minute.'
+      );
     if (!ok) throw new UserSafeError('Your current password is not correct.');
   }
   const { error } = await supabase.auth.updateUser({ password });
@@ -8900,7 +9140,9 @@ export async function setNewPassword(password: string, current?: string): Promis
       throw new UserSafeError('That password is too easy to guess. Please choose a longer one.');
     }
     if (error.name === 'AuthSessionMissingError') {
-      throw new UserSafeError('This link has expired. Please ask for a new one from the login page.');
+      throw new UserSafeError(
+        'This link has expired. Please ask for a new one from the login page.'
+      );
     }
     throwUserSafeError('setNewPassword', error);
   }
@@ -8913,9 +9155,7 @@ export async function updateUserTheme(theme: ThemeName): Promise<void> {
     const localUid = activeUserId || readLocalSessionUserId();
     if (!localUid) return;
     const users = readLocalUsers();
-    const updated = users.map((u) =>
-      u.id === localUid ? { ...u, theme: themeToDb(theme) } : u
-    );
+    const updated = users.map((u) => (u.id === localUid ? { ...u, theme: themeToDb(theme) } : u));
     writeLocalUsers(updated);
     return;
   }

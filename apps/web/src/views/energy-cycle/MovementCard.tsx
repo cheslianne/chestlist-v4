@@ -66,10 +66,10 @@ const Ring: React.FC<{ ring: MovementRing }> = ({ ring }) => {
         </text>
       </svg>
       <figcaption className="text-center">
-        <span className="block text-[12px] font-semibold text-[var(--c-tertiary)]">
+        <span className="block text-[13px] font-semibold text-[var(--c-tertiary)]">
           {ring.label}
         </span>
-        <span className="block text-[12px] font-semibold text-[var(--c-muted)] tabular-numbers">
+        <span className="block text-[13px] font-semibold text-[var(--c-muted)] tabular-numbers">
           {fmt(ring.value)}
           {ring.goal ? ` / ${fmt(ring.goal)}` : ''} {ring.unit}
         </span>
@@ -109,7 +109,7 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
         <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">
           Today&rsquo;s movement
         </h2>
-        <p role="status" className="text-xs font-semibold text-[var(--c-muted)]">
+        <p role="status" className="text-[13px] font-semibold text-[var(--c-muted)]">
           Could not load your movement right now. It will show again after the next Huawei sync.
         </p>
       </StitchCard>
@@ -129,7 +129,7 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
             <h2 id="movement-title" className="font-display text-[21px] text-[var(--c-tertiary)]">
               Today&rsquo;s movement
             </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
               From Huawei Health. Steps use your daily goal, the rest your Huawei goals.
             </p>
           </div>
@@ -158,7 +158,7 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
             key={label}
             className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-2 py-2"
           >
-            <dt className="text-[12px] font-medium text-[var(--c-muted)]">{label}</dt>
+            <dt className="text-[13px] font-medium text-[var(--c-muted)]">{label}</dt>
             <dd className="text-sm font-semibold text-[var(--c-tertiary)] tabular-numbers">
               {value}
             </dd>
@@ -166,7 +166,7 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
         ))}
       </dl>
 
-      <p className="text-[12px] font-semibold text-[var(--c-muted)] tabular-numbers">
+      <p className="text-[13px] font-semibold text-[var(--c-muted)] tabular-numbers">
         {card.year.year} so far: {fmt(card.year.totalSteps)} steps, {card.year.totalKm} km,{' '}
         {card.year.goalDays} goal day{card.year.goalDays === 1 ? '' : 's'}
       </p>

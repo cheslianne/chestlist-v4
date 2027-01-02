@@ -116,7 +116,7 @@ export const TrackersView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Year in pixels</h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
               Each box is one day, filled from your daily check-ins and Huawei Health.
             </p>
           </div>
@@ -186,7 +186,7 @@ export const TrackersView: React.FC = () => {
 
         {error ? (
           <div role="alert" className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold text-[var(--c-alert)]">{error}</p>
+            <p className="text-[13px] font-semibold text-[var(--c-alert)]">{error}</p>
             <StitchButton size="sm" variant="outlined" onClick={() => setReloadKey((k) => k + 1)}>
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Try again
@@ -195,7 +195,7 @@ export const TrackersView: React.FC = () => {
         ) : !data ? (
           <p
             role="status"
-            className="flex items-center justify-center gap-2 py-10 text-xs font-semibold text-[var(--c-muted)]"
+            className="flex items-center justify-center gap-2 py-10 text-[13px] font-semibold text-[var(--c-muted)]"
           >
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             Loading your year…
@@ -203,7 +203,7 @@ export const TrackersView: React.FC = () => {
         ) : (
           <>
             {filledDays.length === 0 && (
-              <p className="text-xs font-semibold text-[var(--c-muted)]">
+              <p className="text-[13px] font-semibold text-[var(--c-muted)]">
                 {tracker.auto
                   ? 'No Huawei data for this year yet. Import or sync it in the Dashboard tab.'
                   : 'Nothing here yet. Fill in your daily check-in on the Overview page and this grid colours in day by day.'}
@@ -221,7 +221,7 @@ export const TrackersView: React.FC = () => {
                       <th
                         key={i}
                         scope="col"
-                        className="text-[12px] font-semibold text-[var(--c-muted)] w-5 sm:w-8 lg:w-14"
+                        className="text-[13px] font-semibold text-[var(--c-muted)] w-5 sm:w-8 lg:w-14"
                       >
                         <abbr title={MONTH_NAMES[i]} className="no-underline">
                           {m}
@@ -235,7 +235,7 @@ export const TrackersView: React.FC = () => {
                     <tr key={d}>
                       <th
                         scope="row"
-                        className="text-[12px] font-medium text-[var(--c-muted)] pr-1 text-right tabular-nums"
+                        className="text-[13px] font-medium text-[var(--c-muted)] pr-1 text-right tabular-nums"
                       >
                         {d + 1}
                       </th>
@@ -282,7 +282,7 @@ export const TrackersView: React.FC = () => {
               {tracker.legend.map((l) => (
                 <li
                   key={l.label}
-                  className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--c-tertiary)]"
+                  className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--c-tertiary)]"
                 >
                   <span
                     aria-hidden="true"
@@ -297,7 +297,7 @@ export const TrackersView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--c-border)] pt-3">
               <label
                 htmlFor="tracker-day"
-                className="text-xs font-semibold text-[var(--c-tertiary)]"
+                className="text-[13px] font-semibold text-[var(--c-tertiary)]"
               >
                 See a day
               </label>
