@@ -141,6 +141,9 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 - `PUT /api/v1/checkins/day` body `{ date?, part: 'morning'|'night'|'edit', sleepQuality?, energy?, priorities?[≤3], emotions?[≤3 of the 11 mood keys: excited, happy, sad, stressed, nervous, annoyed, bored, tired, productive, unwell, normal], criedCount?, positive?, song?, waterGlasses?, screenTimeMinutes?, habits?, bookTitle?, moments? }` → same as GET plus `starsAwarded`. `400 INVALID_CHECKIN` for unknown/too many emotions, out-of-range values or a future date.
 - `GET /api/v1/checkins/year?year=YYYY` → `{ year, days: CheckinGridDay[] }` (no free text).
 
+## Data export
+- `GET /api/v1/export` (JWT, read-only) → `{ checkins, movement, workouts, letters, cycleLogs, cycleSettings, stepGoal, achievements, cravings, reminders }` for all years: the records the browser cannot read itself. It never includes the diary, login tokens, the calendar link or push addresses. A sealed letter has `body: null` and `isSealed: true`. `500 EXPORT_ERROR` if any part fails.
+
 ## Focus labels, Achievements, Cravings (ADR-031)
 - `POST /api/v1/planner/focus-sessions` accepts `category: 'studies'|'work'|'learning'|null`.
 - `GET /api/v1/checkins/year` days include `focus: { studies, work, learning }` minutes and water from the Hydration Tracker.

@@ -88,7 +88,10 @@
             {isExporting ? 'Preparing…' : 'Export my data'}
           </KeycapButton>
         </div>
-        <p class="quiet">The export has everything except your diary, which stays behind its PIN.</p>
+        <p class="quiet">
+          The export has everything you saved except your diary, which stays behind its PIN, and the
+          photo files themselves.
+        </p>
         <div class="sect__tools">
           <KeycapButton
             variant="ghost"

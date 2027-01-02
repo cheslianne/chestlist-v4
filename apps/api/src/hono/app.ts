@@ -44,6 +44,7 @@ import {
   isReceiptReaderConfigured,
   type ReceiptReader,
 } from '../services/receiptReader.ts';
+import { createHonoExportRouter } from './routes/export.ts';
 import { createHonoExtrasRouter } from './routes/extras.ts';
 import { createHonoFinancesRouter } from './routes/finances.ts';
 import { createHonoHabitsRouter } from './routes/habits.ts';
@@ -247,6 +248,13 @@ export function createHonoApp(options: CreateHonoAppOptions) {
     growthStore,
     verifyToken,
   });
+  const exportRouter = createHonoExportRouter({
+    checkinStore,
+    lifeStore,
+    extrasStore,
+    reminderStore,
+    verifyToken,
+  });
   const notesRouter = createHonoNotesRouter({
     config,
     store: notesStore,
@@ -397,6 +405,7 @@ export function createHonoApp(options: CreateHonoAppOptions) {
     .route('/api/v1/reminders', remindersRouter)
     .route('/api/v1/habits', habitsRouter)
     .route('/api/v1/checkins', checkinsRouter)
+    .route('/api/v1/export', exportRouter)
     .route('/api/v1/notes', notesRouter)
     .route('/api/v1/bookshelf', bookshelfRouter)
     .route('/api/v1/energy-cycle', energyCycleRouter)
