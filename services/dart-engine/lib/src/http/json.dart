@@ -57,6 +57,18 @@ class ApiError implements Exception {
   String toString() => 'ApiError($status, $code)';
 }
 
+/// The older `{error, message}` shape that the AI and Spotify routes answer
+/// with.
+class PlainError extends ApiError {
+  const PlainError(super.status, super.code, super.message);
+
+  @override
+  Response toResponse() => jsonResponse(
+        <String, Object?>{'error': code, 'message': message},
+        status: status,
+      );
+}
+
 Response jsonResponse(Object? body, {int status = 200}) => Response(
       status,
       body: encodeJson(body),

@@ -31,6 +31,7 @@ const Op isNull = Op('is.null');
 const Op notNull = Op('not.is.null');
 Op atLeast(Object value) => Op('gte.$value');
 Op atMost(Object value) => Op('lte.$value');
+Op above(Object value) => Op('gt.$value');
 Op below(Object value) => Op('lt.$value');
 List<Op> between(Object from, Object to) => <Op>[atLeast(from), atMost(to)];
 Op oneOf(Iterable<Object> values) => Op(

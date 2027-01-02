@@ -6,6 +6,7 @@ import 'package:shelf/shelf.dart';
 
 import '../data/energy_store.dart';
 import '../data/planner_store.dart';
+import '../data/store.dart';
 import '../data/supabase.dart';
 import '../http/api.dart';
 import '../http/json.dart';
@@ -420,6 +421,7 @@ void _addCalendar(ApiRoutes routes) {
         final month = _monthWindow(date);
         final (
           dailyPlan,
+          recentPlans,
           weekBlocks,
           monthBlocks,
           tasks,
@@ -429,6 +431,14 @@ void _addCalendar(ApiRoutes routes) {
           events
         ) = await (
           store.dayPlan(date),
+          // An extra: the rest of Planner still loads without it.
+          softly(
+            store.dayPlans(
+              addCalendarDays(date, -pastNotesDays),
+              addCalendarDays(date, -1),
+            ),
+            const <Json>[],
+          ),
           store.blocks(week.weekStart, week.weekEnd),
           store.blocks(month.from, month.to),
           store.tasks(),
@@ -446,6 +456,7 @@ void _addCalendar(ApiRoutes routes) {
           'isSunday': week.isSunday,
           'sundayResetCompleted': review?['status'] == 'completed',
           'dailyPlan': dailyPlan,
+          'pastDayNotes': pastDayNotes(recentPlans, date),
           'todayBlocks': todayBlocks,
           'weekBlocks': weekBlocks,
           'monthBlocks': monthBlocks,

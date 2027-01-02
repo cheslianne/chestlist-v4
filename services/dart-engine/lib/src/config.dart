@@ -51,6 +51,9 @@ class ServerConfig {
       models: <String>[],
     ),
     this.groqVisionModel = 'qwen/qwen3.8-27b',
+    this.hardcoverApiToken = '',
+    this.lastfmApiKey = '',
+    this.spotifyClientId = '',
     this.intervalsApiKey = '',
     this.intervalsUserEmail = '',
     this.supabaseUrl = '',
@@ -153,6 +156,9 @@ class ServerConfig {
         models: split(read('FALLBACK_LLM_MODELS')),
       ),
       groqVisionModel: read('GROQ_VISION_MODEL', 'qwen/qwen3.8-27b'),
+      hardcoverApiToken: read('HARDCOVER_API_TOKEN'),
+      lastfmApiKey: read('LASTFM_API_KEY'),
+      spotifyClientId: read('VITE_SPOTIFY_CLIENT_ID'),
       intervalsApiKey: read('INTERVALS_API_KEY'),
       intervalsUserEmail: read('INTERVALS_USER_EMAIL').toLowerCase(),
       supabaseUrl: supabaseUrl,
@@ -189,6 +195,11 @@ class ServerConfig {
   final LlmProvider groqLlm;
   final LlmProvider fallbackLlm;
   final String groqVisionModel;
+  final String hardcoverApiToken;
+  final String lastfmApiKey;
+
+  /// Public: it only names the app to Spotify.
+  final String spotifyClientId;
   final String intervalsApiKey;
 
   /// The one account that may read the Intervals.icu data.

@@ -39,6 +39,9 @@ abstract class Rule {
   Rule get nullable => _When(this, nullOk: true);
   Rule get nullish => _When(this, absentOk: true, nullOk: true);
 
+  /// Reads empty text as nothing.
+  Rule get blankAsNull => _BlankAsNull(this);
+
   /// The value to use when the key was not sent.
   Rule orElse(Object? fallback) => _Default(this, fallback);
 
@@ -68,6 +71,18 @@ class _When extends Rule {
       (absentOk && identical(value, absent)) || (nullOk && value == null)
           ? value
           : inner.read(value, path, issues);
+}
+
+class _BlankAsNull extends Rule {
+  const _BlankAsNull(this.inner);
+
+  final Rule inner;
+
+  @override
+  Object? read(Object? value, List<String> path, List<Issue> issues) {
+    final clean = inner.read(value, path, issues);
+    return clean == '' ? null : clean;
+  }
 }
 
 class _Default extends Rule {

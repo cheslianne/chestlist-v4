@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:chestlist_dart_engine/src/api.dart';
 import 'package:chestlist_dart_engine/src/app.dart';
 import 'package:chestlist_dart_engine/src/config.dart';
+import 'package:chestlist_dart_engine/src/data/notes_store.dart';
 import 'package:chestlist_dart_engine/src/http/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:shelf/shelf_io.dart' as shelf_io;
@@ -26,9 +28,10 @@ Future<void> main() async {
   }
 
   final client = http.Client();
+  final services = Services(config: config, client: client);
   final server = await shelf_io.serve(
     serverHandler(
-      api: createApiHandler(Services(config: config, client: client)),
+      api: createApiHandler(services),
       internal: internalSecret.isEmpty
           ? null
           : createDartEngineHandler(
@@ -45,6 +48,11 @@ Future<void> main() async {
     '[chestlist-dart-engine] Listening on http://${server.address.address}:${server.port}',
   );
 
+  if (config.supabaseUrl.isNotEmpty &&
+      config.supabaseServiceRoleKey.isNotEmpty) {
+    unawaited(_encryptOlderDiary(services));
+  }
+
   Future<void> shutdown(ProcessSignal signal) async {
     stdout.writeln('[chestlist-dart-engine] Received $signal, closing...');
     await server.close(force: false);
@@ -55,4 +63,20 @@ Future<void> main() async {
   // Windows has no SIGTERM to listen for.
   if (!Platform.isWindows) ProcessSignal.sigterm.watch().listen(shutdown);
   ProcessSignal.sigint.watch().listen(shutdown);
+}
+
+/// Diary rows from before encryption covered every field. The next start tries
+/// again when it cannot finish.
+Future<void> _encryptOlderDiary(Services services) async {
+  try {
+    final count =
+        await encryptOlderDiaryRows(services.serverDb, services.config);
+    if (count > 0) {
+      stdout.writeln('[Chestlist] Encrypted $count older diary row(s).');
+    }
+  } catch (_) {
+    stderr.writeln(
+      '[Chestlist] Older diary rows could not be encrypted yet; will retry next start.',
+    );
+  }
 }

@@ -2,10 +2,9 @@ import 'package:chestlist_dart/chestlist_dart.dart';
 
 import '../http/json.dart';
 import '../security/crypto.dart';
+import 'photos.dart';
 import 'store.dart';
 import 'supabase.dart';
-
-const String _photoBucket = 'memories';
 
 const Map<String, String> _habitColumns = <String, String>{
   'title': 'title',
@@ -347,20 +346,10 @@ class GrowthStore extends Store {
       'bigVision': _texts(row?['big_vision']),
       'nonNegotiables': _texts(row?['non_negotiables']),
       'gratitudeIntentions': _texts(row?['gratitude_intentions']),
-      'boardPhotoUrl': key == null ? null : await softly(_photoUrl(key), null),
+      'boardPhotoUrl':
+          key == null ? null : (await Photos(db).links(<String>[key]))[key],
       'updatedAt': row == null ? nowIso : '${row['updated_at']}',
     };
-  }
-
-  /// A link to a private photo that works for an hour.
-  Future<String?> _photoUrl(String key) async {
-    final reply = await db.storage(
-      'POST',
-      'object/sign/$_photoBucket/$key',
-      body: const <String, Object?>{'expiresIn': 3600},
-    );
-    final path = reply is Json ? reply.filled('signedURL') : null;
-    return path == null ? null : '${db.baseUrl}/storage/v1$path';
   }
 
   String newPhotoKey(int year) => '$userId/vision/$year-${newUuid()}.webp';
@@ -370,31 +359,12 @@ class GrowthStore extends Store {
       key.startsWith('$userId/vision/$year-') &&
       RegExp(r'^[A-Za-z0-9-]+/vision/\d{4}-[0-9a-f-]{36}\.webp$').hasMatch(key);
 
-  Future<String> photoUploadUrl(String key) async {
-    final reply = await db.storage(
-      'POST',
-      'object/upload/sign/$_photoBucket/$key',
-      body: const <String, Object?>{},
-    );
-    final path = reply is Json ? reply.filled('url') : null;
-    if (path == null) throw const DbError(502, message: 'No upload link.');
-    return '${db.baseUrl}/storage/v1$path';
-  }
+  Future<String> photoUploadUrl(String key) => Photos(db).uploadLink(key);
 
   /// Shows an uploaded photo on the year's board and removes the one before.
   Future<Json> setVisionPhoto(int year, String key) async {
-    final name = key.split('/').last;
-    final found = await softly(
-      db.storage('POST', 'object/list/$_photoBucket', body: <String, Object?>{
-        'prefix': key.substring(0, key.lastIndexOf('/')),
-        'search': name,
-        'limit': 1,
-        'offset': 0,
-        'sortBy': const <String, Object?>{'column': 'name', 'order': 'asc'},
-      }),
-      null,
-    );
-    if (!jsonRows(found).any((file) => file['name'] == name)) {
+    final photos = Photos(db);
+    if (!await photos.isUploaded(key)) {
       throw const ApiError(
         409,
         'VISION_PHOTO_MISSING',
@@ -405,14 +375,7 @@ class GrowthStore extends Store {
     final saved = await _saveVision(
         year, before, <String, Object?>{'board_photo_key': key});
     final old = before?.filled('board_photo_key');
-    if (old != null && old != key) {
-      await softly(
-        db.storage('DELETE', 'object/$_photoBucket', body: <String, Object?>{
-          'prefixes': <String>[old],
-        }),
-        null,
-      );
-    }
+    if (old != null && old != key) await photos.remove(<String>[old]);
     return saved;
   }
 }

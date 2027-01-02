@@ -107,6 +107,7 @@ class ApiRoutes {
     this.router,
     this.prefix, {
     this.anyContentType = false,
+    this.remembersAnswers = true,
   });
 
   final Services services;
@@ -117,8 +118,18 @@ class ApiRoutes {
   /// apps that do not send one.
   final bool anyContentType;
 
-  void get(String path, Action action, {ApiError? fail, bool open = false}) =>
-      _add('GET', path, action, fail: fail, open: open);
+  /// Whether a repeated `Idempotency-Key` gets the first answer again. Off for
+  /// the diary, whose answers must never wait in memory.
+  final bool remembersAnswers;
+
+  void get(
+    String path,
+    Action action, {
+    ApiError? fail,
+    bool open = false,
+    WindowLimiter? limiter,
+  }) =>
+      _add('GET', path, action, fail: fail, open: open, limiter: limiter);
 
   void delete(String path, Action action, {ApiError? fail}) =>
       _add('DELETE', path, action, fail: fail);
@@ -132,8 +143,10 @@ class ApiRoutes {
     ApiError? fail,
     bool open = false,
     bool ai = false,
+    WindowLimiter? limiter,
   }) =>
       _add('POST', path, action,
+          limiter: limiter,
           before: before,
           body: body,
           invalid: invalid,
@@ -174,6 +187,7 @@ class ApiRoutes {
     ApiError? fail,
     bool open = false,
     bool ai = false,
+    WindowLimiter? limiter,
   }) {
     router.add(method, '$prefix$path', (Request request) async {
       final call = Call(services, request, request.params);
@@ -197,8 +211,19 @@ class ApiRoutes {
         }
 
         if (ai) return await _countAi(call, answer);
+        if (limiter != null && services.rateLimits) {
+          return await limiter.guard(request, () async {
+            try {
+              return await answer();
+            } on ApiError catch (error) {
+              return error.toResponse();
+            }
+          });
+        }
         final key = request.headers['idempotency-key']?.trim() ?? '';
-        if (method != 'POST' || open || key.isEmpty) return await answer();
+        if (method != 'POST' || open || key.isEmpty || !remembersAnswers) {
+          return await answer();
+        }
         return await services.idempotency.run(
           key: takeChars(key, 200),
           userId: call.userId,
@@ -338,6 +363,10 @@ ApiError validationError(List<Issue> issues) => ApiError(
 
 /// The kind of failure and where, never what was in the request.
 void logFailure(Object error, Request request) {
+  if (error is ParallelWaitError<Object?, Object?>) {
+    stderr.writeln('[Chestlist][ServerError] ${request.method} several reads');
+    return;
+  }
   final detail = error is DbError ? ' ${error.status} ${error.code}' : '';
   stderr.writeln(
     '[Chestlist][ServerError] ${request.method} ${error.runtimeType}$detail',
