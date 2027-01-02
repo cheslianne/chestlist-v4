@@ -1,5 +1,6 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
+import { PAST_NOTES_DAYS, pastDayNotes } from '@chestlist/domain/dayNotes';
 import { addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { computePersonalPatternStats } from '@chestlist/domain/energy';
 import { computePlannedVsActual, MAX_FOCUS_SESSION_SECONDS } from '@chestlist/domain/focus';
@@ -656,12 +657,18 @@ export function createHonoPlannerRouter(options: {
         }
         const raw = parsed.data.imageBase64.trim();
         const comma = raw.indexOf(',');
-        const buf = Buffer.from(raw.startsWith('data:') && comma > 0 ? raw.slice(comma + 1) : raw, 'base64');
+        const buf = Buffer.from(
+          raw.startsWith('data:') && comma > 0 ? raw.slice(comma + 1) : raw,
+          'base64'
+        );
         if (buf.length < 16 || buf.length > MAX_RECEIPT_BYTES) {
           return c.json(
             {
               data: null,
-              error: { code: 'RECEIPT_TOO_LARGE', message: 'Please use a photo smaller than 3 MB.' },
+              error: {
+                code: 'RECEIPT_TOO_LARGE',
+                message: 'Please use a photo smaller than 3 MB.',
+              },
             },
             413
           );
@@ -685,7 +692,8 @@ export function createHonoPlannerRouter(options: {
               data: null,
               error: {
                 code: 'AI_UNAVAILABLE',
-                message: 'The receipt reader is not connected right now. You can type the items in.',
+                message:
+                  'The receipt reader is not connected right now. You can type the items in.',
               },
             },
             503
@@ -715,9 +723,13 @@ export function createHonoPlannerRouter(options: {
               error: missing
                 ? {
                     code: 'AI_UNAVAILABLE',
-                    message: 'The receipt reader is not connected right now. You can type the items in.',
+                    message:
+                      'The receipt reader is not connected right now. You can type the items in.',
                   }
-                : { code: 'RECEIPT_READ_ERROR', message: 'Could not read the receipt. Please try again.' },
+                : {
+                    code: 'RECEIPT_READ_ERROR',
+                    message: 'Could not read the receipt. Please try again.',
+                  },
             },
             missing ? 503 : 502
           );
@@ -1040,6 +1052,7 @@ export function createHonoPlannerRouter(options: {
           const monthWindow = calendarWindow(date);
           const [
             dailyPlan,
+            recentPlans,
             weekBlocks,
             monthBlocks,
             tasks,
@@ -1049,6 +1062,14 @@ export function createHonoPlannerRouter(options: {
             calendar,
           ] = await Promise.all([
             store.getDailyPlan(userId, date),
+            // Optional section: a failure here must not take down the rest of Planner.
+            store
+              .listDailyPlans(
+                userId,
+                addCalendarDays(date, -PAST_NOTES_DAYS),
+                addCalendarDays(date, -1)
+              )
+              .catch(() => []),
             store.listTimeBlocks(userId, weekStart, weekEnd),
             store.listTimeBlocks(userId, monthWindow.from, monthWindow.to),
             store.listTasks(userId),
@@ -1079,6 +1100,7 @@ export function createHonoPlannerRouter(options: {
                 isSunday,
                 sundayResetCompleted: thisWeekReview?.status === 'completed',
                 dailyPlan,
+                pastDayNotes: pastDayNotes(recentPlans, date),
                 todayBlocks,
                 weekBlocks,
                 monthBlocks,

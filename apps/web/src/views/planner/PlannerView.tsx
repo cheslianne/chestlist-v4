@@ -93,6 +93,7 @@ import { HabitsSubView } from './HabitsSubView';
 import { GoogleCalendarCard } from './GoogleCalendarCard';
 import { GoalsSubView } from './GoalsSubView';
 import type { ReceiptLogInput } from './ReceiptScan';
+import { DayNotesCard } from './DayNotesCard';
 import { DayTaskList } from './DayTaskList';
 import { TimeGrid } from './TimeGrid';
 import type { ToastAction } from '../../components/ui/SavedToast';
@@ -270,16 +271,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   const [savingBlockEdit, setSavingBlockEdit] = useState(false);
   const [listingBlockId, setListingBlockId] = useState<string | null>(null);
 
-  // Daily Plan form state (Hydration, Notes, End-of-Day; Daily Affirmation is handled by AffirmationStickyNote)
+  // Hydration state (AffirmationStickyNote and DayNotesCard keep their own)
   const [hydrationTarget, setHydrationTarget] = useState(8);
   const [hydrationCups, setHydrationCups] = useState(0);
   const hydrationSaveTimer = useRef<number | null>(null);
   const [hydrationPending, setHydrationPending] = useState(false);
-  const [dailyNotes, setDailyNotes] = useState('');
-  const [eodWin, setEodWin] = useState('');
-  const [eodGratitude, setEodGratitude] = useState('');
-  const [eodTomorrowPlan, setEodTomorrowPlan] = useState('');
-  const [savingDailyPlan, setSavingDailyPlan] = useState(false);
 
   // Google Calendar connection panel (read-only feed, ADR-028)
   const [googlePanelOpen, setGooglePanelOpen] = useState(false);
@@ -379,17 +375,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
     ? `${data.dailyPlan.planDate}:${data.dailyPlan.updatedAt}`
     : '';
   const [lastPlanSyncKey, setLastPlanSyncKey] = useState<string>('');
-  const [lastPlanDate, setLastPlanDate] = useState<string>('');
   if (data?.dailyPlan && dailyPlanSyncKey !== lastPlanSyncKey) {
     setLastPlanSyncKey(dailyPlanSyncKey);
     const dp = data.dailyPlan;
-    if (dp.planDate !== lastPlanDate) {
-      setLastPlanDate(dp.planDate);
-      setDailyNotes(dp.dailyNotes || '');
-      setEodWin(dp.eodWin || '');
-      setEodGratitude(dp.eodGratitude || '');
-      setEodTomorrowPlan(dp.eodTomorrowPlan || '');
-    }
     setHydrationTarget(dp.hydrationTarget || 8);
     if (!hydrationPending) setHydrationCups(dp.hydrationCups || 0);
   }
@@ -660,26 +648,6 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
         .catch(() => showToast?.('Could not save your water. Tap again to retry.'))
         .finally(() => setHydrationPending(false));
     }, 600);
-  };
-
-  const handleSaveReflection = async () => {
-    setSavingDailyPlan(true);
-    try {
-      await saveDailyPlan(selectedDate, {
-        hydrationTarget,
-        hydrationCups,
-        dailyNotes,
-        eodWin,
-        eodGratitude,
-        eodTomorrowPlan,
-      });
-      await onRefreshPlanner();
-      showToast?.('Daily notes & reflection saved.');
-    } catch (err) {
-      showToast?.(err instanceof Error ? err.message : 'Could not save daily reflection.');
-    } finally {
-      setSavingDailyPlan(false);
-    }
   };
 
   const handleAddProject = async (e: React.FormEvent) => {
@@ -1400,73 +1368,17 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               />
             </div>
 
-            <section aria-labelledby="day-notes-heading" className="sk-card at-card space-y-3">
-              <h3 id="day-notes-heading" className="chest-section-title">
-                Notes and end of day
-              </h3>
-              <PhoneFold label="Write in today’s notes" kind="more">
-                <div className="space-y-3">
-                  <label className="block space-y-1">
-                    <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
-                      Notes
-                    </span>
-                    <textarea
-                      rows={2}
-                      value={dailyNotes}
-                      onChange={(e) => setDailyNotes(e.target.value)}
-                      placeholder="Quick reminders or study notes..."
-                      className="chest-input font-hand min-h-11 px-3.5 py-2 text-[19px] leading-snug w-full resize-none"
-                    />
-                  </label>
-
-                  <label className="block space-y-1">
-                    <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
-                      Today’s win
-                    </span>
-                    <input
-                      type="text"
-                      value={eodWin}
-                      onChange={(e) => setEodWin(e.target.value)}
-                      placeholder="One thing you’re glad you finished"
-                      className="chest-input font-hand min-h-11 px-3.5 py-2 text-[19px] leading-snug w-full"
-                    />
-                  </label>
-
-                  <label className="block space-y-1">
-                    <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
-                      Gratitude
-                    </span>
-                    <input
-                      type="text"
-                      value={eodGratitude}
-                      onChange={(e) => setEodGratitude(e.target.value)}
-                      placeholder="A small moment you appreciated today"
-                      className="chest-input font-hand min-h-11 px-3.5 py-2 text-[19px] leading-snug w-full"
-                    />
-                  </label>
-
-                  <label className="block space-y-1">
-                    <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
-                      First thing tomorrow
-                    </span>
-                    <input
-                      type="text"
-                      value={eodTomorrowPlan}
-                      onChange={(e) => setEodTomorrowPlan(e.target.value)}
-                      placeholder="Start with this"
-                      className="chest-input font-hand min-h-11 px-3.5 py-2 text-[19px] leading-snug w-full"
-                    />
-                  </label>
-
-                  <StitchButton
-                    disabled={savingDailyPlan}
-                    onClick={() => void handleSaveReflection()}
-                  >
-                    {savingDailyPlan ? 'Saving…' : 'Save notes'}
-                  </StitchButton>
-                </div>
-              </PhoneFold>
-            </section>
+            {data?.dailyPlan && (
+              <DayNotesCard
+                key={`notes-${data.dailyPlan.planDate}`}
+                plan={data.dailyPlan}
+                tasks={data.tasks}
+                pastNotes={data.pastDayNotes ?? []}
+                onSelectDate={onSelectDate}
+                onRefresh={onRefreshPlanner}
+                showToast={showToast}
+              />
+            )}
           </div>
         </div>
       )}
