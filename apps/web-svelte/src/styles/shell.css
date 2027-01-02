@@ -1,0 +1,349 @@
+/* The signed-in shell: folio sidebar from 768px, header and capsule dock below it */
+
+@layer components {
+  .opening {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    min-block-size: 100dvh;
+    color: var(--c-muted);
+  }
+
+  .shell {
+    display: flex;
+    min-block-size: 100dvh;
+  }
+
+  .shell__page {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .shell__stage {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    max-inline-size: var(--workspace-max);
+    margin-inline: auto;
+    padding: 12px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .shell__stage {
+      gap: 24px;
+      padding: 32px;
+    }
+
+    .phone-header,
+    .dock {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .folio {
+      display: none !important;
+    }
+  }
+
+  /* ---- Folio sidebar ---- */
+  .folio {
+    position: sticky;
+    inset-block-start: 12px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 14px;
+    inline-size: 256px;
+    block-size: calc(100dvh - 24px);
+    margin: 12px 0 12px 12px;
+    padding: 18px;
+
+    & > * {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  .folio__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    & .ui-icon-button {
+      margin-inline-start: auto;
+    }
+  }
+
+  .folio__name {
+    font-size: 1.4375rem;
+    line-height: 1;
+  }
+
+  .folio__nav {
+    isolation: isolate;
+    flex: 1;
+    min-block-size: 0;
+    /* Room for the pill's shadow inside the scroll box */
+    margin-inline: -5px;
+    padding: 2px 5px 8px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  .folio__pill {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    border-radius: 14px;
+  }
+
+  .folio__rule {
+    margin: 7px 8px;
+    border: 0;
+    border-block-start: 1px solid var(--c-border-strong);
+  }
+
+  .folio-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 45px;
+    padding: 5px 9px;
+    border-radius: 14px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    &:hover:not([aria-current]) {
+      background-color: color-mix(in srgb, var(--c-card-pure) 50%, transparent);
+    }
+
+    &[aria-current] {
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .folio__foot {
+    display: grid;
+    gap: 10px;
+  }
+
+  .folio__account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline-start: 8px;
+  }
+
+  .folio__person {
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .folio[data-folded='true'] {
+    inline-size: 84px;
+    padding-inline: 16px;
+
+    & .folio__brand {
+      flex-direction: column;
+    }
+
+    & .folio__brand .ui-icon-button {
+      margin-inline: auto;
+    }
+
+    /* Names stay for screen readers */
+    & :is(.folio-link__label, .ui-switch__label) {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+
+    & :is(.folio__name, .folio__person, .theme-picker) {
+      display: none;
+    }
+
+    & .folio-link {
+      justify-content: center;
+    }
+
+    & .look-switches {
+      grid-template-columns: 1fr;
+    }
+
+    & .folio__account {
+      justify-content: center;
+      padding: 0;
+    }
+  }
+
+  /* ---- Look controls ---- */
+  .theme-picker {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  .theme-picker__swatch {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+
+    & > span {
+      inline-size: 24px;
+      block-size: 24px;
+      border-radius: 50%;
+    }
+  }
+
+  .look-switches {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .look-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    & .ui-icon-button {
+      border-radius: 50%;
+    }
+  }
+
+  /* ---- Phone header ---- */
+  .phone-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+    background-color: color-mix(in srgb, var(--c-canvas) 94%, transparent);
+
+    & .mobile-space-trigger {
+      min-inline-size: 0;
+      padding-inline: 6px 14px;
+    }
+
+    & .ui-icon-button {
+      border-radius: 50%;
+    }
+  }
+
+  .phone-header__space {
+    overflow: hidden;
+    font-size: 1.125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-space-popover:popover-open {
+    inset-block: calc(68px + env(safe-area-inset-top)) auto;
+  }
+
+  .phone-settings:popover-open {
+    display: grid;
+    gap: 12px;
+  }
+
+  .phone-settings__name {
+    padding-inline: 6px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Capsule dock ---- */
+  .dock {
+    isolation: isolate;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 30px;
+  }
+
+  .dock__pill {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    border-radius: 24px;
+  }
+
+  .dock__link {
+    display: grid;
+    flex: 1;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-inline-size: 44px;
+    min-block-size: 54px;
+    border-radius: 24px;
+    color: var(--c-muted);
+
+    &[aria-current] {
+      color: var(--c-tertiary);
+    }
+  }
+
+  .dock__label {
+    font-size: var(--text-dock);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  /* ---- Space page ---- */
+  .space-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    & h1 {
+      font-size: 1.75rem;
+      line-height: 1.15;
+    }
+
+    & p {
+      color: var(--c-muted);
+    }
+  }
+
+  .space-panel {
+    min-inline-size: 0;
+  }
+
+  .space-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-block: 52px;
+    text-align: center;
+
+    & h2 {
+      margin-block-start: 10px;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    & p {
+      max-inline-size: 44ch;
+      color: var(--c-muted);
+    }
+  }
+}

@@ -35,6 +35,7 @@ COPY packages/domain/package.json ./packages/domain/package.json
 COPY packages/design-system/package.json ./packages/design-system/package.json
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
+COPY apps/web-svelte/package.json ./apps/web-svelte/package.json
 RUN npm ci
 
 COPY tsconfig*.json ./
@@ -76,6 +77,7 @@ COPY packages/domain/package.json ./packages/domain/package.json
 COPY packages/design-system/package.json ./packages/design-system/package.json
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
+COPY apps/web-svelte/package.json ./apps/web-svelte/package.json
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=dart-builder /build/dart-engine /app/bin/dart-engine
