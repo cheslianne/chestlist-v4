@@ -141,6 +141,56 @@
     }
   }
 
+  /* Raised porcelain tab: the picked item in a .sk-well tray or on the folio rail */
+  .sk-tab-active {
+    border: 1px solid color-mix(in srgb, var(--c-thread) 60%, transparent);
+    border-radius: 11px;
+    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-raised);
+    color: var(--c-tertiary);
+  }
+
+  /* Size and label of a keycap. Pair with .sk-btn or .sk-btn-porcelain. */
+  .sk-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-min);
+    min-inline-size: var(--touch-min);
+    padding: 9px 18px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  .sk-key--lg {
+    min-block-size: 50px;
+    padding-inline: 24px;
+    font-size: 0.9375rem;
+  }
+
+  .sk-key--block {
+    inline-size: 100%;
+  }
+
+  .sk-key--pill {
+    border-radius: 999px;
+  }
+
+  .sk-btn--danger {
+    --key: var(--color-danger);
+    color: var(--color-on-danger);
+  }
+
   /* Discrete Mode Masking (ADR-023) */
   [data-discrete='true'] .discrete-money {
     filter: blur(5px);

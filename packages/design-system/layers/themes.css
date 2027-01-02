@@ -177,7 +177,7 @@
   [data-mode='dark'],
   [data-theme='blush-espresso'][data-mode='dark'] {
     --c-canvas: #1b1416;
-    --c-rail: #21181b;
+    --c-rail: #23191c;
     --c-card: #2a1f22;
     --c-card-pure: #32262a;
     --c-soft: #3b2d31;
