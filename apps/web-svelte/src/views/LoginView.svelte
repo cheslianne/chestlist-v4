@@ -1,5 +1,6 @@
 <script>
-  import { SIGNUPS_OPEN, errorMessage, lockoutSeconds, logIn } from '../lib/auth.js';
+  import { SIGNUPS_OPEN, lockoutSeconds, logIn } from '../lib/auth.js';
+  import { errorMessage } from '../lib/errors.js';
   import ForgotPasswordDialog from '../lib/front-door/ForgotPasswordDialog.svelte';
   import FrontDoorFolio from '../lib/front-door/FrontDoorFolio.svelte';
   import OAuthButtons from '../lib/front-door/OAuthButtons.svelte';

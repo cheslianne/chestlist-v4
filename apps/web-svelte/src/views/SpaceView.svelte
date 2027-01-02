@@ -1,8 +1,6 @@
 <script>
-  import { spacePath } from '../lib/spaces.js';
-  import { goTo } from '../lib/state/router.svelte.js';
-  import InsetTabs from '../lib/ui/InsetTabs.svelte';
   import Medallion from '../lib/ui/Medallion.svelte';
+  import SpaceHeader from '../lib/ui/SpaceHeader.svelte';
   import TactileCard from '../lib/ui/TactileCard.svelte';
 
   /** A space's header and tabs. Its pages arrive in later phases (ADR-090). */
@@ -12,23 +10,7 @@
   const title = $derived(space.tabs.find((t) => t.value === tab)?.label ?? space.label);
 </script>
 
-<header class="space-head">
-  <Medallion icon={space.icon} size={56} />
-  <div>
-    <h1 class="font-display">{space.label}</h1>
-    <p>{space.tagline}</p>
-  </div>
-</header>
-
-{#if hasTabs}
-  <InsetTabs
-    items={space.tabs}
-    value={tab}
-    label="{space.label} pages"
-    panelId="space-panel"
-    onchange={(next) => goTo(spacePath(space, next))}
-  />
-{/if}
+<SpaceHeader {space} {tab} />
 
 <div
   id="space-panel"

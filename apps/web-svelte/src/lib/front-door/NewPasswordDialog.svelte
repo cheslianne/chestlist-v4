@@ -1,5 +1,6 @@
 <script>
-  import { errorMessage, saveNewPassword } from '../auth.js';
+  import { saveNewPassword } from '../auth.js';
+  import { errorMessage } from '../errors.js';
   import { PASSWORD_HINT, newPasswordProblem } from '../password.js';
   import { showToast } from '../state/toast.svelte.js';
   import Dialog from '../ui/Dialog.svelte';

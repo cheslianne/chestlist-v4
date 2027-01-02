@@ -846,10 +846,23 @@ This log is the permanent record of every product and technical decision. Do not
   1. TypeScript is phased out. New code is written in Svelte 5 with JavaScript (`.svelte`, `.js`), Dart 3, layered CSS or PL/pgSQL. `apps/web-svelte` has no `.ts` or `.tsx` files, and a test checks it.
   2. The move has phases, and each one ships on its own:
      - **Phase 1:** `apps/web-svelte` with the shared UI parts, the app shell, and the landing, login and sign-up pages.
-     - **Phase 2:** the 8 spaces move one at a time.
+     - **Phase 2:** the 8 spaces move. Overview, Finances, Planner and first-use setup are Phase 2A; Energy & Cycle, Keepsakes, Library, Learning and Bucket list are Phase 2B.
      - **Phase 3:** API routes and the calculators in `packages/domain` move to the Dart AOT service. Rules that must be atomic move to PL/pgSQL with row-level security.
      - **Phase 4:** the live site switches to the new client and server, then `apps/web`, `apps/api` and `packages/domain` are removed.
   3. Until Phase 4 the React app and Hono server stay live. The Render build, start command and health checks do not change, and the Svelte app is not part of the deployed bundle.
   4. Both clients use the same addresses, accounts, tables and design system. Material classes have one rule each: the `.sk-*` names added here share it with the `.at-*` names the React app uses.
   5. The Svelte app has no utility framework. Its own CSS holds layout only.
-- **Consequences:** No migration and no API change. Two clients exist for a while, so a change to login, themes or addresses has to be made in both. A new account still gets its profile and first jar when the React app first opens it; that step moves in Phase 2. "Keep me signed in" works in the Svelte app: unticked, the login ends with the tab.
+- **Consequences:** No migration and no API change. Two clients exist for a while, so a change to login, themes or addresses has to be made in both. A new account gets its profile, first account and first jar from whichever app opens it first (`ADR-091`). "Keep me signed in" works in the Svelte app: unticked, the login ends with the tab.
+
+### ADR-091 — Svelte Spaces Share the Calculators and Read Money Directly
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-090`)
+- **Context:** Phase 2A moves Overview, Finances and Planner to `apps/web-svelte`. Both apps must show the same peso for the same account until Phase 4, and `GET /api/v1/finances/snapshot` returns the newest 500 transactions, too few to add up an older account.
+- **Decision:**
+  1. The Svelte app imports the calculators from `@chestlist/domain/<file>` instead of copying them. It still has no `.ts` or `.tsx` files of its own, and the imports go away when the calculators move to Dart in Phase 3.
+  2. Money is read from the Supabase tables under row-level security, 1,000 rows at a time until the last one. Deposits, withdrawals and debt payments are saved through `/api/v1/finances/*`, so they stay atomic.
+  3. Requests live in `src/lib/api/` and shared state in `src/lib/stores/`, one file per domain.
+  4. First-use setup creates only what is missing, so opening the account again does not make a second jar.
+  5. Without a remembered account, a payment starts on the first account that is not the Alkansya jar.
+  6. Each space loads when it is opened, so the login page does not download Planner.
+- **Consequences:** No migration and no API change. Logging out clears the loaded data, the focus timer and the last-used account.

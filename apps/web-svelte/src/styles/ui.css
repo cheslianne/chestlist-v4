@@ -63,6 +63,13 @@
     --key: var(--color-danger-hover);
   }
 
+  /* Green is only for putting money into savings (ADR-087) */
+  .sk-btn--save,
+  .sk-btn--save:hover:not(:disabled) {
+    --key: var(--c-positive);
+    color: var(--c-on-secondary);
+  }
+
   .ui-icon-button {
     display: inline-grid;
     flex-shrink: 0;
@@ -89,6 +96,11 @@
       box-shadow: var(--sk-pressed);
       color: var(--c-primary-ink);
     }
+  }
+
+  .ui-icon-button--danger:hover:not(:disabled),
+  .ui-link--danger {
+    color: var(--c-alert);
   }
 
   .ui-switch {
@@ -175,6 +187,10 @@
     background-color: var(--c-card-pure);
     box-shadow: var(--sk-card-lift);
     color: var(--c-tertiary);
+  }
+
+  .ui-dialog--wide {
+    inline-size: min(94vw, 680px);
   }
 
   @media (max-width: 639.98px) {
@@ -282,6 +298,27 @@
   .ui-form {
     display: grid;
     gap: 18px;
+  }
+
+  .chest-input {
+    min-inline-size: 0;
+    padding-inline: 14px;
+  }
+
+  :is(.sk-well, .at-write, .ledger-tools, .project__goal) .chest-input {
+    inline-size: 100%;
+  }
+
+  /* A done stamp is filled with enamel */
+  .at-stamp[aria-pressed='true'] > span {
+    background-color: var(--c-positive);
+    background-image: linear-gradient(rgb(255 255 255 / 24%), transparent 55%);
+    color: var(--c-card-pure);
+  }
+
+  .at-stamp:disabled {
+    cursor: default;
+    opacity: 0.4;
   }
 
   .ui-field {
@@ -435,6 +472,141 @@
     & > svg {
       flex-shrink: 0;
       margin-block-start: 2px;
+    }
+  }
+
+  .ui-field > select.chest-input {
+    padding-inline-end: 38px;
+    text-overflow: ellipsis;
+  }
+
+  .ui-field .ui-textarea {
+    min-block-size: 92px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .ui-textarea.font-hand {
+    font-size: 1.125rem;
+  }
+
+  /* ---- Small views of one thing ---- */
+  .ui-segmented {
+    display: inline-flex;
+    gap: 3px;
+    max-inline-size: 100%;
+    padding: 4px;
+    overflow-x: auto;
+    border-radius: 14px;
+    scrollbar-width: none;
+  }
+
+  .ui-segmented--block {
+    display: flex;
+
+    & > .ui-segmented__item {
+      flex: 1;
+    }
+  }
+
+  .ui-segmented__item {
+    flex-shrink: 0;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 13px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--c-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    &:hover {
+      color: var(--c-tertiary);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: color-mix(in srgb, var(--c-thread) 50%, transparent);
+      background-color: var(--c-card-pure);
+      box-shadow: var(--sk-raised);
+      color: var(--c-tertiary);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  /* ---- Filter and choice chips ---- */
+  .ui-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 5px 14px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 999px;
+    background-color: var(--c-card-pure);
+    box-shadow: var(--sk-raised);
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    &[aria-pressed='true'] {
+      border-color: var(--c-primary-btn);
+      background-color: var(--c-primary-soft);
+      box-shadow: var(--sk-pressed);
+      color: var(--c-primary-ink);
+    }
+
+    & > small {
+      color: var(--c-muted);
+      font-size: inherit;
+      font-weight: 500;
+    }
+  }
+
+  /* ---- Loading and problems ---- */
+  .load-problem {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-block: 44px;
+    text-align: center;
+
+    & > h2 {
+      font-size: 1.375rem;
+    }
+
+    & > p {
+      max-inline-size: 44ch;
+      color: var(--c-muted);
+    }
+  }
+
+  .load-wait {
+    display: grid;
+    gap: 20px;
+  }
+
+  .load-wait__card {
+    min-block-size: 180px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .load-wait__card {
+      animation: load-breathe 1.6s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes load-breathe {
+    to {
+      opacity: 0.55;
     }
   }
 }

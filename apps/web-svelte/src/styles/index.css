@@ -3,4 +3,8 @@
 @import './base.css';
 @import './ui.css';
 @import './shell.css';
+@import './spaces.css';
+@import './overview.css';
+@import './finances.css';
+@import './planner.css';
 @import './front-door.css';
