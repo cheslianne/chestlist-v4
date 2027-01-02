@@ -257,7 +257,6 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
           max={Math.max(4, ...week.map((d) => d.done + d.open))}
           showAverage={false}
           height={170}
-          depth3d
         />
         <p className="mt-3 flex gap-4 text-[12px] font-semibold text-[var(--c-muted)]">
           <span className="flex items-center gap-1.5">
@@ -353,6 +352,22 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
         </ul>
       </Card>
 
+      <Card index={6} title="Energy by month" className="lg:col-span-4">
+        <AnimatedBarChart
+          label="Average energy per month, 1 to 5"
+          data={energy.map((v, i) => ({
+            label: MONTHS[i],
+            longLabel: `${MONTHS_LONG[i]}: ${v === null ? 'not logged' : `${v} of 5`}`,
+            empty: v === null,
+            segments: v === null ? [] : [{ key: 'e', value: v, color: 'var(--c-primary)' }],
+          }))}
+          format={(v) => `${v} of 5`}
+          maxLabel="5"
+          max={5}
+          height={150}
+        />
+      </Card>
+
       <Card
         index={6}
         title="Your year by month"
@@ -385,23 +400,6 @@ export const YearDashboard: React.FC<YearDashboardProps> = ({
             </motion.li>
           ))}
         </ol>
-      </Card>
-
-      <Card index={6} title="Energy by month" className="lg:col-span-4">
-        <AnimatedBarChart
-          label="Average energy per month, 1 to 5"
-          data={energy.map((v, i) => ({
-            label: MONTHS[i],
-            longLabel: `${MONTHS_LONG[i]}: ${v === null ? 'not logged' : `${v} of 5`}`,
-            empty: v === null,
-            segments: v === null ? [] : [{ key: 'e', value: v, color: 'var(--c-primary)' }],
-          }))}
-          format={(v) => `${v} of 5`}
-          maxLabel="5"
-          max={5}
-          height={150}
-          depth3d
-        />
       </Card>
 
       {/* Day-by-day grid */}

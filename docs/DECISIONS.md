@@ -804,3 +804,36 @@ This log is the permanent record of every product and technical decision. Do not
   4. Trackers are picked from one grouped list.
   5. The Calendar has one Open tasks list with All, Today, Yesterday, Overdue and No date, each sorted by priority.
 - **Consequences:** No migration and no API change.
+
+### ADR-087 — One Action Color, Pill Bars, Distinct Icons
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-049`, `ADR-060`, `ADR-082`; replaces the block bars of `ADR-053`, the trophy cards of `ADR-058` and the hidden dock names of `ADR-061`)
+- **Context:** Brown and green filled buttons competed on the same page, two spaces and two categories shared an icon, and block bars sat beside the pill bars of Finances.
+- **Decision:**
+  1. `primary` is the only filled action color. Everything else is `outlined` or `ghost`. `secondary` (green) is only for putting money into savings. Selected chips follow `primary`.
+  2. `AnimatedBarChart` always draws pill bars on a faint track. `depth3d` is gone.
+  3. Library uses the `library` clay icon, and Groceries uses `cart` unless the person picked another icon.
+  4. The phone dock names all five spaces at every width, with tighter letters under 400px.
+  5. Achievements shows one detail card per year, under the shelf, for the item picked there. The newest is open first.
+  6. Diary moods map to the check-in stickers (`DIARY_MOOD_STICKERS`). Grateful shares Happy's sticker, and Yearning uses Stressed's.
+- **Consequences:** No migration. Green still marks positive states such as done, on pace and income.
+
+### ADR-088 — Monthly Spending
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-079`)
+- **Context:** Budget only had weekly totals, so there was no way to see where a month went.
+- **Decision:**
+  1. Budget gets a By month dialog beside Past weeks: the month's total, and each category with a bar and the difference from the month before.
+  2. A running month is compared with the same days of the month before, because a whole month against two days says nothing. Finished months are compared whole.
+  3. More or less is written in words and is not colored good or bad. The weekly allowance stays the only budget.
+- **Consequences:** No migration and no API change. `compareMonthSpending()` in `@chestlist/domain/budget` does the math from expenses already loaded.
+
+### ADR-089 — Reuse Meals
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-063`)
+- **Context:** Every week of Meals starts with 35 empty boxes that had to be typed one by one.
+- **Decision:**
+  1. Copy last week repeats each meal on the same weekday, planned or eaten. It fills only empty boxes from today on, never replaces one, and has Undo.
+  2. Planning a meal lists Your usual: the titles logged most often under that meal. Tapping one saves it.
+  3. Favorites are counted from logged expenses, not starred, so there is nothing to keep up to date.
+- **Consequences:** No migration and no API change. Meals are saved through the existing endpoint, five at a time.

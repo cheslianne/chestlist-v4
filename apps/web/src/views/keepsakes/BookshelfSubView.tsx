@@ -17,7 +17,13 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { StitchButton, StitchCard, ClayMedallion } from '../../components/ui';
+import {
+  ClayIcon,
+  ClayMedallion,
+  StitchButton,
+  StitchCard,
+  type ClayIconName,
+} from '../../components/ui';
 import {
   BOOK_SPINE_COLORS,
   BOOK_SPINE_PATTERNS,
@@ -62,8 +68,8 @@ interface BookshelfSubViewProps {
 
 const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function getStickerGlyph(key: string): string {
-  return MEMORY_STICKERS.find((s) => s.key === key)?.glyph ?? '';
+function getStickerIcon(key: string): ClayIconName | null {
+  return MEMORY_STICKERS.find((s) => s.key === key)?.icon ?? null;
 }
 
 function getSpinePatternStyle(pattern: BookSpinePattern): React.CSSProperties {
@@ -108,9 +114,9 @@ const FramedMemoryPhoto: React.FC<{
   accentColor: string;
   caption?: string;
   dateLabel?: string;
-  stickerGlyph?: string;
+  stickerIcon?: ClayIconName | null;
   onClick: () => void;
-}> = ({ photo, frameStyle, accentColor, caption, dateLabel, stickerGlyph, onClick }) => {
+}> = ({ photo, frameStyle, accentColor, caption, dateLabel, stickerIcon, onClick }) => {
   if (frameStyle === 'instant_print') {
     return (
       <button
@@ -130,7 +136,7 @@ const FramedMemoryPhoto: React.FC<{
           <span className="font-hand text-[17px] leading-tight text-[var(--c-tertiary)] line-clamp-2">
             {caption || (dateLabel ? shortMemoryDate(dateLabel) : '')}
           </span>
-          {stickerGlyph && <span aria-hidden="true">{stickerGlyph}</span>}
+          {stickerIcon && <ClayIcon name={stickerIcon} size={22} />}
         </div>
       </button>
     );
@@ -172,7 +178,9 @@ const FramedMemoryPhoto: React.FC<{
           </span>
           {caption && (
             <span className="block mt-1.5 font-hand text-[16px] leading-tight text-[var(--c-tertiary)] line-clamp-2">
-              {stickerGlyph ? `${stickerGlyph} ` : ''}
+              {stickerIcon && (
+                <ClayIcon name={stickerIcon} size={18} className="mr-1 inline-block align-middle" />
+              )}
               {caption}
             </span>
           )}
@@ -201,7 +209,7 @@ const FramedMemoryPhoto: React.FC<{
           {dateLabel && (
             <p className="text-[12px] font-medium text-[var(--c-muted)] flex items-center justify-between">
               <span>{shortMemoryDate(dateLabel)}</span>
-              {stickerGlyph && <span>{stickerGlyph}</span>}
+              {stickerIcon && <ClayIcon name={stickerIcon} size={20} />}
             </p>
           )}
           {caption && (
@@ -764,7 +772,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
             <StitchButton
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outlined"
               onClick={() => setCustomizeOpen((prev) => !prev)}
             >
               <Palette className="w-3.5 h-3.5" />
@@ -902,7 +910,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                   const cellAccent =
                     date === effectiveSelectedDate ? dayAccentColor : day?.accentColor;
                   const extraCount = day ? Math.max(0, day.photos.length - 1) : 0;
-                  const sticker = day && day.stickerKey ? getStickerGlyph(day.stickerKey) : '';
+                  const sticker = day ? getStickerIcon(day.stickerKey) : null;
 
                   return (
                     <button
@@ -987,7 +995,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                           aria-hidden="true"
                           className="absolute bottom-1 left-1.5 z-10 text-xs leading-none"
                         >
-                          {sticker}
+                          <ClayIcon name={sticker} size={18} />
                         </span>
                       )}
 
@@ -1176,14 +1184,16 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                         type="button"
                         onClick={() => setDayStickerKey(sticker.key)}
                         title={sticker.label}
+                        aria-label={sticker.label}
+                        aria-pressed={dayStickerKey === sticker.key}
                         className={cn(
                           'py-1.5 rounded-[9px] text-xs font-semibold border cursor-pointer flex items-center justify-center',
                           dayStickerKey === sticker.key
-                            ? 'bg-[var(--c-secondary-soft)] border-[var(--c-secondary)] text-[var(--c-tertiary)]'
+                            ? 'bg-[var(--c-primary-soft)] border-[var(--c-primary)] text-[var(--c-tertiary)]'
                             : 'bg-[var(--c-card)] border-[var(--c-border)] text-[var(--c-muted)]'
                         )}
                       >
-                        {sticker.glyph}
+                        {sticker.icon ? <ClayIcon name={sticker.icon} size={24} /> : '—'}
                       </button>
                     ))}
                   </div>
@@ -1336,7 +1346,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
               <FlipBook
                 title={bookDetail?.book.title || `${MONTH_FULL_NAMES[openMonth - 1]} ${shelfYear}`}
                 pages={flipbookDays.map((day) => {
-                  const stickerGlyph = getStickerGlyph(day.stickerKey);
+                  const stickerIcon = getStickerIcon(day.stickerKey);
                   const label = new Date(`${day.memoryDate}T00:00:00`).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -1355,11 +1365,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                                 month: 'long',
                                 day: 'numeric',
                               })}
-                              {stickerGlyph && (
-                                <span className="text-xl" aria-hidden="true">
-                                  {stickerGlyph}
-                                </span>
-                              )}
+                              {stickerIcon && <ClayIcon name={stickerIcon} size={26} />}
                               {day.isFavorite && (
                                 <Star
                                   className="w-4 h-4 text-[var(--c-sticky-border)] fill-current"
@@ -1396,7 +1402,7 @@ export const BookshelfSubView: React.FC<BookshelfSubViewProps> = ({ showToast })
                                   frameStyle={day.frameStyle}
                                   accentColor={day.accentColor}
                                   dateLabel={day.memoryDate}
-                                  stickerGlyph={stickerGlyph}
+                                  stickerIcon={stickerIcon}
                                   onClick={() =>
                                     setLightboxState({
                                       photos: day.photos,

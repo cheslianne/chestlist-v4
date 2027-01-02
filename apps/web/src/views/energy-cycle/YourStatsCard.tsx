@@ -179,7 +179,6 @@ export const YourStatsCard: React.FC<{
         selectedIndex={sel}
         onSelect={(i) => setSelected((cur) => (cur === i ? null : i))}
         height={190}
-        depth3d
       />
 
       <div className="grid grid-cols-3 gap-3">
@@ -192,7 +191,7 @@ export const YourStatsCard: React.FC<{
           ],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[14px] sk-well px-3 py-2.5">
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">{k}</p>
+            <p className="text-[13px] font-semibold text-[var(--c-muted)]">{k}</p>
             <p className="text-[16px] font-semibold text-[var(--c-tertiary)] tabular">{v}</p>
           </div>
         ))}

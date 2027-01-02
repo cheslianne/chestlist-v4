@@ -43,7 +43,7 @@ export const MoodMonth: React.FC<{
     <div className="space-y-3">
       <div className="grid grid-cols-7 gap-1 text-center" aria-hidden="true">
         {WEEKDAYS.map((w) => (
-          <span key={w} className="text-[12px] font-medium text-[var(--c-muted)]">
+          <span key={w} className="text-[13px] font-medium text-[var(--c-muted)]">
             {w}
           </span>
         ))}
@@ -70,7 +70,7 @@ export const MoodMonth: React.FC<{
                   <MoodFace moodKey={k} size={32} />
                 </motion.span>
               ) : (
-                <span className="text-[12px] font-medium text-[var(--c-muted)] tabular">
+                <span className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                   {i + 1}
                 </span>
               )}

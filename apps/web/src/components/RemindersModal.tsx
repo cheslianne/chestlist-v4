@@ -298,7 +298,7 @@ const RemindersDialog: React.FC<Omit<RemindersModalProps, 'isOpen'>> = ({ onClos
                         <StitchButton
                           type="button"
                           size="sm"
-                          variant="secondary"
+                          variant="outlined"
                           onClick={test}
                           disabled={busy !== null}
                         >

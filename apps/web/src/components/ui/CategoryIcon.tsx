@@ -4,6 +4,7 @@ import { ClayIcon, type ClayIconName, type ClayTone } from './ClayIcon';
 /** Categories are saved with an emoji key, so old data keeps working. This draws it as clay (ADR-076). */
 const CLAY_BY_EMOJI: Record<string, { name: ClayIconName; tone?: ClayTone }> = {
   '🍽': { name: 'bowl' },
+  '🛒': { name: 'cart', tone: 'leaf' },
   '☕': { name: 'cup' },
   '🎉': { name: 'party' },
   '🐾': { name: 'paw' },

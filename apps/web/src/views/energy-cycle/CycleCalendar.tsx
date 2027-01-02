@@ -111,7 +111,7 @@ export const CycleCalendar: React.FC<{
 
       <div className="grid grid-cols-7 gap-1.5 text-center" aria-hidden="true">
         {WEEKDAYS.map((d) => (
-          <span key={d} className="text-[12px] font-medium text-[var(--c-muted)]">
+          <span key={d} className="text-[13px] font-medium text-[var(--c-muted)]">
             {d}
           </span>
         ))}
@@ -171,7 +171,7 @@ export const CycleCalendar: React.FC<{
       </AnimatePresence>
 
       {!discreteMode && (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-medium text-[var(--c-muted)]">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-[var(--c-muted)]">
           {Object.entries(PHASE_STYLES).map(([name, st]) => (
             <li key={name} className="inline-flex items-center gap-1">
               <span
@@ -209,7 +209,7 @@ export const CycleCalendar: React.FC<{
             {pickedCell.date <= today && !pickedCell.isLoggedPeriod && (
               <StitchButton
                 size="sm"
-                variant="secondary"
+                variant="outlined"
                 onClick={() => onPeriodStarted(pickedCell.date)}
               >
                 Period started this day

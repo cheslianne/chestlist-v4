@@ -128,7 +128,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
         <StitchButton
           type="submit"
           size="sm"
-          variant={apiConfigured ? 'secondary' : undefined}
+          variant={apiConfigured ? 'outlined' : undefined}
           disabled={busy !== null || !link.trim()}
         >
           {busy === 'connect' ? (
@@ -233,7 +233,7 @@ export const GoogleCalendarCard: React.FC<GoogleCalendarCardProps> = ({
               : null}
             <StitchButton
               size="sm"
-              variant="secondary"
+              variant="outlined"
               disabled={busy !== null}
               onClick={() => void run('refresh')}
             >
