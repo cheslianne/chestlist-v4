@@ -49,6 +49,25 @@
     --cat-health: #f8d9bf; /* apricot */
     --cat-other: #e6dad3; /* oat */
 
+    /* Activity colors: the Finances chart pastels, reused for Planner (ADR-084) */
+    --hue-coral: #f4b6a6;
+    --hue-tangerine: #f7c99b;
+    --hue-butter: #f2d48f;
+    --hue-olive: #d7e8ba;
+    --hue-sage: #b8ddb5;
+    --hue-mint: #bfe3e0;
+    --hue-sky: #a9cde8;
+    --hue-denim: #b3bfe3;
+    --hue-lilac: #c9b8ea;
+    --hue-peony: #fad2e1;
+    --hue-rose: #f0a9c0;
+    --hue-orchid: #e8c5df;
+    --hue-cocoa: #dcc7b3;
+    --hue-stone: #d3cdca;
+    --block-base: var(--c-card-pure);
+    --block-fill: 52%;
+    --block-edge: 74%;
+
     /* Older names, kept so every view reads the same palette */
     --color-primary: var(--c-primary-btn);
     --color-primary-hover: var(--c-primary-hover);
@@ -101,6 +120,23 @@
     --cat-fun: #33564f;
     --cat-health: #694833;
     --cat-other: #50443f;
+    --hue-coral: #f4b6a6;
+    --hue-tangerine: #f7c99b;
+    --hue-butter: #f2d48f;
+    --hue-olive: #d7e8ba;
+    --hue-sage: #b8ddb5;
+    --hue-mint: #bfe3e0;
+    --hue-sky: #a9cde8;
+    --hue-denim: #b3bfe3;
+    --hue-lilac: #c9b8ea;
+    --hue-peony: #fad2e1;
+    --hue-rose: #f0a9c0;
+    --hue-orchid: #e8c5df;
+    --hue-cocoa: #dcc7b3;
+    --hue-stone: #d3cdca;
+    --block-base: #2b2224; /* neutral, so pastels keep their hue on the green and amber cards */
+    --block-fill: 32%;
+    --block-edge: 100%;
     --color-on-danger: var(--c-canvas); /* the dark-mode red is pale, so its text is dark */
     --color-warning: #e89f54;
   }

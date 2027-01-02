@@ -767,3 +767,14 @@ This log is the permanent record of every product and technical decision. Do not
   4. A task moved among another priority takes that priority. Stars are arranged only among themselves.
   5. The Calendar shows top priority plans only (High, Urgent or starred), and a linked block and task show once. Google events, imported timetables and money dates always show.
 - **Consequences:** No migration: both columns already existed. Rules live in `packages/domain/src/taskList.ts` and `taskBlocks.ts`, and the API applies them in `services/taskBlockLink.ts`.
+
+### ADR-084 — Planner Colors Follow the Category
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-048`, `ADR-082`)
+- **Context:** Time blocks were colored by priority, so a day of Medium blocks was one green column. Stronger chart colors were tried for Finances and turned down as too bright.
+- **Decision:**
+  1. Time blocks, the calendar and category chips are colored by category. A General, custom or untagged block takes its color from its words.
+  2. The colors are the soft pastels the Finances charts already use, so Meals and Food share one. Finances itself does not change.
+  3. Urgent and High show as a small label on the block. The stored block color is no longer drawn.
+  4. Names and labels always sit beside the color.
+- **Consequences:** Look only. Old blocks change color without a migration. `activityHue()` in `@chestlist/domain/activityHues` decides, `--hue-*` in `themes.css` holds the values.

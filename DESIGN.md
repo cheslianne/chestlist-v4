@@ -69,6 +69,8 @@ Themes apply through `[data-theme]` on `<html>`, and Warm Dark adds `[data-mode=
 | Health (apricot) | `--cat-health` | `#F8D9BF` | `#694833` |
 | Other (oat) | `--cat-other` | `#E6DAD3` | `#50443F` |
 
+Planner activities use `--hue-*` (`ADR-084`): Meals coral, School and Study lilac, Work denim, Skincare peony, Walk olive, Workout rose, Reading mint, Church butter, Chores cocoa, Errands sky, Self-care orchid, Family & friends tangerine, Money sage, General stone. They match the Finances chart pastels and are for fills only, never text.
+
 Components use `var(--c-*)` and `var(--cat-*)` only. Accent text uses the `-ink` tokens. Every text color keeps at least `4.5:1` on the surface it sits on.
 
 ## 3. Typography

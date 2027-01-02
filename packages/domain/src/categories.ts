@@ -30,6 +30,7 @@ export const DEFAULT_ACTIVITY_CATEGORIES: ReadonlyArray<{
   lifeArea: LifeArea | null;
 }> = [
   { name: 'General', color: 'stone', lifeArea: null },
+  { name: 'Meals', color: 'clay', lifeArea: 'health' },
   { name: 'School Activity', color: 'clay', lifeArea: 'career' },
   { name: 'Study', color: 'clay', lifeArea: 'growth' },
   { name: 'Work', color: 'stone', lifeArea: 'career' },
@@ -55,15 +56,6 @@ export function normalizeCategoryName(raw: string | null | undefined): string | 
 
 export function isCategoryColor(v: unknown): v is CategoryColor {
   return typeof v === 'string' && v in CATEGORY_COLORS;
-}
-
-export function categoryColorFor(
-  name: string | null | undefined,
-  categories: ReadonlyArray<Pick<ActivityCategory, 'name' | 'color'>>
-): (typeof CATEGORY_COLORS)[CategoryColor] {
-  const key = (name ?? '').toLowerCase();
-  const found = categories.find((c) => c.name.toLowerCase() === key);
-  return CATEGORY_COLORS[found?.color ?? 'stone'];
 }
 
 export interface CategoryCountInput {
