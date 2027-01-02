@@ -12,6 +12,7 @@ import { CategoryLimitsGrid } from '../components/CategoryLimitsGrid';
 import { ExpensesList } from '../components/ExpensesList';
 import { DonutChart, DonutSlice } from '../components/DonutChart';
 import { BudgetSummary } from '../components/finance/BudgetSummary';
+import { MonthlySpendingDialog } from '../components/finance/MonthlySpendingDialog';
 import { WeekReceipt } from '../components/finance/WeekReceipt';
 import { WeeklyRecapModal } from '../components/WeeklyRecapModal';
 import {
@@ -30,7 +31,7 @@ import {
 } from '@chestlist/domain/budget';
 import { getManilaWeekBounds } from '@chestlist/domain/dates';
 import { parsePesoToCentavos } from '@chestlist/domain/money';
-import { History, Pencil } from 'lucide-react';
+import { CalendarRange, History, Pencil } from 'lucide-react';
 import {
   PhoneFold,
   StitchButton,
@@ -106,6 +107,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
   showToast,
 }) => {
   const [isRecapOpen, setIsRecapOpen] = useState(false);
+  const [isMonthOpen, setIsMonthOpen] = useState(false);
   // Everything on this page is about the current week; Past weeks can open an older one in the list.
   const [openedWeek, setOpenedWeek] = useState<WeekSpending | null>(null);
   const recentHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -374,7 +376,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                   className="px-2"
                   onClick={openAllowanceEditor}
                 >
-                  <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Pencil className="h-4 w-4 max-sm:hidden" strokeWidth={1.75} aria-hidden="true" />
                   {hasWeeklyBudget ? 'Edit allowance' : 'Set allowance'}
                 </StitchButton>
               )}
@@ -384,8 +386,21 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 className="px-2"
                 onClick={() => setIsRecapOpen(true)}
               >
-                <History className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <History className="h-4 w-4 max-sm:hidden" strokeWidth={1.75} aria-hidden="true" />
                 Past weeks
+              </StitchButton>
+              <StitchButton
+                variant="ghost"
+                size="sm"
+                className="px-2"
+                onClick={() => setIsMonthOpen(true)}
+              >
+                <CalendarRange
+                  className="h-4 w-4 max-sm:hidden"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                By month
               </StitchButton>
             </>
           }
@@ -620,6 +635,14 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           </form>
         </StitchDialogContent>
       </StitchDialog>
+
+      <MonthlySpendingDialog
+        isOpen={isMonthOpen}
+        onClose={() => setIsMonthOpen(false)}
+        expenses={allExpenses}
+        categories={categories}
+        today={today}
+      />
 
       {/* Weekly Recap Modal */}
       <WeeklyRecapModal

@@ -116,6 +116,53 @@ export function summarizeOtherWeeks(
   return [...weeks.values()].sort((a, b) => b.weekStart.localeCompare(a.weekStart));
 }
 
+/** `month` and the result are `YYYY-MM`. */
+export function shiftMonthKey(month: string, by: number): string {
+  const [year, m] = month.split('-').map(Number);
+  const index = year * 12 + (m - 1) + Math.trunc(by);
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
+}
+
+export interface MonthComparison<T> {
+  expenses: T[];
+  spentCentavos: number;
+  previousMonth: string;
+  /** Last month's expenses, cut at the same day while `month` is still running. */
+  previousExpenses: T[];
+  previousSpentCentavos: number;
+  /** All of last month, for a month that is still running. */
+  previousTotalCentavos: number;
+  /** Day of the month both sides are counted to, or null when both months are complete. */
+  throughDay: number | null;
+}
+
+/** One calendar month against the month before it. A running month is compared day for day. */
+export function compareMonthSpending<T extends DatedAmount>(
+  all: readonly T[],
+  month: string,
+  today: string
+): MonthComparison<T> {
+  const throughDay = month === today.slice(0, 7) ? Number(today.slice(8, 10)) : null;
+  const previousMonth = shiftMonthKey(month, -1);
+  const pick = (key: string, lastDay = throughDay) =>
+    all.filter(
+      (e) =>
+        e.date.slice(0, 7) === key && (lastDay === null || Number(e.date.slice(8, 10)) <= lastDay)
+    );
+  const sum = (list: readonly T[]) => list.reduce((s, e) => s + e.amountCentavos, 0);
+  const expenses = pick(month);
+  const previousExpenses = pick(previousMonth);
+  return {
+    expenses,
+    spentCentavos: sum(expenses),
+    previousMonth,
+    previousExpenses,
+    previousSpentCentavos: sum(previousExpenses),
+    previousTotalCentavos: sum(pick(previousMonth, null)),
+    throughDay,
+  };
+}
+
 /**
  * How much of a Monday–Sunday allowance an even week would have used by the end of day
  * `dayNumber` (1 = Monday, 7 = Sunday). Integer centavos (R-1).
