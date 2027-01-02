@@ -22,6 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Log a mood in Mood & Patterns (`ADR-086`):** tap up to three moods there. They go to the same check-in as the night card, and do not count as finishing it.
+- **Shorter pages (`ADR-086`):** Overview no longer repeats money and habits. On phones the Energy dashboard has one Stats, Streak and Movement switch, and Cycle and watch sync fold.
+- **Trackers:** one Choose a tracker list above the year grid, which is larger on laptops.
+- **Calendar:** Open tasks and By priority are one list, most important first.
 - **Faster expenses (`ADR-085`):** the form keeps the last account used, and the saved message names the title, amount, category and account, with Undo and Change category. On phones the daily bars fold, so the form is on the first screen.
 - **Quick add has Add task,** and the Overview button always reads "Weekly reset".
 - **Diary paper first (`ADR-085`):** on phones the paper comes before the moods and shelf, with a See past entries button. Place, songs and AI reading sit under the writing lines.

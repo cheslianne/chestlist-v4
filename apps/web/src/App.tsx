@@ -69,7 +69,6 @@ import {
 } from './services/habits';
 import { fetchCompassAndGoals, type CompassGoalsPayload } from './services/compass';
 import { awardCompanionMilestone, fetchCompanionDashboard } from './services/companion';
-import { requestNightCheckin } from './services/checkins';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { LoadingScreen } from './components/LoadingScreen';
 import { useManilaToday } from './hooks/useManilaToday';
@@ -1477,10 +1476,6 @@ function ChestlistApp() {
                   plannerTasks={plannerData?.tasks ?? []}
                   onRefresh={() => reloadLifeData(selectedDate)}
                   onApplyDayPlanToPlanner={handleApplyDayPlanToPlanner}
-                  onOpenCheckin={() => {
-                    requestNightCheckin();
-                    handleOpenSpace('overview');
-                  }}
                   showToast={showToast}
                 />
               )}
