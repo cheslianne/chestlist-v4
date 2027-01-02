@@ -778,3 +778,29 @@ This log is the permanent record of every product and technical decision. Do not
   3. Urgent and High show as a small label on the block. The stored block color is no longer drawn.
   4. Names and labels always sit beside the color.
 - **Consequences:** Look only. Old blocks change color without a migration. `activityHue()` in `@chestlist/domain/activityHues` decides, `--hue-*` in `themes.css` holds the values.
+
+### ADR-085 — Clearer Numbers, Faster Logging
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-038`, `ADR-047`, `ADR-075`, `ADR-082`)
+- **Context:** A review of every page found pictures that did not match their number, two step goals side by side, and extra scrolling before the everyday forms on phones.
+- **Decision:**
+  1. The energy battery fills to the level's share (`batteryCellFill()`). Rest keeps a 10% sliver so it never looks unset.
+  2. The daily step goal set in Chestlist wins over the Huawei goal for the steps ring and goal days. Calories and active minutes keep their Huawei goals.
+  3. In Discrete Mode, amounts inside sentences are masked too (`maskPesos()`).
+  4. The last account used is kept on the device by id and cleared on logout.
+  5. A new expense is confirmed by one message with Undo and Change category. It stays 10 seconds.
+  6. Quick add has four actions: expense, task, check-in, diary.
+  7. Below `lg`, the Diary paper comes before the list. Optional tools sit under the writing lines at every size.
+- **Consequences:** No migration. Past goal days in Year in numbers are counted again against the Chestlist goal.
+
+### ADR-086 — Shorter Pages, One Place per Number
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-036`, `ADR-057`, `ADR-075`, `ADR-082`; retires the Overview glance row of `ADR-072`)
+- **Context:** Overview showed money left twice and habits three times, the Energy dashboard was over 4,300px tall on a phone, and a mood could only be logged on another page.
+- **Decision:**
+  1. Overview loses the glance row and the Habits tile. Habits live in Habits today, money in Left this week. On phones the affirmation follows the tiles.
+  2. Moods can be logged in Mood & Patterns. Each tap saves the day's check-in as an edit, so stars and the night check-in still need the night card.
+  3. Below `sm`, Your stats, Walking streak and Today's movement share one switch, and Cycle and watch sync fold. Wider screens show them all.
+  4. Trackers are picked from one grouped list.
+  5. The Calendar has one Open tasks list with All, Today, Yesterday, Overdue and No date, each sorted by priority.
+- **Consequences:** No migration and no API change.

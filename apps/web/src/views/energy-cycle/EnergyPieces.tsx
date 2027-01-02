@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ENERGY_PRESETS } from '@chestlist/domain/energy';
+import { ENERGY_PRESETS, batteryCellFill } from '@chestlist/domain/energy';
 import type { EnergyLevel } from '@chestlist/domain/types';
 import { ClayIcon } from '../../components/ui';
 import { drawIn } from '../../lib/motion';
@@ -21,8 +21,8 @@ const LEVEL_TEXT = [
 ];
 
 /**
- * Energy battery (ADR-057): a matte battery with four cells; picking a level lights the cells
- * up to it. A radio group underneath, so it works with a keyboard and a screen reader.
+ * Energy battery (ADR-057): a matte battery with four cells; picking a level fills them
+ * to that share of the charge. A radio group underneath, so it works with a keyboard and a screen reader.
  */
 export const EnergyBattery: React.FC<{
   value: EnergyLevel | null;
@@ -34,11 +34,11 @@ export const EnergyBattery: React.FC<{
     <div className="space-y-3">
       <div className="flex items-center gap-1.5" aria-hidden="true">
         <div className="relative flex h-[74px] flex-1 lg:h-[104px] gap-1.5 rounded-[18px] border-[3px] border-[var(--c-border-strong)] bg-[var(--c-card-pure)] p-1.5 shadow-[var(--sk-card-shadow)]">
-          {ENERGY_PRESETS.map((p, i) => {
-            const lit = idx >= i;
+          {batteryCellFill(value).map((fill, i) => {
+            const lit = fill > 0;
             return (
               <motion.span
-                key={p.level}
+                key={i}
                 className="relative flex-1 overflow-hidden rounded-[10px] sk-well"
                 initial={false}
                 animate={{ opacity: 1 }}
@@ -54,7 +54,7 @@ export const EnergyBattery: React.FC<{
                     transformOrigin: 'left',
                   }}
                   initial={false}
-                  animate={{ scaleX: lit ? 1 : 0, opacity: lit ? 1 : 0 }}
+                  animate={{ scaleX: fill, opacity: lit ? 1 : 0 }}
                   transition={{
                     type: 'spring',
                     stiffness: 380,

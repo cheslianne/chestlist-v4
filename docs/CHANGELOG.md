@@ -8,6 +8,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Fixed
+- **Energy battery matches its level (`ADR-085`):** 50% fills half of the battery, where it used to light three of four cells.
+- **One step goal (`ADR-085`):** the Huawei steps ring, goal days and Overview use the daily goal set in Chestlist. Other rings keep their Huawei goals.
+- **Discrete Mode hides debt reminder amounts** on Overview and in notifications.
 - **Older diary entries stay open:** the Diary unlock ended 10 minutes after the PIN even while in use, and the page then showed 0 entries and only the current year. The unlock now lasts as long as you are using Chestlist, and a locked Diary asks for the PIN instead of looking empty.
 - **A diary that cannot load says so** and keeps the entries already on screen.
 - **Weekly budget resets on Monday:** the allowance, category limits, receipt, donut and Sunday Reset total added up every expense ever logged. They now count only the current Monday to Sunday week (Manila time).
@@ -19,6 +22,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Log a mood in Mood & Patterns (`ADR-086`):** tap up to three moods there. They go to the same check-in as the night card, and do not count as finishing it.
+- **Shorter pages (`ADR-086`):** Overview no longer repeats money and habits. On phones the Energy dashboard has one Stats, Streak and Movement switch, and Cycle and watch sync fold.
+- **Trackers:** one Choose a tracker list above the year grid, which is larger on laptops.
+- **Calendar:** Open tasks and By priority are one list, most important first.
+- **Faster expenses (`ADR-085`):** the form keeps the last account used, and the saved message names the title, amount, category and account, with Undo and Change category. On phones the daily bars fold, so the form is on the first screen.
+- **Quick add has Add task,** and the Overview button always reads "Weekly reset".
+- **Diary paper first (`ADR-085`):** on phones the paper comes before the moods and shelf, with a See past entries button. Place, songs and AI reading sit under the writing lines.
 - **Planner colors by category (`ADR-084`):** the time plan, calendar and category labels use the soft Finances pastels, one per category. Urgent and High show as a small label. Older blocks follow without editing.
 - **Time plan and tasks are linked (`ADR-083`):** adding a time block also lists it under Tasks. Renaming it or ticking it done in one place updates the other, and older blocks have an Add to tasks button.
 - **Tasks can be arranged (`ADR-083`):** drag a task, or use Arrange and its up and down buttons. Starred tasks are High and stay on top, and a task moved among another priority takes it.

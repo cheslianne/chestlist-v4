@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookHeart, ClipboardCheck, Plus, Wallet, X } from 'lucide-react';
+import { BookHeart, ClipboardCheck, ListTodo, Plus, Wallet, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 
-export type QuickAction = 'expense' | 'checkin' | 'diary';
+export type QuickAction = 'expense' | 'task' | 'checkin' | 'diary';
 
 const ACTIONS: { id: QuickAction; label: string; icon: React.ElementType }[] = [
   { id: 'expense', label: 'Add expense', icon: Wallet },
+  { id: 'task', label: 'Add task', icon: ListTodo },
   { id: 'checkin', label: 'Daily check-in', icon: ClipboardCheck },
   { id: 'diary', label: 'Write diary', icon: BookHeart },
 ];
 
 /**
- * Always-there "+" for the three everyday actions (ADR-038). Same as the home-screen
+ * Always-there "+" for the four everyday actions (ADR-038). Same as the home-screen
  * shortcuts, for launchers that don't show app shortcuts on long-press.
  */
 export const QuickActionsButton: React.FC<{
@@ -88,7 +89,7 @@ export const QuickActionsButton: React.FC<{
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={open ? 'Close quick add' : 'Quick add: expense, check-in or diary'}
+        aria-label={open ? 'Close quick add' : 'Quick add: expense, task, check-in or diary'}
         className={cn(
           'sk-btn cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary)]',
           inDock

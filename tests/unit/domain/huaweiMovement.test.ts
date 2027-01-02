@@ -108,6 +108,20 @@ describe('movement rings and year totals', () => {
     expect(rings.map((r) => r.progress)).toEqual([1, 0.5, null]);
   });
 
+  it('measures steps against the goal set in Chestlist, and the rest against Huawei', () => {
+    const day = {
+      steps: 4000,
+      stepsGoal: 8000,
+      activeCalories: 200,
+      activeCaloriesGoal: 400,
+      activeMinutes: 10,
+      activeMinutesGoal: 20,
+    };
+    const rings = movementRings(day, 5000);
+    expect(rings.map((r) => r.progress)).toEqual([0.8, 0.5, 0.5]);
+    expect(rings[0].goal).toBe(5000);
+  });
+
   it('adds up the year for Wrapped', () => {
     const t = movementYearTotals(
       2027,
@@ -130,7 +144,7 @@ describe('movement rings and year totals', () => {
       totalKm: 19.5,
       walkingKm: 7.2,
       runningKm: 3,
-      goalDays: 2,
+      goalDays: 3,
       bestStepDay: { date: '2027-01-02', steps: 12000 },
       longestWalk: { date: '2027-01-02', km: 5.2, minutes: 62 },
     });

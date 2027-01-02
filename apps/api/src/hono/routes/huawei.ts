@@ -887,7 +887,7 @@ export function createHonoHuaweiRouter(options: {
               data: {
                 date,
                 day: today,
-                rings: today ? movementRings(today) : [],
+                rings: today ? movementRings(today, fitness.dailyStepGoal) : [],
                 today: {
                   walkingKm:
                     Math.round(

@@ -214,7 +214,7 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
   - `ClayMedallion`, `CategoryMedallion`: a clay icon on a ceramic disc, tinted by theme or by category.
   - `EnamelBadge`: status with an icon. `EnamelStamp`: ticks a habit or task, with a spring press.
   - `DateBlock`: tear-off desk calendar date. `Crest`: the brand medal.
-  - `.at-gauge`: recessed pace gauge with a brass pin for today. `.at-tumbler`: water. `.at-battery`: energy.
+  - `.at-gauge`: recessed pace gauge with a brass pin for today. `.at-tumbler`: water. `.at-battery`: energy, each cell filled by `--fill` so the picture equals the level.
   - `.at-card`, `.at-rule`, `.at-note`: card padding, a hairline under a heading, a stitched note.
   - The stacked account cards in Debt & Wallet keep their own look.
 - **Workspace parts (`ADR-079`, `packages/design-system/layers/workspace-v4.css`):**

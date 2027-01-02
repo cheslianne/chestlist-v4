@@ -11,7 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { MoodTile } from '../../components/MoodTile';
 import { MoodSticker, StitchButton, StitchCard } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { friendlyDate, getManilaDateString, getManilaHour } from '@chestlist/domain/dates';
@@ -26,12 +26,7 @@ import {
   suggestedCheckinPart,
 } from '@chestlist/domain/checkins';
 import { formatSleepDuration } from '@chestlist/domain/energy';
-import {
-  CHECKINS_SYNCED_EVENT,
-  fetchCheckinDay,
-  saveCheckin,
-  takeNightCheckinRequest,
-} from '../../services/checkins';
+import { CHECKINS_SYNCED_EVENT, fetchCheckinDay, saveCheckin } from '../../services/checkins';
 import type { CheckinDayPayload, DailyCheckin, EmotionKey } from '@chestlist/domain/types';
 
 interface CheckinHabit {
@@ -172,69 +167,6 @@ const ToggleChip: React.FC<{
     {label}
   </button>
 );
-
-/** A colour tile you tick for a mood. */
-const MoodTile: React.FC<{
-  moodKey: string;
-  label: string;
-  color: string;
-  ticked: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}> = ({ moodKey, label, color, ticked, disabled, onToggle }) => {
-  const reduce = useReducedMotion();
-  return (
-    <motion.button
-      type="button"
-      aria-pressed={ticked}
-      disabled={disabled}
-      onClick={onToggle}
-      whileTap={disabled ? undefined : { scale: 0.94 }}
-      className={cn(
-        'relative flex flex-col items-center gap-0.5 rounded-[14px] px-1 pt-1.5 pb-1.5 cursor-pointer transition-colors',
-        'outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
-        'disabled:opacity-40 disabled:cursor-not-allowed',
-        ticked ? 'sk-well' : 'sk-raised hover:-translate-y-0.5 transition-transform'
-      )}
-      style={
-        ticked
-          ? { backgroundColor: `color-mix(in srgb, ${color} 55%, var(--c-card-pure))` }
-          : undefined
-      }
-    >
-      <motion.span
-        aria-hidden="true"
-        className="block"
-        animate={
-          ticked && !reduce
-            ? { y: [0, -7, 0], rotate: [0, -6, 4, 0], scale: [1, 1.08, 1] }
-            : { y: 0, rotate: 0, scale: 1 }
-        }
-        transition={{ duration: 0.45, ease: 'easeOut' }}
-      >
-        <MoodSticker moodKey={moodKey} size={52} />
-      </motion.span>
-      <span className="text-[12px] font-semibold leading-tight text-[var(--c-tertiary)] text-center">
-        {label}
-      </span>
-      <AnimatePresence>
-        {ticked && (
-          <motion.span
-            aria-hidden="true"
-            initial={{ scale: 0, rotate: -30 }}
-            animate={{ scale: 1, rotate: 0 }}
-            exit={{ scale: 0 }}
-            transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full sk-btn"
-            style={{ backgroundColor: 'var(--c-primary-btn)' }}
-          >
-            <Check className="h-3 w-3 text-[var(--c-on-primary)]" strokeWidth={3} />
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
-  );
-};
 
 /**
  * Planner daily habits (same list as the Habit Tree), part of the night form: ticks are saved
@@ -476,15 +408,8 @@ export const DailyCheckinCard: React.FC<DailyCheckinCardProps> = ({
         setMorning(morningFrom(res.checkin));
         setNight(nightFrom(res.checkin, res.lastBookTitle, res.auto.hydrationCups));
         const suggested = suggestedCheckinPart(res.checkin, date === today ? manilaHour() : 23);
-        const nightWanted = takeNightCheckinRequest();
-        setPart(nightWanted || suggested !== 'morning' ? 'night' : 'morning');
-        if (nightWanted) {
-          setExpanded(true);
-          requestAnimationFrame(() => {
-            document.getElementById('daily-checkin')?.scrollIntoView({ block: 'start' });
-            document.getElementById('checkin-tab-night')?.focus();
-          });
-        }
+
+        setPart(suggested !== 'morning' ? 'night' : 'morning');
         setEditing(false);
       })
       .catch((err: unknown) => {
