@@ -153,7 +153,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                   <StitchButton
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="outlined"
                     onClick={() => {
                       setNameDraft(data.companion.name);
                       setEditingName(false);
@@ -310,7 +310,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                         <StitchButton
                           type="button"
                           size="sm"
-                          variant="secondary"
+                          variant="outlined"
                           disabled={isBusy}
                           onClick={() => void handleEquip(item.slot, null)}
                           className="w-full"
@@ -322,7 +322,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                         <StitchButton
                           type="button"
                           size="sm"
-                          variant="secondary"
+                          variant="outlined"
                           disabled={isBusy}
                           onClick={() => void handleEquip(item.slot, item.id)}
                           className="w-full"
@@ -333,7 +333,7 @@ export const ChestyClosetModal: React.FC<ChestyClosetModalProps> = ({
                         <StitchButton
                           type="button"
                           size="sm"
-                          variant={canAfford ? 'primary' : 'secondary'}
+                          variant={canAfford ? 'primary' : 'outlined'}
                           disabled={!canAfford || isBusy}
                           onClick={() => void handleUnlock(item.id, item.label)}
                           className="w-full"

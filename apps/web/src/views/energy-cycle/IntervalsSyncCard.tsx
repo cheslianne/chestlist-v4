@@ -67,12 +67,12 @@ export const IntervalsSyncCard: React.FC<IntervalsSyncCardProps> = ({ onSynced, 
             <h2 id="watch-sync-title" className="font-display text-[21px] text-[var(--c-tertiary)]">
               Watch sync
             </h2>
-            <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
               Sleep, sleep score, resting heart rate, steps and workouts from Huawei Health, through
               Intervals.icu. Syncs when you open Chestlist. Sleep you typed yourself stays as it is.
             </p>
             {status.lastSyncedAt && (
-              <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+              <p className="text-[13px] font-semibold text-[var(--c-muted)]">
                 Last sync: {new Date(status.lastSyncedAt).toLocaleString()}
               </p>
             )}
@@ -90,7 +90,7 @@ export const IntervalsSyncCard: React.FC<IntervalsSyncCardProps> = ({ onSynced, 
         </StitchButton>
       </div>
       {error && (
-        <p role="alert" className="text-xs font-semibold text-[var(--c-alert)]">
+        <p role="alert" className="text-[13px] font-semibold text-[var(--c-alert)]">
           {error}
         </p>
       )}

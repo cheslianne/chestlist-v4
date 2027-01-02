@@ -95,6 +95,7 @@ import { GoalsSubView } from './GoalsSubView';
 import type { ReceiptLogInput } from './ReceiptScan';
 import { DayTaskList } from './DayTaskList';
 import { TimeGrid } from './TimeGrid';
+import type { ToastAction } from '../../components/ui/SavedToast';
 import { MealsView } from './MealsView';
 import { RoutinesCard } from './RoutinesCard';
 import { cn } from '../../lib/cn';
@@ -170,7 +171,7 @@ interface PlannerViewProps {
   onRefreshPlanner: () => Promise<void>;
   onRefreshChecklist: () => Promise<void>;
   onJumpToFinances: (subTab: 'savings' | 'debt-wallet') => void;
-  showToast?: (message: string) => void;
+  showToast?: (message: string, actions?: ToastAction[]) => void;
   /** Meals tab (ADR-063): Food expenses fill the meal slots; bought groceries log as one expense. */
   expenses?: Expense[];
   onLogGroceries?: (input: { title: string; amountCentavos: number }) => Promise<void>;
@@ -1593,7 +1594,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <StitchButton
                         type="button"
                         size="sm"
-                        variant="secondary"
+                        variant="outlined"
                         onClick={() => {
                           setIcsRawText(null);
                           setIcsPreviewEvents([]);

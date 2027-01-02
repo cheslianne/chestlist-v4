@@ -454,7 +454,7 @@ export const MobileCapsuleDock: React.FC<{
               aria-label={space.shortLabel}
               className={cn(
                 'relative flex flex-col items-center justify-center rounded-[18px] py-1 min-h-[50px] transition-colors cursor-pointer',
-                isActive ? 'text-[var(--c-tertiary)]' : 'text-[var(--c-muted)]'
+                'text-[var(--c-tertiary)]'
               )}
             >
               {isActive && (
@@ -467,15 +467,16 @@ export const MobileCapsuleDock: React.FC<{
               <ClayMedallion
                 icon={SPACE_CLAY_ICON[space.id]}
                 tone="primary"
-                size={isActive ? 30 : 34}
+                size={31}
+                className="[&_svg]:[filter:saturate(1.7)_contrast(1.25)_brightness(0.92)]"
               />
-              {/* Narrow phones (under 400px) name only the current space so labels never touch (ADR-061).
-                  11px is the one exception to the 12px minimum. */}
+              {/* All five names show on every phone (ADR-087). Under 400px the letters sit a little
+                  closer so they never touch. 11px is the one exception to the 12px minimum. */}
               <span
                 aria-hidden="true"
                 className={cn(
-                  'text-[11px] font-medium tracking-tight mt-0.5 leading-none whitespace-nowrap',
-                  !isActive && 'hidden min-[400px]:block'
+                  'text-[11px] mt-1 leading-none whitespace-nowrap tracking-[-0.045em] min-[400px]:tracking-tight',
+                  isActive ? 'font-semibold' : 'font-medium'
                 )}
               >
                 {space.shortLabel}

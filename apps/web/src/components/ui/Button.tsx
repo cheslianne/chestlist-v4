@@ -5,7 +5,9 @@ import { cn } from '../../lib/cn';
 
 /**
  * Keycap buttons (ADR-082): 2px thick, and pressing collapses them. `--key` colors the edge.
- * - primary, secondary, inverted: filled keycaps
+ * - primary: the one main action color
+ * - secondary: green, only for putting money into savings (ADR-087)
+ * - inverted: a filled dark keycap
  * - outlined: a porcelain key
  * - ghost: no key until pointed at
  */

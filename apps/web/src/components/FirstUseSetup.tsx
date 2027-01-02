@@ -632,7 +632,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   </label>
                   <StitchButton
                     type="button"
-                    variant="secondary"
+                    variant="outlined"
                     onClick={() => void runAction(addGoal)}
                     disabled={busy || !goalDraft.trim()}
                   >
@@ -706,7 +706,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                   </label>
                   <StitchButton
                     type="button"
-                    variant="secondary"
+                    variant="outlined"
                     disabled={busy || !habitDraft.trim()}
                     onClick={() =>
                       void runAction(async () => {
@@ -777,7 +777,7 @@ const SetupDialog: React.FC<Omit<FirstUseSetupProps, 'isOpen'>> = ({
                       <StitchButton
                         type="button"
                         size="sm"
-                        variant="secondary"
+                        variant="outlined"
                         onClick={test}
                         disabled={busy}
                       >

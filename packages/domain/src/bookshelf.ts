@@ -76,17 +76,18 @@ export const MEMORY_FRAME_STYLES: readonly {
   { id: 'clean_minimal', label: 'Clean Minimal', hint: 'Crisp matte gallery frame' },
 ];
 
+/** `icon` is the clay icon drawn for the sticker; the saved value is `key`. */
 export const MEMORY_STICKERS = [
-  { key: '', label: 'None', glyph: '—' },
-  { key: 'coffee', label: 'Coffee', glyph: '☕' },
-  { key: 'sun', label: 'Sunny', glyph: '☀️' },
-  { key: 'sparkle', label: 'Core Memory', glyph: '✨' },
-  { key: 'flower', label: 'Bloom', glyph: '🌸' },
-  { key: 'heart', label: 'Loved', glyph: '🤎' },
-  { key: 'camera', label: 'Snapshot', glyph: '📷' },
-  { key: 'book', label: 'Study Day', glyph: '📖' },
-  { key: 'music', label: 'Vibe', glyph: '🎵' },
-  { key: 'star', label: 'Milestone', glyph: '⭐' },
+  { key: '', label: 'None', icon: null },
+  { key: 'coffee', label: 'Coffee', icon: 'cup' },
+  { key: 'sun', label: 'Sunny', icon: 'sun' },
+  { key: 'sparkle', label: 'Core Memory', icon: 'sparkle' },
+  { key: 'flower', label: 'Bloom', icon: 'flower' },
+  { key: 'heart', label: 'Loved', icon: 'heart' },
+  { key: 'camera', label: 'Snapshot', icon: 'camera' },
+  { key: 'book', label: 'Study Day', icon: 'book' },
+  { key: 'music', label: 'Vibe', icon: 'music' },
+  { key: 'star', label: 'Milestone', icon: 'star' },
 ] as const;
 
 export function getDefaultBookTitle(year: number, month: number): string {
@@ -134,7 +135,11 @@ export function validateMemoryPhotoUpload(input: {
     };
   }
 
-  if (!Number.isFinite(input.byteSize) || input.byteSize <= 0 || input.byteSize > MAX_MEMORY_PHOTO_BYTES) {
+  if (
+    !Number.isFinite(input.byteSize) ||
+    input.byteSize <= 0 ||
+    input.byteSize > MAX_MEMORY_PHOTO_BYTES
+  ) {
     return {
       ok: false,
       code: 'PHOTO_TOO_LARGE',

@@ -231,7 +231,7 @@ The sidebar lists **8 spaces**. There is no Mobile "More" drawer and no Global Q
 - **Stitch Circular Icon Medallions (`32–44px`):** Solid circular icon badges in 4 semantic tones (`Primary`, `Secondary`, `Tertiary`, `Alert`) anchoring card headers and key callouts.
 - **4 Stitch Button Variants:**
   - `Primary`: `--c-primary-btn` keycap, `--c-on-primary` label (max 1 per card). It sinks `2px` when pressed.
-  - `Secondary`: `--c-secondary` fill, white Bold text (positive/financial/sync actions).
+  - `Secondary`: `--c-secondary` fill, white Bold text (putting money into savings only, ADR-087).
   - `Inverted`: `--c-tertiary` dark espresso/pine fill, white Bold text (high-emphasis dark utility actions like `"Apply"` or `"Settle"`).
   - `Outlined`: transparent/`--c-card-pure` fill with `1.5px solid var(--c-border-strong)`, `--c-tertiary` Bold text.
 - **Stitch 3-Track Thin Progress Bars:** `6px` rounded pill tracks (`--c-soft` track, animated `--c-primary` / `--c-secondary` / `--c-alert` fill) with numeric labels beside every bar.
