@@ -93,7 +93,7 @@ Public Landing (4 Light Themes) ────────┬─► 3-Step Sign Up
    - Manage opt-in **Menstrual Cycle Phases** (`Menstrual`, `Follicular`, `Ovulatory`, `Luteal`), predicted next period, `"My period started today"` / `"Started on another day"`, monthly cycle/capacity calendar, and prominent non-medical disclaimer.
    - *(Phase D)* Optional MacroDroid/Tasker webhook sync; *(Phase F)* Connect Huawei ID via OAuth (Developer Sandbox/Personal Mode) for automatic morning sync.
 3. **`Mood & Patterns` Tab (`R-45`, `R-46`, `R-50`):**
-   - Pick daily mood (10 canonical moods) and weather; view monthly Mood & Weather donut charts + reflection notes. Daily mood here may pre-fill a suggestion in `Keepsakes → Diary 🔒`, while `Diary` moods never leak back out.
+   - Pick daily mood (10 canonical moods) and weather; view the mood month and **Your notes** (saved mood notes from the last 30 days). Once saved, today's weather and note show as text with **Edit**. Daily mood here may pre-fill a suggestion in `Keepsakes → Diary 🔒`, while `Diary` moods never leak back out.
    - Tap `"Plan my day based on my energy"` → deterministic capacity + Gemini proposes Top 3 Priorities, realistic time blocks, and tasks to slide to higher-energy days (user confirms before applying).
    - Tap `"Analyze my patterns"` (14–60 day window) → Gemini summarizes calm non-medical sleep/cycle/energy/habit correlations.
 - **Failure / Loading:** Unreadable Huawei screenshot falls back cleanly to manual sleep inputs without losing form state; AI timeout never blocks manual planning.
