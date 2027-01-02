@@ -29,6 +29,7 @@ import { AffirmationStickyNote } from '../../components/AffirmationStickyNote';
 import { BibleVerseCard } from '../../components/BibleVerseCard';
 import { TaskRow, type TaskPatch } from '../../components/TaskRow';
 import { HydrationGlass } from '../../components/HydrationGlass';
+import { activityColor } from '@chestlist/domain/activityHues';
 import { CategoryChip, CategoryPicker } from '../../components/CategoryPicker';
 import { useActivityCategories } from '../../hooks/useActivityCategories';
 import {
@@ -1292,7 +1293,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         <div className="flex min-w-[min(100%,190px)] flex-1 items-center gap-3">
                           <span
                             className="w-2.5 h-9 rounded-full shrink-0"
-                            style={{ backgroundColor: block.color }}
+                            style={{ backgroundColor: activityColor(block.category, block.title) }}
                           />
                           <div className="min-w-0">
                             <p
@@ -1308,11 +1309,14 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             <p className="text-[13px] font-medium text-[var(--c-muted)] tabular">
                               {formatMinuteOfDay(block.startMinute)} –{' '}
                               {formatMinuteOfDay(block.endMinute)}
+                              {block.priority === 'very_high' || block.priority === 'high'
+                                ? `, ${PRIORITY_META[block.priority].shortLabel}`
+                                : ''}
                               {block.source === 'ai_plan' ? ', from Energy Coach' : ''}
                             </p>
                             {block.category && (
                               <div className="mt-0.5">
-                                <CategoryChip name={block.category} categories={categories} />
+                                <CategoryChip name={block.category} />
                               </div>
                             )}
                             {!(block.taskId && taskIds.has(block.taskId)) && (
@@ -1757,7 +1761,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               key={b.id}
                               className="rounded-[10px] px-2 py-1.5 [overflow-wrap:anywhere]"
                               style={{
-                                backgroundColor: `color-mix(in oklab, ${b.color} 18%, var(--c-card-pure))`,
+                                backgroundColor: `color-mix(in srgb, ${activityColor(b.category, b.title)} var(--block-fill), var(--block-base))`,
                               }}
                             >
                               <span className="block text-[12px] font-medium text-[var(--c-tertiary)] tabular">
