@@ -866,3 +866,13 @@ This log is the permanent record of every product and technical decision. Do not
   5. Without a remembered account, a payment starts on the first account that is not the Alkansya jar.
   6. Each space loads when it is opened, so the login page does not download Planner.
 - **Consequences:** No migration and no API change. Logging out clears the loaded data, the focus timer and the last-used account.
+
+### ADR-092 — Planner Notes Go Where They Belong
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-046` and `ADR-034`)
+- **Context:** Notes and end of day saved four entries, but they stayed in their boxes as if unsaved. First thing tomorrow was shown nowhere the next day, and earlier notes could only be found by opening each date.
+- **Decision:**
+  1. Saved entries read as text with Edit. Only changed entries are sent, so a win from the night check-in is never overwritten.
+  2. First thing tomorrow becomes a High task on the next day. The same text never makes a second task, rewording renames the open one, and clearing it leaves the task alone. Entries saved earlier offer Add to tasks.
+  3. Notes, wins and gratitude from the 30 days before are listed under the card, and a date opens that day.
+- **Consequences:** No migration. `GET /planner/dashboard` adds `pastDayNotes`. The task is matched by its title, so a task renamed in the list is no longer linked to the note.
