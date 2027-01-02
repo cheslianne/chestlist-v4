@@ -37,6 +37,17 @@ export function pastDayNotes(plans: readonly DayNotes[], date: string): DayNotes
     }));
 }
 
+/** One line for a past day: its win, or else the first thing written, and how many others it has. */
+export function pastDaySummary(notes: DayNotes): {
+  field: DayNoteField;
+  text: string;
+  more: number;
+} {
+  const written = DAY_NOTE_FIELDS.filter((f) => notes[f].trim() !== '');
+  const field = written.includes('eodWin') ? 'eodWin' : (written[0] ?? 'dailyNotes');
+  return { field, text: notes[field].trim(), more: Math.max(written.length - 1, 0) };
+}
+
 /** "First thing tomorrow" as a task title: one line that fits a task. */
 export const firstThingTitle = (text: string): string =>
   text.replace(/\s+/g, ' ').trim().slice(0, MAX_TASK_TITLE).trim();
