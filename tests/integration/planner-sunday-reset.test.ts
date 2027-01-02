@@ -90,6 +90,20 @@ describe('Integration: Planner, Projects, Time Blocks & Sunday Reset History (R-
     expect(planSave.status).toBe(200);
     expect(planSave.body.data.dailyPlan.hydrationCups).toBe(6);
 
+    // The next day lists it under earlier notes (ADR-092), without hydration or other plan fields
+    const nextDay = await request(app)
+      .get('/api/v1/planner/dashboard?date=2026-12-10')
+      .set('Authorization', 'Bearer token-user-a');
+    expect(nextDay.body.data.pastDayNotes).toEqual([
+      {
+        planDate: '2026-12-09',
+        dailyNotes: '',
+        eodWin: 'Finished slides early',
+        eodGratitude: '',
+        eodTomorrowPlan: '',
+      },
+    ]);
+
     // User B cannot see User A's tasks or projects
     const userBDash = await request(app)
       .get('/api/v1/planner/dashboard?date=2026-12-09')
@@ -97,6 +111,10 @@ describe('Integration: Planner, Projects, Time Blocks & Sunday Reset History (R-
     expect(userBDash.status).toBe(200);
     expect(userBDash.body.data.tasks).toHaveLength(0);
     expect(userBDash.body.data.projects).toHaveLength(0);
+    const userBNext = await request(app)
+      .get('/api/v1/planner/dashboard?date=2026-12-10')
+      .set('Authorization', 'Bearer token-user-b');
+    expect(userBNext.body.data.pastDayNotes).toEqual([]);
   });
 
   it('records immutable Sunday Reset snapshot with unaccomplished dispositions and moves tasks accurately', async () => {

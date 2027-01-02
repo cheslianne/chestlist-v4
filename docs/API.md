@@ -83,7 +83,7 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 ### 3.3 Planner, Tasks, Projects & Focus (`ADR-015`, `ADR-022`)
 | Method & Path | Auth | Purpose |
 |---|---|---|
-| `GET /api/v1/planner/dashboard?date=YYYY-MM-DD` | JWT | Today's progress, Top 3, overdue/inbox counts, active projects, weekly report |
+| `GET /api/v1/planner/dashboard?date=YYYY-MM-DD` | JWT | Today's progress, Top 3, overdue/inbox counts, active projects, weekly report, and `pastDayNotes`: notes, win, gratitude and first thing from the 30 days before (`ADR-092`) |
 | `GET/PUT /api/v1/planner/daily/:date` | JWT | Daily plan (affirmation, hydration cups, notes, EOD win/gratitude/tomorrow) + time blocks |
 | `POST/PATCH/DELETE /api/v1/planner/time-blocks/:id?` | JWT | CRUD for color-coded custom time blocks. `addToTasks: true` on POST also creates the linked task. Renames, priority, category, length and done ticks are copied to the linked task (`ADR-083`) |
 | `POST /api/v1/planner/time-blocks/:id/task` | JWT | Lists an existing block as a task and links them; does nothing when it already has one |

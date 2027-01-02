@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { isDevDemoModeEnabled } from '../lib/demoMode';
 import { addCalendarDays, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
+import { PAST_NOTES_DAYS, pastDayNotes, type DayNotes } from '@chestlist/domain/dayNotes';
 import { computePlannedVsActual } from '@chestlist/domain/focus';
 import { parseIcsCalendar } from '@chestlist/domain/ics';
 import {
@@ -61,6 +62,8 @@ export interface PlannerDashboardPayload {
   isSunday: boolean;
   sundayResetCompleted: boolean;
   dailyPlan: DailyPlan;
+  /** Notes from the 30 days before this one, newest first (ADR-092). */
+  pastDayNotes?: DayNotes[];
   todayBlocks: TimeBlock[];
   weekBlocks: TimeBlock[];
   /** Planner activities around the viewed month (month view). */
@@ -353,6 +356,12 @@ export async function fetchPlannerDashboard(
       isSunday,
       sundayResetCompleted: review?.status === 'completed',
       dailyPlan: state.dailyPlans[date] ?? emptyDailyPlan(date),
+      pastDayNotes: pastDayNotes(
+        Object.values(state.dailyPlans).filter(
+          (p) => p.planDate >= addCalendarDays(date, -PAST_NOTES_DAYS)
+        ),
+        date
+      ),
       todayBlocks,
       weekBlocks,
       monthBlocks,

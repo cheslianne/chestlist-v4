@@ -837,3 +837,13 @@ This log is the permanent record of every product and technical decision. Do not
   2. Planning a meal lists Your usual: the titles logged most often under that meal. Tapping one saves it.
   3. Favorites are counted from logged expenses, not starred, so there is nothing to keep up to date.
 - **Consequences:** No migration and no API change. Meals are saved through the existing endpoint, five at a time.
+
+### ADR-092 — Planner Notes Go Where They Belong
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-046` and `ADR-034`)
+- **Context:** Notes and end of day saved four entries, but they stayed in their boxes as if unsaved. First thing tomorrow was shown nowhere the next day, and earlier notes could only be found by opening each date.
+- **Decision:**
+  1. Saved entries read as text with Edit. Only changed entries are sent, so a win from the night check-in is never overwritten.
+  2. First thing tomorrow becomes a High task on the next day. The same text never makes a second task, rewording renames the open one, and clearing it leaves the task alone. Entries saved earlier offer Add to tasks.
+  3. Notes, wins and gratitude from the 30 days before are listed under the card, and a date opens that day.
+- **Consequences:** No migration. `GET /planner/dashboard` adds `pastDayNotes`. The task is matched by its title, so a task renamed in the list is no longer linked to the note.
