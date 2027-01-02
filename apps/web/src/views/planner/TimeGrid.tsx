@@ -2,7 +2,8 @@ import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { motion } from 'motion/react';
 import { ClayIcon } from '../../components/ui';
 import { gridHourRange, layoutTimeGrid, manilaMinuteOfDay } from '@chestlist/domain/dayTimeline';
-import { formatMinuteOfDay } from '@chestlist/domain/planner';
+import { activityColor } from '@chestlist/domain/activityHues';
+import { formatMinuteOfDay, PRIORITY_META } from '@chestlist/domain/planner';
 import type { ExternalCalendarEvent, TimeBlock } from '@chestlist/domain/types';
 import { iconForActivity } from '../overview/DayTimeline';
 import { springSoft, stagger } from '../../lib/motion';
@@ -35,6 +36,8 @@ interface Item {
   startMinute: number;
   endMinute: number;
   color: string;
+  /** Only Urgent and High are worth a label. */
+  priority: 'very_high' | 'high' | null;
   done: boolean;
   google: boolean;
   block?: TimeBlock;
@@ -67,7 +70,8 @@ export const TimeGrid: React.FC<{
         title: b.title,
         startMinute: b.startMinute,
         endMinute: b.endMinute,
-        color: b.color || 'var(--c-primary)',
+        color: activityColor(b.category, b.title),
+        priority: b.priority === 'very_high' || b.priority === 'high' ? b.priority : null,
         done: b.isCompleted,
         google: false,
         block: b,
@@ -79,7 +83,8 @@ export const TimeGrid: React.FC<{
           title: e.title,
           startMinute: e.startMinute as number,
           endMinute: e.endMinute as number,
-          color: 'var(--c-secondary)',
+          color: 'color-mix(in srgb, var(--c-secondary) 55%, var(--c-card-pure))',
+          priority: null,
           done: false,
           google: true,
         })),
@@ -121,7 +126,7 @@ export const TimeGrid: React.FC<{
               const shownEnd = it.endMinute + offset;
               const h = Math.max(26, (it.endMinute - it.startMinute) * PX_PER_MIN - 3);
               const short = h < 46;
-              const label = `${it.title}, ${formatMinuteOfDay(shownStart)} – ${formatMinuteOfDay(shownEnd)}${
+              const label = `${it.title}${it.priority ? ` ${PRIORITY_META[it.priority].shortLabel}` : ''}, ${formatMinuteOfDay(shownStart)} – ${formatMinuteOfDay(shownEnd)}${
                 it.google ? ', from Google Calendar' : ''
               }${it.done ? ', done' : ''}`;
               const body = (
@@ -140,7 +145,18 @@ export const TimeGrid: React.FC<{
                       )}
                     >
                       {it.title}
-                    </span>
+                    </span>{' '}
+                    {it.priority && (
+                      <span
+                        className="ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none"
+                        style={{
+                          backgroundColor: PRIORITY_META[it.priority].softBg,
+                          color: PRIORITY_META[it.priority].inkColor,
+                        }}
+                      >
+                        {PRIORITY_META[it.priority].shortLabel}
+                      </span>
+                    )}
                   </span>{' '}
                   {!short && (
                     <span className="block truncate text-[12px] text-[var(--c-tertiary)] tabular">

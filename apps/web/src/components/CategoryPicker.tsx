@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { Check, X } from 'lucide-react';
-import {
-  categoryColorFor,
-  normalizeCategoryName,
-  type ActivityCategory,
-} from '@chestlist/domain/categories';
+import { activityColor } from '@chestlist/domain/activityHues';
+import { normalizeCategoryName, type ActivityCategory } from '@chestlist/domain/categories';
 import { createActivityCategory } from '../services/planner';
 
 const NEW_VALUE = '__new__';
@@ -135,15 +132,14 @@ export const CategoryPicker: React.FC<CategoryPickerProps> = ({
 };
 
 /** Small coloured chip for a category name. */
-export const CategoryChip: React.FC<{ name: string; categories: ActivityCategory[] }> = ({
-  name,
-  categories,
-}) => {
-  const c = categoryColorFor(name, categories);
+export const CategoryChip: React.FC<{ name: string }> = ({ name }) => {
   return (
     <span
       className="text-[12px] font-semibold px-2 py-0.5 rounded-full"
-      style={{ backgroundColor: c.bg, color: c.ink }}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${activityColor(name)} var(--block-fill), var(--block-base))`,
+        color: 'var(--c-tertiary)',
+      }}
     >
       {name}
     </span>

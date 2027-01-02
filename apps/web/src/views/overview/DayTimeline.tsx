@@ -11,6 +11,7 @@ import {
 import { formatMinuteOfDay } from '@chestlist/domain/planner';
 import type { PlannerTask, TimeBlock } from '@chestlist/domain/types';
 import { springSoft, stagger } from '../../lib/motion';
+import { activityColor } from '@chestlist/domain/activityHues';
 import { cn } from '../../lib/cn';
 
 /** Picks a clay icon from a block or task's category / title words. */
@@ -19,7 +20,7 @@ export function iconForActivity(text: string): ClayIconName {
   if (/water|drink|hydrat|glass/.test(t)) return 'drop';
   if (/breakfast|lunch|dinner|meal|food|eat|snack|cook/.test(t)) return 'bowl';
   if (/coffee|tea|break/.test(t)) return 'cup';
-  if (/study|school|class|read|book|exam|thesis|capstone|homework/.test(t)) return 'book';
+  if (/study|school|class|read|\bbooks?\b|exam|thesis|capstone|homework/.test(t)) return 'book';
   if (/workout|gym|walk|run|exercise|stretch|yoga/.test(t)) return 'dumbbell';
   if (/sleep|nap|bed|wind down/.test(t)) return 'moon';
   if (/wake|morning|routine/.test(t)) return 'sun';
@@ -218,7 +219,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
             const done = blockDone(b);
             const start = timeParts(b.startMinute);
             const h = capsuleHeight(row.durationMinutes);
-            const color = b.color || 'var(--c-primary)';
+            const color = activityColor(b.category, b.title);
             const filled = done ? 1 : row.progress;
             const isLast = i === rows.length - 1;
             return (

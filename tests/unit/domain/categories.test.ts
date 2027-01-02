@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  categoryColorFor,
   countCompletionsByCategory,
   DEFAULT_ACTIVITY_CATEGORIES,
   normalizeCategoryName,
@@ -18,12 +17,6 @@ describe('activity categories (ADR-048)', () => {
     expect(normalizeCategoryName('  Skin   care ')).toBe('Skin care');
     expect(normalizeCategoryName('   ')).toBeNull();
     expect(normalizeCategoryName('x'.repeat(60))).toHaveLength(40);
-  });
-
-  it('colours by name, case-insensitive, stone when unknown', () => {
-    const cats = [{ name: 'Skincare', color: 'butter' as const }];
-    expect(categoryColorFor('skincare', cats).bg).toBe('var(--c-sticky-bg)');
-    expect(categoryColorFor('Nope', cats).bg).toBe('var(--c-soft)');
   });
 
   it('counts tasks, habit days and blocks once each, in Manila days', () => {

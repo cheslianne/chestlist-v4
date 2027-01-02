@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Planner colors by category (`ADR-084`):** the time plan, calendar and category labels use the soft Finances pastels, one per category. Urgent and High show as a small label. Older blocks follow without editing.
 - **Time plan and tasks are linked (`ADR-083`):** adding a time block also lists it under Tasks. Renaming it or ticking it done in one place updates the other, and older blocks have an Add to tasks button.
 - **Tasks can be arranged (`ADR-083`):** drag a task, or use Arrange and its up and down buttons. Starred tasks are High and stay on top, and a task moved among another priority takes it.
 - **Calendar shows top priority only (`ADR-083`):** your High, Urgent and starred plans, beside Google events, imported timetables and money dates.
