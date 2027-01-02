@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { CopyPlus, Plus, Trash2 } from 'lucide-react';
 import {
   EmptyState,
   ErrorNote,
@@ -11,16 +11,25 @@ import {
   WeekStrip,
 } from '../../components/ui';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { friendlyDate, getManilaDateString, getManilaWeekBounds } from '@chestlist/domain/dates';
+import {
+  addCalendarDays,
+  friendlyDate,
+  getManilaDateString,
+  getManilaWeekBounds,
+} from '@chestlist/domain/dates';
 import { formatPHP, parsePesoToCentavos } from '@chestlist/domain/money';
 import {
   MEAL_SLOTS,
   MEAL_SLOT_LABEL,
   buildMealWeek,
   mealWeekSpent,
+  mealsToCopy,
+  usualMeals,
   type MealCell,
+  type MealToCopy,
 } from '@chestlist/domain/meals';
 import type { AccountWallet, Expense, MealSlot } from '@chestlist/domain/types';
+import type { ToastAction } from '../../components/ui/SavedToast';
 import { ReceiptScanButton, type ReceiptLogInput } from './ReceiptScan';
 import {
   addGroceryItem,
@@ -51,7 +60,7 @@ export const MealsView: React.FC<{
   onLogGroceries: (input: { title: string; amountCentavos: number }) => Promise<void>;
   accounts?: AccountWallet[];
   onLogReceipt?: (input: ReceiptLogInput) => Promise<void>;
-  showToast?: (message: string) => void;
+  showToast?: (message: string, actions?: ToastAction[]) => void;
 }> = ({
   selectedDate,
   expenses,
@@ -68,9 +77,20 @@ export const MealsView: React.FC<{
     queryFn: () => fetchMealWeek(selectedDate),
   });
   const refresh = () => qc.invalidateQueries({ queryKey: mealsKey(weekStart) });
+  const lastWeekStart = addCalendarDays(weekStart, -7);
+  const lastWeek = useQuery({
+    queryKey: mealsKey(lastWeekStart),
+    queryFn: () => fetchMealWeek(lastWeekStart),
+  });
 
   const cells = buildMealWeek(weekStart, week.data?.meals ?? [], expenses);
   const spent = mealWeekSpent(cells);
+  const today = getManilaDateString();
+  // Wait for both weeks: copying before this week has loaded could replace what is planned.
+  const copyable =
+    week.data && lastWeek.data
+      ? mealsToCopy(buildMealWeek(lastWeekStart, lastWeek.data.meals, expenses), cells, today)
+      : [];
   const money = (c: number) => formatPHP(c, { discrete: discreteMode });
 
   const [editing, setEditing] = useState<{
@@ -107,6 +127,55 @@ export const MealsView: React.FC<{
     }
   };
 
+  /** Saves a few at a time. Returns the ones that were saved. */
+  const saveMeals = async (meals: MealToCopy[]): Promise<MealToCopy[]> => {
+    const saved: MealToCopy[] = [];
+    for (let i = 0; i < meals.length; i += 5) {
+      const batch = meals.slice(i, i + 5);
+      const results = await Promise.allSettled(
+        batch.map((m) => saveMealPlan(m.date, m.slot, m.title))
+      );
+      saved.push(...batch.filter((_, n) => results[n].status === 'fulfilled'));
+    }
+    await refresh();
+    return saved;
+  };
+
+  const [copying, setCopying] = useState(false);
+  const copyLastWeek = async () => {
+    setCopying(true);
+    try {
+      const saved = await saveMeals(copyable);
+      const missed = copyable.length - saved.length;
+      if (saved.length === 0) {
+        showToast?.('Could not copy last week. Try again.');
+        return;
+      }
+      showToast?.(
+        `Copied ${saved.length} meal${saved.length === 1 ? '' : 's'} from last week.${
+          missed ? ` ${missed} did not save, so tap it again.` : ''
+        }`,
+        [
+          {
+            label: 'Undo',
+            onClick: () =>
+              void saveMeals(saved.map((m) => ({ ...m, title: '' }))).then((cleared) =>
+                showToast?.(
+                  cleared.length === saved.length
+                    ? 'Copied meals removed.'
+                    : 'Some copied meals could not be removed.'
+                )
+              ),
+          },
+        ]
+      );
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  const suggestions = editing ? usualMeals(editing.slot, expenses) : [];
+
   const dayMeals = cells.find((d) => d[0].date === shownDate) ?? cells[0];
   const plannedCount = cells.flat().filter((c) => c.planned || c.eaten.length > 0).length;
 
@@ -131,6 +200,21 @@ export const MealsView: React.FC<{
             </span>
           </p>
         </header>
+
+        {(copyable.length > 0 || copying) && (
+          <StitchButton
+            variant="outlined"
+            size="sm"
+            className="mb-4"
+            disabled={copying}
+            onClick={() => void copyLastWeek()}
+          >
+            <CopyPlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            {copying
+              ? 'Copying…'
+              : `Copy last week (${copyable.length} meal${copyable.length === 1 ? '' : 's'})`}
+          </StitchButton>
+        )}
 
         {week.isError && (
           <ErrorNote
@@ -259,6 +343,29 @@ export const MealsView: React.FC<{
                 className="chest-input min-h-[42px] w-full px-3 py-2 text-[14px] pointer-coarse:min-h-11"
               />
             </div>
+            {suggestions.length > 0 && (
+              <div role="group" aria-labelledby="usual-meals">
+                <p
+                  id="usual-meals"
+                  className="mb-1.5 text-[13px] font-semibold text-[var(--c-tertiary)]"
+                >
+                  Your usual
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.map((title) => (
+                    <button
+                      key={title}
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void saveMeal(title)}
+                      className="min-h-9 max-w-full cursor-pointer rounded-full bg-[var(--c-soft)] px-3.5 py-1.5 text-start text-[13px] font-semibold text-[var(--c-tertiary)] transition-colors [overflow-wrap:anywhere] hover:bg-[var(--c-primary-soft)] pointer-coarse:min-h-11"
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-2 max-sm:flex-col-reverse">
               {editing.hadPlan && (
                 <StitchButton
