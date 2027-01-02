@@ -3,18 +3,6 @@
  * Scrollability Affordance Hints (ADR-072, Modern Web Guidance)
  * ========================================================================== */
 
-@property --chest-fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --chest-fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 @layer tokens {
   :root {
     --in-oklab: ;
@@ -118,82 +106,6 @@
   }
 }
 
-@layer components {
-  /* Live Rhythm Glance Pill inside Overview */
-  .chest-rhythm-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-block-size: 44px;
-    padding: 0.5rem 0.875rem;
-    border-radius: 16px;
-    background-color: var(--c-card-pure);
-    border: 1px solid color-mix(in oklab, var(--c-border-strong) 78%, transparent);
-    box-shadow: var(--chest-v4-shadow-ceramic);
-    color: var(--c-tertiary);
-    cursor: pointer;
-    transition:
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 160ms ease,
-      background-color 180ms ease,
-      box-shadow 180ms ease;
-  }
-
-  @media (hover: hover) {
-    .chest-rhythm-pill:hover {
-      border-color: color-mix(in oklab, var(--c-primary) 42%, var(--c-border-strong));
-      background-color: color-mix(in oklab, var(--c-primary-soft) 45%, var(--c-card-pure));
-      transform: translateY(-1.5px);
-    }
-  }
-
-  .chest-rhythm-pill:active {
-    transform: translateY(0.5px);
-  }
-
-  /* Scroll-driven horizontal fade affordance (Modern Web Guidance scrollability-affordance-hints) */
-  .chest-scroll-fade-x {
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-padding-inline: 2rem;
-    --chest-fade-size: 2rem;
-  }
-
-  .chest-scroll-fade-x::-webkit-scrollbar {
-    display: none;
-  }
-
-  @supports (animation-timeline: scroll(self inline)) {
-    @keyframes chest-reveal-fade-start {
-      to {
-        --chest-fade-start: var(--chest-fade-size);
-      }
-    }
-
-    @keyframes chest-hide-fade-end {
-      from {
-        --chest-fade-end: var(--chest-fade-size);
-      }
-    }
-
-    .chest-scroll-fade-x {
-      mask:
-        linear-gradient(black, black) no-clip subtract,
-        linear-gradient(to right, black, transparent) 0 0 / var(--chest-fade-start) 100% no-repeat
-          no-clip,
-        linear-gradient(to right, transparent, black) 100% 0 / var(--chest-fade-end) 100% no-repeat
-          no-clip;
-      animation:
-        chest-reveal-fade-start linear both,
-        chest-hide-fade-end linear both;
-      animation-timeline: scroll(self inline);
-      animation-range:
-        0 var(--chest-fade-size),
-        calc(100% - var(--chest-fade-size)) 100%;
-    }
-  }
-}
-
 @layer motion {
   @keyframes chest-v4-rise {
     from {
@@ -222,7 +134,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .chest-v4-card--interactive:hover,
-    .chest-rhythm-pill:hover,
     .chest-v4-enter,
     .chest-v4-enter-delay-1,
     .chest-v4-enter-delay-2 {

@@ -19,12 +19,10 @@ import {
 import {
   SpacePage,
   AnimatedLineChart,
-  MoodSticker,
   StitchButton,
   StitchCard,
   ClayMedallion,
 } from '../../components/ui';
-import { EMOTIONS } from '@chestlist/domain/checkins';
 import {
   WEATHER_OPTIONS,
   formatSleepDuration,
@@ -62,6 +60,9 @@ import { CycleCalendar } from './CycleCalendar';
 import { EnergyBattery, SleepDial } from './EnergyPieces';
 import { YourStatsCard } from './YourStatsCard';
 import { MoodMonth } from './MoodPieces';
+import { MoodPicker } from './MoodPicker';
+import { PhoneFold } from '../../components/ui/PhoneFold';
+import { StitchSegmented } from '../../components/ui/Segmented';
 import {
   HuaweiExportPasswordError,
   isZipFile,
@@ -85,7 +86,6 @@ interface EnergyCycleViewProps {
   onRefresh: () => Promise<void>;
   onApplyDayPlanToPlanner: (plan: DayPlanProposal) => Promise<void>;
   /** Opens the night check-in on Overview, the one place to log moods (ADR-034). */
-  onOpenCheckin?: () => void;
   showToast?: (message: string) => void;
 }
 
@@ -100,10 +100,10 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
   plannerTasks,
   onRefresh,
   onApplyDayPlanToPlanner,
-  onOpenCheckin,
   showToast,
 }) => {
   // Sleep form state synced from server payload
+  const [bodyView, setBodyView] = useState<'stats' | 'streak' | 'movement'>('stats');
   const [sleepHours, setSleepHours] = useState<string>('');
   const [sleepMins, setSleepMins] = useState<string>('0');
   const [bedtime, setBedtime] = useState<string>('');
@@ -943,28 +943,46 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             </StitchCard>
           </div>
 
-          {data && (
-            <YourStatsCard
-              logs={data.recentLogs ?? []}
-              endDate={selectedDate}
-              stepGoal={data.fitness?.settings.dailyStepGoal ?? DEFAULT_DAILY_STEP_GOAL}
+          {/* One switch on phones; all three cards on wider screens (ADR-086) */}
+          <div className="space-y-3 sm:space-y-6">
+            <StitchSegmented<'stats' | 'streak' | 'movement'>
+              ariaLabel="Body stats"
+              className="grid w-full grid-cols-3 sm:hidden"
+              value={bodyView}
+              onValueChange={setBodyView}
+              options={[
+                { value: 'stats', label: 'Stats' },
+                { value: 'streak', label: 'Streak' },
+                { value: 'movement', label: 'Movement' },
+              ]}
             />
-          )}
-
-          {/* Row 1a: Walking Streak 🔥 (ADR-027) */}
-          {data && (
-            <FitnessStreakCard
-              fitness={data.fitness ?? null}
-              onChanged={onRefresh}
-              showToast={showToast}
-            />
-          )}
-
-          {/* Watch data through Intervals.icu (ADR-069) */}
-          <IntervalsSyncCard onSynced={onRefresh} showToast={showToast} />
-
-          {/* Row 1a+: Today's movement from Huawei Health (ADR-047) */}
-          <MovementCard date={selectedDate} refreshKey={data} />
+            {data && (
+              <div className={cn(bodyView !== 'stats' && 'max-sm:hidden')}>
+                <YourStatsCard
+                  logs={data.recentLogs ?? []}
+                  endDate={selectedDate}
+                  stepGoal={data.fitness?.settings.dailyStepGoal ?? DEFAULT_DAILY_STEP_GOAL}
+                />
+              </div>
+            )}
+            {/* Walking streak (ADR-027) */}
+            {data && (
+              <div className={cn(bodyView !== 'streak' && 'max-sm:hidden')}>
+                <FitnessStreakCard
+                  fitness={data.fitness ?? null}
+                  onChanged={onRefresh}
+                  showToast={showToast}
+                />
+              </div>
+            )}
+            {/* Today's movement from Huawei Health (ADR-047) */}
+            <div className={cn('empty:hidden', bodyView !== 'movement' && 'max-sm:hidden')}>
+              <MovementCard date={selectedDate} refreshKey={data} />
+              <p className="hidden py-6 text-center text-[13px] font-semibold text-[var(--c-muted)] max-sm:only:block">
+                No movement from your watch for this day yet.
+              </p>
+            </div>
+          </div>
 
           {/* Row 1b: Plan my day (Energy Day Coach right on Dashboard!) */}
           <StitchCard className="space-y-4">
@@ -1069,394 +1087,410 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
           </StitchCard>
 
           {/* Row 2: Opt-In Menstrual Cycle Tracking (RA 10173 SPI) */}
-          <StitchCard className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <ClayMedallion icon="flower" size={44} />
-                <div>
-                  <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Cycle</h2>
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Optional. Notes are encrypted, and Discrete Mode hides the phase on Overview.
-                  </p>
-                </div>
-              </div>
-
-              {cycleSettings?.trackingEnabled && (
-                <StitchButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={savingCycleSettings}
-                  onClick={() => void handleToggleCycleTracking(false)}
-                >
-                  Pause Cycle Tracking
-                </StitchButton>
-              )}
-            </div>
-
-            {!cycleSettings?.trackingEnabled ? (
-              /* Opt-in Consent Gate (RA 10173 SPI) */
-              <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-5 space-y-4">
-                <div className="space-y-1.5">
-                  <p className="text-sm font-semibold text-[var(--c-tertiary)]">
-                    Turn on private cycle phase pacing?
-                  </p>
-                  <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                    Chestlist can estimate your Menstrual, Follicular, Ovulatory, and Luteal phases
-                    so your daily focus budget stays kind on lower-energy days. Cycle logs stay
-                    strictly tied to your account, optional notes are encrypted, and you can pause
-                    or delete logs anytime.
-                  </p>
-                </div>
-
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={consentChecked}
-                    onChange={(e) => setConsentChecked(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[var(--c-primary-btn)]"
-                  />
-                  <span className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
-                    I understand this is a personal wellness and planning tool (not medical advice)
-                    and I consent to storing my cycle dates privately in Chestlist.
-                  </span>
-                </label>
-
-                <StitchButton
-                  disabled={!consentChecked || savingCycleSettings}
-                  onClick={() => void handleToggleCycleTracking(true)}
-                >
-                  {savingCycleSettings ? 'Enabling...' : 'Turn on cycle tracking'}
-                </StitchButton>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                {/* Left: Status + Log Period + Settings */}
-                <div className="lg:col-span-6 space-y-4">
-                  {/* Phase Summary Banner */}
-                  <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-4 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[12px] font-semibold text-[var(--c-muted)]">
-                          Current estimate
-                        </span>
-                        <h3 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
-                          {cycleStatus?.phase
-                            ? discreteMode
-                              ? cycleStatus.discreteLabel
-                              : `${cycleStatus.phase}, Day ${cycleStatus.cycleDay}`
-                            : 'Ready for your first log'}
-                        </h3>
-                      </div>
-                      {cycleStatus?.nextPeriodDate && (
-                        <div className="text-right">
-                          <span className="text-[12px] font-semibold text-[var(--c-muted)] block">
-                            Next predicted
-                          </span>
-                          <span className="text-xs font-semibold text-[var(--c-primary-ink)] tabular-numbers">
-                            {friendlyDate(cycleStatus.nextPeriodDate, 'short')}
-                            {cycleStatus.daysUntilNextPeriod != null
-                              ? ` (${cycleStatus.daysUntilNextPeriod}d)`
-                              : ''}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
-                      {cycleStatus?.phaseCue}
+          <PhoneFold label="Cycle" kind="more">
+            <StitchCard className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <ClayMedallion icon="flower" size={44} />
+                  <div>
+                    <h2 className="font-display text-[21px] text-[var(--c-tertiary)]">Cycle</h2>
+                    <p className="text-xs font-semibold text-[var(--c-muted)]">
+                      Optional. Notes are encrypted, and Discrete Mode hides the phase on Overview.
                     </p>
                   </div>
+                </div>
 
-                  {/* Log a Period Start/End */}
-                  <form
-                    onSubmit={handleAddCycleLog}
-                    className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-3"
+                {cycleSettings?.trackingEnabled && (
+                  <StitchButton
+                    variant="secondary"
+                    size="sm"
+                    disabled={savingCycleSettings}
+                    onClick={() => void handleToggleCycleTracking(false)}
                   >
-                    <p className="text-xs font-semibold text-[var(--c-tertiary)]">
-                      Log Period Dates
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <label className="space-y-1">
-                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
-                          Start date
-                        </span>
-                        <input
-                          id="cycle-period-start"
-                          type="date"
-                          required
-                          value={periodStart}
-                          onChange={(e) => setPeriodStart(e.target.value)}
-                          className="w-full chest-input px-3 py-2 text-xs"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
-                          End date (optional)
-                        </span>
-                        <input
-                          type="date"
-                          value={periodEnd}
-                          onChange={(e) => setPeriodEnd(e.target.value)}
-                          className="w-full chest-input px-3 py-2 text-xs"
-                        />
-                      </label>
-                    </div>
-                    <label className="block space-y-1">
-                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
-                        Private note (optional, encrypted)
-                      </span>
-                      <input
-                        type="text"
-                        value={periodNotes}
-                        onChange={(e) => setPeriodNotes(e.target.value)}
-                        placeholder="e.g., Mild fatigue — stayed hydrated"
-                        maxLength={500}
-                        className="w-full chest-input px-3 py-2 text-xs"
-                      />
-                    </label>
-                    <StitchButton type="submit" size="sm" disabled={savingCycleLog}>
-                      {savingCycleLog ? 'Saving…' : 'Save Period Log'}
-                    </StitchButton>
-                  </form>
-
-                  {/* Cycle & Period Length Tuning */}
-                  <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex flex-wrap items-end gap-3">
-                    <label className="space-y-1 flex-1 min-w-[110px]">
-                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
-                        Avg cycle (20–45d)
-                      </span>
-                      <input
-                        type="number"
-                        min={20}
-                        max={45}
-                        value={avgCycleLength}
-                        onChange={(e) => setAvgCycleLength(Number(e.target.value))}
-                        className="w-full chest-input px-3 py-1.5 text-xs tabular-numbers"
-                      />
-                    </label>
-                    <label className="space-y-1 flex-1 min-w-[110px]">
-                      <span className="text-[12px] font-medium text-[var(--c-muted)]">
-                        Avg period (2–10d)
-                      </span>
-                      <input
-                        type="number"
-                        min={2}
-                        max={10}
-                        value={avgPeriodLength}
-                        onChange={(e) => setAvgPeriodLength(Number(e.target.value))}
-                        className="w-full chest-input px-3 py-1.5 text-xs tabular-numbers"
-                      />
-                    </label>
-                    <StitchButton
-                      size="sm"
-                      variant="secondary"
-                      disabled={savingCycleSettings}
-                      onClick={() => void handleSaveCycleLengths()}
-                    >
-                      Update
-                    </StitchButton>
-                  </div>
-                </div>
-
-                {/* Right: Monthly Phase Calendar + Recent Logs */}
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="rounded-[18px] sk-card p-4">
-                    <CycleCalendar
-                      today={selectedDate}
-                      settings={cycleSettings}
-                      logs={data?.cycleLogs ?? []}
-                      discreteMode={discreteMode}
-                      onPeriodStarted={(date) => {
-                        setPeriodStart(date);
-                        setPeriodEnd('');
-                        document.getElementById('cycle-period-start')?.focus();
-                      }}
-                    />
-                  </div>
-
-                  {/* Logged Periods History */}
-                  {(data?.cycleLogs ?? []).length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                        Saved period logs
-                      </p>
-                      {(data?.cycleLogs ?? []).slice(0, 5).map((log) => (
-                        <div
-                          key={log.id}
-                          className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[var(--c-tertiary)] tabular-numbers">
-                              {friendlyDate(log.periodStartDate, 'short')}
-                              {log.periodEndDate
-                                ? ` to ${friendlyDate(log.periodEndDate, 'short')}`
-                                : ''}
-                            </p>
-                            {log.source === 'huawei_api' && (
-                              <p className="text-[12px] font-medium text-[var(--c-muted)]">
-                                From Huawei Health
-                              </p>
-                            )}
-                            {log.notes && (
-                              <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
-                                {log.notes}
-                              </p>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteCycleLog(log.id)}
-                            aria-label={`Delete the log from ${friendlyDate(log.periodStartDate)}`}
-                            className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </StitchCard>
-
-          {/* Row 5: Tier 3 Direct Huawei Health Kit Cloud OAuth (ADR-018, ADR-020) */}
-          <StitchCard className="space-y-4">
-            <button
-              type="button"
-              onClick={() => void handleToggleHuaweiCloud()}
-              aria-expanded={huaweiCloudOpen}
-              className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <ClayMedallion icon="cloud" size={44} />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
-                      Huawei Health sync
-                    </h2>
-                    <span
-                      className={cn(
-                        'text-[12px] font-semibold px-2 py-0.5 rounded-full',
-                        huaweiCloudStatus?.status === 'connected'
-                          ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
-                          : huaweiCloudStatus?.status === 'reconnect_required'
-                            ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
-                            : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
-                      )}
-                    >
-                      {huaweiCloudStatus?.status === 'connected'
-                        ? 'Connected'
-                        : huaweiCloudStatus?.status === 'reconnect_required'
-                          ? 'Reconnect needed'
-                          : 'Not connected'}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    Once connected, steps, distance, calories, active time, goals and workouts sync
-                    each time you open Chestlist, starting from the day you connect. Sleep, resting
-                    heart rate and stress come from your Huawei export, and period dates from your
-                    cycle log.
-                  </p>
-                </div>
-              </div>
-              {huaweiCloudOpen ? (
-                <ChevronUp className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
-              ) : (
-                <ChevronDown className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
-              )}
-            </button>
-
-            {huaweiCloudOpen && (
-              <div className="pt-3 border-t border-[var(--c-border)] space-y-4">
-                {huaweiCloudError && (
-                  <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--c-alert)] flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{huaweiCloudError}</span>
-                  </div>
+                    Pause Cycle Tracking
+                  </StitchButton>
                 )}
+              </div>
 
-                <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-[var(--c-tertiary)]">
-                      {huaweiCloudStatus?.status === 'connected'
-                        ? 'Huawei Health is connected'
-                        : huaweiCloudStatus?.status === 'reconnect_required'
-                          ? 'Session expired — reconnect your Huawei account'
-                          : 'Not connected yet'}
+              {!cycleSettings?.trackingEnabled ? (
+                /* Opt-in Consent Gate (RA 10173 SPI) */
+                <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-5 space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-semibold text-[var(--c-tertiary)]">
+                      Turn on private cycle phase pacing?
                     </p>
-                    <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                      {huaweiCloudStatus?.lastSyncedAt
-                        ? `Last synced: ${new Date(huaweiCloudStatus.lastSyncedAt).toLocaleString()}`
-                        : 'Read-only access. Your Huawei sign-in is encrypted, and you can disconnect anytime.'}
+                    <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
+                      Chestlist can estimate your Menstrual, Follicular, Ovulatory, and Luteal
+                      phases so your daily focus budget stays kind on lower-energy days. Cycle logs
+                      stay strictly tied to your account, optional notes are encrypted, and you can
+                      pause or delete logs anytime.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {huaweiCloudStatus?.status === 'connected' ? (
-                      <>
-                        <StitchButton
-                          type="button"
-                          size="sm"
-                          disabled={huaweiCloudSyncing || huaweiCloudLoading}
-                          onClick={() => void handleSyncHuaweiCloud()}
-                        >
-                          <RefreshCw
-                            className={cn('w-3.5 h-3.5', huaweiCloudSyncing && 'animate-spin')}
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consentChecked}
+                      onChange={(e) => setConsentChecked(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 accent-[var(--c-primary-btn)]"
+                    />
+                    <span className="text-xs font-semibold text-[var(--c-tertiary)] leading-relaxed">
+                      I understand this is a personal wellness and planning tool (not medical
+                      advice) and I consent to storing my cycle dates privately in Chestlist.
+                    </span>
+                  </label>
+
+                  <StitchButton
+                    disabled={!consentChecked || savingCycleSettings}
+                    onClick={() => void handleToggleCycleTracking(true)}
+                  >
+                    {savingCycleSettings ? 'Enabling...' : 'Turn on cycle tracking'}
+                  </StitchButton>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  {/* Left: Status + Log Period + Settings */}
+                  <div className="lg:col-span-6 space-y-4">
+                    {/* Phase Summary Banner */}
+                    <div className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border-strong)] p-4 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[12px] font-semibold text-[var(--c-muted)]">
+                            Current estimate
+                          </span>
+                          <h3 className="font-display text-[24px] leading-snug text-[var(--c-tertiary)]">
+                            {cycleStatus?.phase
+                              ? discreteMode
+                                ? cycleStatus.discreteLabel
+                                : `${cycleStatus.phase}, Day ${cycleStatus.cycleDay}`
+                              : 'Ready for your first log'}
+                          </h3>
+                        </div>
+                        {cycleStatus?.nextPeriodDate && (
+                          <div className="text-right">
+                            <span className="text-[12px] font-semibold text-[var(--c-muted)] block">
+                              Next predicted
+                            </span>
+                            <span className="text-xs font-semibold text-[var(--c-primary-ink)] tabular-numbers">
+                              {friendlyDate(cycleStatus.nextPeriodDate, 'short')}
+                              {cycleStatus.daysUntilNextPeriod != null
+                                ? ` (${cycleStatus.daysUntilNextPeriod}d)`
+                                : ''}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <p className="text-xs font-semibold text-[var(--c-muted)] leading-relaxed">
+                        {cycleStatus?.phaseCue}
+                      </p>
+                    </div>
+
+                    {/* Log a Period Start/End */}
+                    <form
+                      onSubmit={handleAddCycleLog}
+                      className="rounded-[18px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 space-y-3"
+                    >
+                      <p className="text-xs font-semibold text-[var(--c-tertiary)]">
+                        Log Period Dates
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label className="space-y-1">
+                          <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                            Start date
+                          </span>
+                          <input
+                            id="cycle-period-start"
+                            type="date"
+                            required
+                            value={periodStart}
+                            onChange={(e) => setPeriodStart(e.target.value)}
+                            className="w-full chest-input px-3 py-2 text-xs"
                           />
-                          <span>{huaweiCloudSyncing ? 'Syncing...' : 'Sync now'}</span>
-                        </StitchButton>
-                        <StitchButton
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          disabled={huaweiCloudLoading || huaweiCloudSyncing}
-                          onClick={() => void handleDisconnectHuaweiCloud()}
-                        >
-                          <Unlink className="w-3.5 h-3.5" />
-                          <span>Disconnect</span>
-                        </StitchButton>
-                      </>
-                    ) : (
-                      <StitchButton
-                        type="button"
-                        size="sm"
-                        disabled={huaweiCloudLoading}
-                        onClick={() => void handleConnectHuaweiCloud()}
-                      >
-                        <Link2 className="w-3.5 h-3.5" />
-                        <span>
-                          {huaweiCloudLoading
-                            ? 'Connecting...'
-                            : huaweiCloudStatus?.status === 'reconnect_required'
-                              ? 'Reconnect Huawei Health'
-                              : 'Connect Huawei Health'}
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                            End date (optional)
+                          </span>
+                          <input
+                            type="date"
+                            value={periodEnd}
+                            onChange={(e) => setPeriodEnd(e.target.value)}
+                            className="w-full chest-input px-3 py-2 text-xs"
+                          />
+                        </label>
+                      </div>
+                      <label className="block space-y-1">
+                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                          Private note (optional, encrypted)
                         </span>
+                        <input
+                          type="text"
+                          value={periodNotes}
+                          onChange={(e) => setPeriodNotes(e.target.value)}
+                          placeholder="e.g., Mild fatigue — stayed hydrated"
+                          maxLength={500}
+                          className="w-full chest-input px-3 py-2 text-xs"
+                        />
+                      </label>
+                      <StitchButton type="submit" size="sm" disabled={savingCycleLog}>
+                        {savingCycleLog ? 'Saving…' : 'Save Period Log'}
                       </StitchButton>
+                    </form>
+
+                    {/* Cycle & Period Length Tuning */}
+                    <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-3.5 flex flex-wrap items-end gap-3">
+                      <label className="space-y-1 flex-1 min-w-[110px]">
+                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                          Avg cycle (20–45d)
+                        </span>
+                        <input
+                          type="number"
+                          min={20}
+                          max={45}
+                          value={avgCycleLength}
+                          onChange={(e) => setAvgCycleLength(Number(e.target.value))}
+                          className="w-full chest-input px-3 py-1.5 text-xs tabular-numbers"
+                        />
+                      </label>
+                      <label className="space-y-1 flex-1 min-w-[110px]">
+                        <span className="text-[12px] font-medium text-[var(--c-muted)]">
+                          Avg period (2–10d)
+                        </span>
+                        <input
+                          type="number"
+                          min={2}
+                          max={10}
+                          value={avgPeriodLength}
+                          onChange={(e) => setAvgPeriodLength(Number(e.target.value))}
+                          className="w-full chest-input px-3 py-1.5 text-xs tabular-numbers"
+                        />
+                      </label>
+                      <StitchButton
+                        size="sm"
+                        variant="secondary"
+                        disabled={savingCycleSettings}
+                        onClick={() => void handleSaveCycleLengths()}
+                      >
+                        Update
+                      </StitchButton>
+                    </div>
+                  </div>
+
+                  {/* Right: Monthly Phase Calendar + Recent Logs */}
+                  <div className="lg:col-span-6 space-y-4">
+                    <div className="rounded-[18px] sk-card p-4">
+                      <CycleCalendar
+                        today={selectedDate}
+                        settings={cycleSettings}
+                        logs={data?.cycleLogs ?? []}
+                        discreteMode={discreteMode}
+                        onPeriodStarted={(date) => {
+                          setPeriodStart(date);
+                          setPeriodEnd('');
+                          document.getElementById('cycle-period-start')?.focus();
+                        }}
+                      />
+                    </div>
+
+                    {/* Logged Periods History */}
+                    {(data?.cycleLogs ?? []).length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                          Saved period logs
+                        </p>
+                        {(data?.cycleLogs ?? []).slice(0, 5).map((log) => (
+                          <div
+                            key={log.id}
+                            className="rounded-[12px] bg-[var(--c-card-pure)] border border-[var(--c-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[var(--c-tertiary)] tabular-numbers">
+                                {friendlyDate(log.periodStartDate, 'short')}
+                                {log.periodEndDate
+                                  ? ` to ${friendlyDate(log.periodEndDate, 'short')}`
+                                  : ''}
+                              </p>
+                              {log.source === 'huawei_api' && (
+                                <p className="text-[12px] font-medium text-[var(--c-muted)]">
+                                  From Huawei Health
+                                </p>
+                              )}
+                              {log.notes && (
+                                <p className="text-[12px] font-semibold text-[var(--c-muted)] truncate">
+                                  {log.notes}
+                                </p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteCycleLog(log.id)}
+                              aria-label={`Delete the log from ${friendlyDate(log.periodStartDate)}`}
+                              className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-[var(--c-muted)] hover:text-[var(--c-alert)] hover:bg-[var(--c-alert-soft)] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
+              )}
+            </StitchCard>
+          </PhoneFold>
 
-                {/* Other ways in, while cloud sync is unavailable */}
-                <div className="rounded-[16px] bg-[var(--c-soft)]/60 border border-[var(--c-border)] p-4 space-y-2">
-                  <p className="text-xs font-semibold text-[var(--c-tertiary)]">
-                    Other ways to bring in Huawei data
-                  </p>
-                  <ul className="list-disc list-inside text-[12px] font-semibold text-[var(--c-muted)] space-y-1 leading-relaxed">
-                    <li>
-                      <strong className="text-[var(--c-tertiary)]">Huawei screenshot</strong> at the
-                      top of this page reads one night&rsquo;s sleep (duration, bedtime, wake-up and
-                      stages).
-                    </li>
-                    <li>
-                      <strong className="text-[var(--c-tertiary)]">Huawei export</strong> imports
-                      your full history: in Huawei Health, tap Me › your profile picture › Privacy
-                      center › Request your data › Health, then upload the ZIP Huawei emails you.
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            )}
-          </StitchCard>
+          {/* Row 5: Tier 3 Direct Huawei Health Kit Cloud OAuth (ADR-018, ADR-020) */}
+          <PhoneFold
+            label={
+              huaweiCloudStatus?.status === 'reconnect_required'
+                ? 'Watch and Huawei sync: reconnect needed'
+                : 'Watch and Huawei sync'
+            }
+            kind="more"
+          >
+            <div className="space-y-6">
+              {/* Watch data through Intervals.icu (ADR-069) */}
+              <IntervalsSyncCard onSynced={onRefresh} showToast={showToast} />
+              <StitchCard className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => void handleToggleHuaweiCloud()}
+                  aria-expanded={huaweiCloudOpen}
+                  className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ClayMedallion icon="cloud" size={44} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display text-[19px] text-[var(--c-tertiary)]">
+                          Huawei Health sync
+                        </h2>
+                        <span
+                          className={cn(
+                            'text-[12px] font-semibold px-2 py-0.5 rounded-full',
+                            huaweiCloudStatus?.status === 'connected'
+                              ? 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]'
+                              : huaweiCloudStatus?.status === 'reconnect_required'
+                                ? 'bg-[var(--c-alert-soft)] text-[var(--c-alert)]'
+                                : 'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]'
+                          )}
+                        >
+                          {huaweiCloudStatus?.status === 'connected'
+                            ? 'Connected'
+                            : huaweiCloudStatus?.status === 'reconnect_required'
+                              ? 'Reconnect needed'
+                              : 'Not connected'}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-[var(--c-muted)]">
+                        Once connected, steps, distance, calories, active time, goals and workouts
+                        sync each time you open Chestlist, starting from the day you connect. Sleep,
+                        resting heart rate and stress come from your Huawei export, and period dates
+                        from your cycle log.
+                      </p>
+                    </div>
+                  </div>
+                  {huaweiCloudOpen ? (
+                    <ChevronUp className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-[var(--c-muted)] shrink-0" />
+                  )}
+                </button>
+
+                {huaweiCloudOpen && (
+                  <div className="pt-3 border-t border-[var(--c-border)] space-y-4">
+                    {huaweiCloudError && (
+                      <div className="rounded-[12px] bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--c-alert)] flex items-start gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{huaweiCloudError}</span>
+                      </div>
+                    )}
+
+                    <div className="rounded-[16px] bg-[var(--c-card-pure)] border border-[var(--c-border)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-semibold text-[var(--c-tertiary)]">
+                          {huaweiCloudStatus?.status === 'connected'
+                            ? 'Huawei Health is connected'
+                            : huaweiCloudStatus?.status === 'reconnect_required'
+                              ? 'Session expired — reconnect your Huawei account'
+                              : 'Not connected yet'}
+                        </p>
+                        <p className="text-[12px] font-semibold text-[var(--c-muted)]">
+                          {huaweiCloudStatus?.lastSyncedAt
+                            ? `Last synced: ${new Date(huaweiCloudStatus.lastSyncedAt).toLocaleString()}`
+                            : 'Read-only access. Your Huawei sign-in is encrypted, and you can disconnect anytime.'}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {huaweiCloudStatus?.status === 'connected' ? (
+                          <>
+                            <StitchButton
+                              type="button"
+                              size="sm"
+                              disabled={huaweiCloudSyncing || huaweiCloudLoading}
+                              onClick={() => void handleSyncHuaweiCloud()}
+                            >
+                              <RefreshCw
+                                className={cn('w-3.5 h-3.5', huaweiCloudSyncing && 'animate-spin')}
+                              />
+                              <span>{huaweiCloudSyncing ? 'Syncing...' : 'Sync now'}</span>
+                            </StitchButton>
+                            <StitchButton
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={huaweiCloudLoading || huaweiCloudSyncing}
+                              onClick={() => void handleDisconnectHuaweiCloud()}
+                            >
+                              <Unlink className="w-3.5 h-3.5" />
+                              <span>Disconnect</span>
+                            </StitchButton>
+                          </>
+                        ) : (
+                          <StitchButton
+                            type="button"
+                            size="sm"
+                            disabled={huaweiCloudLoading}
+                            onClick={() => void handleConnectHuaweiCloud()}
+                          >
+                            <Link2 className="w-3.5 h-3.5" />
+                            <span>
+                              {huaweiCloudLoading
+                                ? 'Connecting...'
+                                : huaweiCloudStatus?.status === 'reconnect_required'
+                                  ? 'Reconnect Huawei Health'
+                                  : 'Connect Huawei Health'}
+                            </span>
+                          </StitchButton>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Other ways in, while cloud sync is unavailable */}
+                    <div className="rounded-[16px] bg-[var(--c-soft)]/60 border border-[var(--c-border)] p-4 space-y-2">
+                      <p className="text-xs font-semibold text-[var(--c-tertiary)]">
+                        Other ways to bring in Huawei data
+                      </p>
+                      <ul className="list-disc list-inside text-[12px] font-semibold text-[var(--c-muted)] space-y-1 leading-relaxed">
+                        <li>
+                          <strong className="text-[var(--c-tertiary)]">Huawei screenshot</strong> at
+                          the top of this page reads one night&rsquo;s sleep (duration, bedtime,
+                          wake-up and stages).
+                        </li>
+                        <li>
+                          <strong className="text-[var(--c-tertiary)]">Huawei export</strong>{' '}
+                          imports your full history: in Huawei Health, tap Me › your profile picture
+                          › Privacy center › Request your data › Health, then upload the ZIP Huawei
+                          emails you.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </StitchCard>
+            </div>
+          </PhoneFold>
         </div>
       ) : (
         /* Mood & Patterns Sub-Tab */
@@ -1471,44 +1505,17 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
                     Mood, weather and note
                   </h2>
                   <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                    Moods are logged once, in the night check-in on Overview.
+                    Your mood here and in the night check-in is the same one.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <span className="text-[12px] font-semibold text-[var(--c-muted)]">
-                  Moods from your night check-in
-                </span>
-                {(data?.todayCheckinMoods ?? []).length > 0 ? (
-                  <ul
-                    className="flex flex-wrap gap-1.5"
-                    aria-label="Moods logged in the night check-in"
-                  >
-                    {(data?.todayCheckinMoods ?? []).map((label) => {
-                      const emotion = EMOTIONS.find((e) => e.label === label);
-                      return (
-                        <li
-                          key={label}
-                          className="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-xs font-semibold sk-raised text-[var(--c-tertiary)]"
-                        >
-                          <MoodSticker moodKey={emotion?.key ?? ''} size={28} />
-                          {label}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="text-xs font-semibold text-[var(--c-muted)]">
-                    No moods logged for {friendlyDate(selectedDate)} yet.
-                  </p>
-                )}
-                {onOpenCheckin && (
-                  <StitchButton size="sm" variant="secondary" onClick={onOpenCheckin}>
-                    Log moods in the night check-in
-                  </StitchButton>
-                )}
-              </div>
+              <MoodPicker
+                date={selectedDate}
+                loggedLabels={data?.todayCheckinMoods ?? []}
+                onSaved={onRefresh}
+                showToast={showToast}
+              />
 
               <div className="space-y-2">
                 <span className="text-[12px] font-semibold text-[var(--c-muted)]">

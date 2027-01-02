@@ -1,14 +1,7 @@
 import React from 'react';
 import { AlertCircle, PiggyBank } from 'lucide-react';
 import { motion } from 'motion/react';
-import {
-  HalfGauge,
-  ClayIcon,
-  SegmentRing,
-  StitchButton,
-  type ClayIconName,
-  type RingSegment,
-} from '../../components/ui';
+import { HalfGauge, ClayIcon, StitchButton, type ClayIconName } from '../../components/ui';
 import { BUDGET_PACE_LABEL, budgetPace } from '@chestlist/domain/budget';
 import { getManilaDateString, manilaDayNumber } from '@chestlist/domain/dates';
 import { formatPHP, maskPesos } from '@chestlist/domain/money';
@@ -21,7 +14,6 @@ import { cn } from '../../lib/cn';
 export interface TodayTilesProps {
   financialHealth: FinancialHealthOverview;
   discreteMode: boolean;
-  habits: { done: number; total: number; segments: RingSegment[] } | null;
   water: { cups: number; target: number } | null;
   steps: { steps: number | null; goal: number } | null;
   sleep: { minutes: number | null; quality: string | null; energy: EnergyLevel | null } | null;
@@ -36,15 +28,19 @@ const Tile: React.FC<{
   /** Read out after the visible text, e.g. "Open Planner". */
   spokenHint: string;
   onClick: () => void;
+  className?: string;
   children: React.ReactNode;
-}> = ({ index, icon, label, spokenHint, onClick, children }) => (
+}> = ({ index, icon, label, spokenHint, onClick, className, children }) => (
   <motion.button
     type="button"
     onClick={onClick}
     initial={{ opacity: 0, y: 14, scale: 0.97 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     transition={{ ...springSoft, delay: stagger(index, 0.06, 0.1) }}
-    className="sk-card sk-press flex min-h-[148px] flex-col rounded-[22px] border bg-[var(--c-card)] p-3.5 text-left cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
+    className={cn(
+      'sk-card sk-press flex min-h-[148px] flex-col rounded-[22px] border bg-[var(--c-card)] p-3.5 text-left cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]',
+      className
+    )}
   >
     <span className="flex items-center justify-between gap-2">
       <span className="text-[13px] font-semibold text-[var(--c-muted)]">{label}</span>
@@ -72,13 +68,12 @@ const Bar: React.FC<{ value: number; color: string; delay?: number }> = ({
 );
 
 /**
- * Money (wide) + a 2×2 grid of raised tiles: Habits, Water, Steps, Sleep. Each tile opens
+ * Money (wide), Water and Steps side by side, then Sleep (wide). Each tile opens
  * its space; numbers count up and bars, ring and gauge draw in (ADR-050).
  */
 export const TodayTiles: React.FC<TodayTilesProps> = ({
   financialHealth: fh,
   discreteMode,
-  habits,
   water,
   steps,
   sleep,
@@ -203,30 +198,6 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
       <div className="grid grid-cols-2 gap-3">
         <Tile
           index={0}
-          icon="sprout"
-          label="Habits"
-          spokenHint={
-            habits && habits.total > 0 ? 'done today. Open Planner habits' : 'Open Planner habits'
-          }
-          onClick={() => onOpenSpace('planner', 'habits')}
-        >
-          {habits && habits.total > 0 ? (
-            <span className="flex items-end justify-between gap-1">
-              <span className="text-[26px] font-semibold leading-none text-[var(--c-tertiary)] tabular">
-                {habits.done}
-                <span className="text-[15px] text-[var(--c-muted)]">/{habits.total}</span>
-              </span>
-              <SegmentRing segments={habits.segments} label="" size={62} className="-mb-1 -mr-1" />
-            </span>
-          ) : (
-            <span className="text-[13px] font-semibold text-[var(--c-muted)]">
-              Plant your first habit
-            </span>
-          )}
-        </Tile>
-
-        <Tile
-          index={1}
           icon="drop"
           label="Water"
           spokenHint="Open Planner"
@@ -251,7 +222,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         </Tile>
 
         <Tile
-          index={2}
+          index={1}
           icon="shoe"
           label="Steps"
           spokenHint={
@@ -280,7 +251,8 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         </Tile>
 
         <Tile
-          index={3}
+          index={2}
+          className="col-span-2 min-h-0"
           icon="moon"
           label="Sleep"
           spokenHint="Open Energy"
