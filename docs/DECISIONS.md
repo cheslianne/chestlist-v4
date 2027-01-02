@@ -817,3 +817,13 @@ This log is the permanent record of every product and technical decision. Do not
   5. Achievements shows one detail card per year, under the shelf, for the item picked there. The newest is open first.
   6. Diary moods map to the check-in stickers (`DIARY_MOOD_STICKERS`). Grateful shares Happy's sticker, and Yearning uses Stressed's.
 - **Consequences:** No migration. Green still marks positive states such as done, on pace and income.
+
+### ADR-088 — Monthly Spending
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-079`)
+- **Context:** Budget only had weekly totals, so there was no way to see where a month went.
+- **Decision:**
+  1. Budget gets a By month dialog beside Past weeks: the month's total, and each category with a bar and the difference from the month before.
+  2. A running month is compared with the same days of the month before, because a whole month against two days says nothing. Finished months are compared whole.
+  3. More or less is written in words and is not colored good or bad. The weekly allowance stays the only budget.
+- **Consequences:** No migration and no API change. `compareMonthSpending()` in `@chestlist/domain/budget` does the math from expenses already loaded.

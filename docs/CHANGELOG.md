@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Failed saves and loads are reported:** the weekly allowance, category limits, time block tick and delete, and a Planner that could not load now say so.
 
 ### Changed
+- **Monthly spending (`ADR-088`):** By month in Budget shows a month's total and categories next to the month before, and steps back through older months.
 - **Easier to tell apart (`ADR-087`):** Library has a shelf of books, Groceries has a cart, and the phone bar names all five spaces with stronger icons.
 - **One button color (`ADR-087`):** main actions use the theme's dark keycap, other actions are porcelain, and green is kept for putting money into savings.
 - **Pill bars (`ADR-087`):** Your stats, Tasks this week and Energy by month use rounded bars instead of 3D blocks.
