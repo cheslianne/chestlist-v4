@@ -22,6 +22,7 @@
     & > summary {
       display: flex;
       align-items: center;
+      gap: 6px;
       min-block-size: 44px;
       color: var(--c-primary-ink);
       font-size: 0.875rem;

@@ -6,27 +6,41 @@ import { defineConfig, loadEnv } from 'vite';
 const appDir = import.meta.dirname;
 const repoRoot = path.resolve(appDir, '../..');
 
-/** Privacy and Terms keep one source, in apps/web/public, until that app is removed (ADR-090). */
-function legalPages() {
-  const read = (page) => readFile(path.resolve(repoRoot, 'apps/web/public', `${page}.html`));
+/** These files keep one source, in apps/web/public, until that app is removed (ADR-090). */
+const SHARED_TYPES = {
+  'privacy.html': 'text/html; charset=utf-8',
+  'terms.html': 'text/html; charset=utf-8',
+  'offline.html': 'text/html; charset=utf-8',
+  'manifest.webmanifest': 'application/manifest+json',
+  'sw.js': 'text/javascript; charset=utf-8',
+  'icons/apple-touch-icon.png': 'image/png',
+  'icons/icon-192.png': 'image/png',
+  'icons/icon-512.png': 'image/png',
+  'icons/icon-maskable-512.png': 'image/png',
+  'icons/shortcut-96.png': 'image/png',
+};
+
+function sharedFiles() {
+  const read = (file) => readFile(path.resolve(repoRoot, 'apps/web/public', file));
   return {
-    name: 'chestlist-legal-pages',
+    name: 'chestlist-shared-files',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const page = /^\/(privacy|terms)(?:\.html)?\/?(?:\?|$)/.exec(req.url ?? '')?.[1];
-        if (!page) return next();
+        const asked = (req.url ?? '').split('?')[0].replace(/^\/|\/$/g, '');
+        const file = /^(privacy|terms)$/.test(asked) ? `${asked}.html` : asked;
+        if (!Object.hasOwn(SHARED_TYPES, file)) return next();
         try {
-          const html = await read(page);
-          res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          res.end(html);
+          const body = await read(file);
+          res.setHeader('Content-Type', SHARED_TYPES[file]);
+          res.end(body);
         } catch (error) {
           next(error);
         }
       });
     },
     async generateBundle() {
-      for (const page of ['privacy', 'terms']) {
-        this.emitFile({ type: 'asset', fileName: `${page}.html`, source: await read(page) });
+      for (const fileName of Object.keys(SHARED_TYPES)) {
+        this.emitFile({ type: 'asset', fileName, source: await read(fileName) });
       }
     },
   };
@@ -37,7 +51,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: appDir,
     envDir: repoRoot,
-    plugins: [svelte({ configFile: false }), legalPages()],
+    plugins: [svelte({ configFile: false }), sharedFiles()],
     build: { outDir: path.resolve(appDir, 'dist'), emptyOutDir: true },
     server: {
       port: 5174,

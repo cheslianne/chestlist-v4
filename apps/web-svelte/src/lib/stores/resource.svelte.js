@@ -59,5 +59,8 @@ export class Resource {
   }
 }
 
+/** For a store of another shape that also holds private data. It needs a `clear()`. */
+export const clearOnLogout = (store) => void all.add(store);
+
 /** Logging out leaves nothing of the last person in memory. */
 export const clearResources = () => all.forEach((resource) => resource.clear());

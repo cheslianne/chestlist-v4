@@ -123,6 +123,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
     min-inline-size: 44px;
     min-block-size: 44px;
     color: var(--c-primary-ink);
@@ -316,6 +317,12 @@
     color: var(--c-card-pure);
   }
 
+  .at-stamp {
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-start: -8px;
+  }
+
   .at-stamp:disabled {
     cursor: default;
     opacity: 0.4;
@@ -380,6 +387,11 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+
+    /* A date box asks for more room than half of a small phone. */
+    & .ui-field {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .ui-check {
@@ -608,5 +620,24 @@
     to {
       opacity: 0.55;
     }
+  }
+
+  /* One group in a settings page */
+  .set {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    & + & {
+      padding-block-start: 16px;
+      border-block-start: 1px solid var(--c-border);
+    }
+  }
+  .address {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--c-well);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
   }
 }

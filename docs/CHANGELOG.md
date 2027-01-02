@@ -8,7 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Added
-- **Svelte client, Phase 2A (`ADR-090`, `ADR-091`):** Overview, Finances and Planner work in `apps/web-svelte`, with Quick add, Discrete Mode and first-use setup for new accounts. The other five spaces still show a placeholder, and the React app still serves the site.
+- **Svelte client, Phase 2B (`ADR-090`):** Energy & Cycle, Keepsakes, Library, Learning and Bucket list work in `apps/web-svelte`, so all eight spaces are real pages and the placeholder is gone. Settings has the four themes, Warm Dark, Discrete, reminders, password, diary PIN, song taste and Spotify. The install banner and service worker are in too. The React app still serves the site.
+- **Less diary text sent out (Svelte client):** an entry goes to the AI service only when you save with mood reading on, or tap Read my entry or Find songs. While you type, the mood is a simple estimate made on your device. The React app also sends it during pauses in typing.
+- **Export without the diary (Svelte client):** the JSON export says that diary entries are left out, because they stay behind the PIN.
+- **Svelte client, Phase 2A (`ADR-090`, `ADR-091`):** Overview, Finances and Planner work in `apps/web-svelte`, with Quick add, Discrete Mode and first-use setup for new accounts. The React app still serves the site.
 - **Svelte client, Phase 1 (`ADR-090`):** `apps/web-svelte` has the app shell, landing, login and sign-up pages in Svelte 5 and plain JavaScript. It is not live yet; the React app still serves the site.
 - **Named material classes:** `.sk-folio-rail`, `.sk-btn-porcelain`, `.sk-tab-active`, `.sk-medallion`, `.sk-enamel-fill`, `.sk-enamel-badge`, `.sk-wallet-card` and `.sk-lined-paper`.
 

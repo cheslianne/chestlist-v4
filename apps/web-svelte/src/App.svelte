@@ -1,4 +1,5 @@
 <script>
+  import { SPOTIFY_CALLBACK_PATH } from '@chestlist/domain/spotify';
   import AppShell from './lib/shell/AppShell.svelte';
   import NewPasswordDialog from './lib/front-door/NewPasswordDialog.svelte';
   import ErrorNote from './lib/ui/ErrorNote.svelte';
@@ -26,14 +27,18 @@
     overview: () => import('./views/OverviewView.svelte'),
     finances: () => import('./views/FinancesView.svelte'),
     planner: () => import('./views/PlannerView.svelte'),
+    'energy-cycle': () => import('./views/EnergyCycleView.svelte'),
+    keepsakes: () => import('./views/KeepsakesView.svelte'),
+    library: () => import('./views/LibraryView.svelte'),
+    learning: () => import('./views/LearningView.svelte'),
+    'bucket-list': () => import('./views/BucketListView.svelte'),
   };
-  const placeholder = () => import('./views/SpaceView.svelte');
 
   const frontDoor = $derived(parseFrontDoor(route.path, SIGNUPS_OPEN));
   const here = $derived(parseSpacePath(route.path));
   const spaceId = $derived(here.space.id);
   // Each space is its own download, asked for once and then kept by the browser.
-  const view = $derived(session.status === 'signed-in' ? (VIEWS[spaceId] ?? placeholder)() : null);
+  const view = $derived(session.status === 'signed-in' ? VIEWS[spaceId]() : null);
   let needsNewPassword = $state(openedAuthLink === 'recovery');
 
   // A used or old email link lands on the login page, which says what to do next.
@@ -52,7 +57,9 @@
   });
 </script>
 
-{#if session.status === 'loading'}
+{#if route.path === SPOTIFY_CALLBACK_PATH}
+  {#await import('./views/SpotifyCallbackView.svelte') then loaded}<loaded.default />{/await}
+{:else if session.status === 'loading'}
   <div class="opening chest-app-canvas" role="status">
     <Crest size={72} />
     <p>Opening your chest…</p>

@@ -3,6 +3,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Settings from '@lucide/svelte/icons/settings-2';
   import { SPACES, spacePath } from '../spaces.js';
+  import { openSettings } from '../state/settings.svelte.js';
   import { session } from '../state/session.svelte.js';
   import Crest from '../ui/Crest.svelte';
   import KeycapButton from '../ui/KeycapButton.svelte';
@@ -63,6 +64,16 @@
     <p class="phone-settings__name">{session.name}</p>
     <ThemePicker />
     <LookSwitches />
+    <KeycapButton
+      variant="porcelain"
+      block
+      onclick={() => {
+        settingsMenu.hidePopover();
+        openSettings();
+      }}
+    >
+      All settings
+    </KeycapButton>
     <KeycapButton
       variant="porcelain"
       block

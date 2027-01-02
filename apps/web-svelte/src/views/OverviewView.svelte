@@ -1,7 +1,7 @@
 <script>
   import { newYearNudgeYear } from '@chestlist/domain/achievementsCravings';
   import { friendlyDate } from '@chestlist/domain/dates';
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import CheckinCard from '../lib/overview/CheckinCard.svelte';
   import DayTimeline from '../lib/overview/DayTimeline.svelte';
@@ -19,7 +19,6 @@
     checkin,
     energy,
     letterYear,
-    syncCheckins,
     visionYear,
   } from '../lib/stores/year.svelte.js';
   import Affirmation from '../lib/ui/Affirmation.svelte';
@@ -47,12 +46,6 @@
   $effect(() => void visionYear.load(year));
   $effect(() => {
     if (nudgeYear) void letterYear.load(nudgeYear);
-  });
-
-  onMount(() => {
-    void syncCheckins();
-    window.addEventListener('online', syncCheckins);
-    return () => window.removeEventListener('online', syncCheckins);
   });
 
   const hour = $derived(Math.floor(clock.minute / 60));
