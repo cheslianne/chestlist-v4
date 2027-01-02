@@ -17,13 +17,36 @@ void main() {
   final env = (recorded['env']! as Json).cast<String, String>();
   final fake = FakeSupabase('../..');
 
+  test('every address of apps/api exists here', () async {
+    final server = TestServer(fake..reset(), env: env);
+    final missing = <String>[];
+    for (final route in recorded.texts('routes')) {
+      final [method, path] = route.split(' ');
+      final response = await server.send(
+        method,
+        path.replaceAll(RegExp(r':\w+(\{[^}]*\})?'), '2026'),
+        body: method == 'GET' ? null : const <String, Object?>{},
+      );
+      final text = await response.readAsString();
+      if (response.statusCode == 404 &&
+          text.contains('This address does not exist.')) {
+        missing.add(route);
+      }
+    }
+    // The generated API reference stays with apps/api (ADR-094).
+    expect(missing, <String>['GET /api/docs', 'GET /api/openapi.json']);
+  });
+
   for (final scenario in recorded.rows('scenarios')) {
     test(scenario.text('name'), () async {
       resetFake(fake, scenario);
       final upstream = scenario.rows('upstream');
       final server = TestServer(
         fake,
-        env: env,
+        env: <String, String>{
+          ...env,
+          ...?(scenario['env'] as Json?)?.cast<String, String>(),
+        },
         clock: DateTime.parse(scenario.text('now')),
         outside: (request) {
           final answer = upstream
@@ -42,8 +65,12 @@ void main() {
       final theirs = _Names();
       final ours = _Names();
       final differences = <String>[];
+      final cookies = <String, String>{};
 
       for (final step in scenario.rows('steps')) {
+        server.clock = server.clock!.add(
+          Duration(minutes: step.numOrNull('wait')?.toInt() ?? 0),
+        );
         final response = await server.send(
           step.text('method'),
           _fill(step.text('url'), ourVars),
@@ -52,6 +79,11 @@ void main() {
             for (final MapEntry(:key, :value)
                 in (step['headers']! as Json).entries)
               key: _fill('$value', ourVars),
+            if (cookies.isNotEmpty && step['cookies'] != false)
+              'cookie': <String>[
+                for (final MapEntry(:key, :value) in cookies.entries)
+                  '$key=$value',
+              ].join('; '),
           },
           body: switch (step['body']) {
             final String body => _fill(body, ourVars),
@@ -70,15 +102,33 @@ void main() {
           theirVars[key] = _read(step['answer'], '$value');
           ourVars[key] = _read(answer, '$value');
         }
+        if (step['saveLocation'] case final String name) {
+          theirVars[name] = step['location'];
+          ourVars[name] = response.headers['location'];
+        }
+        final cookie = response.headers['set-cookie'];
+        if (cookie != null) {
+          final pair = cookie.split(';').first.split('=');
+          pair[1].isEmpty
+              ? cookies.remove(pair[0])
+              : cookies[pair[0]] = pair[1];
+        }
         final wanted = <String, Object?>{
           'status': step['status'],
           'answer': theirs.plain(step['answer']),
-          'location': step['location'],
+          'location': _steady(step['location']),
+          'cookie': _cookieRules(step.textOrNull('setCookie')),
         };
         final got = <String, Object?>{
           'status': response.statusCode,
           'answer': ours.plain(answer),
-          'location': response.headers['location'],
+          'location': _steady(response.headers['location']),
+          'cookie': _cookieRules(
+            cookie?.replaceFirstMapped(
+              RegExp('=([^;]*)'),
+              (m) => '=${m[1]!.length}',
+            ),
+          ),
         };
         if (step['answerHeaders'] case final Json headers) {
           wanted['headers'] = headers;
@@ -96,6 +146,30 @@ void main() {
       expect(differences, isEmpty, reason: differences.join('\n'));
     });
   }
+}
+
+/// Text without what is random by design: the sign-in state and the key and
+/// nonce that go with it.
+Object? _steady(Object? value) => value is String
+    ? value
+        .replaceAll(RegExp('state=[^&]*'), 'state=random')
+        .replaceAll(
+          RegExp('code_challenge=[^&]{43}(?=&|\$)'),
+          'code_challenge=random',
+        )
+        .replaceAll(RegExp('nonce="[^"]{20,}"'), 'nonce="random"')
+    : value;
+
+/// What a cookie allows, in any order. For one that is being removed only its
+/// name, path and age matter.
+List<String>? _cookieRules(String? cookie) {
+  if (cookie == null) return null;
+  final rules = cookie.toLowerCase().split(';').map((p) => p.trim()).toList()
+    ..sort();
+  if (rules.contains('max-age=0')) {
+    rules.removeWhere((r) => r == 'httponly' || r.startsWith('samesite'));
+  }
+  return rules;
 }
 
 String _fill(String text, Map<String, Object?> vars) => text.replaceAllMapped(
@@ -154,9 +228,8 @@ class _Names {
               plain(item, key),
           ],
         final String text when _random.contains(key) => 'random ${text.length}',
-        final String text when key == 'authUrl' =>
-          text.replaceAll(RegExp('state=[^&]*'), 'state=random'),
-        final String text => text.replaceAllMapped(
+        final String text when key == 'authUrl' => _steady(text),
+        final String text => '${_steady(text)}'.replaceAllMapped(
             _id,
             (m) => _seen.putIfAbsent(m[0]!, () => 'id-${_seen.length + 1}'),
           ),

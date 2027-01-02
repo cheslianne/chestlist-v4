@@ -16,10 +16,16 @@ const String _finances = '/api/v1/finances';
 /// Tables no person may reach, and the two ledgers only the server may write.
 /// Everything else must be asked for with the person's own JWT.
 const Set<String> _serverTables = <String>{
+  'achievements',
   'app_secrets',
   'calendar_feeds',
+  'cravings',
+  'diary_entries',
+  'future_letters',
   'health_integrations',
   'health_sync_tokens',
+  'notes_security',
+  'notes_unlock_sessions',
   'push_subscriptions',
   'reminder_log',
   'reward_events',
@@ -53,6 +59,18 @@ void main() {
       '/api/v1/energy-cycle/dashboard',
       '/api/v1/integrations/huawei/status',
       '/api/v1/integrations/intervals/status',
+      '/api/v1/notes/entries',
+      '/api/v1/notes/pin-status',
+      '/api/v1/export',
+      '/api/v1/bookshelf/years',
+      '/api/v1/library',
+      '/api/v1/learning/courses',
+      '/api/v1/bucket',
+      '/api/v1/achievements',
+      '/api/v1/cravings',
+      '/api/v1/letters/2026',
+      '/api/v1/ai/trending-songs',
+      '/api/song-preview',
     ];
 
     test('is required on every group, before the database is touched',
@@ -161,6 +179,10 @@ void main() {
           'daily_movement',
           'reminder_settings',
           'cycle_logs',
+          'memory_books',
+          'books',
+          'courses',
+          'bucket_items',
         ]),
       );
     });

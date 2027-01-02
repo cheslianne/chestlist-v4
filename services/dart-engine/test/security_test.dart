@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:chestlist_dart_engine/src/routes/reminders.dart';
 import 'package:chestlist_dart_engine/src/security/crypto.dart';
+import 'package:chestlist_dart_engine/src/security/pin.dart';
 import 'package:chestlist_dart_engine/src/services/push_service.dart';
 import 'package:pointycastle/export.dart' as pc;
 import 'package:test/test.dart';
@@ -29,6 +30,33 @@ void main() {
           key),
       'Salamat 💛',
     );
+  });
+
+  test('accepts a PIN hash that apps/api saved, and only that PIN', () async {
+    // Made with node:crypto scrypt: PIN 1234 and a salt of zeros.
+    const saved = 'scrypt:v1:00000000000000000000000000000000:'
+        'f9f653f5c34720a7e255cd5c45915267d7bad5862b86d9a71cbe5eefeac08219';
+    expect(await isPin('1234', saved), isTrue);
+    expect(await isPin('1235', saved), isFalse);
+    for (final broken in <String>['', 'scrypt:v1:', '$saved:00', 'x$saved']) {
+      expect(await isPin('1234', broken), isFalse, reason: broken);
+    }
+    final ours = await hashPin('1234');
+    expect(ours, matches(RegExp(r'^scrypt:v1:[0-9a-f]{32}:[0-9a-f]{64}$')));
+    expect(ours, isNot(contains('1234:')));
+    expect(await hashPin('1234'), isNot(ours));
+  });
+
+  test('every fifth wrong PIN locks the diary for longer', () {
+    var tries = 0;
+    var level = 0;
+    final locks = <int>[];
+    for (var i = 0; i < 25; i += 1) {
+      final next = afterWrongPin(tries, level);
+      (tries, level) = (next.failedAttempts, next.lockoutLevel);
+      if (next.lockSeconds > 0) locks.add(next.lockSeconds);
+    }
+    expect(locks, <int>[60, 300, 900, 900, 900]);
   });
 
   test('a sign-in link works for its purpose, its key and ten minutes', () {

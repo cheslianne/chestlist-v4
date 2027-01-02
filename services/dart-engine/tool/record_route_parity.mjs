@@ -3,6 +3,9 @@
 //
 //   npx tsx services/dart-engine/tool/record_route_parity.mjs
 //
+// `--show` prints every answer. `--only=diary` runs just the scenarios with
+// that word in their name, and writes nothing.
+//
 // Both servers talk to the same fake Supabase (test/support/fake_supabase.dart)
 // with the same clock and the same outside answers.
 import { spawn } from 'node:child_process';
@@ -12,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const engine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(engine, 'test/fixtures/route_parity.json');
+
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7) ?? '';
 
 const ANA = 'aaaaaaaa-0000-4000-8000-000000000001';
 const BEN = 'bbbbbbbb-0000-4000-8000-000000000002';
@@ -35,6 +40,8 @@ const env = {
 };
 
 // [method, path, body, { save, as, headers }]. `{{name}}` is a saved value.
+// Cookies are kept and sent as a browser would, unless `cookies` is false.
+// `wait` lets that many minutes pass first.
 const get = (url, more) => ['GET', url, undefined, more];
 const post = (url, body, more) => ['POST', url, body, more];
 const put = (url, body, more) => ['PUT', url, body, more];
@@ -49,10 +56,27 @@ const W = '/api/v1/integrations/huawei';
 const I = '/api/v1/integrations/intervals';
 const R = '/api/v1/reminders';
 const C = '/api/v1/companion';
+const N = '/api/v1/notes';
+const B = '/api/v1/bookshelf';
+const A = '/api/v1/ai';
+const V = '/api/v1';
+
+const OLD_ENTRY = '20000000-0000-4000-8000-000000000001';
+const BEN_ENTRY = '20000000-0000-4000-8000-000000000002';
+const SPOTIFY = '0123456789abcdef0123456789abcdef';
+const CATEGORIES = [
+  { key: 'food', label: 'Food & Drinks', subcategories: [{ key: 'beverages', label: 'Drinks' }] },
+  { key: 'transport', label: 'Transport', subcategories: [{ key: 'motor_taxi', label: 'Motor taxi' }, { key: 'grab_taxi', label: 'Grab' }] },
+];
 
 const groq = (answer) => ({
   match: 'api.groq.com',
   body: { choices: [{ message: { content: JSON.stringify(answer) } }] },
+});
+
+const gemini = (answer) => ({
+  match: 'generativelanguage',
+  body: { candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] },
 });
 
 const ics = [
@@ -567,7 +591,449 @@ const scenarios = [
       get('/api/v1/habits/'),
     ],
   },
-].map((s) => ({ now: NOW, ...s }));
+  {
+    name: 'diary vault',
+    seed: {
+      diary_entries: [
+        { id: OLD_ENTRY, user_id: ANA, title: 'Before encryption', date: '2026-07-01', content: 'Plain old words', mood: 'Calm', created_at: 1780000000000, updated_at: 1780000000000 },
+        { id: BEN_ENTRY, user_id: BEN, title: 'Private', date: '2026-07-01', content: 'Words of Ben', mood: 'Sad', created_at: 1780000000000, updated_at: 1780000000000 },
+      ],
+    },
+    steps: [
+      get(`${N}/pin-status`),
+      get(`${N}/entries`),
+      post(`${N}/entries`, { date: DAY, content: 'Not yet' }),
+      post(`${N}/unlock`, { pin: '1234' }),
+      post(`${N}/pin/set`, { pin: '12a4' }),
+      post(`${N}/pin/set`, { pin: '1234' }),
+      get(`${N}/pin-status`),
+      get(`${N}/entries`),
+      get(`${N}/entries`, { cookies: false }),
+      post(`${N}/pin/set`, { pin: '4321' }, { cookies: false }),
+      post(`${N}/entries`, { title: 'Good day', date: DAY, formattedDate: 'Wednesday', content: 'Ang saya ko today.', mood: 'Happy', moodSource: 'user', detectedLanguage: 'Taglish', aiSummary: 'Warm.', aiEnergy: 'high', aiThemes: ['friends'], analyzedHash: 'h1', location: 'Home', stickers: [{ id: 's1' }], attachedSong: { title: 'Multo' } }, save('entry', 'data.entry.id')),
+      post(`${N}/entries`, { id: '{{entry}}', date: DAY, content: 'Changed', mood: 'Tired' }),
+      post(`${N}/entries`, { date: 'today', content: 5, mood: 'Hangry', stickers: 'x' }),
+      post(`${N}/entries`, { date: DAY }),
+      get(`${N}/entries`),
+      del(`${N}/entries/{{entry}}`, { cookies: false }),
+      del(`${N}/entries/${BEN_ENTRY}`),
+      del(`${N}/entries/{{entry}}`),
+      get(`${N}/entries`),
+      post(`${N}/pin/set`, { pin: '4321' }),
+      post(`${N}/lock`),
+      get(`${N}/pin-status`),
+      get(`${N}/entries`),
+      post(`${N}/unlock`, { pin: '1234' }),
+      post(`${N}/unlock`, { pin: '4321' }),
+      get(`${N}/entries`),
+      get(`${N}/entries`, { wait: 6 }),
+      get(`${N}/entries`, { as: 'jwt-ben' }),
+      post(`${N}/unlock`, { pin: '4321' }),
+      get(`${N}/entries`, { wait: 120 }),
+      post(`${N}/lock`, undefined, { as: null }),
+    ],
+  },
+  {
+    name: 'diary PIN lockout and reset',
+    seed: 'pin',
+    steps: [
+      get(`${N}/pin-status`),
+      ...['0000', '0001', '0002', '0003', '0004', '0005'].map((pin) => post(`${N}/unlock`, { pin })),
+      post(`${N}/unlock`, { pin: '2468' }),
+      get(`${N}/pin-status`),
+      post(`${N}/unlock`, { pin: '0000' }, { wait: 16 }),
+      ...['0001', '0002', '0003', '0004'].map((pin) => post(`${N}/unlock`, { pin })),
+      post(`${N}/pin/reset`, { password: 'wrong', newPin: '1357' }),
+      post(`${N}/pin/reset`, { password: '', newPin: '13' }),
+      post(`${N}/pin/reset`, { password: 'correct horse', newPin: '1357' }),
+      get(`${N}/entries`),
+      post(`${N}/lock`),
+      post(`${N}/unlock`, { pin: '2468' }),
+      post(`${N}/unlock`, { pin: '1357' }),
+      get(`${N}/entries`),
+    ],
+  },
+  {
+    name: 'saved day notes',
+    steps: [
+      get(`${P}/dashboard?date=${DAY}`),
+      put(`${P}/daily/2026-07-13`, { dailyNotes: 'Bought rice', eodWin: 'Passed the quiz' }),
+      put(`${P}/daily/2026-07-14`, { eodTomorrowPlan: 'Call Nanay', dailyNotes: '' }),
+      put(`${P}/daily/2026-07-12`, { hydrationCups: 4 }),
+      put(`${P}/daily/2026-07-16`, { dailyNotes: 'Later' }),
+      get(`${P}/dashboard?date=${DAY}`),
+      get(`${P}/dashboard?date=2026-07-14`),
+      get(`${P}/dashboard?date=${DAY}`, { as: 'jwt-ben' }),
+    ],
+  },
+  {
+    name: 'bookshelf',
+    steps: [
+      get(`${B}/years`),
+      get(`${B}/years?year=1999`),
+      get(`${B}/books/2026/7`),
+      get(`${B}/books/2026/13`),
+      get(`${B}/books/2026/8`),
+      put(`${B}/books/2026/7`, { title: ' Sunny July ', spineColor: '#AABBCC', spinePattern: 'gold-foil', favoriteQuote: 'Dahan-dahan' }),
+      put(`${B}/books/2026/7`, { title: 'Sunny July', spineColor: '#AABBCC', favoriteQuote: 'Dahan-dahan' }),
+      put(`${B}/books/2026/7`, { title: '', spinePattern: 'nope' }),
+      put(`${B}/days/${DAY}`, { accentColor: '#112233', stickerKey: 'star', frameStyle: 'polaroid', caption: 'Beach!', isFavorite: true }),
+      put(`${B}/days/${DAY}`, { caption: 'Beach day' }),
+      put(`${B}/days/${DAY}`, { caption: 'x'.repeat(3000), isFavorite: 'yes' }),
+      put(`${B}/days/someday`, { caption: 'x' }),
+      put(`${B}/days/2026-07-20`, { caption: 'Too early' }),
+      post(`${B}/upload-url`, { memoryDate: DAY, mimeType: 'image/webp', byteSize: 9000, width: 800, height: 600 }, { save: { photo: 'data.photoId', full: 'data.storageKey', thumb: 'data.thumbKey' } }),
+      post(`${B}/upload-url`, { memoryDate: DAY, mimeType: 'image/png', byteSize: 9000, width: 800, height: 600 }),
+      post(`${B}/upload-url`, { memoryDate: DAY, mimeType: 'image/webp', byteSize: 900000, width: 800, height: 600 }),
+      post(`${B}/upload-url`, { memoryDate: 'x', mimeType: '', byteSize: 0 }),
+      post(`${B}/photos`, { photoId: '{{photo}}', memoryDate: DAY, storageKey: '{{full}}', thumbKey: '{{thumb}}', width: 800, height: 600, byteSize: 9000 }),
+      post(`${B}/photos`, { photoId: '{{photo}}', memoryDate: DAY, storageKey: '{{full}}', thumbKey: '{{thumb}}', width: 800, height: 600, byteSize: 9000 }, { as: 'jwt-ben' }),
+      post(`${B}/photos`, { photoId: NO_ID, memoryDate: DAY, storageKey: `${ANA}/2026-07/${NO_ID}.webp`, thumbKey: `${ANA}/2026-07/${NO_ID}_thumb.webp`, width: 800, height: 600, byteSize: 9000 }),
+      post(`${B}/photos`, { photoId: 'x' }),
+      get(`${B}/books/2026/7`),
+      get(`${B}/books/2026/7`, { as: 'jwt-ben' }),
+      get(`${B}/years?year=2026`),
+      del(`${B}/photos/{{photo}}`, { as: 'jwt-ben' }),
+      del(`${B}/photos/{{photo}}`),
+      del(`${B}/photos/{{photo}}`),
+      del(`${B}/days/${DAY}`),
+      del(`${B}/days/${DAY}`),
+      get(`${B}/books/2026/7`),
+      get(`${B}/years`, { as: null }),
+    ],
+  },
+  {
+    name: 'library',
+    upstream: [
+      { match: '/works/OL1W.json', body: { description: 'A funny **school** book. ([source][1])\n\n[1]: https://a.test' } },
+      { match: 'openlibrary.org/search.json', body: { docs: [
+        { key: '/works/OL1W', title: 'ABNKKBSNPLAko?!', author_name: ['Bob Ong'], first_publish_year: 2001, number_of_pages_median: 130, cover_i: 77, subject: ['Humor', 'Fiction'], language: ['tgl'] },
+        { key: '/works/OL2W', title: 'Bob Ong Classics', author_name: ['Visual Print'] },
+      ] } },
+    ],
+    steps: [
+      get(`${V}/library`),
+      get(`${V}/library/search?q=a`),
+      get(`${V}/library/search?q=bob%20ong`),
+      post(`${V}/library/books`, { title: ' ABNKKBSNPLAko?! ', author: 'Bob Ong', totalPages: 130, status: 'reading', genres: ['Humor', 'Humor'], workKey: '/works/OL1W', coverId: 77 }),
+      post(`${V}/library/books`, { title: 'ABNKKBSNPLAko?!', author: ' Bob Ong ', totalPages: 130, status: 'reading', workKey: '/works/OL1W', coverId: 77 }, save('book', 'data.book.id')),
+      post(`${V}/library/books`, { title: 'Dekada 70', status: 'finished', rating: 5, review: 'Ganda' }, save('read', 'data.book.id')),
+      post(`${V}/library/books`, { title: '', totalPages: 0, rating: 9, coverUrl: 'https://evil.test/a.jpg' }),
+      get(`${V}/library/books/{{book}}/description`),
+      get(`${V}/library/books/{{read}}/description`),
+      get(`${V}/library/books/{{book}}/description`, { as: 'jwt-ben' }),
+      post(`${V}/library/books/{{book}}/page`, { page: 40, date: '2026-07-14' }),
+      post(`${V}/library/books/{{book}}/page`, { page: 55 }),
+      post(`${V}/library/books/{{book}}/page`, { page: 130 }),
+      post(`${V}/library/books/{{book}}/page`, { page: 4.5 }),
+      post(`${V}/library/books/${NO_ID}/page`, { page: 4 }),
+      post(`${V}/library/books/{{book}}/page`, { page: 4 }, { as: 'jwt-ben' }),
+      patch(`${V}/library/books/{{book}}`, { status: 'finished', rating: 4, finishedOn: '2026-07-10' }),
+      patch(`${V}/library/books/{{book}}`, { status: 'reading', totalPages: 50 }),
+      patch(`${V}/library/books/{{book}}`, { status: 'lost' }),
+      patch(`${V}/library/books/${NO_ID}`, { title: 'None' }),
+      patch(`${V}/library/books/not-an-id`, { title: 'None' }),
+      post(`${V}/library/quotes`, { bookId: '{{book}}', quote: 'Mahirap mag-aral.', page: 12 }, save('quote', 'data.quote.id')),
+      post(`${V}/library/quotes`, { bookId: NO_ID, quote: 'Whose?' }),
+      post(`${V}/library/quotes`, { bookId: 'x', quote: '' }),
+      put(`${V}/library/goal`, { year: 2026, targetBooks: 12 }),
+      put(`${V}/library/goal`, { year: 2026, targetBooks: 20 }),
+      put(`${V}/library/goal`, { year: 1900, targetBooks: 0 }),
+      get(`${V}/library`),
+      get(`${V}/library`, { as: 'jwt-ben' }),
+      put(`${V}/library/goal`, { year: 2026, targetBooks: null }),
+      del(`${V}/library/quotes/{{quote}}`),
+      del(`${V}/library/quotes/{{quote}}`),
+      del(`${V}/library/books/{{book}}`, { as: 'jwt-ben' }),
+      del(`${V}/library/books/{{book}}`),
+      get(`${V}/library`),
+    ],
+  },
+  {
+    name: 'book search from both sources',
+    env: { HARDCOVER_API_TOKEN: 'test-hardcover-token' },
+    upstream: [
+      { match: 'openlibrary.org/search.json', body: { docs: [{ key: '/works/OL9W', title: 'Dekada 70', author_name: ['Lualhati Bautista'], subject: ['History'] }] } },
+      { match: 'hardcover.app', body: { data: { search: { results: { hits: [{ document: { id: '31', title: "Dekada '70", author_names: ['Lualhati Bautista'], release_year: 1983, pages: 228, tags: ['Filipino'], image: { url: 'https://assets.hardcover.app/edition/1/a.jpg' } } }] } } } } },
+    ],
+    steps: [get(`${V}/library/search?q=dekada%2070`)],
+  },
+  {
+    name: 'book search is down',
+    upstream: [{ match: 'openlibrary.org', status: 503, body: {} }],
+    steps: [get(`${V}/library/search?q=nothing%20here`)],
+  },
+  {
+    name: 'courses',
+    steps: [
+      get(`${V}/learning/courses`),
+      post(`${V}/learning/courses`, { title: ' SQL basics ', platform: 'Coursera', url: 'https://coursera.test/sql', status: 'active', targetDate: '2026-08-01', modules: ['Intro', 'Joins'] }),
+      post(`${V}/learning/courses`, { title: 'SQL basics', platform: ' Coursera ', url: 'https://coursera.test/sql', targetDate: '2026-08-01', modules: ['Intro', ' Joins '] }, { save: { course: 'data.course.id', module: 'data.course.modules.0.id' } }),
+      post(`${V}/learning/courses`, { title: 'Bad link', url: 'javascript:alert(1)' }),
+      post(`${V}/learning/courses`, { title: '', modules: 'x' }),
+      post(`${V}/learning/courses/{{course}}/modules`, { title: 'Indexes' }),
+      post(`${V}/learning/courses/{{course}}/modules`, { title: ' ' }),
+      post(`${V}/learning/courses/${NO_ID}/modules`, { title: 'Lost' }),
+      post(`${V}/learning/courses/{{course}}/log`, { minutes: 45 }),
+      post(`${V}/learning/courses/{{course}}/log`, { minutes: -15 }),
+      post(`${V}/learning/courses/{{course}}/log`, { minutes: 30, date: '2026-07-14' }),
+      post(`${V}/learning/courses/{{course}}/log`, { minutes: 9999 }),
+      post(`${V}/learning/courses/{{course}}/log`, { minutes: 5 }, { as: 'jwt-ben' }),
+      patch(`${V}/learning/modules/{{module}}`, { done: true }),
+      patch(`${V}/learning/modules/{{module}}`, { title: 'Introduction', done: false }),
+      patch(`${V}/learning/modules/{{module}}`, { done: 'yes' }),
+      patch(`${V}/learning/modules/{{module}}`, { done: true }, { as: 'jwt-ben' }),
+      patch(`${V}/learning/courses/{{course}}`, { status: 'done', url: null }),
+      patch(`${V}/learning/courses/{{course}}`, { url: 'http://plain.test' }),
+      patch(`${V}/learning/courses/${NO_ID}`, { title: 'None' }),
+      get(`${V}/learning/courses`),
+      get(`${V}/learning/courses`, { as: 'jwt-ben' }),
+      del(`${V}/learning/modules/{{module}}`),
+      del(`${V}/learning/modules/{{module}}`),
+      del(`${V}/learning/courses/{{course}}`),
+      del(`${V}/learning/courses/{{course}}`),
+      get(`${V}/learning/courses`),
+    ],
+  },
+  {
+    name: 'bucket list',
+    steps: [
+      get(`${V}/bucket`),
+      post(`${F}/goals`, { title: 'Siargao', targetCentavos: 500000, startDate: '2026-07-01', deadline: '2026-12-01', backingAccount: 'BPI' }, save('goal', 'data.id')),
+      post(`${V}/bucket`, { title: ' See Siargao ', category: 'travel', targetYear: 2027, costCentavos: 1500000, savingsGoalId: '{{goal}}', note: ' with friends ' }, save('item', 'data.item.id')),
+      post(`${V}/bucket`, { title: 'Learn to swim' }),
+      post(`${V}/bucket`, { title: '', costCentavos: 1.5, targetYear: 1990 }),
+      post(`${V}/bucket`, { title: 'Not my goal', savingsGoalId: NO_ID }),
+      patch(`${V}/bucket/{{item}}`, { done: true }),
+      patch(`${V}/bucket/{{item}}`, { doneOn: '2026-07-01', note: null }),
+      patch(`${V}/bucket/{{item}}`, { done: 'x' }),
+      patch(`${V}/bucket/{{item}}`, { title: 'Mine now' }, { as: 'jwt-ben' }),
+      post(`${V}/bucket/{{item}}/photo/upload-url`, { mimeType: 'image/webp', byteSize: 9000 }, save('key', 'data.storageKey')),
+      post(`${V}/bucket/{{item}}/photo/upload-url`, { mimeType: 'image/png', byteSize: 9000 }),
+      post(`${V}/bucket/{{item}}/photo/upload-url`, { mimeType: 'image/webp', byteSize: 9000 }, { as: 'jwt-ben' }),
+      put(`${V}/bucket/{{item}}/photo`, { storageKey: `${BEN}/bucket/{{item}}/x.webp` }),
+      put(`${V}/bucket/{{item}}/photo`, { storageKey: '{{key}}' }),
+      put(`${V}/bucket/{{item}}/photo`, { storageKey: 'x' }),
+      get(`${V}/bucket`),
+      get(`${V}/bucket`, { as: 'jwt-ben' }),
+      del(`${V}/bucket/{{item}}/photo`),
+      patch(`${V}/bucket/{{item}}`, { done: false }),
+      del(`${V}/bucket/{{item}}`),
+      del(`${V}/bucket/{{item}}`),
+      get(`${V}/bucket`),
+    ],
+  },
+  {
+    name: 'achievements, cravings and letters',
+    steps: [
+      get(`${V}/achievements`),
+      post(`${V}/achievements`, { title: ' Dean\'s list ', kind: 'award', achievedOn: '2026-06-30', proofUrl: 'https://school.test/list', note: 'Salamat Ma' }, save('win', 'data.achievement.id')),
+      post(`${V}/achievements`, { title: 'First 5K', achievedOn: DAY }),
+      post(`${V}/achievements`, { title: 'Tomorrow', achievedOn: '2026-07-16' }),
+      post(`${V}/achievements`, { title: 'Bad link', achievedOn: DAY, proofUrl: 'http://school.test' }),
+      post(`${V}/achievements`, { title: '', kind: 'x', achievedOn: 'x' }),
+      put(`${V}/achievements/{{win}}`, { title: 'Dean\'s list', kind: 'award', achievedOn: '2026-06-29', proofUrl: null }),
+      put(`${V}/achievements/{{win}}`, { title: 'Mine', achievedOn: DAY }, { as: 'jwt-ben' }),
+      put(`${V}/achievements/${NO_ID}`, { title: 'None', achievedOn: DAY }),
+      post(`${V}/achievements/{{win}}/photo/upload-url`, { mimeType: 'image/webp', byteSize: 9000 }, save('proof', 'data.storageKey')),
+      post(`${V}/achievements/{{win}}/photo/upload-url`, { mimeType: 'image/webp', byteSize: 9000000 }),
+      post(`${V}/achievements/{{win}}/photo/upload-url`, { mimeType: 'image/webp', byteSize: 9000 }, { as: 'jwt-ben' }),
+      put(`${V}/achievements/{{win}}/photo`, { storageKey: `${BEN}/achievements/{{win}}/x.webp` }),
+      put(`${V}/achievements/{{win}}/photo`, { storageKey: '{{proof}}' }),
+      get(`${V}/achievements`),
+      get(`${V}/achievements`, { as: 'jwt-ben' }),
+      del(`${V}/achievements/{{win}}/photo`),
+      get(`${V}/cravings`),
+      get(`${V}/cravings?year=1999`),
+      post(`${V}/cravings`, { item: ' Milk tea ', price: 120.5 }, save('tea', 'data.craving.id')),
+      post(`${V}/cravings`, { item: 'Shoes', price: 2500, wantedOn: '2025-12-01' }, save('shoes', 'data.craving.id')),
+      post(`${V}/cravings`, { item: 'Later', price: 1, wantedOn: '2026-07-16' }),
+      post(`${V}/cravings`, { item: '', price: -1 }),
+      put(`${V}/cravings/{{tea}}/decision`, { status: 'resisted' }),
+      put(`${V}/cravings/{{shoes}}/decision`, { status: 'bought' }),
+      put(`${V}/cravings/{{tea}}/decision`, { status: 'maybe' }),
+      put(`${V}/cravings/{{tea}}/decision`, { status: 'bought' }, { as: 'jwt-ben' }),
+      get(`${V}/cravings?year=2026`),
+      get(`${V}/cravings?year=2025`),
+      put(`${V}/cravings/{{tea}}/decision`, { status: 'waiting' }),
+      del(`${V}/cravings/{{tea}}`),
+      del(`${V}/cravings/{{tea}}`),
+      get(`${V}/letters/2026`),
+      put(`${V}/letters/2026`, { body: ' Dear me, kaya mo yan. ' }),
+      put(`${V}/letters/2026`, { body: '' }),
+      put(`${V}/letters/2027`, { body: 'Too soon' }),
+      put(`${V}/letters/nope`, { body: 'x' }),
+      get(`${V}/letters/2026`),
+      get(`${V}/letters/2026`, { as: 'jwt-ben' }),
+      del(`${V}/achievements/{{win}}`),
+      del(`${V}/achievements/{{win}}`),
+    ],
+  },
+  {
+    name: 'an opened letter',
+    now: '2026-12-02T04:00:00.000Z',
+    seed: 'letter',
+    steps: [get(`${V}/letters/2026`), put(`${V}/letters/2026`, { body: 'Too late' }), put(`${V}/letters/2027`, { body: 'Next year' }), get(`${V}/letters/2027`)],
+  },
+  {
+    name: 'export',
+    seed: 'export',
+    steps: [
+      get('/api/v1/export', { as: null }),
+      get('/api/v1/export'),
+      get('/api/v1/export', { as: 'jwt-ben' }),
+    ],
+  },
+  {
+    name: 'expense categories',
+    upstream: [groq({ unused: true })],
+    steps: [
+      post(`${A}/categorize-expense`, { description: 'Angkas to school', amountCentavos: 8500, categories: CATEGORIES }),
+      post(`${A}/categorize-expense`, { description: 'iced coffee', merchant: null, useSubcategories: false, categories: CATEGORIES }),
+      post('/api/categorize-expense', { description: 'zzzz', categories: CATEGORIES }),
+      post(`${A}/categorize-expense`, { description: '', categories: [] }),
+      post(`${A}/categorize-expense`, '{oops', { raw: true }),
+      post(`${A}/categorize-expense`, { description: 'x', categories: CATEGORIES }, { as: null }),
+    ],
+  },
+  {
+    name: 'expense categories from Gemini',
+    env: { GEMINI_API_KEY: 'test-gemini-key' },
+    upstream: [gemini({ category: 'Transport', category_confidence: 1.4, subcategory: 'Motor Taxi', subcategory_confidence: 0.8 })],
+    steps: [
+      post(`${A}/categorize-expense`, { description: 'sakay', merchant: 'Angkas', examples: [{ description: 'habal', categoryKey: 'transport', subcategoryKey: 'motor_taxi' }], categories: CATEGORIES }),
+      post(`${A}/categorize-expense`, { description: 'sakay', useSubcategories: false, categories: CATEGORIES }),
+    ],
+  },
+  {
+    name: 'expense categories when Gemini invents one',
+    env: { GEMINI_API_KEY: 'test-gemini-key' },
+    upstream: [gemini({ category: 'invented', category_confidence: 1 })],
+    steps: [
+      post(`${A}/categorize-expense`, { description: 'zzzz', categories: CATEGORIES }),
+      post(`${A}/categorize-expense`, { description: 'grab to work', categories: CATEGORIES }),
+    ],
+  },
+  ...[[403, 'refused'], [429, 'is busy'], [500, 'fails']].map(([status, word]) => ({
+    name: `Gemini ${word}`,
+    env: { GEMINI_API_KEY: 'test-gemini-key', GROQ_API_KEY: '' },
+    upstream: [{ match: 'generativelanguage', status, body: { error: { message: 'secret detail' } } }],
+    steps: [
+      post(`${A}/categorize-expense`, { description: 'zzzz', categories: CATEGORIES }),
+      post(`${A}/analyze-note`, { content: 'Hay nako.' }),
+    ],
+  })),
+  {
+    name: 'expense categories from the backup',
+    env: { FALLBACK_LLM_BASE_URL: 'https://backup.test/v1', FALLBACK_LLM_API_KEY: 'test-backup-key', FALLBACK_LLM_MODELS: 'small', GROQ_API_KEY: '' },
+    upstream: [{ match: 'backup.test', body: { choices: [{ message: { content: '{"category":"food","category_confidence":0.7,"subcategory":null,"subcategory_confidence":0}' } }] } }],
+    steps: [
+      post(`${A}/categorize-expense`, { description: 'sinigang', categories: CATEGORIES }),
+      // Diary text never goes to the backup.
+      post(`${A}/analyze-note`, { content: 'Hay nako.' }),
+    ],
+  },
+  {
+    name: 'diary mood',
+    upstream: [groq({ mood: 'Yearning', language: 'Taglish', energy: 'extreme', summary: ` ${'Soft. '.repeat(60)}`, themes: ['love', 5, 'home', 'rain', 'sea'] })],
+    steps: [
+      post(`${A}/analyze-note`, { content: 'Miss ko na siya.', personalContext: 'Student' }),
+      post('/api/analyze-note', { text: 'Miss ko na siya.' }),
+      post(`${A}/analyze-note`, { content: '   ' }),
+      post(`${A}/analyze-note`, { content: 5 }),
+      post(`${A}/analyze-note`, { content: 'x' }, { as: null }),
+    ],
+  },
+  {
+    name: 'diary mood from Gemini',
+    env: { GEMINI_API_KEY: 'test-gemini-key' },
+    upstream: [groq({ nothing: 'useful' }), gemini({ mood: 'Hangry', language: 'Bisaya', energy: 'low', summary: 'Rest well.', themes: 'x' })],
+    steps: [post(`${A}/analyze-note`, { content: 'Gutom.' })],
+  },
+  {
+    name: 'diary mood without any AI',
+    env: { GROQ_API_KEY: '' },
+    steps: [post(`${A}/analyze-note`, { content: 'Hello.' })],
+  },
+  {
+    name: 'songs without a catalog',
+    steps: [
+      post(`${A}/recommend-songs`, { content: 'Finally free! Dancing with friends.', mood: 'Happy', energy: 'high', themes: ['friends'], songLanguagePreference: 'OPM' }),
+      post(`${A}/recommend-songs`, { mood: 'Sad', songLanguagePreference: 'Korean', likedSongs: [{ title: 'Multo', artist: 'Cup of Joe', mood: 'Sad' }], dislikedSongs: [{ title: 'Through the Night', artist: 'IU' }], excludeTitles: ['Spring Day'], tasteProfile: { favoriteArtists: ['IU'], favoriteGenres: ['K-Pop'] } }),
+      post(`${A}/recommend-songs`, 'null', { raw: true }),
+      post(`${A}/recommend-songs`, { mood: 'Hangry' }),
+      get(`${A}/search-songs`),
+      get(`${A}/search-songs?q=multo`),
+      get('/api/search-songs?q=zzzz'),
+      get(`${A}/trending-songs`),
+      get(`${A}/song-lyrics?title=Multo&artist=Cup%20of%20Joe`),
+      get(`${A}/song-lyrics?title=Multo`),
+      get('/api/song-preview?title=Multo&artist=Cup%20of%20Joe'),
+      get(`${A}/song-preview?artist=x`),
+      get(`${A}/trending-songs`, { as: null }),
+    ],
+  },
+  {
+    name: 'songs from the catalogs',
+    env: { NODE_ENV: 'development', GEMINI_API_KEY: '', LASTFM_API_KEY: '' },
+    upstream: [
+      groq({ summary: 'Songs to breathe.', songs: [
+        { title: 'Multo', artist: 'Cup of Joe', language: 'OPM', whyItFits: 'Haunted by a memory.' },
+        { title: 'Made Up Song', artist: 'Nobody', language: 'English', whyItFits: 'x' },
+        { title: 'Multo', artist: 'Cup of Joe', language: 'OPM', whyItFits: 'Again' },
+      ] }),
+      { match: 'rss.marketingtools', body: { feed: { results: [{ id: '11', name: 'Multo', artistName: 'Cup of Joe', artworkUrl100: 'https://is1-ssl.mzstatic.com/a/100x100bb.jpg', url: 'https://music.apple.com/ph/song/11', genres: [{ name: 'OPM' }] }, { id: '12', name: 'Golden', artistName: 'HUNTR/X', url: 'https://music.apple.com/ph/song/12', genres: [{ name: 'K-Pop' }] }] } } },
+      { match: 'itunes.apple.com/lookup', body: { results: [{ trackId: 11, previewUrl: 'https://audio.test/11.m4a', trackTimeMillis: 238000, collectionName: 'Silakbo' }] } },
+      { match: 'itunes.apple.com/search', body: { results: [{ trackId: 11, trackName: 'Multo', artistName: 'Cup of Joe', collectionName: 'Silakbo', trackTimeMillis: 238000, previewUrl: 'https://audio.test/11.m4a', artworkUrl100: 'https://is1-ssl.mzstatic.com/a/100x100bb.jpg', trackViewUrl: 'https://music.apple.com/ph/song/11' }] } },
+      { match: 'api.deezer.com', body: { data: [{ id: 21, title: 'Multo', duration: 238, preview: 'https://cdn.test/21.mp3', link: 'https://www.deezer.com/track/21', artist: { name: 'Cup of Joe' }, album: { title: 'Silakbo', cover_medium: 'https://cdn.test/21.jpg' } }] } },
+      { match: 'lrclib.net', body: { id: 1, trackName: 'Multo', artistName: 'Cup of Joe', duration: 238, syncedLyrics: '[00:01.00] La\n[00:05.50] La la', plainLyrics: 'La\nLa la', instrumental: false } },
+    ],
+    steps: [
+      get(`${A}/trending-songs`),
+      get(`${A}/search-songs?q=multo%20cup%20of%20joe`),
+      get(`${A}/song-preview?title=Multo&artist=Cup%20of%20Joe`),
+      get(`${A}/song-lyrics?title=Multo&artist=Cup%20of%20Joe&album=Silakbo`),
+      post(`${A}/recommend-songs`, { content: 'Naaalala ko siya.', mood: 'Yearning', songLanguagePreference: 'OPM' }),
+    ],
+  },
+  {
+    name: 'Spotify sign-in',
+    upstream: [
+      { match: 'accounts.spotify.com/api/token', body: { access_token: 'sp-access', refresh_token: 'sp-refresh', expires_in: 60 } },
+      { match: 'api.spotify.com/v1/me', body: { display_name: 'Ana </script><b>', product: 'free' } },
+    ],
+    steps: [
+      get('/api/spotify/start', { as: null }),
+      get('/api/spotify/start?clientId=short', { as: null }),
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=https%3A%2F%2Fevil.test`, { as: null }),
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=javascript%3Aalert(1)`, { as: null }),
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=http%3A%2F%2F127.0.0.1%3A3000&handoffId=handoff-abc-123`, { as: null, saveLocation: 'spotify' }),
+      get('/api/spotify/result?handoffId=handoff-abc-123', { as: null }),
+      get('/spotify-callback?state={{spotify|state}}&code=abc', { as: null }),
+      get('/api/spotify/result?handoffId=handoff-abc-123', { as: null, cookies: false }),
+      get('/api/spotify/result?handoffId=handoff-abc-123', { as: null }),
+      get('/api/spotify/result?handoffId=handoff-abc-123', { as: null }),
+      // Local development: the popup and the app do not share cookies.
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=http%3A%2F%2Flocalhost%3A3000&handoffId=handoff-local-1`, { as: null, saveLocation: 'spotify' }),
+      get('/spotify-callback?state={{spotify|state}}&error=access_denied', { as: null }),
+      get('/api/spotify/result?handoffId=handoff-local-1', { as: null, cookies: false }),
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=http%3A%2F%2F127.0.0.1%3A3000&handoffId=handoff-abc-456`, { as: null, saveLocation: 'spotify' }),
+      get('/spotify-callback?state={{spotify|state}}', { as: null }),
+      get('/api/spotify/result?handoffId=handoff-abc-456', { as: null, wait: 6 }),
+    ],
+  },
+  {
+    name: 'Spotify refuses the code',
+    upstream: [{ match: 'accounts.spotify.com/api/token', status: 400, body: { error: 'invalid_grant', error_description: 'Invalid authorization code' } }],
+    steps: [
+      get(`/api/spotify/start?clientId=${SPOTIFY}&returnOrigin=http%3A%2F%2F127.0.0.1%3A3000&handoffId=handoff-abc-789`, { as: null, saveLocation: 'spotify' }),
+      get('/spotify-callback?state={{spotify|state}}&code=old', { as: null }),
+      get('/api/spotify/result?handoffId=handoff-abc-789', { as: null }),
+    ],
+  },
+]
+  .map((s) => ({ now: NOW, ...s }))
+  .filter((s) => s.name.includes(only));
 
 // ---- One clock and no real network ----
 const RealDate = Date;
@@ -638,6 +1104,25 @@ const { createApp } = await import('../../../apps/api/src/app.ts');
 const { loadServerConfig } = await import('../../../apps/api/src/config.ts');
 const { getDefaultSecurityHeaderPairs } = await import('../../../apps/api/src/hono/security.ts');
 const { CHESTY_CLOSET_CATALOG } = await import('../../../packages/domain/src/companion.ts');
+const { encryptText } = await import('../../../apps/api/src/services/crypto.ts');
+const { hashPinScrypt } = await import('../../../apps/api/src/services/pin.ts');
+
+// Rows as apps/api saves them: the Dart server must be able to read these.
+const sealed = (text) => encryptText(text, env.DIARY_ENCRYPTION_KEY);
+const letter = { user_id: ANA, year: 2026, body_ciphertext: sealed('Dear me, kaya mo yan. ☀'), written_on: DAY, opens_on: '2026-12-01' };
+const seeds = {
+  pin: {
+    notes_security: [{ user_id: ANA, pin_hash: await hashPinScrypt('2468'), is_configured: true }],
+    diary_entries: [{ id: OLD_ENTRY, user_id: ANA, title: sealed('Lihim'), date: DAY, content: '', body_ciphertext: sealed('Salamat sa araw na ito. ☀'), location: sealed('Bahay'), ai_summary: sealed('Warm.'), ai_themes: [sealed('family')], mood: 'Grateful', mood_source: 'user', created_at: 1784000000000, updated_at: 1784000000000 }],
+  },
+  letter: { future_letters: [letter] },
+  export: {
+    diary_entries: [{ id: OLD_ENTRY, user_id: ANA, title: sealed('Lihim'), date: DAY, content: '', body_ciphertext: sealed('Stays behind the PIN'), mood: 'Sad', created_at: 1784000000000, updated_at: 1784000000000 }],
+    achievements: [{ id: NO_ID, user_id: ANA, title: 'Graduated', kind: 'milestone', achieved_on: '2026-06-30', note_ciphertext: sealed('Salamat') }],
+    cravings: [{ user_id: ANA, item: 'Milk tea', price: 120.5, wanted_on: DAY, status: 'waiting' }],
+    future_letters: [letter, { ...letter, year: 2025, body_ciphertext: sealed('Opened already'), written_on: '2025-07-01', opens_on: '2025-12-01' }],
+  },
+};
 const paid = CHESTY_CLOSET_CATALOG.filter((i) => i.costStars > 0).sort((a, b) => a.costStars - b.costStars);
 
 const read = (value, where) => where.split('.').reduce((v, key) => v?.[key], value);
@@ -646,8 +1131,9 @@ const known = ['content-security-policy', 'cross-origin-opener-policy', 'referre
 for (const scenario of scenarios) {
   upstream = scenario.upstream ?? [];
   clock = RealDate.parse(scenario.now);
+  if (typeof scenario.seed === 'string') scenario.seed = seeds[scenario.seed];
   await realFetch(`${base}/__reset`, { method: 'POST', body: JSON.stringify(scenario) });
-  const { honoApp } = createApp({ config: loadServerConfig(env), enableRateLimits: false });
+  const { honoApp } = createApp({ config: loadServerConfig({ ...env, ...scenario.env }), enableRateLimits: false });
   const vars = { cheap: paid[0].id, dear: paid.at(-1).id };
   scenario.vars = { ...vars };
   const fill = (text) =>
@@ -655,14 +1141,20 @@ for (const scenario of scenarios) {
       query ? encodeURIComponent(new URL(vars[name]).searchParams.get(query)) : vars[name]
     );
   const steps = [];
+  const jar = {};
   for (const [method, url, body, more = {}] of scenario.steps) {
     const headers = { ...more.headers };
     if (more.as !== null) headers.authorization = `Bearer ${more.as ?? 'jwt-ana'}`;
+    clock += (more.wait ?? 0) * 60_000;
+    const cookies = more.cookies === false ? '' : Object.entries(jar).map((c) => c.join('=')).join('; ');
     if (body !== undefined) headers['content-type'] = 'application/json';
     const text = body === undefined ? undefined : more.raw ? body : JSON.stringify(body);
     const response = await honoApp.request(fill(url), {
       method,
-      headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, fill(v)])),
+      headers: {
+        ...Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, fill(v)])),
+        ...(cookies ? { cookie: cookies } : {}),
+      },
       body: text === undefined ? undefined : fill(text),
     });
     const answer = await response.text();
@@ -672,6 +1164,13 @@ for (const scenario of scenarios) {
     } catch {
       json = answer;
     }
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie) {
+      const [, name, value] = /^([^=]+)=([^;]*)/.exec(setCookie);
+      if (value) jar[name] = value;
+      else delete jar[name];
+    }
+    if (more.saveLocation) vars[more.saveLocation] = response.headers.get('location');
     for (const [name, where] of Object.entries(more.save ?? {})) {
       vars[name] = read(json, where);
       if (!vars[name]) {
@@ -686,8 +1185,13 @@ for (const scenario of scenarios) {
       headers,
       ...(text === undefined ? {} : { body: text }),
       ...(more.save ? { save: more.save } : {}),
+      ...(more.saveLocation ? { saveLocation: more.saveLocation } : {}),
+      ...(more.cookies === false ? { cookies: false } : {}),
+      ...(more.wait ? { wait: more.wait } : {}),
       status: response.status,
       answer: json,
+      // Only its length: the value is random.
+      ...(setCookie ? { setCookie: setCookie.replace(/=([^;]*)/, (_, value) => `=${value.length}`) } : {}),
       ...(response.headers.get('location') ? { location: response.headers.get('location') } : {}),
       ...(more.headersToo
         ? { answerHeaders: Object.fromEntries(known.map((k) => [k, response.headers.get(k)])) }
@@ -699,8 +1203,12 @@ for (const scenario of scenarios) {
 const productionHeaders = Object.fromEntries(
   getDefaultSecurityHeaderPairs({ isProd: true, supabaseUrl: env.SUPABASE_URL }).map(([k, v]) => [k.toLowerCase(), v])
 );
+const { honoApp: wholeApp } = createApp({ config: loadServerConfig(env), enableRateLimits: false });
+const routes = [
+  ...new Set(wholeApp.routes.filter((r) => r.method !== 'ALL').map((r) => `${r.method} ${r.path}`)),
+].sort();
 fake.stdin.end(); // The fake stops when its input closes.
-fs.writeFileSync(out, `${JSON.stringify({ env, productionHeaders, scenarios }, null, 1)}\n`);
+if (!only) fs.writeFileSync(out, `${JSON.stringify({ env, productionHeaders, routes, scenarios }, null, 1)}\n`);
 const all = scenarios.flatMap((s) => s.steps.map((x) => [s.name, x]));
 console.log(`${all.length} requests recorded`);
 if (process.argv.includes('--show')) {

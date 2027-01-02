@@ -5,6 +5,9 @@ import 'package:chestlist_dart/chestlist_dart.dart';
 import 'package:shelf/shelf.dart';
 
 const String anonKey = 'test-anon-key';
+
+/// Everyone's account password.
+const String testPassword = 'correct horse';
 const String serviceKey = 'test-service-key';
 
 /// The people tests sign in as, by bearer token.
@@ -77,9 +80,6 @@ class FakeSupabase {
     for (final path in <String>['$repoRoot/supabase/schema.sql', ...files]) {
       _readSql(File(path).readAsStringSync());
     }
-    // schema.sql still says "not null", but docs/DATABASE.md has null for
-    // everything except adjustments (docs/DATABASE.md), as the RPCs rely on.
-    _tables['transactions']!.columns['direction']!.required = false;
   }
 
   final Map<String, _Table> _tables = <String, _Table>{};
@@ -376,6 +376,7 @@ class FakeSupabase {
     final body = text.isEmpty ? null : jsonDecode(text);
     try {
       if (path == '/auth/v1/user') return _user(bearer);
+      if (path == '/auth/v1/token') return _signIn(body! as Json);
       if (path.startsWith('/storage/v1/')) {
         return _storage(path, request.method, body);
       }
@@ -412,6 +413,24 @@ class FakeSupabase {
     return user == null
         ? _json(401, <String, Object?>{'message': 'invalid JWT'})
         : _json(200, <String, Object?>{'id': user.id, 'email': user.email});
+  }
+
+  Response _signIn(Json body) {
+    final MapEntry(key: token, value: user) = testUsers.entries.firstWhere(
+      (u) => u.value.email == body['email'],
+    );
+    return body['password'] == testPassword
+        ? _json(200, <String, Object?>{
+            'access_token': token,
+            'token_type': 'bearer',
+            'expires_in': 3600,
+            'refresh_token': 'refresh',
+            'user': <String, Object?>{'id': user.id, 'email': user.email},
+          })
+        : _json(400, <String, Object?>{
+            'code': 'invalid_credentials',
+            'message': 'Invalid login credentials',
+          });
   }
 
   Response _storage(String path, String method, Object? body) {
