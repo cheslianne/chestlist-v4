@@ -827,3 +827,13 @@ This log is the permanent record of every product and technical decision. Do not
   2. A running month is compared with the same days of the month before, because a whole month against two days says nothing. Finished months are compared whole.
   3. More or less is written in words and is not colored good or bad. The weekly allowance stays the only budget.
 - **Consequences:** No migration and no API change. `compareMonthSpending()` in `@chestlist/domain/budget` does the math from expenses already loaded.
+
+### ADR-089 — Reuse Meals
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-063`)
+- **Context:** Every week of Meals starts with 35 empty boxes that had to be typed one by one.
+- **Decision:**
+  1. Copy last week repeats each meal on the same weekday, planned or eaten. It fills only empty boxes from today on, never replaces one, and has Undo.
+  2. Planning a meal lists Your usual: the titles logged most often under that meal. Tapping one saves it.
+  3. Favorites are counted from logged expenses, not starred, so there is nothing to keep up to date.
+- **Consequences:** No migration and no API change. Meals are saved through the existing endpoint, five at a time.
