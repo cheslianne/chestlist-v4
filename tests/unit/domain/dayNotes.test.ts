@@ -4,6 +4,7 @@ import {
   firstThingTitle,
   hasDayNotes,
   pastDayNotes,
+  pastDaySummary,
   planFirstThing,
   type DayNotes,
 } from '@chestlist/domain/dayNotes';
@@ -26,6 +27,16 @@ const task = (id: string, title: string, status: 'not_started' | 'done' = 'not_s
 });
 
 describe('notes and end of day (ADR-092)', () => {
+  it('sums up a past day by its win, or else by the first thing written', () => {
+    const day = notes(DAY, { dailyNotes: 'Bring the form', eodWin: ' Ran 9 km ' });
+    expect(pastDaySummary(day)).toEqual({ field: 'eodWin', text: 'Ran 9 km', more: 1 });
+    expect(pastDaySummary(notes(DAY, { eodGratitude: 'Sisig' }))).toEqual({
+      field: 'eodGratitude',
+      text: 'Sisig',
+      more: 0,
+    });
+  });
+
   it('counts a day as saved only when something is written', () => {
     expect(hasDayNotes(notes(DAY))).toBe(false);
     expect(hasDayNotes(notes(DAY, { eodWin: '  ' }))).toBe(false);

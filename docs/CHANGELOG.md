@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Fixed
+- **Notes and end of day card is easier to read (`ADR-092`):** entries use the clean sans-serif at 16px and labels are darker. Edit is quiet, Add to tasks is softly tinted, and a divider separates earlier days. Each earlier day is one row to tap, with a short date, its win (or first entry) and how many more entries it has.
 - **Planner notes go somewhere (`ADR-092`):** saved notes look saved, with Edit. First thing tomorrow becomes a task on the next day, where before it was shown nowhere. Notes, wins and gratitude from the last 30 days are listed under the card.
 - **Saved mood notes look saved:** in Mood & Patterns the note stayed in its box with the Save button active, and older notes could not be read anywhere. A saved note now shows as text with Edit, and Your notes lists the last 30 days under the mood calendar.
 - **Energy battery matches its level (`ADR-085`):** 50% fills half of the battery, where it used to light three of four cells.

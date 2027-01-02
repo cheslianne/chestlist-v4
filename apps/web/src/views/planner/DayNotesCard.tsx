@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { Check, ChevronDown, ChevronRight, ChevronUp, Plus } from 'lucide-react';
 import {
   DAY_NOTE_FIELDS,
   findFirstThingTask,
   hasDayNotes,
+  PAST_NOTES_DAYS,
+  pastDaySummary,
   planFirstThing,
   type DayNoteField,
   type DayNotes,
@@ -41,14 +44,15 @@ const PAST_LABEL: Record<DayNoteField, string> = {
   dailyNotes: 'Notes',
   eodWin: 'Win',
   eodGratitude: 'Gratitude',
-  eodTomorrowPlan: 'First thing the next day',
+  eodTomorrowPlan: 'First thing',
 };
 
-const NoteText: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="font-hand text-[19px] leading-snug text-[var(--c-tertiary)] whitespace-pre-wrap [overflow-wrap:anywhere]">
-    {children}
-  </p>
-);
+/* One sans-serif for everything but the card title: labels small and semibold, entries 16px. */
+const LABEL =
+  'text-[13px] leading-5 font-semibold text-[color-mix(in_srgb,var(--c-tertiary)_50%,var(--c-muted))]';
+const ENTRY = 'text-[16px] leading-[1.5] text-[var(--c-tertiary)] [overflow-wrap:anywhere]';
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c-primary-btn)]';
 
 interface DayNotesCardProps {
   /** The day's saved notes. Mount again (key) for another day. */
@@ -85,6 +89,10 @@ export const DayNotesCard: React.FC<DayNotesCardProps> = ({
   const nextDayIsPast = nextDay < getManilaDateString();
   const firstThingTask = findFirstThingTask(tasks, nextDay, plan.eodTomorrowPlan);
   const shownPast = showAll ? pastNotes : pastNotes.slice(0, FIRST_SHOWN);
+  const onlyWins = pastNotes.every((day) => {
+    const { field, more } = pastDaySummary(day);
+    return field === 'eodWin' && more === 0;
+  });
   const isChanged = DAY_NOTE_FIELDS.some((f) => draft[f].trim() !== base[f].trim());
 
   const startEditing = () => {
@@ -174,10 +182,10 @@ export const DayNotesCard: React.FC<DayNotesCardProps> = ({
           onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
             change(field, e.target.value),
         };
-        const look = 'chest-input font-hand min-h-11 px-3.5 py-2 text-[19px] leading-snug w-full';
+        const look = 'chest-input min-h-11 w-full px-3.5 py-2 text-[16px] leading-[1.5]';
         return (
           <label key={field} className="block space-y-1">
-            <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">{label}</span>
+            <span className={LABEL}>{label}</span>
             {field === 'dailyNotes' ? (
               <textarea
                 {...shared}
@@ -216,16 +224,12 @@ export const DayNotesCard: React.FC<DayNotesCardProps> = ({
           <h3 id="day-notes-heading" className="chest-section-title">
             Notes and end of day
           </h3>
-          {!showForm && (
-            <p className="text-[13px] font-semibold text-[var(--c-muted)]">
-              Saved for {friendlyDate(plan.planDate)}
-            </p>
-          )}
+          {!showForm && <p className={LABEL}>Saved for {friendlyDate(plan.planDate)}</p>}
         </div>
         {!showForm && (
           <StitchButton
-            variant="outlined"
-            size="sm"
+            variant="ghost"
+            className="-mt-2 -mr-3 px-3"
             onClick={startEditing}
             autoFocus={focusEdit}
             onBlur={() => setFocusEdit(false)}
@@ -237,32 +241,32 @@ export const DayNotesCard: React.FC<DayNotesCardProps> = ({
       </div>
 
       {!showForm ? (
-        <dl className="space-y-3">
+        <dl className="space-y-4">
           {DAY_NOTE_FIELDS.filter((f) => plan[f].trim()).map((field) => (
             <div key={field}>
-              <dt className="text-[13px] font-semibold text-[var(--c-muted)]">
-                {FIELDS[field].label}
-              </dt>
+              <dt className={LABEL}>{FIELDS[field].label}</dt>
               <dd>
-                <NoteText>{plan[field]}</NoteText>
+                <p className={`${ENTRY} whitespace-pre-wrap`}>{plan[field]}</p>
                 {field === 'eodTomorrowPlan' &&
                   (firstThingTask ? (
                     <button
                       type="button"
                       onClick={() => onSelectDate(nextDay)}
-                      className="inline-flex min-h-8 cursor-pointer items-center text-[13px] font-semibold text-[var(--c-tertiary)] underline decoration-[var(--c-border-strong)] underline-offset-4 pointer-coarse:min-h-11"
+                      className={`-mx-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] px-3 text-left text-[14px] font-semibold text-[var(--c-primary-ink)] transition-colors hover:bg-[var(--c-primary-soft)] ${FOCUS}`}
                     >
-                      In your tasks for {friendlyDate(nextDay)}
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      In your tasks for {friendlyDate(nextDay, 'short')}
+                      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                   ) : (
                     !nextDayIsPast && (
                       <StitchButton
-                        variant="outlined"
-                        size="sm"
-                        className="mt-1.5"
+                        variant="tinted"
+                        className="mt-2"
                         disabled={busy}
                         onClick={() => void handleAddFirstThing()}
                       >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
                         {busy ? 'Adding…' : `Add to tasks for ${friendlyDate(nextDay, 'short')}`}
                       </StitchButton>
                     )
@@ -280,40 +284,65 @@ export const DayNotesCard: React.FC<DayNotesCardProps> = ({
       )}
 
       {pastNotes.length > 0 && (
-        <section aria-labelledby="past-notes-heading" className="space-y-1">
-          <h4 id="past-notes-heading" className="font-display text-[17px] text-[var(--c-tertiary)]">
-            Earlier notes, last 30 days
+        <section
+          aria-labelledby="past-notes-heading"
+          className="mt-7 border-t border-[var(--c-border)] pt-6"
+        >
+          <h4 id="past-notes-heading" className={`${LABEL} mb-1`}>
+            {onlyWins ? 'Recent wins' : 'Earlier notes'} · Last {PAST_NOTES_DAYS} days
           </h4>
-          <ul className="divide-y divide-[var(--c-border)]">
-            {shownPast.map((day) => (
-              <li key={day.planDate} className="py-2">
-                <button
-                  type="button"
-                  onClick={() => onSelectDate(day.planDate)}
-                  aria-label={`Open ${friendlyDate(day.planDate)}`}
-                  className="inline-flex min-h-8 cursor-pointer items-center text-[13px] font-semibold text-[var(--c-tertiary)] underline decoration-[var(--c-border-strong)] underline-offset-4 pointer-coarse:min-h-11"
-                >
-                  {friendlyDate(day.planDate)}
-                </button>
-                {DAY_NOTE_FIELDS.filter((f) => day[f].trim()).map((field) => (
-                  <div key={field} className="mt-1">
-                    <p className="text-[13px] font-medium text-[var(--c-muted)]">
-                      {PAST_LABEL[field]}
-                    </p>
-                    <NoteText>{day[field]}</NoteText>
-                  </div>
-                ))}
-              </li>
-            ))}
+          <ul className="-mx-3">
+            {shownPast.map((day) => {
+              const { field, text, more } = pastDaySummary(day);
+              return (
+                <li key={day.planDate}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDate(day.planDate)}
+                    className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-left transition-colors hover:bg-[var(--c-primary-soft)] ${FOCUS}`}
+                  >
+                    <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
+                      <span className={`${LABEL} block shrink-0 sm:w-24`}>
+                        <span className="sr-only">Open </span>
+                        {/* Thirty days never repeat a date, so the year is left out. */}
+                        {friendlyDate(day.planDate, 'short', day.planDate)}
+                      </span>{' '}
+                      <span className={`${ENTRY} line-clamp-2 min-w-0 flex-1`}>
+                        {!onlyWins && (
+                          <span className="mr-2 inline-block rounded-full bg-[var(--c-soft)] px-2 text-[12px] leading-5 font-semibold">
+                            {PAST_LABEL[field]}
+                          </span>
+                        )}{' '}
+                        {text}
+                      </span>
+                    </span>{' '}
+                    {more > 0 && (
+                      <span className="shrink-0 text-[13px] font-medium text-[var(--c-muted)]">
+                        +{more} more
+                      </span>
+                    )}
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-[var(--c-muted)] group-hover:text-[var(--c-tertiary)]"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           {pastNotes.length > FIRST_SHOWN && (
             <StitchButton
               variant="ghost"
-              size="sm"
+              className="mt-2 w-full"
               aria-expanded={showAll}
               onClick={() => setShowAll((v) => !v)}
             >
               {showAll ? 'Show fewer' : `Show all ${pastNotes.length} days`}
+              {showAll ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
             </StitchButton>
           )}
         </section>

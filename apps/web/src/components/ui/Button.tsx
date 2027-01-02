@@ -9,6 +9,7 @@ import { cn } from '../../lib/cn';
  * - secondary: green, only for putting money into savings (ADR-087)
  * - inverted: a filled dark keycap
  * - outlined: a porcelain key
+ * - tinted: a soft flat fill, for a helpful next step beside text
  * - ghost: no key until pointed at
  */
 const stitchButtonVariants = cva(
@@ -23,6 +24,8 @@ const stitchButtonVariants = cva(
         inverted:
           'sk-btn [--key:var(--c-tertiary)] bg-[var(--c-tertiary)] text-[var(--c-on-tertiary)] hover:brightness-95',
         outlined: 'sk-raised text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]',
+        tinted:
+          'bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--c-primary)_22%,var(--c-primary-soft))]',
         ghost: 'bg-transparent transition-colors text-[var(--c-tertiary)] hover:bg-[var(--c-soft)]',
       },
       size: {
