@@ -132,8 +132,9 @@ The user starts using Chestlist daily on **January 1, 2027**; everything below "
 
 ## MOVE TO SVELTE, DART AND PL/PGSQL (`ADR-090`)
 
-- **Phase 1 (built, in review):** `apps/web-svelte` with the shared UI parts, app shell, landing, login and sign-up.
-- **Phase 2:** move the 8 spaces one at a time, and the first-login account setup.
+- **Phase 1 (done):** `apps/web-svelte` with the shared UI parts, app shell, landing, login and sign-up.
+- **Phase 2A (built, in review):** Overview, Finances, Planner, Quick add and first-use account setup.
+- **Phase 2B:** Energy & Cycle, Keepsakes, Library, Learning and Bucket list.
 - **Phase 3:** move API routes and `packages/domain` calculators to Dart, and atomic rules to PL/pgSQL.
 - **Phase 4:** switch the live site over, then remove `apps/web`, `apps/api` and `packages/domain`.
 

@@ -2,18 +2,20 @@
   import LogOut from '@lucide/svelte/icons/log-out';
   import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
   import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
+  import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { DOCK_SPACES, EXTRA_SPACES, spacePath } from '../spaces.js';
   import { session } from '../state/session.svelte.js';
   import Crest from '../ui/Crest.svelte';
+  import KeycapButton from '../ui/KeycapButton.svelte';
   import Medallion from '../ui/Medallion.svelte';
   import { createGlide } from '../ui/glide.svelte.js';
   import LookSwitches from './LookSwitches.svelte';
   import ThemePicker from './ThemePicker.svelte';
 
   /** `open(space)` returns the click handler for a space's link. */
-  let { current, open, onlogout } = $props();
+  let { current, open, onadd, onlogout } = $props();
 
   // Tablets start folded. A choice made by hand wins until the page reloads.
   const isWide = new MediaQuery('(min-width: 1024px)', true);
@@ -59,6 +61,17 @@
       {/if}
     </button>
   </div>
+
+  <KeycapButton
+    block
+    class="folio__add"
+    aria-label="Quick add: expense, task, check-in or diary"
+    title={isFolded ? 'Quick add' : undefined}
+    onclick={onadd}
+  >
+    <Plus size={18} strokeWidth={2} aria-hidden="true" />
+    <span class="folio-link__label">Quick add</span>
+  </KeycapButton>
 
   <nav bind:this={nav} class="folio__nav" aria-label="Spaces">
     <span class="sk-tab-active folio__pill" style={pill.style} aria-hidden="true"></span>

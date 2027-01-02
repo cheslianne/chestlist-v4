@@ -1,5 +1,6 @@
 <script>
-  import { errorMessage, sendPasswordReset } from '../auth.js';
+  import { sendPasswordReset } from '../auth.js';
+  import { errorMessage } from '../errors.js';
   import { showToast } from '../state/toast.svelte.js';
   import Dialog from '../ui/Dialog.svelte';
   import ErrorNote from '../ui/ErrorNote.svelte';

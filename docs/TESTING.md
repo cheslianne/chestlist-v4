@@ -97,7 +97,7 @@ tests/
 **Target Scripts (`package.json`):**
 - `npm run test` (`vitest run tests/unit`)
 - `npm run test:integration` (`vitest run tests/integration`)
-- `npm run test:web-svelte` (Svelte app: contrast in all 8 palettes, addresses, login storage)
+- `npm run test:web-svelte` (Svelte app: contrast in all 8 palettes, addresses, login storage, centavo totals, planner helpers, stores)
 - `npm run test:e2e` (`playwright test`)
 - `npm run test:evals`
 - `npm run typecheck` (`tsc --noEmit`)

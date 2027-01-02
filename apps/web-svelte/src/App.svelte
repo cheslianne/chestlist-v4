@@ -1,18 +1,19 @@
 <script>
   import AppShell from './lib/shell/AppShell.svelte';
   import NewPasswordDialog from './lib/front-door/NewPasswordDialog.svelte';
+  import ErrorNote from './lib/ui/ErrorNote.svelte';
   import Crest from './lib/ui/Crest.svelte';
   import SavedToast from './lib/ui/SavedToast.svelte';
   import { SIGNUPS_OPEN } from './lib/auth.js';
   import { isFrontDoorPath, parseFrontDoor, parseSpacePath } from './lib/spaces.js';
   import { goTo, route } from './lib/state/router.svelte.js';
+  import { hush } from './lib/state/peso.js';
   import { session } from './lib/state/session.svelte.js';
   import { toast } from './lib/state/toast.svelte.js';
   import { openedAuthLink } from './lib/supabase.js';
   import LandingView from './views/LandingView.svelte';
   import LoginView from './views/LoginView.svelte';
   import SignUpView from './views/SignUpView.svelte';
-  import SpaceView from './views/SpaceView.svelte';
 
   const TITLES = {
     landing: 'Chestlist: your allowance, day and diary in one place',
@@ -20,8 +21,19 @@
     signup: 'Create an account | Chestlist',
   };
 
+  /** The other spaces show a placeholder until their phase (ADR-090). */
+  const VIEWS = {
+    overview: () => import('./views/OverviewView.svelte'),
+    finances: () => import('./views/FinancesView.svelte'),
+    planner: () => import('./views/PlannerView.svelte'),
+  };
+  const placeholder = () => import('./views/SpaceView.svelte');
+
   const frontDoor = $derived(parseFrontDoor(route.path, SIGNUPS_OPEN));
   const here = $derived(parseSpacePath(route.path));
+  const spaceId = $derived(here.space.id);
+  // Each space is its own download, asked for once and then kept by the browser.
+  const view = $derived(session.status === 'signed-in' ? (VIEWS[spaceId] ?? placeholder)() : null);
   let needsNewPassword = $state(openedAuthLink === 'recovery');
 
   // A used or old email link lands on the login page, which says what to do next.
@@ -47,7 +59,11 @@
   </div>
 {:else if session.status === 'signed-in'}
   <AppShell space={here.space}>
-    <SpaceView space={here.space} tab={here.tab} />
+    {#await view then loaded}
+      {#if loaded}<loaded.default space={here.space} tab={here.tab} />{/if}
+    {:catch}
+      <ErrorNote>This page could not open. Check your connection, then refresh.</ErrorNote>
+    {/await}
   </AppShell>
   <NewPasswordDialog open={needsNewPassword} onclose={() => (needsNewPassword = false)} />
 {:else if frontDoor === 'login'}
@@ -58,4 +74,4 @@
   <LandingView />
 {/if}
 
-<SavedToast message={toast.message} actions={toast.actions} />
+<SavedToast message={hush(toast.message)} actions={toast.actions} />

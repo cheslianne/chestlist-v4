@@ -1,5 +1,6 @@
 <script>
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import Plus from '@lucide/svelte/icons/plus';
   import Settings from '@lucide/svelte/icons/settings-2';
   import { SPACES, spacePath } from '../spaces.js';
   import { session } from '../state/session.svelte.js';
@@ -9,7 +10,7 @@
   import LookSwitches from './LookSwitches.svelte';
   import ThemePicker from './ThemePicker.svelte';
 
-  let { current, open, onlogout } = $props();
+  let { current, open, onadd, onlogout } = $props();
 
   let spacesMenu = $state();
   let settingsMenu = $state();
@@ -29,6 +30,15 @@
     <span class="font-display phone-header__space">{current.short ?? current.label}</span>
     <ChevronDown class="phone-header__chevron" size={16} strokeWidth={1.75} aria-hidden="true" />
     <span class="sr-only">Switch space</span>
+  </button>
+
+  <button
+    type="button"
+    class="sk-btn phone-header__add"
+    aria-label="Quick add: expense, task, check-in or diary"
+    onclick={onadd}
+  >
+    <Plus size={20} strokeWidth={2} aria-hidden="true" />
   </button>
 
   <button

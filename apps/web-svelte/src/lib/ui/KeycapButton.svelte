@@ -1,6 +1,7 @@
 <script>
   /**
-   * variant: 'primary' (one per card), 'porcelain', 'ghost' or 'danger'
+   * variant: 'primary' (one per card), 'porcelain', 'ghost', 'danger', or 'save' (only for putting money
+   * into savings, ADR-087)
    * With `href` it is a link that looks the same.
    */
   let {
@@ -21,6 +22,7 @@
     porcelain: 'sk-btn-porcelain',
     ghost: 'ui-ghost',
     danger: 'sk-btn sk-btn--danger',
+    save: 'sk-btn sk-btn--save',
   };
 </script>
 

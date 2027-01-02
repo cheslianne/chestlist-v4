@@ -5,15 +5,18 @@
   /**
    * A modal window. The rest of the page is inert, Tab stays inside, Esc and the backdrop close it,
    * and focus goes back to what opened it. Put `data-autofocus` on the element to focus first.
+   * `onclosed` runs when it has left the screen.
    */
   let {
     open,
     onclose,
+    onclosed,
     title,
     description,
     role = 'dialog',
     busy = false,
     hideClose = false,
+    wide = false,
     children,
   } = $props();
 
@@ -58,7 +61,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
   bind:this={dialog}
-  class="chest-dialog ui-dialog"
+  class={['chest-dialog ui-dialog', wide && 'ui-dialog--wide']}
   {role}
   aria-labelledby="{uid}-title"
   aria-describedby={description ? `${uid}-text` : undefined}
@@ -72,6 +75,7 @@
     if (opener?.isConnected) opener.focus();
     // The browser can close a dialog by itself when Esc is pressed twice.
     if (open) onclose();
+    onclosed?.();
   }}
 >
   <div class="ui-dialog__body">

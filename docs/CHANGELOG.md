@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Added
+- **Svelte client, Phase 2A (`ADR-090`, `ADR-091`):** Overview, Finances and Planner work in `apps/web-svelte`, with Quick add, Discrete Mode and first-use setup for new accounts. The other five spaces still show a placeholder, and the React app still serves the site.
 - **Svelte client, Phase 1 (`ADR-090`):** `apps/web-svelte` has the app shell, landing, login and sign-up pages in Svelte 5 and plain JavaScript. It is not live yet; the React app still serves the site.
 - **Named material classes:** `.sk-folio-rail`, `.sk-btn-porcelain`, `.sk-tab-active`, `.sk-medallion`, `.sk-enamel-fill`, `.sk-enamel-badge`, `.sk-wallet-card` and `.sk-lined-paper`.
 

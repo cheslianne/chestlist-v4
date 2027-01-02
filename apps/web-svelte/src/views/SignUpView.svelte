@@ -2,7 +2,8 @@
   import Check from '@lucide/svelte/icons/check';
   import { tick } from 'svelte';
   import { fly } from 'svelte/transition';
-  import { errorMessage, signUp } from '../lib/auth.js';
+  import { signUp } from '../lib/auth.js';
+  import { errorMessage } from '../lib/errors.js';
   import FrontDoorFolio from '../lib/front-door/FrontDoorFolio.svelte';
   import OAuthButtons from '../lib/front-door/OAuthButtons.svelte';
   import { isPesoAmount, parsePesoToCentavos } from '../lib/money.js';
