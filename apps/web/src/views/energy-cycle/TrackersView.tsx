@@ -147,51 +147,36 @@ export const TrackersView: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-2">
-          {GROUPS.map((g) => (
-            <div key={g} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-full shrink-0 text-[12px] sm:w-20 font-semibold text-[var(--c-muted)]">
-                {g}
-              </span>
-              {g === 'Habits' && !data?.habits.length && (
-                <span className="text-[12px] font-semibold text-[var(--c-muted)]">
-                  Your Planner daily habits show here.
-                </span>
-              )}
-              {allTrackers
-                .filter((t) => t.group === g)
-                .map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    aria-pressed={t.key === trackerKey}
-                    onClick={() => {
-                      setTrackerKey(t.key);
-                      setSelected(null);
-                    }}
-                    className={cn(
-                      'h-8 rounded-full px-3 text-xs font-semibold border cursor-pointer',
-                      t.key === trackerKey
-                        ? 'sk-btn border-transparent'
-                        : 'bg-[var(--c-card-pure)] text-[var(--c-tertiary)] border-[var(--c-border)] hover:bg-[var(--c-soft)]'
-                    )}
-                  >
-                    {t.label}
-                    {t.auto ? ' (auto)' : ''}
-                  </button>
-                ))}
-            </div>
-          ))}
-        </div>
-      </StitchCard>
-
-      <StitchCard className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]">
-            {tracker.label} in {year}
-          </h3>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <label className="block w-full space-y-1 sm:w-72">
+            <span className="text-[13px] font-semibold text-[var(--c-tertiary)]">
+              Choose a tracker
+            </span>
+            <select
+              value={tracker.key}
+              onChange={(e) => {
+                setTrackerKey(e.target.value);
+                setSelected(null);
+              }}
+              className="chest-input min-h-11 w-full cursor-pointer px-3 text-[14px] font-semibold"
+            >
+              {GROUPS.map((g) => {
+                const inGroup = allTrackers.filter((t) => t.group === g);
+                return inGroup.length === 0 ? null : (
+                  <optgroup key={g} label={g}>
+                    {inGroup.map((t) => (
+                      <option key={t.key} value={t.key}>
+                        {t.label}
+                        {t.auto ? ' (from your watch)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
+            </select>
+          </label>
           {data && (
-            <p className="text-xs font-medium text-[var(--c-muted)]">
+            <p className="text-[13px] font-medium text-[var(--c-muted)]" aria-live="polite">
               {isHabit
                 ? `Done on ${filledDays.length} day${filledDays.length === 1 ? '' : 's'}`
                 : summarizeTracker(tracker.key as GridTrackerKey, data.days)}
@@ -236,7 +221,7 @@ export const TrackersView: React.FC = () => {
                       <th
                         key={i}
                         scope="col"
-                        className="text-[12px] font-semibold text-[var(--c-muted)] w-5 sm:w-6"
+                        className="text-[12px] font-semibold text-[var(--c-muted)] w-5 sm:w-8 lg:w-14"
                       >
                         <abbr title={MONTH_NAMES[i]} className="no-underline">
                           {m}
@@ -271,7 +256,7 @@ export const TrackersView: React.FC = () => {
                               title={`${MONTH_NAMES[m]} ${d + 1}${label ? `: ${label}` : ''}`}
                               onClick={() => setSelected(date)}
                               className={cn(
-                                'relative block w-5 h-4 sm:w-6 sm:h-5 overflow-hidden rounded-[3px] border cursor-pointer disabled:cursor-default',
+                                'relative block w-5 h-4 sm:w-8 sm:h-5 lg:w-14 lg:h-6 overflow-hidden rounded-[3px] border cursor-pointer disabled:cursor-default',
                                 selected === date
                                   ? 'border-[var(--c-tertiary)] border-2'
                                   : 'border-[var(--c-border)]',

@@ -26,7 +26,7 @@ describe('Phone pass (ADR-061 & ADR-073)', () => {
       />
     );
     expect(html).toContain('aria-label="Mobile navigation"');
-    expect(html).toContain('Quick add: expense, check-in or diary');
+    expect(html).toContain('Quick add: expense, task, check-in or diary');
     // every space keeps an accessible name even when its label is hidden on narrow phones
     for (const name of ['Overview', 'Planner', 'Energy', 'Finances', 'Keepsakes']) {
       expect(html).toContain(`aria-label="${name}"`);

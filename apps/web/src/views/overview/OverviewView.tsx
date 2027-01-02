@@ -8,7 +8,6 @@ import { FitnessStreakChip } from '../../components/FitnessStreakChip';
 import { checkinCompanion, fetchCompanionDashboard } from '../../services/companion';
 import { getManilaDateString, getManilaHour, getManilaWeekBounds } from '@chestlist/domain/dates';
 import { isEveningHour } from '@chestlist/domain/checkins';
-import { formatPHP } from '@chestlist/domain/money';
 import { splitTaskList } from '@chestlist/domain/taskList';
 import { formatSleepDuration } from '@chestlist/domain/energy';
 import type { EnergyCycleDashboardPayload } from '../../services/energyCycle';
@@ -32,6 +31,7 @@ import { ChestyStrip } from './ChestyStrip';
 import { VisionBoard, useHasBoardPhoto } from './VisionBoard';
 import { YearDashboard } from './YearDashboard';
 import { cn } from '../../lib/cn';
+import { DEFAULT_DAILY_STEP_GOAL } from '@chestlist/domain/fitness';
 import { isHabitDueOn } from '@chestlist/domain/habits';
 import { BELOW_LAPTOP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -180,16 +180,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     (habitsData?.logs ?? []).some(
       (l) => l.habitId === id && l.logDate === habitsData?.todayStr && l.completed
     );
-  const habitsTile = habitsData
+  const habitCount = habitsData
     ? {
         done: dailyHabits.filter((h) => habitDone(h.id)).length,
         total: dailyHabits.length,
-        segments: dailyHabits.map((h) => ({
-          key: h.id,
-          label: h.title,
-          progress: habitDone(h.id) ? 1 : 0,
-          color: h.color,
-        })),
       }
     : null;
 
@@ -232,86 +226,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             variant={isSunday && !plannerData?.sundayResetCompleted ? 'primary' : 'outlined'}
             size="sm"
             onClick={() => setIsSundayModalOpen(true)}
-            className="shrink-0"
+            className="shrink-0 max-sm:h-auto max-sm:flex-col max-sm:gap-0.5 max-sm:px-2.5 max-sm:py-1.5"
           >
             <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
-            <span className="max-sm:sr-only">
-              {plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}
+            <span className="max-sm:w-min max-sm:text-[12px] max-sm:leading-tight">
+              Weekly reset
             </span>
           </StitchButton>
-        </div>
-
-        {/* Chestlist v4 Live Rhythm Glance Ribbon (scroll-fade affordance, 1-click space jump) */}
-        <div
-          className="chest-scroll-fade-x flex items-center gap-2.5 pb-1"
-          aria-label="Daily rhythm at a glance"
-        >
-          <button
-            type="button"
-            onClick={() => onOpenSpace('finances', 'budget')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <ClayIcon name="wallet" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
-                Left this week
-              </span>
-              <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
-                {discreteMode ? '₱••••' : formatPHP(financialHealth.budgetLeftCentavos)}
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenSpace('planner', 'today')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <ClayIcon name="calendar" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
-                Today&apos;s plan
-              </span>
-              <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
-                {taskSplit.day.filter((t) => t.status === 'done').length}/{taskSplit.day.length}{' '}
-                done
-              </span>
-            </span>
-          </button>
-
-          {habitsTile && (
-            <button
-              type="button"
-              onClick={() => onOpenSpace('planner', 'habits')}
-              className="chest-rhythm-pill shrink-0"
-            >
-              <ClayIcon name="sprout" size={22} />
-              <span className="text-left leading-tight">
-                <span className="block text-[11px] font-medium text-[var(--c-muted)]">
-                  Daily habits
-                </span>
-                <span className="block text-[13px] font-semibold tabular text-[var(--c-tertiary)]">
-                  {habitsTile.done}/{habitsTile.total} ticked
-                </span>
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => onOpenSpace('energy-cycle', 'dashboard')}
-            className="chest-rhythm-pill shrink-0"
-          >
-            <ClayIcon name="bolt" size={22} />
-            <span className="text-left leading-tight">
-              <span className="block text-[11px] font-medium text-[var(--c-muted)]">
-                Energy &amp; rhythm
-              </span>
-              <span className="block text-[13px] font-semibold text-[var(--c-tertiary)] max-w-[160px] truncate">
-                {activeEnergy ? `Energy ${activeEnergy}%` : cycleBadgeText}
-              </span>
-            </span>
-          </button>
         </div>
       </header>
 
@@ -467,7 +388,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       Habits today
                     </h2>
                     <span className="tabular text-[13px] font-medium text-[var(--c-muted)]">
-                      {habitsTile?.done} of {habitsTile?.total} stamped
+                      {habitCount?.done} of {habitCount?.total} stamped
                     </span>
                   </div>
                   <ul className="mt-1.5 grid sm:grid-cols-2 sm:gap-x-6">
@@ -496,7 +417,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               )}
 
               {/* Everything else for today, folded so the phone page stays short */}
-              <details className="group max-lg:order-5 sk-card rounded-[24px] border bg-[var(--c-card)]">
+              <details className="group max-lg:order-6 sk-card rounded-[24px] border bg-[var(--c-card)]">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <ClayIcon name="star" size={30} />
                   <span className="flex-1 text-[15px] font-semibold text-[var(--c-tertiary)]">
@@ -553,12 +474,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   )}
                 </div>
               </details>
-              {!boardOnTop && <div className="max-lg:order-3">{visionBoard}</div>}
+              {!boardOnTop && <div className="max-lg:order-4">{visionBoard}</div>}
             </div>
 
             <div className="contents lg:block lg:col-span-5 lg:space-y-5">
-              {/* Daily affirmation sits beside Your day (Dec 22); on phones it follows it. */}
-              <div className="max-lg:order-1">
+              {/* Daily affirmation sits beside Your day (Dec 22); on phones it follows the tiles. */}
+              <div className="max-lg:order-3">
                 <AffirmationStickyNote
                   selectedDate={selectedDate}
                   affirmation={plannerData?.dailyPlan?.affirmation ?? ''}
@@ -570,7 +491,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <TodayTiles
                   financialHealth={financialHealth}
                   discreteMode={discreteMode}
-                  habits={habitsTile}
                   water={
                     plannerData
                       ? {
@@ -583,7 +503,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     energyData
                       ? {
                           steps: energyData.dailyLog?.steps ?? null,
-                          goal: energyData.fitness?.settings.dailyStepGoal ?? 8000,
+                          goal:
+                            energyData.fitness?.settings.dailyStepGoal ?? DEFAULT_DAILY_STEP_GOAL,
                         }
                       : null
                   }
@@ -604,7 +525,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               {companionData && (
-                <div className="max-lg:order-4">
+                <div className="max-lg:order-5">
                   <ChestyStrip
                     data={companionData}
                     checkingIn={checkingIn}

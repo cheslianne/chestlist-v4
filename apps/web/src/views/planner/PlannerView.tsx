@@ -188,6 +188,7 @@ const PLANNER_TABS = [
   { value: 'meals', label: 'Meals' },
 ];
 const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+type OpenTasksView = 'all' | 'today' | 'yesterday' | 'overdue' | 'inbox';
 const PRIORITY_ORDER: readonly TaskPriority[] = ['very_high', 'high', 'medium', 'low'];
 
 function timeStringToMinutes(val: string): number {
@@ -286,9 +287,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
   // Calendar sub-view state
   const [calendarMode, setCalendarMode] = useState<'week' | 'month'>('week');
-  const [activeQueue, setActiveQueue] = useState<'today' | 'yesterday' | 'overdue' | 'inbox'>(
-    'today'
-  );
+  const [activeQueue, setActiveQueue] = useState<OpenTasksView>('today');
 
   // Lightweight .ics Calendar Import state (ADR-022)
   const icsInputRef = useRef<HTMLInputElement>(null);
@@ -735,7 +734,16 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   };
 
   const taskIds = useMemo(() => new Set((data?.tasks ?? []).map((t) => t.id)), [data?.tasks]);
-  const queueTasks = data?.queues?.[activeQueue] ?? [];
+  // Most important first in every list; the server already leaves out finished tasks here.
+  const byPriority = (tasks: readonly PlannerTask[] = []) =>
+    PRIORITY_ORDER.flatMap((p) => tasks.filter((t) => t.priority === p));
+  const openTasks: Record<OpenTasksView, PlannerTask[]> = {
+    all: PRIORITY_ORDER.flatMap((p) => data?.priorityBuckets?.[p] ?? []),
+    today: byPriority(data?.queues?.today),
+    yesterday: byPriority(data?.queues?.yesterday),
+    overdue: byPriority(data?.queues?.overdue),
+    inbox: byPriority(data?.queues?.inbox),
+  };
 
   const doneCount = todayTasks.filter((t) => t.status === 'done').length;
   const topThree = todayTasks.filter((t) => t.isTopThree);
@@ -821,6 +829,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               <form onSubmit={handleAddTask}>
                 <div className="sk-well flex items-center gap-2 rounded-[18px] p-2.5">
                   <input
+                    id="new-task-title"
                     type="text"
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}
@@ -1980,113 +1989,80 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                 </StitchCard>
               )}
 
-              {/* Smart Queues (Today / Yesterday / Overdue / Inbox) + 4 Priority Buckets */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                {/* Smart Queues */}
-                <StitchCard className="lg:col-span-5 space-y-4">
-                  <h2 className="chest-section-title">Open tasks</h2>
-                  <StitchSegmented<'today' | 'yesterday' | 'overdue' | 'inbox'>
-                    ariaLabel="Which open tasks"
-                    className="grid w-full grid-cols-2 sm:grid-cols-4"
-                    value={activeQueue}
-                    onValueChange={setActiveQueue}
-                    options={(
-                      [
-                        ['today', 'Today'],
-                        ['yesterday', 'Yesterday'],
-                        ['overdue', 'Overdue'],
-                        ['inbox', 'No date'],
-                      ] as const
-                    ).map(([value, label]) => ({
-                      value,
-                      label: `${label} ${data?.queues?.[value]?.length ?? 0}`,
-                    }))}
-                  />
+              {/* Open tasks by day, each with its priority (ADR-086) */}
+              <StitchCard className="space-y-4">
+                <h2 className="chest-section-title">Open tasks</h2>
+                <StitchSegmented<OpenTasksView>
+                  ariaLabel="Which open tasks"
+                  className="grid w-full grid-cols-3 sm:grid-cols-5"
+                  value={activeQueue}
+                  onValueChange={setActiveQueue}
+                  options={(
+                    [
+                      ['all', 'All'],
+                      ['today', 'Today'],
+                      ['yesterday', 'Yesterday'],
+                      ['overdue', 'Overdue'],
+                      ['inbox', 'No date'],
+                    ] as const
+                  ).map(([value, label]) => ({
+                    value,
+                    label: `${label} ${openTasks[value].length}`,
+                  }))}
+                />
 
-                  {queueTasks.length === 0 ? (
-                    <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
-                      Nothing here.
-                    </p>
-                  ) : (
-                    <ul className="max-h-72 divide-y divide-[var(--c-border)] overflow-y-auto">
-                      {queueTasks.map((task) => (
-                        <li
-                          key={task.id}
-                          className="flex items-center justify-between gap-3 py-2.5 text-[14px]"
+                {openTasks[activeQueue].length === 0 ? (
+                  <p className="text-xs font-semibold text-[var(--c-muted)] py-3 text-center">
+                    Nothing here.
+                  </p>
+                ) : (
+                  <ul className="max-h-96 divide-y divide-[var(--c-border)] overflow-y-auto">
+                    {openTasks[activeQueue].map((task) => (
+                      <li
+                        key={task.id}
+                        className="flex items-center justify-between gap-3 py-2.5 text-[14px]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleTask(task.id, task.status)}
+                          className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
                         >
+                          <Circle
+                            className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">Mark done: </span>
+                          <span className="font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
+                            {task.title}
+                          </span>
+                        </button>
+                        <span
+                          className="ml-auto shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+                          style={{
+                            backgroundColor: PRIORITY_META[task.priority].softBg,
+                            color: PRIORITY_META[task.priority].inkColor,
+                          }}
+                        >
+                          {PRIORITY_META[task.priority].shortLabel}
+                        </span>
+                        {activeQueue !== 'all' && activeQueue !== 'today' && (
                           <button
                             type="button"
-                            onClick={() => void handleToggleTask(task.id, task.status)}
-                            className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                            onClick={() =>
+                              void updatePlannerTask(task.id, {
+                                scheduledDate: selectedDate,
+                              }).then(onRefreshPlanner)
+                            }
+                            className="shrink-0 cursor-pointer text-[13px] font-semibold text-[var(--c-primary-ink)] hover:underline"
                           >
-                            <Circle
-                              className="h-4 w-4 shrink-0 text-[var(--c-muted)]"
-                              aria-hidden="true"
-                            />
-                            <span className="sr-only">Mark done: </span>
-                            <span className="font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]">
-                              {task.title}
-                            </span>
+                            Move here
                           </button>
-                          {activeQueue !== 'today' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void updatePlannerTask(task.id, {
-                                  scheduledDate: selectedDate,
-                                }).then(onRefreshPlanner)
-                              }
-                              className="shrink-0 cursor-pointer text-[13px] font-semibold text-[var(--c-primary-ink)] hover:underline"
-                            >
-                              Move here
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </StitchCard>
-
-                {/* 4 Color-Coded Priority Levels */}
-                <StitchCard className="lg:col-span-7 space-y-4">
-                  <h2 className="chest-section-title">By priority</h2>
-                  <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
-                    {PRIORITY_ORDER.map((priority) => {
-                      const meta = PRIORITY_META[priority];
-                      const items = data?.priorityBuckets?.[priority] ?? [];
-                      return (
-                        <div key={priority} className="min-w-0 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span
-                              className="text-[12px] font-semibold px-2.5 py-0.5 rounded-full"
-                              style={{ backgroundColor: meta.softBg, color: meta.inkColor }}
-                            >
-                              {meta.shortLabel}
-                            </span>
-                            <span className="text-xs font-semibold tabular-numbers text-[var(--c-muted)]">
-                              {items.length}
-                            </span>
-                          </div>
-                          {items.length === 0 ? (
-                            <p className="text-[12px] font-semibold text-[var(--c-muted)]">Clear</p>
-                          ) : (
-                            <ul className="space-y-1">
-                              {items.slice(0, 4).map((t) => (
-                                <li
-                                  key={t.id}
-                                  className="text-[14px] font-semibold text-[var(--c-tertiary)] [overflow-wrap:anywhere]"
-                                >
-                                  {t.title}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </StitchCard>
-              </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </StitchCard>
 
               {/* Projects: short pushes with tasks and a deadline, each serving a goal (ADR-063) */}
               <StitchCard className="space-y-4">
