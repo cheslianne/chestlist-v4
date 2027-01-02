@@ -355,6 +355,119 @@ final Map<String, Object? Function(_Args a)> _ports =
   'huaweiMovement.movementRings': (a) => movementRings(a.row(0), a[1] as int?),
   'huaweiMovement.movementYearTotals': (a) =>
       movementYearTotals(a.whole(0), a.rows(1), a.rows(2), a[3] as int?),
+  'dayNotes.hasDayNotes': (a) => hasDayNotes(a.row(0)),
+  'dayNotes.pastDayNotes': (a) => pastDayNotes(a.rows(0), a.text(1)),
+  'dayNotes.findFirstThingTask': (a) =>
+      findFirstThingTask(a.rows(0), a.text(1), a.text(2)),
+  'dayNotes.planFirstThing': (a) =>
+      planFirstThing(a.rows(0), a.text(1), a.text(2), a.text(3)),
+  'achievementsCravings.normalizeProofUrl': (a) =>
+      normalizeProofUrl(a.textOrNull(0)),
+  'achievementsCravings.canWriteLetterFor': (a) =>
+      canWriteLetterFor(a.whole(0), a.text(1)),
+  'achievementsCravings.countWords': (a) => countWords(a.text(0)),
+  'bookshelf.getDefaultBookTitle': (a) =>
+      defaultBookTitle(a.whole(0), a.whole(1)),
+  'bookshelf.getDefaultSpineColor': (a) => defaultSpineColor(a.whole(0)),
+  'bookshelf.validateMemoryPhotoUpload': (a) {
+    final photo = a.row(0);
+    final problem = checkMemoryPhoto(
+      mimeType: photo.text('mimeType'),
+      byteSize: photo.numOrNull('byteSize')!,
+      photosThatDay: photo.whole('existingPhotosCount'),
+      width: photo.numOrNull('width')!,
+      height: photo.numOrNull('height')!,
+    );
+    return problem == null
+        ? <String, Object?>{'ok': true}
+        : <String, Object?>{
+            'ok': false,
+            'code': problem.code,
+            'message': problem.message,
+            'status': problem.status,
+          };
+  },
+  'bookshelf.buildMemoryStorageKeys': (a) {
+    final keys = memoryPhotoKeys(a.text(0), a.whole(1), a.whole(2), a.text(3));
+    return <String, Object?>{
+      'storageKey': keys.storageKey,
+      'thumbKey': keys.thumbKey,
+    };
+  },
+  'pursuits.clampPage': (a) => clampPage(a.number(0), a[1] as int?),
+  'pursuits.normalizeCourseUrl': (a) => normalizeCourseUrl(a.textOrNull(0)),
+  'books.genresFromSubjects': (a) => genresFromSubjects(a.texts(0)),
+  'books.parseOpenLibrarySearch': (a) => parseOpenLibrarySearch(a[0]),
+  'books.parseHardcoverSearch': (a) => parseHardcoverSearch(a[0]),
+  'books.mergeBookResults': (a) =>
+      mergeBookResults(a.text(0), a.rows(1), a.rows(2)),
+  'books.parseWorkDescription': (a) => parseWorkDescription(a[0]),
+  'books.findSameBook': (a) =>
+      findSameBook(a.rows(0), a.text(1), a.textOrNull(2)),
+  'categorizer.classifyExpenseLocally': (a) => classifyExpenseLocally(
+        description: a.row(0).text('description'),
+        merchant: a.row(0).textOrNull('merchant'),
+        useSubcategories: a.row(0).flag('useSubcategories'),
+        categories: a.row(0).rows('categories'),
+      ),
+  'songs.normalizeTrackText': (a) => normalizeTrackText(a.text(0)),
+  'songs.buildSpotifySearchUrl': (a) => spotifySearchUrl(a.text(0), a.text(1)),
+  'songs.scoreLiveTrackMatch': (a) =>
+      scoreLiveTrackMatch(a.text(0), a.text(1), a.row(2)),
+  'songs.pickBestLiveTrackMatch': (a) =>
+      pickBestLiveTrackMatch(a.text(0), a.text(1), a.rows(2), a.whole(3)),
+  'songs.pickCuratedRealSongs': (a) {
+    final ask = a.row(0);
+    return pickCuratedRealSongs(
+      mood: ask.text('mood'),
+      energy: ask.textOrNull('energy'),
+      content: ask.text('content'),
+      themes: ask.texts('themes'),
+      languagePreference: ask.text('languagePreference'),
+      detectedLanguage: ask.textOrNull('detectedLanguage'),
+      limit: ask.whole('limit'),
+      favoriteArtists: ask.texts('favoriteArtists'),
+      favoriteGenres: ask.texts('favoriteGenres'),
+      likedSongs: ask.rows('likedSongs'),
+      dislikedSongs: ask.rows('dislikedSongs'),
+      excludeTitles: ask.texts('excludeTitles'),
+    );
+  },
+  'songRanking.songKey': (a) => songKey(a.text(0), a.text(1)),
+  'songRanking.rankSongs': (a) {
+    final taste = a.row(1);
+    final plays = taste['listening']! as Json;
+    return rankSongs(
+      a.rows(0),
+      buildTasteSignals(
+        mood: taste.text('mood'),
+        likedSongs: taste.rows('likedSongs'),
+        dislikedSongs: taste.rows('dislikedSongs'),
+        skippedSongs: taste.rows('skippedSongs'),
+        favoriteArtists: taste.texts('favoriteArtists'),
+        topArtists: plays.texts('topArtists'),
+        topTracks: plays.rows('topTracks'),
+      ),
+      limit: a.row(2).whole('limit'),
+      maxPerArtist: a.row(2).whole('maxPerArtist'),
+    );
+  },
+  'songRanking.listeningPoolTags': (a) => listeningPoolTags(
+        mood: a.row(0).text('mood'),
+        energy: a.row(0).textOrNull('energy'),
+        languagePreference: a.row(0).text('languagePreference'),
+      ),
+  'songRanking.parseLastfmTracks': (a) => parseLastfmTracks(a[0]),
+  'songRanking.buildListeningPool': (a) => buildListeningPool(
+        <List<Json>>[for (final pool in a[0]! as List) jsonRows(pool)],
+        a.texts(1).toSet(),
+        a.texts(2).toSet(),
+        a.whole(3),
+      ),
+  'charts.parseAppleChartFeed': (a) => parseAppleChartFeed(a[0]),
+  'charts.parseItunesLookup': (a) => parseItunesLookup(a[0]),
+  'lyrics.parseLrcLyrics': (a) => parseSyncedLyrics(a.text(0)),
+  'lyrics.parsePlainLyrics': (a) => parsePlainLyrics(a.text(0)),
 };
 
 void main() {

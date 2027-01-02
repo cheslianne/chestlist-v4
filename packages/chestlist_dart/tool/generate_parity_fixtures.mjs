@@ -16,7 +16,7 @@ const cases = Number(process.argv[2] ?? 8);
 const outFile = resolve(process.argv[3] ?? resolve(here, '../test/fixtures/parity.json'));
 
 const modules =
-  'money dates savings debt debtChannels budget achievementsCravings financeMappers categoryLearning activityHues categories planner taskList taskBlocks routineSuggestions checklist meals focus goals dayTimeline energy sharedDay firstUse habits checkins cycle fitness intervals reminders companion ics icsFeed googleCalendar huawei huaweiExport huaweiMovement'.split(
+  'money dates savings debt debtChannels budget achievementsCravings financeMappers categoryLearning activityHues categories planner taskList taskBlocks routineSuggestions checklist meals focus goals dayTimeline energy sharedDay firstUse habits checkins cycle fitness intervals reminders companion ics icsFeed googleCalendar huawei huaweiExport huaweiMovement dayNotes bookshelf pursuits books categorizer songs songRanking charts lyrics'.split(
     ' '
   );
 const bundle = await build({
@@ -287,6 +287,33 @@ const rules = () => list(5, () => ({ keyword: word(), categoryId: pick('food', '
 const account = () => ({ name: pick('GCash', 'Maya Wallet', 'BPI', 'Coins'), type: pick('ewallet', 'bank', 'Digital Bank', 'cash_stash', 'cash') });
 const channel = () => pick('GCash', 'Maya', 'Bank', 'Cash', 'Other');
 
+// Diary songs, books and notes.
+const planNotes = (i) => ({ planDate: d.dates.addCalendarDays(TODAY, int(-4, 2)), id: `p${i}`, hydrationCups: 3, dailyNotes: pick('', ' ', 'Bought rice'), eodWin: pick('', 'Passed'), eodGratitude: '', eodTomorrowPlan: pick('', 'Call  Nanay ') });
+const firstThing = () => pick('', '  ', 'Clean dishes', ' clean   DISHES ', 'Pay bills', 'x'.repeat(200));
+const link = () => pick('https://a.test/x?y=1', ' https://A.test ', 'http://a.test', 'https://me:pw@a.test/', 'javascript:alert(1)', 'https://', 'nope', '', null, 'https://a.test/a b', `https://a.test/${'y'.repeat(600)}`);
+const songTitle = () => pick('Multo', 'Tingin (feat. Janine Teñoso)', 'Raining in Manila', 'Pano', '夜に駆ける', 'がんばれ', '밤편지 (Through the Night)', 'Multo - Karaoke Version', 'Love Story [Live]', 'Ангел', 'Lemon', '', 'mine!!', 'Love wins all');
+const songArtist = () => pick('Cup of Joe', 'Cup of Joe & Janine Teñoso', 'Lola Amour', 'IU', 'IV of Spades ft. Someone', 'YOASOBI', 'Zack Tabudlo, Moira', 'Taylor Swift', 'Kenshi Yonezu', '', 'Ben&Ben');
+const song = () => ({ title: songTitle(), artist: songArtist() });
+const moodWord = () => pick('Happy', 'Calm', 'Excited', 'Grateful', 'Inspired', 'Tired', 'Anxious', 'Sad', 'Frustrated', 'Yearning');
+const songHit = () => ({ provider: 'deezer', id: '1', ...song(), album: pick('Silakbo', 'Karaoke Hits', 'Single'), durationMs: 1, previewUrl: maybe('https://p.test/a'), artworkUrl: null, externalUrl: null });
+const songScope = () => pick('All', 'Mixed', 'OPM', 'Western', 'Korean', 'Chinese', 'Japanese');
+const tasteInput = () => ({ mood: moodWord(), likedSongs: list(4, () => ({ ...song(), mood: pick('Happy', 'sad', '') })), dislikedSongs: list(2, song), skippedSongs: list(3, song), favoriteArtists: list(3, songArtist), listening: { topArtists: list(12, songArtist), topTracks: list(3, song) } });
+const rankable = () => ({ ...song(), origin: pick('ai', 'ai', 'curated'), aiRank: int(0, 14), fromListeningPool: bool(), hasPreview: bool() });
+const spending = () => pick('Angkas to school', 'grab food jollibee', 'Grab', 'iced coffee', 'print thesis', 'GLOBE load', 'bo\'s coffee', 'random thing', 'Mercury Drug biogesic', 'netflix', 'pet food', 'gift', 'SM', 'halo-halo', 't-shirt', '7-eleven', '');
+const spendCategories = () => [
+  { key: 'food', label: 'Food & Drinks', subcategories: [{ key: 'beverages', label: 'Drinks' }, { key: 'x1', label: 'Cravings' }, { key: 'eating_out', label: 'Eating out' }] },
+  { key: pick('transport', 'c-9'), label: 'Transport', subcategories: pick([], [{ key: 'grab_taxi', label: 'Grab' }, { key: 'motor_taxi', label: 'Angkas' }]) },
+  ...pick([], [{ key: 'bills', label: 'Bills', subcategories: [{ key: 'load', label: 'Load' }] }, { key: 'culture', label: 'Fun' }, { key: 'Education', label: 'School' }]),
+];
+const subject = () => pick('Romance fiction', 'Fantasy fiction', 'Magic', 'Science fiction', 'Mystery', 'History', 'Poetry', 'Fiction', 'Nonfiction', 'Programming', 'Self-help', 'Love stories', 'Cats');
+const bookTitle = () => pick('ABNKKBSNPLAko?!', 'Dekada ’70', 'The Hobbit', 'The Hobbit: or There and Back', 'Noli Me Tángere', 'Ang Mutya ng Section E', '', 'Æsop', 'Harry Potter: Book 1', 'Harry Potter: Book 2');
+const writer = () => pick('Bob Ong', 'Lualhati Bautista', 'J. R. R. Tolkien', 'José Rizal', 'Rizal, José', 'eatmore2behappy');
+const openLibrary = () => ({ docs: list(5, (i) => ({ key: pick(`/works/OL${i + 1}W`, `/works/OL${i + 1}W`, 7), title: pick(bookTitle(), null), author_name: pick([writer()], [writer(), 'X'], undefined), first_publish_year: pick(1999, '2001', undefined), number_of_pages_median: pick(310, 0, 1.5, undefined), cover_i: pick(5, -1, undefined), subject: pick([subject(), subject()], undefined), language: pick(['eng'], ['tgl', 'eng'], undefined) })) });
+const hardcover = () => ({ data: { search: { results: { hits: list(5, (i) => ({ document: pick(null, { id: pick(`${i + 20}`, i + 20, 'x'), title: bookTitle(), author_names: pick([writer()], []), release_year: pick(2011, null), pages: pick(200, null), genres: pick([subject()], undefined), tags: pick(['Filipino'], ['cosy'], undefined), image: pick({ url: 'https://assets.hardcover.app/edition/1/a.jpg' }, { url: 'https://evil.test/a.jpg' }, null), contributions: [] }) })) } } } });
+const description = () => ({ description: pick('A tale.\r\n\r\n\r\nOf two [cities](https://a.test).', { type: '/type/text', value: '**Bold** and *soft* <b>x</b> ([source][1])\n\n[1]: https://a.test\n\n----------\nAlso in:' }, `${'Long words here. '.repeat(120)}`, 'x'.repeat(1300), '', null, 5) });
+const appleFeed = () => ({ feed: { results: list(5, (i) => ({ id: pick(`${i}`, i), name: ` ${songTitle()} `, artistName: songArtist(), artworkUrl100: pick('https://a.test/a.jpg', undefined), url: pick('https://a.test', null), genres: pick([{ name: 'OPM' }], [{ name: 'K-Pop' }, { name: 'Music' }], [{ name: 'Anime' }], [{ name: 'Mandopop' }], [{}, null], undefined) })) } });
+const lrc = () => list(9, () => pick('[ar:Someone]', '[00:12.50] Hello  there', '[01:02.345][00:10] Twice', '♪', '[00:20.1] ♪ ♪', 'No time', '[Chorus]', '[verse 2: IU]', '', '[00:59.96]Near a minute')).join(pick('\n', '\r\n'));
+
 const specs = {
   'money.parsePesoToCentavos': () => [pick('₱1,234.50', '12.345', 'abc', '-7.5', 19.99, 0.285, -2.505, '', ' 1 000 ', '90071992547409931')],
   'money.formatPHP': () => [int(-9999999, 99999999), pick({}, { showDecimals: true }, { showDecimals: false }, { discrete: true })],
@@ -424,6 +451,40 @@ const specs = {
   'huaweiMovement.parseHuaweiMovementDays': () => [[samplePayload(), samplePayload()]],
   'huaweiMovement.movementRings': () => [movementDay(), pick(null, 6000)],
   'huaweiMovement.movementYearTotals': () => [2026, list(20, movementDay), list(6, () => ({ activityDate: past(), kind: pick('walk', 'run', 'hike', 'other'), distanceMeters: maybe(int(0, 9999)), durationMinutes: 30 })), pick(null, 5000)],
+  'dayNotes.hasDayNotes': () => [planNotes(0)],
+  'dayNotes.pastDayNotes': () => [list(6, planNotes), TODAY],
+  'dayNotes.findFirstThingTask': () => [list(8, task), day(3), firstThing()],
+  'dayNotes.planFirstThing': () => [list(8, task), day(3), firstThing(), firstThing()],
+  'achievementsCravings.normalizeProofUrl': () => [link()],
+  'achievementsCravings.canWriteLetterFor': () => [int(2025, 2028), pick('2026-11-30', '2026-12-01', '2027-01-04', '2026-06-01')],
+  'achievementsCravings.countWords': () => [pick('', '  ', 'one', ' two  words ', 'a\nb\tc')],
+  'bookshelf.getDefaultBookTitle': () => [2026, int(0, 13)],
+  'bookshelf.getDefaultSpineColor': () => [int(0, 13)],
+  'bookshelf.validateMemoryPhotoUpload': () => [{ mimeType: pick('image/webp', 'image/webp', 'image/png', ' IMAGE/WEBP '), byteSize: pick(1, 0, 512000, 512001, 400000), existingPhotosCount: pick(0, 4, 5), width: pick(800, 0, 1600, 5000), height: pick(600, 1601, 99) }],
+  'bookshelf.buildMemoryStorageKeys': () => ['u1', 2026, int(1, 12), 'photo'],
+  'pursuits.clampPage': () => [pick(-4, 10.5, 99999999, 30), pick(null, 20, 300)],
+  'pursuits.normalizeCourseUrl': () => [link()],
+  'books.genresFromSubjects': () => [list(6, subject)],
+  'books.parseOpenLibrarySearch': () => [pick(openLibrary(), openLibrary(), null, { docs: 'x' })],
+  'books.parseHardcoverSearch': () => [pick(hardcover(), hardcover(), null, {})],
+  'books.mergeBookResults': () => [pick('hobbit', 'bob ong', 'noli me tangere', ''), d.books.parseOpenLibrarySearch(openLibrary()), d.books.parseHardcoverSearch(hardcover())],
+  'books.parseWorkDescription': () => [description()],
+  'books.findSameBook': () => [list(6, () => ({ title: bookTitle(), author: maybe(writer()) })), bookTitle(), maybe(writer())],
+  'categorizer.classifyExpenseLocally': () => [{ description: spending(), merchant: maybe(spending(), 0.6), useSubcategories: rnd() < 0.8, categories: spendCategories() }],
+  'songs.normalizeTrackText': () => [pick(songTitle(), songArtist(), 'Ñ É ΐ Ё Å')],
+  'songs.buildSpotifySearchUrl': () => [songTitle(), songArtist()],
+  'songs.scoreLiveTrackMatch': () => [songTitle(), songArtist(), songHit()],
+  'songs.pickBestLiveTrackMatch': () => [songTitle(), songArtist(), list(8, songHit), pick(28, 35)],
+  'songs.pickCuratedRealSongs': () => [{ mood: moodWord(), energy: pick('low', 'medium', 'high'), content: pick('', 'Miss ko na siya, quiet longing and soft nights', 'Finally free! Dancing with friends, joyful'), themes: list(2, () => pick('affection', 'growth', 'heartbreak')), languagePreference: songScope(), detectedLanguage: pick('Taglish', 'English'), limit: pick(6, 8), favoriteArtists: list(3, songArtist), favoriteGenres: list(2, () => pick('K-Pop', 'OPM Indie', 'J-Pop / City Pop', 'Mandopop / C-Pop', ' ')), likedSongs: list(3, song), dislikedSongs: list(2, song), excludeTitles: list(5, () => pick(...d.songs.CURATED_REAL_SONGS).title) }],
+  'songRanking.songKey': () => [songTitle(), songArtist()],
+  'songRanking.rankSongs': () => [list(14, rankable), tasteInput(), { limit: 6, maxPerArtist: pick(1, 2) }],
+  'songRanking.listeningPoolTags': () => [{ mood: moodWord(), energy: pick('low', 'high'), languagePreference: songScope() }],
+  'songRanking.parseLastfmTracks': () => [pick(null, {}, { tracks: { track: [{ name: ' A ', artist: { name: 'B' } }, { name: 'C', artist: 'D' }, { name: 5 }, { name: 'E' }] } }, { similartracks: { track: { name: 'One', artist: { name: 'Two' } } } })],
+  'songRanking.buildListeningPool': () => [list(3, () => list(9, song)), ['multo::cup of joe'], ['lemon'], pick(45, 5)],
+  'charts.parseAppleChartFeed': () => [pick(appleFeed(), appleFeed(), null)],
+  'charts.parseItunesLookup': () => [{ results: list(4, (i) => ({ trackId: pick(i, `${i}`), previewUrl: pick('https://p.test', '', undefined), trackTimeMillis: pick(1000, undefined), collectionName: pick('Album', undefined) })) }],
+  'lyrics.parseLrcLyrics': () => [lrc()],
+  'lyrics.parsePlainLyrics': () => [lrc()],
 };
 
 const out = [];
@@ -437,9 +498,16 @@ for (const [fn, make] of Object.entries(specs)) {
     seen.add(key);
     const call = structuredClone(args);
     if (fn === 'reminders.dueReminders') call[2] = new Set(call[2]);
+    if (fn === 'songRanking.rankSongs') call[1] = d.songRanking.buildTasteSignals(call[1]);
+    if (fn === 'songRanking.buildListeningPool') {
+      call[1] = new Set(call[1]);
+      call[2] = new Set(call[2]);
+    }
     let result;
     try {
-      result = { out: JSON.parse(JSON.stringify(d[mod][name](...call)) ?? 'null') };
+      let value = d[mod][name](...call);
+      if (value instanceof Map) value = Object.fromEntries(value);
+      result = { out: JSON.parse(JSON.stringify(value) ?? 'null') };
     } catch (error) {
       result = { error: error.message };
     }
