@@ -21,7 +21,7 @@ Chestlist is a single-repository `npm workspaces` full-stack monorepo (`packages
      - **Energy & Cycle + Huawei Cloud** (`/api/v1/energy-cycle/*`, `/api/v1/integrations/huawei/*`: sleep/cycle/fitness, RAM-only Vision screenshot, MacroDroid/Tasker webhook, Huawei Health Kit OAuth 2.0).
      - **AI & Music Bridges** (`/api/v1/ai/*` + legacy `/api/*` aliases + `/api/spotify/*` PKCE OAuth bridge: Groq/Gemini categorization, mood analysis, song recommendations, iTunes/Deezer/LRCLIB adapters).
 3. **Pure Shared Domain Package (`packages/domain`, `@chestlist/domain`)** holding 100% pure integer-centavo calculators, domain types, and Zod contracts with zero React, DOM, Supabase, or HTTP server imports (enforced by ESLint).
-4. **Dart 3 API (`services/dart-engine`, `ADR-093`)**: runs beside Node on loopback. It serves the helper routes `apps/api` calls, and the Phase 3A route groups with their calculators in `packages/chestlist_dart`. No public traffic reaches it until Phase 4. Code: `lib/src/routes/` (addresses), `data/` (tables), `services/` (outside services), `middleware/` and `http/` (sign-in, limits, validation).
+4. **Dart 3 API (`services/dart-engine`, `ADR-093`)**: runs beside Node on loopback. It serves the helper routes `apps/api` calls, and every route of `apps/api` (`ADR-094`) with its calculators in `packages/chestlist_dart`. No public traffic reaches it until Phase 4. Code: `lib/src/routes/` (addresses), `data/` (tables), `services/` (outside services), `middleware/` and `http/` (sign-in, limits, validation).
 5. **Supabase Managed Platform** providing PostgreSQL 15+ with strict per-user Row-Level Security (RLS), Supabase Auth, `SECURITY INVOKER` atomic PL/pgSQL RPCs, and a private Object Storage bucket (`memories`).
 
 ---

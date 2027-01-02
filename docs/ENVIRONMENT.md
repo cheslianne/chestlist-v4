@@ -42,6 +42,7 @@ It reads the same variables as `apps/api`, and these:
 | `INTERNAL_ENGINE_SECRET` | For the helper routes | — | Shared with `apps/api`, made new on each boot |
 | `SUPABASE_ANON_KEY` | For the API | `VITE_SUPABASE_ANON_KEY` | Sent next to the person's own token |
 | `STATIC_DIR` | Optional | — | Folder of a built web app to serve, with `index.html` for its own pages |
+| `VITE_SPOTIFY_CLIENT_ID` | Optional | — | Public Spotify client ID, used when the app sends none |
 
 ### AI Services (Google Gemini)
 | Variable | Required | Default | Description |

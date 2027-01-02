@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Added
+- **Dart API, Phase 3B (`ADR-090`, `ADR-094`):** `services/dart-engine` also answers the Diary vault, Export, Bookshelf, Library, Learning, Bucket list, Achievements, Cravings, Letters, AI, songs and Spotify sign-in, and the Planner's saved day notes. It opens diaries and PINs saved by `apps/api`. It is not live yet; `apps/api` still answers the site.
 - **Dart API, Phase 3A (`ADR-090`, `ADR-093`):** `services/dart-engine` answers Finances, Planner, Habits, Check-ins, Compass, Companion, Reminders, Energy & Cycle, Huawei and Intervals.icu with the same JSON as `apps/api`, and can serve the web app. The calculators are in `packages/chestlist_dart`. It is not live yet; `apps/api` still answers the site.
 - **Database rules for five tables (`ADR-093`):** migration `20270102000100_owner_rls_for_dart_api.sql` lets people reach their own check-ins, workouts, step goal, movement and reminder settings. Apply it before the Dart API takes traffic.
 - **Svelte client, Phase 2B (`ADR-090`):** Energy & Cycle, Keepsakes, Library, Learning and Bucket list work in `apps/web-svelte`, so all eight spaces are real pages and the placeholder is gone. Settings has the four themes, Warm Dark, Discrete, reminders, password, diary PIN, song taste and Spotify. The install banner and service worker are in too. The React app still serves the site.
@@ -18,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Named material classes:** `.sk-folio-rail`, `.sk-btn-porcelain`, `.sk-tab-active`, `.sk-medallion`, `.sk-enamel-fill`, `.sk-enamel-badge`, `.sk-wallet-card` and `.sk-lined-paper`.
 
 ### Fixed
+- **`supabase/schema.sql` matches the live rules:** `transactions.direction` may be empty, as it is for everything except balance adjustments.
 - **Saved notes in the Svelte client (`ADR-092`):** Planner notes and mood notes read as text with Edit once saved, first thing tomorrow becomes a task on the next day, and the last 30 days are listed in both places, as in the React app.
 - **Planner notes go somewhere (`ADR-092`):** saved notes look saved, with Edit. First thing tomorrow becomes a task on the next day, where before it was shown nowhere. Notes, wins and gratitude from the last 30 days are listed under the card.
 - **Saved mood notes look saved:** in Mood & Patterns the note stayed in its box with the Save button active, and older notes could not be read anywhere. A saved note now shows as text with Edit, and Your notes lists the last 30 days under the mood calendar.
