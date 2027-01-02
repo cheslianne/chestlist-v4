@@ -37,6 +37,15 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 
 ---
 
+## 2.1 Dart API (`services/dart-engine`, `ADR-093`, not live yet)
+
+Same addresses, bodies and answers as `apps/api` for `finances`, `planner`, `tasks`, `projects`, `reviews`, `habits`, `checkins`, `compass`, `vision`, `companion`, `reminders`, `energy-cycle`, `integrations/huawei`, `integrations/intervals` and `integrations/google-calendar`, plus `/api/health` and `/api/health/ready`. What differs:
+- `GET /api/v1/finances/snapshot` returns every transaction, not the newest 500.
+- `Idempotency-Key` works on every signed-in write, not only Finances. A repeat within 10 minutes gets the first answer with `Idempotency-Replayed: true`. Money changes also keep the key in the database.
+- An unknown `/api` address gives JSON `404 NOT_FOUND`. Malformed JSON sent to Finances gives `400 INVALID_JSON`.
+
+---
+
 ## 3. Target Hardened Endpoints (`/api/v1/*`)
 
 ### 3.1 Overview & Sunday Reset (`R-38`, `R-39`)
