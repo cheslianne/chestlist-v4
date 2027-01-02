@@ -8,7 +8,8 @@
   import MoodSticker from '../ui/MoodSticker.svelte';
   import { countMoods } from './moods.js';
 
-  let { moodsByDate } = $props();
+  /** `children` goes under the counts, such as the notes saved with the moods. */
+  let { moodsByDate, children } = $props();
 
   let month = $state(untrack(() => day.date));
   const moodFor = (label) => EMOTIONS.find((mood) => mood.label === label);
@@ -32,6 +33,7 @@
   {:else}
     <p class="empty">No moods logged this month yet.</p>
   {/if}
+  {@render children?.()}
 </section>
 
 {#snippet cell(date)}

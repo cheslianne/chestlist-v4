@@ -45,7 +45,8 @@ const { accountType, missingAccounts, newProfile, prepareAccount } =
 const { money } = await import('../src/lib/stores/money.svelte.js');
 const { clock } = await import('../src/lib/stores/clock.svelte.js');
 const { focusTimer } = await import('../src/lib/stores/focus-timer.svelte.js');
-const { arrangeTasks, plannerDay } = await import('../src/lib/stores/planner.svelte.js');
+const { arrangeTasks, plannerDay, saveDayNotes } =
+  await import('../src/lib/stores/planner.svelte.js');
 
 const OFFLINE = new TypeError('Failed to fetch');
 const user = {
@@ -244,4 +245,41 @@ it('arranging tasks saves one move after another and reads the list once', async
   expect(plannerDay.data.tasks[0].sortOrder).toBe(2);
   await Promise.all([first, last]);
   expect(calls.map((call) => call.body?.sortOrder)).toEqual([1, 2, undefined]);
+});
+
+describe('notes and end of day', () => {
+  const empty = { dailyNotes: '', eodWin: '', eodGratitude: '', eodTomorrowPlan: '' };
+  const later = '2099-01-01';
+  beforeEach(() => plannerDay.clear());
+
+  it('sends only what changed and lists the first thing on the next day', async () => {
+    const calls = fakeFetch({ data: {} });
+    const next = { ...empty, eodTomorrowPlan: 'Tidy up bed' };
+    expect(await saveDayNotes(later, empty, next)).toContain('Tidy up bed');
+    expect(calls.map(({ method, body }) => [method, body])).toEqual([
+      ['PUT', { eodTomorrowPlan: 'Tidy up bed' }],
+      [
+        'POST',
+        {
+          title: 'Tidy up bed',
+          priority: 'high',
+          scheduledDate: '2099-01-02',
+          dueDate: '2099-01-02',
+        },
+      ],
+    ]);
+  });
+
+  it('makes no task for other notes or for a day that has passed', async () => {
+    const calls = fakeFetch({ data: {} });
+    await saveDayNotes(later, empty, { ...empty, eodWin: 'Walked' });
+    await saveDayNotes('2020-01-01', empty, { ...empty, eodTomorrowPlan: 'Tidy up bed' });
+    expect(calls.map(({ method }) => method)).toEqual(['PUT', 'PUT']);
+  });
+
+  it('keeps the saved notes when the task cannot be added', async () => {
+    fakeFetch({ data: {} }, { status: 500, body: {} });
+    const message = await saveDayNotes(later, empty, { ...empty, eodTomorrowPlan: 'Tidy up bed' });
+    expect(message).toContain('was not added');
+  });
 });

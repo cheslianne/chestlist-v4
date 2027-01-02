@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 - **Named material classes:** `.sk-folio-rail`, `.sk-btn-porcelain`, `.sk-tab-active`, `.sk-medallion`, `.sk-enamel-fill`, `.sk-enamel-badge`, `.sk-wallet-card` and `.sk-lined-paper`.
 
 ### Fixed
+- **Saved notes in the Svelte client (`ADR-092`):** Planner notes and mood notes read as text with Edit once saved, first thing tomorrow becomes a task on the next day, and the last 30 days are listed in both places, as in the React app.
 - **Planner notes go somewhere (`ADR-092`):** saved notes look saved, with Edit. First thing tomorrow becomes a task on the next day, where before it was shown nowhere. Notes, wins and gratitude from the last 30 days are listed under the card.
 - **Saved mood notes look saved:** in Mood & Patterns the note stayed in its box with the Save button active, and older notes could not be read anywhere. A saved note now shows as text with Edit, and Your notes lists the last 30 days under the mood calendar.
 - **Energy battery matches its level (`ADR-085`):** 50% fills half of the battery, where it used to light three of four cells.

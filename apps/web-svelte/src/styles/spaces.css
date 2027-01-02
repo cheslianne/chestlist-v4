@@ -33,6 +33,41 @@
     font-size: 0.875rem;
   }
 
+  /* Something written and saved, shown as text */
+  .saved-note {
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .saved-notes {
+    display: grid;
+    gap: 12px;
+  }
+
+  .note-list {
+    display: grid;
+    gap: 6px;
+  }
+
+  .note-list__title {
+    font-size: 1.0625rem;
+  }
+
+  .note-list__day {
+    padding-block: 6px 10px;
+    border-block-end: 1px solid var(--c-border);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+
+    .saved-note + .row__sub {
+      margin-block-start: 8px;
+    }
+  }
+
   .is-alert {
     color: var(--c-alert);
   }
