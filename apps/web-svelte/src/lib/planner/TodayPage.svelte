@@ -1,16 +1,11 @@
 <script>
-  import { addCalendarDays, friendlyDate } from '@chestlist/domain/dates';
   import { taskDay } from '@chestlist/domain/taskList';
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { clock } from '../stores/clock.svelte.js';
   import { day, plannerDay, setWater } from '../stores/planner.svelte.js';
   import Affirmation from '../ui/Affirmation.svelte';
-  import DateBlock from '../ui/DateBlock.svelte';
-  import KeycapButton from '../ui/KeycapButton.svelte';
+  import DayPicker from '../ui/DayPicker.svelte';
   import Loaded from '../ui/Loaded.svelte';
   import WaterGlass from '../ui/WaterGlass.svelte';
-  import WeekStrip from '../ui/WeekStrip.svelte';
   import DayNotes from './DayNotes.svelte';
   import DayTasks from './DayTasks.svelte';
   import FocusCard from './FocusCard.svelte';
@@ -21,43 +16,7 @@
     (plannerDay.data?.tasks ?? []).filter((t) => t.status !== 'done' && taskDay(t) === date).length;
 </script>
 
-<section class="sk-card at-card day-picker" aria-label="Day">
-  <DateBlock date={day.date} />
-  <div class="day-picker__name">
-    <h2 class="font-display sect__title" aria-live="polite">{friendlyDate(day.date)}</h2>
-    <div class="sect__tools">
-      <input
-        type="date"
-        class="chest-input"
-        aria-label="Go to a date"
-        value={day.date}
-        onchange={(event) => event.currentTarget.value && day.pick(event.currentTarget.value)}
-      />
-      {#if !day.isToday}
-        <KeycapButton variant="porcelain" onclick={() => day.pick(clock.today)}>Today</KeycapButton>
-      {/if}
-    </div>
-  </div>
-  <div class="day-picker__week">
-    <button
-      type="button"
-      class="ui-icon-button"
-      aria-label="Previous week"
-      onclick={() => day.pick(addCalendarDays(day.date, -7))}
-    >
-      <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-    </button>
-    <WeekStrip date={day.date} today={clock.today} onpick={day.pick} count={openOn} />
-    <button
-      type="button"
-      class="ui-icon-button"
-      aria-label="Next week"
-      onclick={() => day.pick(addCalendarDays(day.date, 7))}
-    >
-      <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-    </button>
-  </div>
-</section>
+<DayPicker date={day.date} today={clock.today} onpick={day.pick} count={openOn} />
 
 <Loaded
   data={plannerDay.data}

@@ -187,6 +187,7 @@
     }
 
     & .folio__account {
+      flex-direction: column;
       justify-content: center;
       padding: 0;
     }
@@ -384,5 +385,21 @@
       max-inline-size: 44ch;
       color: var(--c-muted);
     }
+  }
+
+  .install {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-block-end: 20px;
+    padding: 12px 14px;
+
+    & > img {
+      border-radius: 12px;
+    }
+  }
+  .install__words {
+    flex: 1 1 180px;
   }
 }

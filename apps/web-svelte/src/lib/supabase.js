@@ -40,6 +40,21 @@ export const authStorage = {
   },
 };
 
+/** Checks a password without touching the current login. Null means it could not be checked. */
+export async function isCurrentPassword(email, password) {
+  const check = createClient(url, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      storageKey: 'chestlist-password-check',
+    },
+  });
+  const { error } = await check.auth.signInWithPassword({ email, password });
+  if (error) return error.code === 'invalid_credentials' ? false : null;
+  await check.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  return true;
+}
+
 export const supabase = isSupabaseConfigured
   ? createClient(url, anonKey, { auth: { storage: authStorage } })
   : null;

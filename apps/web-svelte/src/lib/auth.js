@@ -1,5 +1,5 @@
 import { OFFLINE, GENERIC_ERROR, UserSafeError } from './errors.js';
-import { isSupabaseConfigured, setKeepSignedIn, supabase } from './supabase.js';
+import { isCurrentPassword, isSupabaseConfigured, setKeepSignedIn, supabase } from './supabase.js';
 
 const NOT_CONFIGURED = 'Accounts are not connected on this copy of Chestlist yet.';
 
@@ -101,6 +101,17 @@ export async function saveNewPassword(password) {
   if (error) fail('saveNewPassword', error);
   // The password is saved either way, so a problem here must not look like a failure.
   await auth.signOut({ scope: 'others' }).catch(() => undefined);
+}
+
+/** Changes the password of a signed-in person, after checking the one they have now. */
+export async function changePassword(current, next) {
+  const { data } = await requireClient().getUser();
+  const isRight = data.user?.email ? await isCurrentPassword(data.user.email, current) : null;
+  if (isRight === null) {
+    throw new UserSafeError('Could not check your current password. Please try again in a minute.');
+  }
+  if (!isRight) throw new UserSafeError('Your current password is not correct.');
+  await saveNewPassword(next);
 }
 
 /**

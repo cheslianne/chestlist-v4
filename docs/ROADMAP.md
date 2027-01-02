@@ -134,7 +134,7 @@ The user starts using Chestlist daily on **January 1, 2027**; everything below "
 
 - **Phase 1 (done):** `apps/web-svelte` with the shared UI parts, app shell, landing, login and sign-up.
 - **Phase 2A (built, in review):** Overview, Finances, Planner, Quick add and first-use account setup.
-- **Phase 2B:** Energy & Cycle, Keepsakes, Library, Learning and Bucket list.
+- **Phase 2B (built, in review):** Energy & Cycle, Keepsakes, Library, Learning, Bucket list, Settings, reminders and the install banner. Not tested yet with a real account, a real watch or Spotify Premium.
 - **Phase 3:** move API routes and `packages/domain` calculators to Dart, and atomic rules to PL/pgSQL.
 - **Phase 4:** switch the live site over, then remove `apps/web`, `apps/api` and `packages/domain`.
 

@@ -3,10 +3,11 @@ import { supabase } from '../supabase.js';
 
 /** An answer from the server that says what went wrong in words the person can read. */
 export class ApiError extends UserSafeError {
-  constructor(message, { status, code } = {}) {
+  constructor(message, { status, code, data = null } = {}) {
     super(message);
     this.status = status;
     this.code = code;
+    this.data = data; // such as how long a PIN is locked
   }
 }
 
@@ -42,6 +43,7 @@ async function send(path, { method = 'GET', body, key, signal }) {
   throw new ApiError(message || 'Chestlist could not do that right now. Please try again.', {
     status: response.status,
     code,
+    data: answer?.data,
   });
 }
 

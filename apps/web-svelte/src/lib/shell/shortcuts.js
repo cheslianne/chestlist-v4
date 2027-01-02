@@ -27,10 +27,16 @@ export function followShortcut() {
   const query = new URLSearchParams(window.location.search);
   const open = OPEN[query.get('open')];
   const calendar = CALENDAR[query.get('calendar')];
-  if (!open && !calendar) return;
+  const isHuawei = query.get('huawei') === 'connected';
+  if (!open && !calendar && !isHuawei) return;
   window.history.replaceState({}, '', window.location.pathname);
   if (calendar) {
     void goTo('/planner/calendar', { replace: true });
     showToast(calendar, { seconds: 8 });
+  } else if (isHuawei) {
+    void goTo('/energy-cycle/dashboard', { replace: true });
+    showToast('Huawei Health connected. Your steps and workouts now sync by themselves.', {
+      seconds: 8,
+    });
   } else void open();
 }

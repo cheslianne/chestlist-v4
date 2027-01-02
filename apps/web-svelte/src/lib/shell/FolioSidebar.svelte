@@ -3,9 +3,11 @@
   import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
   import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
   import Plus from '@lucide/svelte/icons/plus';
+  import Settings from '@lucide/svelte/icons/settings-2';
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { DOCK_SPACES, EXTRA_SPACES, spacePath } from '../spaces.js';
+  import { openSettings } from '../state/settings.svelte.js';
   import { session } from '../state/session.svelte.js';
   import Crest from '../ui/Crest.svelte';
   import KeycapButton from '../ui/KeycapButton.svelte';
@@ -85,6 +87,15 @@
     <LookSwitches />
     <div class="folio__account">
       <span class="folio__person">{session.name}</span>
+      <button
+        type="button"
+        class="ui-icon-button"
+        aria-label="Settings"
+        title="Settings"
+        onclick={() => openSettings()}
+      >
+        <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
       <button type="button" class="ui-icon-button" aria-label="Log out" title="Log out" onclick={onlogout}>
         <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
       </button>

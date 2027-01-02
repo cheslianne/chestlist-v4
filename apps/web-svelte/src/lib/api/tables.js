@@ -38,6 +38,17 @@ const everyRow = (table, userId) =>
       .range(from, to)
   );
 
+/** Every row of a table, for the export. `order` has to name each row once. */
+export const everyRowBy = (table, userId, order) =>
+  readAll((from, to) =>
+    order
+      .reduce(
+        (query, column) => query.order(column),
+        supabase.from(table).select('*').eq('user_id', userId)
+      )
+      .range(from, to)
+  );
+
 const ownAndBuiltIn = (table, userId) =>
   run(
     supabase
