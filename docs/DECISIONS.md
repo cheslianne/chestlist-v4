@@ -876,3 +876,28 @@ This log is the permanent record of every product and technical decision. Do not
   2. First thing tomorrow becomes a High task on the next day. The same text never makes a second task, rewording renames the open one, and clearing it leaves the task alone. Entries saved earlier offer Add to tasks.
   3. Notes, wins and gratitude from the 30 days before are listed under the card, and a date opens that day.
 - **Consequences:** No migration. `GET /planner/dashboard` adds `pastDayNotes`. The task is matched by its title, so a task renamed in the list is no longer linked to the note.
+
+### ADR-093 — The Dart API Asks the Database as the Signed-In Person
+- **Date:** 2027-01-02
+- **Status:** Accepted (Phase 3A of `ADR-090`. Extends `ADR-071`. Changes the server-only storage of `ADR-027`, `ADR-030`, `ADR-039` and `ADR-047`)
+- **Context:** `services/dart-engine` takes over the API from `apps/api`. The Node stores use the service role for most tables, which skips row-level security, so only the code keeps people apart. Check-ins, workouts, the step goal, movement and reminder settings had no policies at all, so a person's own token could not reach them.
+- **Decision:**
+  1. The Dart API checks the bearer token with Supabase Auth, then sends that same token to PostgREST, RPCs and Storage. PostgreSQL decides which rows it reaches.
+  2. Migration `20270102000100_owner_rls_for_dart_api.sql` lets each person read and write their own rows in `daily_checkins`, `fitness_activities`, `fitness_settings`, `daily_movement` and `reminder_settings`. Written check-in answers stay encrypted.
+  3. The service role is used only for tables people may not reach (`health_integrations`, `health_sync_tokens`, `calendar_feeds`, `app_secrets`, `usage_counters`, `push_subscriptions`, `reminder_log`), for stars and unlocked items, which people may read but not write, and for calls with no signed-in person: the reminder job, the health-sync webhook and sign-in callbacks.
+  4. Calculators in `packages/chestlist_dart` and answers of the Dart routes are compared with the TypeScript ones from recorded cases. Both sides stay in step until Phase 4.
+  5. `apps/api` still answers all public traffic. The Dart API runs beside it on loopback, and Phase 3B ports the remaining routes.
+- **Consequences:** One migration, to apply before the Dart API takes traffic; `apps/api` works with or without it. A signed-in person can now also reach their own rows in those five tables straight through Supabase, without the API's checks. The finance snapshot holds the full history instead of the newest 500 transactions. An unknown address answers in JSON, and malformed JSON sent to Finances gives 400 instead of 500. A sign-in link for Google or Huawei must finish on the server that started it.
+
+### ADR-094 — The Dart API Keeps the Diary Format and the Server-Only Tables
+- **Date:** 2027-01-02
+- **Status:** Accepted (Phase 3B of `ADR-090`. Extends `ADR-006`, `ADR-036`, `ADR-067` and `ADR-093`)
+- **Context:** The remaining routes hold the most private data: the diary, its PIN, letters, and the text sent to AI services. People must keep their PIN and entries when the site moves to Dart, and Phase 4 may have to be undone.
+- **Decision:**
+  1. The Dart API reads and writes the formats of `apps/api`: `aes256gcm:v1` text, `scrypt:v1` PIN hashes, and hashed unlock sessions. Either server can open what the other saved, so no data is converted.
+  2. No new table opens to the person's own token. `memory_*`, `books`, `reading_*`, `book_quotes`, `course*`, `learning_logs`, `bucket_items` and the `memories` bucket already have owner policies. `diary_entries`, `notes_security`, `notes_unlock_sessions`, `achievements`, `cravings` and `future_letters` stay server-only, because direct access would skip the PIN, the encryption or the opening day of a letter.
+  3. PIN tries of one account wait for each other, so guesses sent at once are all counted. A locked diary answers `423`, never an empty list.
+  4. Diary text goes to Groq, then Gemini, never to the backup provider. Photos are checked by their first bytes, limited to 3 MB, and kept in memory only.
+  5. The Spotify sign-in works in the browser that started it, and its result can be read once.
+  6. Logs name the kind of failure, never what a provider or person wrote.
+- **Consequences:** No migration. `schema.sql` now lets `transactions.direction` be empty, as migration `20261215000200` already needs. PIN tries and the Spotify sign-in are kept in the memory of one server, as before, so Chestlist still runs as one instance. The generated API reference (`/api/docs`, `/api/openapi.json`) is not in Dart; `docs/API.md` is the reference after Phase 4.

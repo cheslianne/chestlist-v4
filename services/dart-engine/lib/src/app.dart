@@ -179,29 +179,10 @@ Handler createDartEngineHandler({
       if (body == null) {
         return errorJson(400, 'INVALID_JSON', 'Request body must be valid JSON.');
       }
-      final year = (body['year'] as num?)?.toInt();
-      if (year == null || year < 2020 || year > 2100) {
-        return errorJson(400, 'INVALID_YEAR', 'Valid year is required.');
-      }
-
-      final days = ((body['days'] as List<dynamic>?) ?? const <dynamic>[])
-          .whereType<Map<String, dynamic>>()
-          .map(DailyStatInput.fromJson)
-          .toList();
-      final goals =
-          ((body['monthlyGoals'] as List<dynamic>?) ?? const <dynamic>[])
-              .whereType<Map<String, dynamic>>()
-              .map(MonthlyGoalInput.fromJson)
-              .toList();
-
-      final summary = computeYearSummary(
-        year: year,
-        days: days,
-        monthlyGoals: goals,
-        totalSpentCentavos: (body['totalSpentCentavos'] as num?)?.toInt() ?? 0,
-        totalSavedCentavos: (body['totalSavedCentavos'] as num?)?.toInt() ?? 0,
-      );
-      return okJson(summary.toJson());
+      final summary = yearSummaryOf(body);
+      return summary == null
+          ? errorJson(400, 'INVALID_YEAR', 'Valid year is required.')
+          : okJson(summary);
     })
     // Finance: Weekly allowance pacing & category cap alerts (integer centavos)
     ..post('/v1/finance/pacing', (Request request) async {
@@ -273,6 +254,27 @@ Handler createDartEngineHandler({
   return const Pipeline()
       .addMiddleware(requireInternalSecret(internalSecret))
       .addHandler(router.call);
+}
+
+/// Year in Numbers for the sent days. Null when the year is not valid.
+Map<String, Object?>? yearSummaryOf(Map<String, dynamic> body) {
+  final year = (body['year'] as num?)?.toInt();
+  if (year == null || year < 2020 || year > 2100) return null;
+  final days = ((body['days'] as List<dynamic>?) ?? const <dynamic>[])
+      .whereType<Map<String, dynamic>>()
+      .map(DailyStatInput.fromJson)
+      .toList();
+  final goals = ((body['monthlyGoals'] as List<dynamic>?) ?? const <dynamic>[])
+      .whereType<Map<String, dynamic>>()
+      .map(MonthlyGoalInput.fromJson)
+      .toList();
+  return computeYearSummary(
+    year: year,
+    days: days,
+    monthlyGoals: goals,
+    totalSpentCentavos: (body['totalSpentCentavos'] as num?)?.toInt() ?? 0,
+    totalSavedCentavos: (body['totalSavedCentavos'] as num?)?.toInt() ?? 0,
+  ).toJson();
 }
 
 Future<Map<String, dynamic>?> _readJsonBody(Request request) async {

@@ -34,6 +34,16 @@ Every environment variable MUST be documented here and mirrored (with safe place
 | `SUPABASE_URL` | Staging/Prod | — | Server-side Supabase URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Staging/Prod | — | Admin key strictly for `notes_security`, `notes_unlock_sessions`, `health_integrations`, `app_secrets` and other server-only tables |
 
+### Dart Server (`services/dart-engine`)
+It reads the same variables as `apps/api`, and these:
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `DART_ENGINE_HOST` / `DART_ENGINE_PORT` | Optional | `127.0.0.1` / `4001` | Where it listens |
+| `INTERNAL_ENGINE_SECRET` | For the helper routes | — | Shared with `apps/api`, made new on each boot |
+| `SUPABASE_ANON_KEY` | For the API | `VITE_SUPABASE_ANON_KEY` | Sent next to the person's own token |
+| `STATIC_DIR` | Optional | — | Folder of a built web app to serve, with `index.html` for its own pages |
+| `VITE_SPOTIFY_CLIENT_ID` | Optional | — | Public Spotify client ID, used when the app sends none |
+
 ### AI Services (Google Gemini)
 | Variable | Required | Default | Description |
 |---|---|---|---|

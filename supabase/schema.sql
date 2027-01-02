@@ -70,7 +70,9 @@ create table if not exists public.transactions (
   user_id uuid not null references auth.users(id) on delete cascade,
   account_id uuid references public.accounts(id) on delete cascade,
   type text not null,
-  direction text not null,
+  -- Only 'adjustment' rows have a direction ('in' or 'out'); every other type
+  -- leaves it null (20261215000200_atomic_finance_rpcs.sql).
+  direction text,
   amount_centavos bigint not null,
   description text not null,
   merchant text,

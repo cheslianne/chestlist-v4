@@ -37,6 +37,20 @@ Single source of truth for Chestlist's 100% native Hono v4 HTTP endpoints and at
 
 ---
 
+## 2.1 Dart API (`services/dart-engine`, `ADR-093`, `ADR-094`, not live yet)
+
+Same addresses, bodies and answers as `apps/api` for every route: Phase 3A's groups, and since Phase 3B `notes`, `export`, `bookshelf`, `library`, `learning`, `bucket`, `achievements`, `cravings`, `letters`, `ai` (also at the older `/api/*` addresses) and the Spotify sign-in. Only the generated reference pages, `/api/docs` and `/api/openapi.json`, are not there. What differs:
+- `GET /api/v1/finances/snapshot` returns every transaction, not the newest 500.
+- `Idempotency-Key` works on every signed-in write, not only Finances. A repeat within 10 minutes gets the first answer with `Idempotency-Replayed: true`. Money changes also keep the key in the database.
+- An unknown `/api` address gives JSON `404 NOT_FOUND`. Malformed JSON sent to Finances, Library, Learning or Bucket list gives `400 INVALID_JSON`.
+- `Idempotency-Key` is ignored on diary and AI routes, so no diary text or reading is kept for a repeat.
+- `POST /api/v1/notes/entries` with the id of another person's entry is refused and changes nothing.
+- `GET /api/v1/learning/courses` counts every study log, not the newest 1,000.
+- Sleep screenshots and receipts go to Groq first. When Gemini is needed, its second model starts if the first has not answered in 6 seconds.
+- `GET /api/spotify/start` and `/api/spotify/result`, with `/spotify-callback` as the address registered at Spotify. `/api/spotify/callback` works too. Connection problems get one general message.
+
+---
+
 ## 3. Target Hardened Endpoints (`/api/v1/*`)
 
 ### 3.1 Overview & Sunday Reset (`R-38`, `R-39`)

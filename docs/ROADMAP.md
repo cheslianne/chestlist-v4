@@ -135,8 +135,9 @@ The user starts using Chestlist daily on **January 1, 2027**; everything below "
 - **Phase 1 (done):** `apps/web-svelte` with the shared UI parts, app shell, landing, login and sign-up.
 - **Phase 2A (built, in review):** Overview, Finances, Planner, Quick add and first-use account setup.
 - **Phase 2B (built, in review):** Energy & Cycle, Keepsakes, Library, Learning, Bucket list, Settings, reminders and the install banner. Not tested yet with a real account, a real watch or Spotify Premium.
-- **Phase 3:** move API routes and `packages/domain` calculators to Dart, and atomic rules to PL/pgSQL.
-- **Phase 4:** switch the live site over, then remove `apps/web`, `apps/api` and `packages/domain`.
+- **Phase 3A (built, in review):** the calculators, and the Finances, Planner, Habits, Check-ins, Compass, Companion, Reminders, Energy & Cycle, Huawei and Intervals.icu routes, in Dart. Tested against recorded answers, not yet with a real Supabase project, watch or Google account.
+- **Phase 3B (built, in review):** Diary vault, Export, Bookshelf, Library, Learning, Bucket list, Achievements, Cravings, Letters, AI and Spotify routes, and saved day notes, in Dart. Tested against recorded answers, not yet with a real Supabase project, AI provider or Spotify account.
+- **Phase 4:** switch the live site over, then remove `apps/web`, `apps/api` and `packages/domain`. First try the Dart API on a real Supabase project: open a diary made by `apps/api` with its PIN, then check photos, the export, one AI call of each kind and Spotify.
 
 ---
 
