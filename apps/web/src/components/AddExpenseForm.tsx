@@ -29,7 +29,6 @@ import {
 } from './CategoryDeleteModal';
 import {
   Plus,
-  Check,
   AlertCircle,
   RefreshCw,
   Sparkles,
@@ -39,6 +38,7 @@ import {
   Trash2,
   EyeOff,
 } from 'lucide-react';
+import { readLastAccountId, saveLastAccountId } from '../lib/lastAccount';
 import { CategoryIcon } from './ui/CategoryIcon';
 
 interface AddExpenseFormProps {
@@ -120,7 +120,13 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
     setFormDay(today);
     if (date === formDay) setDate(today);
   }
-  const [account, setAccount] = useState(() => activeAccounts[0]?.name || defaultAccount);
+  const [chosenAccount, setChosenAccount] = useState<string | null>(null);
+  const [lastAccountId, setLastAccountId] = useState(readLastAccountId);
+  const account =
+    activeAccounts.find((a) => a.name === chosenAccount)?.name ??
+    activeAccounts.find((a) => a.id === lastAccountId)?.name ??
+    activeAccounts[0]?.name ??
+    defaultAccount;
 
   const [isLoading, setIsLoading] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -134,12 +140,6 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastFetchedTextRef = useRef<string | null>(null);
   const inFlightTextRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (activeAccounts.length > 0 && !activeAccounts.some((a) => a.name === account)) {
-      setAccount(activeAccounts[0].name);
-    }
-  }, [activeAccounts, account]);
 
   const parseAmountCentavos = useCallback((amtStr: string): number | null => {
     const parsedAmt = parseFloat(amtStr);
@@ -680,6 +680,12 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
         account,
       });
 
+      const usedAccountId = activeAccounts.find((a) => a.name === account)?.id;
+      if (usedAccountId) {
+        saveLastAccountId(usedAccountId);
+        setLastAccountId(usedAccountId);
+      }
+
       if (isCategoryOverridden) {
         await saveLearnedRule(
           title.trim(),
@@ -709,11 +715,6 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
       setIsPickerEditMode(false);
       setIsAddingSub(false);
       setNewSubLabel('');
-      setFeedbackMessage('Expense added.');
-
-      setTimeout(() => {
-        setFeedbackMessage(null);
-      }, 3500);
     } catch (err) {
       console.error('[Chestlist][AddExpenseForm]', err);
       setHasError(true);
@@ -909,7 +910,7 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           <select
             id="expense-account"
             value={account}
-            onChange={(e) => setAccount(e.target.value)}
+            onChange={(e) => setChosenAccount(e.target.value)}
             className="chest-input min-h-11 px-3 text-[13px] font-medium w-full cursor-pointer"
           >
             {activeAccounts.length > 0 ? (
@@ -1305,40 +1306,26 @@ export const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
           {CATEGORY_PRIVACY_TEXT}
         </p>
 
-        {feedbackMessage && (
+        {feedbackMessage && hasError && (
           <div
-            role={hasError ? 'alert' : 'status'}
-            aria-live={hasError ? 'assertive' : 'polite'}
-            className={`col-span-full p-3 rounded-[12px] text-xs flex items-center justify-between gap-2 transition-colors ${
-              hasError
-                ? 'bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]'
-                : 'bg-[var(--c-secondary-soft)] border border-[var(--c-secondary)]/30 text-[var(--c-secondary-ink)]'
-            }`}
+            role="alert"
+            className="col-span-full p-3 rounded-[12px] text-xs flex items-center justify-between gap-2 bg-[var(--c-alert-soft)] border border-[var(--c-alert)]/30 text-[var(--c-alert)]"
           >
             <div className="flex items-center gap-2 min-w-0">
-              {hasError ? (
-                <AlertCircle
-                  className="w-4 h-4 text-[var(--color-danger)] shrink-0"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Check
-                  className="w-4 h-4 text-[var(--c-secondary-ink)] shrink-0"
-                  aria-hidden="true"
-                />
-              )}
+              <AlertCircle
+                className="w-4 h-4 text-[var(--color-danger)] shrink-0"
+                aria-hidden="true"
+              />
               <span className="font-medium">{feedbackMessage}</span>
             </div>
 
-            {hasError && (
-              <button
-                type="button"
-                onClick={() => handleSubmit()}
-                className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-[var(--color-on-danger)] font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
-              >
-                Retry
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => handleSubmit()}
+              className="px-3 py-1.5 min-h-[34px] pointer-coarse:min-h-11 rounded-[8px] bg-[var(--color-danger)] text-[var(--color-on-danger)] font-medium hover:bg-[var(--color-danger-hover)] transition-colors cursor-pointer shrink-0"
+            >
+              Retry
+            </button>
           </div>
         )}
       </form>

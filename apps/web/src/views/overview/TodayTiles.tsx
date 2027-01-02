@@ -11,8 +11,8 @@ import {
 } from '../../components/ui';
 import { BUDGET_PACE_LABEL, budgetPace } from '@chestlist/domain/budget';
 import { getManilaDateString, manilaDayNumber } from '@chestlist/domain/dates';
-import { formatPHP } from '@chestlist/domain/money';
-import { ENERGY_PRESETS, formatSleepDuration } from '@chestlist/domain/energy';
+import { formatPHP, maskPesos } from '@chestlist/domain/money';
+import { ENERGY_PRESETS, batteryCellFill, formatSleepDuration } from '@chestlist/domain/energy';
 import type { EnergyLevel, FinancialHealthOverview, PrimarySpace } from '@chestlist/domain/types';
 import { useCountUp } from '../../hooks/useCountUp';
 import { springSoft, stagger } from '../../lib/motion';
@@ -104,8 +104,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
         ? 'bg-[var(--c-warning-soft)] text-[var(--c-sticky-muted)]'
         : 'bg-[var(--c-secondary-soft)] text-[var(--c-secondary-ink)]';
   const reminder = fh.activeReminders[0];
-  const energyIndex = ENERGY_PRESETS.findIndex((p) => p.level === sleep?.energy);
-  const energyLabel = ENERGY_PRESETS[energyIndex]?.shortLabel;
+  const energyLabel = ENERGY_PRESETS.find((p) => p.level === sleep?.energy)?.shortLabel;
 
   return (
     <div className="space-y-3">
@@ -195,7 +194,7 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
               aria-hidden="true"
             />
             <span className="min-w-0 text-[13px] font-semibold text-[var(--c-alert)]">
-              {reminder.message}
+              {discreteMode ? maskPesos(reminder.message) : reminder.message}
             </span>
           </button>
         )}
@@ -299,8 +298,12 @@ export const TodayTiles: React.FC<TodayTilesProps> = ({
             {energyLabel && (
               <span className="flex w-full items-center gap-2 pt-1 text-[12px] font-medium text-[var(--c-muted)]">
                 <span aria-hidden="true" className="at-battery">
-                  {ENERGY_PRESETS.map((p, i) => (
-                    <span key={p.level} data-lit={i <= energyIndex} />
+                  {batteryCellFill(sleep?.energy).map((fill, i) => (
+                    <span
+                      key={i}
+                      data-lit={fill > 0}
+                      style={{ '--fill': `${fill * 100}%` } as React.CSSProperties}
+                    />
                   ))}
                 </span>
                 {energyLabel} energy

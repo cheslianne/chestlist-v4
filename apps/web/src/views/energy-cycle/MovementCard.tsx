@@ -130,7 +130,7 @@ export const MovementCard: React.FC<MovementCardProps> = ({ date, refreshKey }) 
               Today&rsquo;s movement
             </h2>
             <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-              From Huawei Health. The rings follow your Huawei goals.
+              From Huawei Health. Steps use your daily goal, the rest your Huawei goals.
             </p>
           </div>
         </div>

@@ -137,4 +137,6 @@ All existing Chestlist Finance flows live cleanly inside **Finances**:
 
 **Phone order (`ADR-075`):** the main action comes first and long add forms fold behind one button; see the ADR for each page's order.
 
+**Everyday logging (ADR-085):** quick add offers expense, task, check-in and diary; the expense form starts on the last account used, and its saved message offers Undo and Change category; on phones the Diary opens on the paper, with past entries below it.
+
 **Phone layout (ADR-061, Dec 19):** the quick-add + sits in the bottom bar on phones; the top and bottom bars hide while scrolling down; the locked Diary shows only the PIN keypad on phones.

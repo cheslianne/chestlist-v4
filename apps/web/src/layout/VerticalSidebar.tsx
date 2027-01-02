@@ -40,7 +40,7 @@ import type {
   UserProfile,
 } from '@chestlist/domain/types';
 import * as api from '../api';
-import { formatPHP } from '@chestlist/domain/money';
+import { formatPHP, maskPesos } from '@chestlist/domain/money';
 import { CATEGORY_WARNING_THRESHOLD_PERCENT } from '@chestlist/domain/budget';
 import { isDevDemoModeEnabled } from '../lib/demoMode';
 import { SpotifyConnectBox } from '../components/SpotifyConnectBox';
@@ -434,8 +434,7 @@ export const VerticalSidebar: React.FC<VerticalSidebarProps> = ({
                             {rem.debt.title}
                           </p>
                           <p className="text-[12px] font-semibold text-[var(--c-muted)]">
-                            {rem.message},{' '}
-                            {formatPHP(rem.debt.remainingCentavos, { discrete: discreteMode })}
+                            {discreteMode ? maskPesos(rem.message) : rem.message}
                           </p>
                         </div>
                       </button>

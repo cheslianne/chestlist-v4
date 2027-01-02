@@ -821,6 +821,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               <form onSubmit={handleAddTask}>
                 <div className="sk-well flex items-center gap-2 rounded-[18px] p-2.5">
                   <input
+                    id="new-task-title"
                     type="text"
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}

@@ -72,6 +72,7 @@ import { FitnessStreakCard } from './FitnessStreakCard';
 import { MovementCard } from './MovementCard';
 import { IntervalsSyncCard } from './IntervalsSyncCard';
 import { TrackersView } from './TrackersView';
+import { DEFAULT_DAILY_STEP_GOAL } from '@chestlist/domain/fitness';
 import { friendlyDate } from '@chestlist/domain/dates';
 
 interface EnergyCycleViewProps {
@@ -946,7 +947,7 @@ export const EnergyCycleView: React.FC<EnergyCycleViewProps> = ({
             <YourStatsCard
               logs={data.recentLogs ?? []}
               endDate={selectedDate}
-              stepGoal={data.fitness?.settings.dailyStepGoal ?? 8000}
+              stepGoal={data.fitness?.settings.dailyStepGoal ?? DEFAULT_DAILY_STEP_GOAL}
             />
           )}
 

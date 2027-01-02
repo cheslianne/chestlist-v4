@@ -270,7 +270,8 @@ export async function saveDailyEnergyLog(
       sleepMinutes: nextSleep,
       bedtime: patch.bedtime !== undefined ? patch.bedtime : (existing?.bedtime ?? null),
       wakeTime: patch.wakeTime !== undefined ? patch.wakeTime : (existing?.wakeTime ?? null),
-      sleepScore: patch.sleepScore !== undefined ? patch.sleepScore : (existing?.sleepScore ?? null),
+      sleepScore:
+        patch.sleepScore !== undefined ? patch.sleepScore : (existing?.sleepScore ?? null),
       sleepStages:
         patch.sleepStages !== undefined ? patch.sleepStages : (existing?.sleepStages ?? null),
       restingHr: patch.restingHr !== undefined ? patch.restingHr : (existing?.restingHr ?? null),
@@ -282,7 +283,9 @@ export async function saveDailyEnergyLog(
       mood: patch.mood !== undefined ? patch.mood : (existing?.mood ?? null),
       weather: patch.weather !== undefined ? patch.weather : (existing?.weather ?? null),
       moodReflection:
-        patch.moodReflection !== undefined ? patch.moodReflection : (existing?.moodReflection ?? ''),
+        patch.moodReflection !== undefined
+          ? patch.moodReflection
+          : (existing?.moodReflection ?? ''),
       source: patch.source ?? existing?.source ?? 'manual',
       updatedAt: new Date().toISOString(),
     };
@@ -824,9 +827,9 @@ export async function fetchHuaweiMovement(date: string): Promise<HuaweiMovementC
     return {
       date,
       day,
-      rings: movementRings(day),
+      rings: movementRings(day, DEFAULT_DAILY_STEP_GOAL),
       today: { walkingKm: 3.2, runningKm: 0 },
-      year: movementYearTotals(Number(date.slice(0, 4)), [day], [], 5000),
+      year: movementYearTotals(Number(date.slice(0, 4)), [day], [], DEFAULT_DAILY_STEP_GOAL),
     };
   }
   return huaweiApiRequest<HuaweiMovementCard>(`/movement?date=${encodeURIComponent(date)}`);
@@ -975,4 +978,3 @@ export async function disconnectHuaweiCloud(): Promise<HuaweiIntegrationStatus> 
     method: 'DELETE',
   });
 }
-

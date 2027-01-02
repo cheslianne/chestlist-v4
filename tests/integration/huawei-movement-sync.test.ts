@@ -99,7 +99,8 @@ describe('Integration: Huawei movement and goals (ADR-047)', () => {
       activeMinutes: 35,
       activeMinutesGoal: 30,
     });
-    expect(card.body.data.rings[0]).toMatchObject({ key: 'steps', value: 7400, goal: 8000 });
+    // The goal set in Chestlist (5,000 by default) wins over the Huawei one.
+    expect(card.body.data.rings[0]).toMatchObject({ key: 'steps', value: 7400, goal: 5000 });
     expect(card.body.data.year.totalSteps).toBe(7400);
   });
 

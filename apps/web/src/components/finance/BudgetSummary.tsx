@@ -6,6 +6,7 @@ import { manilaDayNumber } from '@chestlist/domain/dates';
 import type { Expense, ExpenseCategory } from '@chestlist/domain/types';
 import { useCountUp } from '../../hooks/useCountUp';
 import { cn } from '../../lib/cn';
+import { PhoneFold } from '../ui/PhoneFold';
 import { SpendingWeek } from './SpendingWeek';
 
 export interface BudgetSummaryProps {
@@ -131,12 +132,14 @@ export const BudgetSummary: React.FC<BudgetSummaryProps> = ({
           </div>
         )}
       </div>
-      <SpendingWeek
-        expenses={expenses}
-        categories={categories}
-        weeklyBudgetCentavos={weeklyBudgetCentavos}
-        today={today}
-      />
+      <PhoneFold label="Spending by day" kind="more">
+        <SpendingWeek
+          expenses={expenses}
+          categories={categories}
+          weeklyBudgetCentavos={weeklyBudgetCentavos}
+          today={today}
+        />
+      </PhoneFold>
     </section>
   );
 };
