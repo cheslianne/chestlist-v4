@@ -804,3 +804,16 @@ This log is the permanent record of every product and technical decision. Do not
   4. Trackers are picked from one grouped list.
   5. The Calendar has one Open tasks list with All, Today, Yesterday, Overdue and No date, each sorted by priority.
 - **Consequences:** No migration and no API change.
+
+### ADR-087 — One Action Color, Pill Bars, Distinct Icons
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-049`, `ADR-060`, `ADR-082`; replaces the block bars of `ADR-053`, the trophy cards of `ADR-058` and the hidden dock names of `ADR-061`)
+- **Context:** Brown and green filled buttons competed on the same page, two spaces and two categories shared an icon, and block bars sat beside the pill bars of Finances.
+- **Decision:**
+  1. `primary` is the only filled action color. Everything else is `outlined` or `ghost`. `secondary` (green) is only for putting money into savings. Selected chips follow `primary`.
+  2. `AnimatedBarChart` always draws pill bars on a faint track. `depth3d` is gone.
+  3. Library uses the `library` clay icon, and Groceries uses `cart` unless the person picked another icon.
+  4. The phone dock names all five spaces at every width, with tighter letters under 400px.
+  5. Achievements shows one detail card per year, under the shelf, for the item picked there. The newest is open first.
+  6. Diary moods map to the check-in stickers (`DIARY_MOOD_STICKERS`). Grateful shares Happy's sticker, and Yearning uses Stressed's.
+- **Consequences:** No migration. Green still marks positive states such as done, on pace and income.

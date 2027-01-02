@@ -1593,7 +1593,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       <StitchButton
                         type="button"
                         size="sm"
-                        variant="secondary"
+                        variant="outlined"
                         onClick={() => {
                           setIcsRawText(null);
                           setIcsPreviewEvents([]);

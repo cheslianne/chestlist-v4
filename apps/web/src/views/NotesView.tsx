@@ -1,5 +1,5 @@
 import { cn } from '../lib/cn';
-import { ClayMedallion } from '../components/ui';
+import { ClayMedallion, MoodSticker } from '../components/ui';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Lock,
@@ -39,6 +39,13 @@ import { SongLyricPicker } from '../components/SongLyricPicker';
 import { diaryTimesLabel } from '@chestlist/domain/diaryTimes';
 import { StitchButton } from '../components/ui/Button';
 import { NotesPinGate } from '../components/NotesPinGate';
+
+const DiaryMoodSticker: React.FC<{ mood: DiaryMood; size?: number }> = ({ mood, size = 20 }) => (
+  <MoodSticker
+    moodKey={api.DIARY_MOOD_STICKERS[mood] ?? api.DIARY_MOOD_STICKERS.Calm}
+    size={size}
+  />
+);
 
 function createDraftId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -943,7 +950,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           }}
                           className="px-2 py-0.5 rounded-full text-[12px] font-semibold border flex items-center gap-1"
                         >
-                          <span>{cfg.emoji}</span>
+                          <DiaryMoodSticker mood={moodKey as DiaryMood} />
                           <span>{cfg.label}</span>
                           <span className="opacity-80">{pct}%</span>
                         </span>
@@ -985,7 +992,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   <option value="all">All moods</option>
                   {(Object.keys(api.MOOD_CONFIGS) as DiaryMood[]).map((m) => (
                     <option key={m} value={m}>
-                      {api.MOOD_CONFIGS[m].emoji} {api.MOOD_CONFIGS[m].label}
+                      {api.MOOD_CONFIGS[m].label}
                     </option>
                   ))}
                 </select>
@@ -1126,7 +1133,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                                 }}
                                 className="px-2 py-0.5 rounded-full text-[12px] font-semibold border flex items-center gap-1 shrink-0"
                               >
-                                <span>{cfg.emoji}</span>
+                                <DiaryMoodSticker mood={entry.mood} />
                                 <span>{cfg.label}</span>
                               </span>
                             </div>
@@ -1337,7 +1344,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                             </>
                           ) : (
                             <>
-                              <span>{cfg.emoji}</span>
+                              <DiaryMoodSticker mood={editorMood} />
                               <span>{cfg.label}</span>
                               {moodBadgeLabel && (
                                 <span className="text-[12px] opacity-70 underline">
@@ -1369,7 +1376,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                               }}
                               className="w-full px-2 py-1.5 rounded-[8px] text-xs font-medium flex items-center gap-2 hover:bg-[var(--c-soft)] transition-colors cursor-pointer text-left"
                             >
-                              <span>{cfg.emoji}</span>
+                              <DiaryMoodSticker mood={m} size={26} />
                               <span className="text-[var(--color-text)]">{cfg.label}</span>
                             </button>
                           );

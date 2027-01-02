@@ -52,11 +52,12 @@ const KIND_ICON: Record<AchievementKind, ClayIconName> = {
 const shortDay = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-/** One year's shelf: items stand on the wood with a paper tag; tapping jumps to the card. */
-const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void }> = ({
-  items,
-  onPick,
-}) => {
+/** One year's shelf: items stand on the wood with a paper tag; tapping one opens it below. */
+const TrophyShelf: React.FC<{
+  items: Achievement[];
+  pickedId: string;
+  onPick: (id: string) => void;
+}> = ({ items, pickedId, onPick }) => {
   const reduce = useReducedMotion();
   return (
     <div className="relative overflow-x-auto">
@@ -70,6 +71,7 @@ const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void
             <motion.button
               type="button"
               onClick={() => onPick(a.id)}
+              aria-pressed={a.id === pickedId}
               aria-label={`${a.title}, ${shortDay(a.achievedOn)}, ${achievementKindInfo(a.kind).label}`}
               initial={reduce ? false : { y: -26, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -89,7 +91,14 @@ const TrophyShelf: React.FC<{ items: Achievement[]; onPick: (id: string) => void
                 />
               </span>
               <span aria-hidden="true" className="w-px h-4 mt-3 bg-[var(--c-border-strong)]" />
-              <span className="w-full rounded-[4px] bg-[var(--sk-paper)] px-1.5 py-1 shadow-xs rotate-[-1.5deg] origin-top">
+              <span
+                className={cn(
+                  'w-full rounded-[4px] bg-[var(--sk-paper)] px-1.5 py-1 shadow-xs origin-top',
+                  a.id === pickedId
+                    ? 'outline-2 outline-[var(--c-primary-btn)]'
+                    : 'rotate-[-1.5deg]'
+                )}
+              >
                 <span className="block text-[11px] font-semibold text-[var(--c-tertiary)] leading-tight line-clamp-2">
                   {a.title}
                 </span>{' '}
@@ -338,8 +347,8 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
     null
   );
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [highlight, setHighlight] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
+  /** The achievement open under each year's shelf; the newest one until they pick another. */
+  const [picked, setPicked] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let ignore = false;
@@ -474,134 +483,119 @@ export const AchievementsView: React.FC<{ showToast?: (m: string) => void }> = (
           </p>
         </StitchCard>
       ) : (
-        byYear.map(([year, items]) => (
-          <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
-            <h3
-              id={`ach-year-${year}`}
-              className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
-            >
-              {year}, {items.length} achievement{items.length === 1 ? '' : 's'}
-            </h3>
-            <StitchCard className="!pb-4">
-              <TrophyShelf
-                items={items}
-                onPick={(id) => {
-                  setHighlight(id);
-                  document.getElementById(`ach-${id}`)?.scrollIntoView({
-                    behavior: reduceMotion ? 'auto' : 'smooth',
-                    block: 'center',
-                  });
-                  window.setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
-                }}
-              />
-            </StitchCard>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {items.map((a) => {
-                const info = achievementKindInfo(a.kind);
-                return (
-                  <li key={a.id} id={`ach-${a.id}`} className="scroll-mt-24">
-                    <StitchCard
-                      className={cn(
-                        'h-full space-y-2 transition-shadow',
-                        highlight === a.id && 'ring-2 ring-[var(--c-primary-btn)]'
-                      )}
+        byYear.map(([year, items]) => {
+          const a = items.find((x) => x.id === picked[year]) ?? items[0];
+          const info = achievementKindInfo(a.kind);
+          return (
+            <section key={year} className="space-y-2" aria-labelledby={`ach-year-${year}`}>
+              <h3
+                id={`ach-year-${year}`}
+                className="font-display text-[19px] leading-snug text-[var(--c-tertiary)]"
+              >
+                {year}, {items.length} achievement{items.length === 1 ? '' : 's'}
+              </h3>
+              <StitchCard className="!pb-4">
+                <TrophyShelf
+                  items={items}
+                  pickedId={a.id}
+                  onPick={(id) => {
+                    setPicked((p) => ({ ...p, [year]: id }));
+                    setConfirmDelete(null);
+                  }}
+                />
+              </StitchCard>
+              <StitchCard className="space-y-2" aria-live="polite">
+                <div className="flex items-start gap-3">
+                  <ClayIcon name={KIND_ICON[a.kind] ?? 'medal'} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[var(--c-tertiary)] break-words">
+                      {a.title}
+                    </p>
+                    <p className="text-[12px] font-medium text-[var(--c-muted)]">
+                      {info.label},{' '}
+                      <span className="text-[13px] font-normal">{formatDate(a.achievedOn)}</span>
+                    </p>
+                  </div>
+                </div>
+                {a.note && (
+                  <p className="text-xs font-semibold text-[var(--c-tertiary)] break-words">
+                    {a.note}
+                  </p>
+                )}
+                {a.proofPhotoUrl && (
+                  <a
+                    href={a.proofPhotoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open the proof photo for ${a.title}`}
+                    className="block w-fit"
+                  >
+                    <img
+                      src={a.proofPhotoUrl}
+                      alt=""
+                      loading="lazy"
+                      className="h-24 w-auto max-w-full rounded-[10px] border border-[var(--c-border)] object-cover"
+                    />
+                  </a>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {a.proofUrl && (
+                    <a
+                      href={a.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--c-primary-ink)] underline underline-offset-2"
                     >
-                      <div className="flex items-start gap-3">
-                        <ClayIcon name={KIND_ICON[a.kind] ?? 'medal'} size={36} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-[var(--c-tertiary)] break-words">
-                            {a.title}
-                          </p>
-                          <p className="text-[12px] font-medium text-[var(--c-muted)]">
-                            {info.label},{' '}
-                            <span className="text-[13px] font-normal">
-                              {formatDate(a.achievedOn)}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-                      {a.note && (
-                        <p className="text-xs font-semibold text-[var(--c-tertiary)] break-words">
-                          {a.note}
-                        </p>
-                      )}
-                      {a.proofPhotoUrl && (
-                        <a
-                          href={a.proofPhotoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open the proof photo for ${a.title}`}
-                          className="block w-fit"
-                        >
-                          <img
-                            src={a.proofPhotoUrl}
-                            alt=""
-                            loading="lazy"
-                            className="h-24 w-auto max-w-full rounded-[10px] border border-[var(--c-border)] object-cover"
-                          />
-                        </a>
-                      )}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {a.proofUrl && (
-                          <a
-                            href={a.proofUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--c-primary-ink)] underline underline-offset-2"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                            View proof
-                          </a>
-                        )}
-                        <span className="flex-1" />
-                        {confirmDelete === a.id ? (
-                          <>
-                            <span className="text-[12px] font-semibold text-[var(--c-tertiary)]">
-                              Remove?
-                            </span>
-                            <StitchButton
-                              size="sm"
-                              variant="outlined"
-                              onClick={() => void handleDelete(a)}
-                            >
-                              Yes, remove
-                            </StitchButton>
-                            <StitchButton
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setConfirmDelete(null)}
-                            >
-                              Keep
-                            </StitchButton>
-                          </>
-                        ) : (
-                          <>
-                            <StitchButton
-                              size="sm"
-                              variant="ghost"
-                              aria-label={`Edit ${a.title}`}
-                              onClick={() => setMode({ kind: 'edit', item: a })}
-                            >
-                              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                            </StitchButton>
-                            <StitchButton
-                              size="sm"
-                              variant="ghost"
-                              aria-label={`Remove ${a.title}`}
-                              onClick={() => setConfirmDelete(a.id)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                            </StitchButton>
-                          </>
-                        )}
-                      </div>
-                    </StitchCard>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      View proof
+                    </a>
+                  )}
+                  <span className="flex-1" />
+                  {confirmDelete === a.id ? (
+                    <>
+                      <span className="text-[12px] font-semibold text-[var(--c-tertiary)]">
+                        Remove?
+                      </span>
+                      <StitchButton
+                        size="sm"
+                        variant="outlined"
+                        onClick={() => void handleDelete(a)}
+                      >
+                        Yes, remove
+                      </StitchButton>
+                      <StitchButton
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setConfirmDelete(null)}
+                      >
+                        Keep
+                      </StitchButton>
+                    </>
+                  ) : (
+                    <>
+                      <StitchButton
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Edit ${a.title}`}
+                        onClick={() => setMode({ kind: 'edit', item: a })}
+                      >
+                        <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      </StitchButton>
+                      <StitchButton
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Remove ${a.title}`}
+                        onClick={() => setConfirmDelete(a.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </StitchButton>
+                    </>
+                  )}
+                </div>
+              </StitchCard>
+            </section>
+          );
+        })
       )}
     </div>
   );

@@ -264,6 +264,34 @@ export const CLAY_ICONS = {
     { t: 'rect', x: 9, y: 6, w: 8, h: 36, r: 4, f: 'deep' },
     { t: 'rect', x: 21, y: 16, w: 12, h: 3, r: 1.5, f: 'light' },
   ],
+  /** Three spines on a ledge: the Library space. `album` is Keepsakes and `book` is one book. */
+  library: [
+    { t: 'rect', x: 7, y: 11, w: 10, h: 28, r: 2.5, f: 'water' },
+    { t: 'rect', x: 7, y: 17, w: 10, h: 3, f: 'cream' },
+    { t: 'rect', x: 18, y: 6, w: 10, h: 33, r: 2.5, f: 'leaf' },
+    { t: 'rect', x: 18, y: 12, w: 10, h: 3, f: 'cream' },
+    { t: 'path', d: 'M29.5 13.5l8.5-3 6 27-8.5 2z', f: 'butter' },
+    { t: 'rect', x: 3, y: 38, w: 42, h: 5, r: 2.5, f: 'deep' },
+  ],
+  sparkle: [
+    {
+      t: 'path',
+      d: 'M21 8c1.6 10 4.4 13 14 15-9.6 2-12.4 5-14 15-1.6-10-4.4-13-14-15 9.6-2 12.4-5 14-15z',
+      f: 'butter',
+    },
+    {
+      t: 'path',
+      d: 'M37 5c.8 4.5 2 6 6 7-4 1-5.2 2.5-6 7-.8-4.5-2-6-6-7 4-1 5.2-2.5 6-7z',
+      f: 'rose',
+    },
+  ],
+  camera: [
+    { t: 'rect', x: 16, y: 8, w: 16, h: 9, r: 3, f: 'deep' },
+    { t: 'rect', x: 4, y: 13, w: 40, h: 28, r: 6, f: 'main' },
+    { t: 'circle', cx: 24, cy: 27, r: 10, f: 'cream' },
+    { t: 'circle', cx: 24, cy: 27, r: 6, f: 'water' },
+    { t: 'circle', cx: 38, cy: 18.5, r: 2, f: 'butter' },
+  ],
   drop: [{ t: 'path', d: 'M24 5c6 9 14 16 14 24a14 14 0 0 1-28 0c0-8 8-15 14-24z', f: 'water' }],
   dumbbell: [
     { t: 'rect', x: 14, y: 21.5, w: 20, h: 5, r: 2.5, f: 'cream' },

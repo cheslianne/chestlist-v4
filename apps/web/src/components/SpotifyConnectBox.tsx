@@ -141,7 +141,7 @@ export const SpotifyConnectBox: React.FC<SpotifyConnectBoxProps> = ({
             <button
               type="button"
               onClick={() => void handleConnect()}
-              className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[var(--c-secondary)] text-[var(--c-on-secondary)] hover:opacity-90 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[var(--c-primary-btn)] text-[var(--c-on-primary)] hover:opacity-90 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <Sparkles className="w-2.5 h-2.5" />
               <span>Connect Spotify</span>

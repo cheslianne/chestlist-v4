@@ -337,12 +337,11 @@ export const CompactFocusTimer: React.FC<CompactFocusTimerProps> = ({
           <StitchButton
             type="button"
             size="sm"
-            variant="secondary"
             disabled={saving}
             onClick={() => void handleSaveCurrentSession()}
             className="w-full"
           >
-            <CheckCircle2 className="w-4 h-4 text-[var(--c-secondary-ink)]" />
+            <CheckCircle2 className="w-4 h-4" />
             <span>
               {saving
                 ? 'Saving...'

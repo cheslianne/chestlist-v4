@@ -22,16 +22,15 @@ describe('Energy & Cycle tactile pieces (ADR-057)', () => {
     expect(html).toContain('Steady 50%.');
   });
 
-  it.each([
-    ['rest', '--c-on-secondary'],
-    ['30', '--c-sticky-ink'],
-    ['50', '--c-on-secondary'],
-    ['100', '--c-on-secondary'],
-  ] as const)('chosen energy level %s uses the text color made for its fill', (level, token) => {
-    const html = renderToStaticMarkup(<EnergyBattery value={level} onChange={noop} />);
-    const chosen = html.match(/<button[^>]*aria-checked="true"[^>]*>/)?.[0];
-    expect(chosen).toContain(`color:var(${token})`);
-  });
+  it.each(['rest', '30', '50', '100'] as const)(
+    'chosen energy level %s uses the main button color (ADR-087)',
+    (level) => {
+      const html = renderToStaticMarkup(<EnergyBattery value={level} onChange={noop} />);
+      const chosen = html.match(/<button[^>]*aria-checked="true"[^>]*>/)?.[0];
+      expect(chosen).toContain('sk-btn');
+      expect(chosen).not.toContain('style=');
+    }
+  );
 
   it('a gauge without a label is hidden from screen readers', () => {
     const html = renderToStaticMarkup(<HalfGauge value={1} max={2} label="" />);
@@ -47,13 +46,25 @@ describe('Energy & Cycle tactile pieces (ADR-057)', () => {
 
   it('cycle calendar shows phases, and hides them in Discrete Mode', () => {
     const open = renderToStaticMarkup(
-      <CycleCalendar today="2026-12-18" settings={settings} logs={logs} discreteMode={false} onPeriodStarted={noop} />
+      <CycleCalendar
+        today="2026-12-18"
+        settings={settings}
+        logs={logs}
+        discreteMode={false}
+        onPeriodStarted={noop}
+      />
     );
     expect(open).toContain('December 2026');
     expect(open).toMatch(/Thursday, December 3(, 2026)?: Logged period/);
     expect(open).toContain('Luteal');
     const hidden = renderToStaticMarkup(
-      <CycleCalendar today="2026-12-18" settings={settings} logs={logs} discreteMode onPeriodStarted={noop} />
+      <CycleCalendar
+        today="2026-12-18"
+        settings={settings}
+        logs={logs}
+        discreteMode
+        onPeriodStarted={noop}
+      />
     );
     expect(hidden).not.toMatch(/Menstrual|Follicular|Ovulatory|Luteal|Logged period/);
     expect(hidden).toContain('Wellness day');
@@ -63,7 +74,11 @@ describe('Energy & Cycle tactile pieces (ADR-057)', () => {
     const html = renderToStaticMarkup(
       <MoodMonth
         date="2026-12-18"
-        moodsByDate={{ '2026-12-01': ['Happy'], '2026-12-02': ['Happy', 'Tired'], '2026-12-03': ['Tired'] }}
+        moodsByDate={{
+          '2026-12-01': ['Happy'],
+          '2026-12-02': ['Happy', 'Tired'],
+          '2026-12-03': ['Tired'],
+        }}
       />
     );
     expect(html).toContain('aria-label="2026-12-02: Happy, Tired"');

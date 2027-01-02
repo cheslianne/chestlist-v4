@@ -40,6 +40,10 @@ const TOKEN_BY_NAME: ReadonlyArray<[RegExp, string]> = [
   [/^other/i, 'other'],
 ];
 
+/** Groceries sit under Food and borrow its bowl, so they get a cart. An icon picked by hand stays. */
+const categoryEmoji = (name: string, saved?: string | null) =>
+  /^grocer/i.test(name) && (!saved || saved.startsWith('🍽')) ? '🛒' : saved || '📦';
+
 const categoryColor = (name: string, saved?: string) => {
   const token = TOKEN_BY_NAME.find(([pattern]) => pattern.test(name))?.[1];
   return token ? `var(--cat-${token})` : saved;
@@ -50,6 +54,6 @@ export const CategoryMedallion: React.FC<
   Omit<MedallionProps, 'color'> & { icon?: string | null; name: string; color?: string }
 > = ({ icon, name, color, ...rest }) => (
   <span aria-hidden="true" {...shell({ ...rest, color: categoryColor(name, color) })}>
-    <CategoryIcon icon={icon || '📦'} size={Math.round((rest.size ?? 40) * 0.62)} />
+    <CategoryIcon icon={categoryEmoji(name, icon)} size={Math.round((rest.size ?? 40) * 0.62)} />
   </span>
 );

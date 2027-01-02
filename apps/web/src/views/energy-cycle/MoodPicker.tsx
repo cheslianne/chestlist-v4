@@ -25,7 +25,7 @@ export const MoodPicker: React.FC<{
 
   if (date > getManilaDateString()) {
     return (
-      <p className="text-xs font-semibold text-[var(--c-muted)]">
+      <p className="text-[13px] font-semibold text-[var(--c-muted)]">
         You can log a mood once {friendlyDate(date)} is here.
       </p>
     );
@@ -54,7 +54,7 @@ export const MoodPicker: React.FC<{
 
   return (
     <fieldset className="space-y-2" aria-busy={saving}>
-      <legend className="text-[12px] font-semibold text-[var(--c-muted)]">
+      <legend className="text-[13px] font-semibold text-[var(--c-muted)]">
         How do you feel? Tap up to {MAX_EMOTIONS_PER_DAY}. Each tap saves.
       </legend>
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
