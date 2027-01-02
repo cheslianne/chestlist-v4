@@ -29,6 +29,8 @@ import {
   UserProfile,
 } from '@chestlist/domain/types';
 import * as api from './api';
+import { DiaryLockedError } from './services/notes';
+import { diarySessionStep } from './lib/diarySession';
 import { supabase, isSupabaseConfigured, openedAuthLink } from './lib/supabase';
 import { SIGNUPS_OPEN } from './lib/authProviders';
 import { SetPasswordDialog } from './components/SetPasswordDialog';
@@ -178,7 +180,11 @@ function ChestlistApp() {
 
   // Diary PIN Session State (10-minute inactivity timeout)
   const [isNotesUnlocked, setIsNotesUnlocked] = useState(false);
-  const [lastNotesActivity, setLastNotesActivity] = useState<number>(Date.now());
+  const lastNotesActivityRef = useRef(0);
+  const lastNotesRenewalRef = useRef(0);
+  /** Goes up at each PIN unlock and is 0 while locked, so a slow reply cannot undo a newer unlock. */
+  const notesUnlockRef = useRef(0);
+  const notesUnlockCountRef = useRef(0);
   const [autoReadMoodOnSave, setAutoReadMoodOnSave] = useState<boolean>(() =>
     api.getAutoReadMoodOnSaveSetting()
   );
@@ -252,7 +258,7 @@ function ChestlistApp() {
   // Session activity listener for 10-minute Private Diary auto-lock
   useEffect(() => {
     const handleUserActivity = () => {
-      setLastNotesActivity(Date.now());
+      lastNotesActivityRef.current = Date.now();
     };
     window.addEventListener('click', handleUserActivity);
     window.addEventListener('keydown', handleUserActivity);
@@ -264,17 +270,60 @@ function ChestlistApp() {
     };
   }, []);
 
+  /** Back to the PIN screen, with the decrypted entries dropped from memory. */
+  const lockDiary = useCallback(() => {
+    notesUnlockRef.current = 0;
+    setIsNotesUnlocked(false);
+    setDiaryEntries([]);
+    void api.lockNotesSession();
+  }, []);
+
+  /** Loads the entries while the Diary is unlocked. A failed load keeps what is on screen. */
+  const reloadDiary = useCallback(async () => {
+    const unlock = notesUnlockRef.current;
+    if (!unlock) return;
+    try {
+      const entries = await api.getDiaryEntries();
+      if (notesUnlockRef.current === unlock) setDiaryEntries(entries);
+    } catch (err) {
+      if (notesUnlockRef.current !== unlock) return;
+      if (err instanceof DiaryLockedError) {
+        lockDiary();
+        showToast('Your diary locked itself. Enter your PIN to open it again.');
+      } else {
+        console.error('[Chestlist][reloadDiary]', err);
+        setActionError({
+          message: 'Your diary entries could not load. They are still saved.',
+          retry: () => void reloadDiaryRef.current(),
+        });
+      }
+    }
+  }, [lockDiary, showToast]);
+  const reloadDiaryRef = useRef(reloadDiary);
+
   useEffect(() => {
     if (!isNotesUnlocked) return;
     const interval = setInterval(() => {
-      if (Date.now() - lastNotesActivity > 10 * 60 * 1000) {
-        setIsNotesUnlocked(false);
-        setDiaryEntries([]);
-        void api.lockNotesSession();
+      const step = diarySessionStep({
+        now: Date.now(),
+        lastActivity: lastNotesActivityRef.current,
+        lastRenewal: lastNotesRenewalRef.current,
+      });
+      if (step === 'lock') {
+        lockDiary();
+      } else if (step === 'renew') {
+        const unlock = notesUnlockRef.current;
+        lastNotesRenewalRef.current = Date.now();
+        void api
+          .renewNotesSession()
+          .then((stillUnlocked) => {
+            if (!stillUnlocked && notesUnlockRef.current === unlock) lockDiary();
+          })
+          .catch(() => {});
       }
     }, 15000);
     return () => clearInterval(interval);
-  }, [isNotesUnlocked, lastNotesActivity]);
+  }, [isNotesUnlocked, lockDiary]);
 
   // During the first load, share one request when the same reload is already running: sign-in
   // triggers each of these from both reloadData and their own effects, which doubled every call.
@@ -409,7 +458,6 @@ function ChestlistApp() {
         debtsData,
         accountsData,
         checklistData,
-        diaryData,
       ] = await Promise.all([
         api.getFinancialHealth(),
         api.getExpenses().catch(() => []),
@@ -420,7 +468,7 @@ function ChestlistApp() {
         api.getDebts(true).catch(() => []),
         api.getAccounts().catch(() => []),
         api.getChecklist().catch(() => []),
-        api.getDiaryEntries().catch(() => []),
+        reloadDiary(),
       ]);
 
       setFinancialHealth(healthData);
@@ -432,7 +480,6 @@ function ChestlistApp() {
       setDebts(debtsData);
       setAccounts(accountsData);
       setChecklist(checklistData);
-      setDiaryEntries(diaryData);
       setAutoReadMoodOnSave(api.getAutoReadMoodOnSaveSetting());
       // First load: show the page once the money data is in; Planner, Habits, Goals and Chesty
       // fill their cards as they arrive. Reloads after a save still wait, so callers see fresh data.
@@ -448,6 +495,7 @@ function ChestlistApp() {
       });
     }
   }, [
+    reloadDiary,
     reloadLifeData,
     reloadHabits,
     reloadCompass,
@@ -671,6 +719,7 @@ function ChestlistApp() {
           if (event === 'SIGNED_OUT') {
             setIsAuthenticated(false);
             setCurrentUser(null);
+            notesUnlockRef.current = 0;
             setIsNotesUnlocked(false);
             setDiaryEntries([]);
             setPlannerData(null);
@@ -722,6 +771,7 @@ function ChestlistApp() {
       setIsAuthenticated(false);
       setCurrentUser(null);
       setActiveSpace('overview');
+      notesUnlockRef.current = 0;
       setIsNotesUnlocked(false);
       setDiaryEntries([]);
       setPlannerData(null);
@@ -1478,18 +1528,13 @@ function ChestlistApp() {
                   checklistItems={checklist}
                   isDiaryUnlocked={isNotesUnlocked}
                   onUnlockDiary={() => {
+                    notesUnlockRef.current = ++notesUnlockCountRef.current;
+                    lastNotesActivityRef.current = Date.now();
+                    lastNotesRenewalRef.current = Date.now();
                     setIsNotesUnlocked(true);
-                    setLastNotesActivity(Date.now());
-                    void api
-                      .getDiaryEntries()
-                      .then(setDiaryEntries)
-                      .catch(() => {});
+                    void reloadDiary();
                   }}
-                  onLockNow={() => {
-                    setIsNotesUnlocked(false);
-                    setDiaryEntries([]);
-                    void api.lockNotesSession();
-                  }}
+                  onLockNow={lockDiary}
                   onBackToDashboard={() => setActiveSpace('overview')}
                   onSaveEntry={handleSaveDiaryEntry}
                   onDeleteEntry={handleDeleteDiaryEntry}
