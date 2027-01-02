@@ -778,3 +778,17 @@ This log is the permanent record of every product and technical decision. Do not
   3. Urgent and High show as a small label on the block. The stored block color is no longer drawn.
   4. Names and labels always sit beside the color.
 - **Consequences:** Look only. Old blocks change color without a migration. `activityHue()` in `@chestlist/domain/activityHues` decides, `--hue-*` in `themes.css` holds the values.
+
+### ADR-085 — Clearer Numbers, Faster Logging
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-038`, `ADR-047`, `ADR-075`, `ADR-082`)
+- **Context:** A review of every page found pictures that did not match their number, two step goals side by side, and extra scrolling before the everyday forms on phones.
+- **Decision:**
+  1. The energy battery fills to the level's share (`batteryCellFill()`). Rest keeps a 10% sliver so it never looks unset.
+  2. The daily step goal set in Chestlist wins over the Huawei goal for the steps ring and goal days. Calories and active minutes keep their Huawei goals.
+  3. In Discrete Mode, amounts inside sentences are masked too (`maskPesos()`).
+  4. The last account used is kept on the device by id and cleared on logout.
+  5. A new expense is confirmed by one message with Undo and Change category. It stays 10 seconds.
+  6. Quick add has four actions: expense, task, check-in, diary.
+  7. Below `lg`, the Diary paper comes before the list. Optional tools sit under the writing lines at every size.
+- **Consequences:** No migration. Past goal days in Year in numbers are counted again against the Chestlist goal.

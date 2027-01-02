@@ -32,6 +32,7 @@ import { ChestyStrip } from './ChestyStrip';
 import { VisionBoard, useHasBoardPhoto } from './VisionBoard';
 import { YearDashboard } from './YearDashboard';
 import { cn } from '../../lib/cn';
+import { DEFAULT_DAILY_STEP_GOAL } from '@chestlist/domain/fitness';
 import { isHabitDueOn } from '@chestlist/domain/habits';
 import { BELOW_LAPTOP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -232,11 +233,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             variant={isSunday && !plannerData?.sundayResetCompleted ? 'primary' : 'outlined'}
             size="sm"
             onClick={() => setIsSundayModalOpen(true)}
-            className="shrink-0"
+            className="shrink-0 max-sm:h-auto max-sm:flex-col max-sm:gap-0.5 max-sm:px-2.5 max-sm:py-1.5"
           >
             <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
-            <span className="max-sm:sr-only">
-              {plannerData?.sundayResetCompleted ? 'Weekly reset' : 'Reset'}
+            <span className="max-sm:w-min max-sm:text-[12px] max-sm:leading-tight">
+              Weekly reset
             </span>
           </StitchButton>
         </div>
@@ -583,7 +584,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     energyData
                       ? {
                           steps: energyData.dailyLog?.steps ?? null,
-                          goal: energyData.fitness?.settings.dailyStepGoal ?? 8000,
+                          goal:
+                            energyData.fitness?.settings.dailyStepGoal ?? DEFAULT_DAILY_STEP_GOAL,
                         }
                       : null
                   }

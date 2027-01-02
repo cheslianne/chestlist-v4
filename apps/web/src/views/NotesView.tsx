@@ -37,6 +37,7 @@ import { AttachedSongPlayer } from '../components/AttachedSongPlayer';
 import { SongSuggestionsPanel } from '../components/SongSuggestionsPanel';
 import { SongLyricPicker } from '../components/SongLyricPicker';
 import { diaryTimesLabel } from '@chestlist/domain/diaryTimes';
+import { StitchButton } from '../components/ui/Button';
 import { NotesPinGate } from '../components/NotesPinGate';
 
 function createDraftId(): string {
@@ -241,6 +242,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
   // Dragging sticker state
   const paperRef = useRef<HTMLDivElement>(null);
+  const pastEntriesRef = useRef<HTMLDivElement>(null);
+  const entryTextRef = useRef<HTMLTextAreaElement>(null);
   const [draggingStickerId, setDraggingStickerId] = useState<string | null>(null);
 
   const handleStartNewDraft = () => {
@@ -286,6 +289,22 @@ export const NotesView: React.FC<NotesViewProps> = ({
     setIsMoodPickerOpen(false);
     setIsEmojiPickerOpen(false);
     setIsStickerPickerOpen(false);
+  };
+
+  // Below `lg` the list sits under the paper, so opening an entry brings the paper back into view.
+  const showPaper = () => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      paperRef.current?.scrollIntoView({ block: 'start' });
+    }
+  };
+  const openEntry = (entry: DiaryEntry) => {
+    handleSelectEntry(entry);
+    showPaper();
+  };
+  const writeNewEntry = () => {
+    handleStartNewDraft();
+    showPaper();
+    entryTextRef.current?.focus({ preventScroll: true });
   };
 
   // Clear transient editor/modal state whenever diary becomes locked
@@ -848,7 +867,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {isDiaryUnlocked && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: ~35% (lg:col-span-4 or 5) */}
-          <div className="lg:col-span-5 space-y-4">
+          <div ref={pastEntriesRef} className="scroll-mt-20 lg:col-span-5 space-y-4">
             {/* 1. Weekly Mood Summary Card */}
             <div className="sk-card rounded-[20px] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-[var(--c-border)]/60">
@@ -976,7 +995,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             {/* 3. "New Note" Card that expands on hover/tap */}
             <button
               type="button"
-              onClick={handleStartNewDraft}
+              onClick={writeNewEntry}
               className="sk-card sk-press w-full rounded-[20px] p-4 cursor-pointer group flex items-center justify-between text-left outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)]"
             >
               <span className="flex items-center gap-3">
@@ -1028,7 +1047,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       onBack={() => setOpenMonth(null)}
                       onOpenEntry={(id) => {
                         const entry = entries.find((x) => x.id === id);
-                        if (entry) handleSelectEntry(entry);
+                        if (entry) openEntry(entry);
                       }}
                     />
                   )
@@ -1048,7 +1067,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     </p>
                     <button
                       type="button"
-                      onClick={handleStartNewDraft}
+                      onClick={writeNewEntry}
                       className="sk-btn mt-3 px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
                     >
                       Write first entry
@@ -1066,14 +1085,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           tabIndex={0}
                           aria-pressed={isSelected}
                           aria-label={`Open entry from ${entry.formattedDate}`}
-                          onClick={() => handleSelectEntry(entry)}
+                          onClick={() => openEntry(entry)}
                           onKeyDown={(e) => {
                             if (
                               e.target === e.currentTarget &&
                               (e.key === 'Enter' || e.key === ' ')
                             ) {
                               e.preventDefault();
-                              handleSelectEntry(entry);
+                              openEntry(entry);
                             }
                           }}
                           className={`sk-card sk-press outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ring-focus)] rounded-[16px] p-4 cursor-pointer ${
@@ -1158,7 +1177,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSelectEntry(entry);
+                                  openEntry(entry);
                                 }}
                                 className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--c-primary-ink)] hover:bg-[var(--color-container)]/50 transition-colors cursor-pointer"
                                 aria-label="Edit entry"
@@ -1190,10 +1209,17 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </div>
 
           {/* RIGHT COLUMN: ~65% (lg:col-span-7) Soft Paper-Textured Card */}
-          <div className="lg:col-span-7">
+          <div className="max-lg:order-first lg:col-span-7">
+            <StitchButton
+              variant="outlined"
+              onClick={() => pastEntriesRef.current?.scrollIntoView({ block: 'start' })}
+              className="mb-5 w-full lg:hidden"
+            >
+              See past entries
+            </StitchButton>
             <div
               ref={paperRef}
-              className="sk-paper sk-paper--stacked rounded-[6px] p-6 sm:p-8 pl-12 sm:pl-16 relative min-h-[580px] flex flex-col justify-between"
+              className="scroll-mt-20 sk-paper sk-paper--stacked rounded-[6px] p-6 sm:p-8 pl-12 sm:pl-16 relative min-h-[580px] flex flex-col justify-between"
             >
               {/* Washi tape, margin line */}
               <span aria-hidden="true" className="sk-washi -top-2.5 -left-4 -rotate-[24deg]" />
@@ -1404,6 +1430,19 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   </div>
                 )}
 
+                {/* Main Large Text Area (Inter 17px, line height 1.7) */}
+                <div className="pt-2">
+                  <textarea
+                    ref={entryTextRef}
+                    rows={12}
+                    value={editorContent}
+                    onChange={(e) => handleContentChange(e.target.value)}
+                    placeholder="What happened today?"
+                    aria-label="Diary entry"
+                    className="sk-lined font-hand w-full bg-transparent border-none outline-none resize-none text-[21px] text-[var(--c-tertiary)] placeholder:text-[var(--c-muted)]/60 focus:ring-0"
+                  />
+                </div>
+
                 {/* Optional Place Label Toggle */}
                 <div className="flex flex-wrap items-center gap-3 text-xs">
                   <label className="flex items-center gap-1.5 cursor-pointer text-[var(--color-muted)] hover:text-[var(--color-text)]">
@@ -1489,18 +1528,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       : ''}
                     {api.MOOD_ANALYSIS_PRIVACY_TEXT}
                   </p>
-                </div>
-
-                {/* Main Large Text Area (Inter 17px, line height 1.7) */}
-                <div className="pt-2">
-                  <textarea
-                    rows={12}
-                    value={editorContent}
-                    onChange={(e) => handleContentChange(e.target.value)}
-                    placeholder="What happened today?"
-                    aria-label="Diary entry"
-                    className="sk-lined font-hand w-full bg-transparent border-none outline-none resize-none text-[21px] text-[var(--c-tertiary)] placeholder:text-[var(--c-muted)]/60 focus:ring-0"
-                  />
                 </div>
               </div>
 

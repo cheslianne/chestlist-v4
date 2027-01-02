@@ -46,6 +46,8 @@ export interface EnergyPreset {
   level: EnergyLevel;
   label: string;
   shortLabel: string;
+  /** How much of the battery picture is filled. Rest keeps a sliver, so it never looks unset. */
+  chargePercent: number;
   baseCapacityMinutes: number;
   description: string;
 }
@@ -55,6 +57,7 @@ export const ENERGY_PRESETS: readonly EnergyPreset[] = [
     level: 'rest',
     label: 'Rest Mode',
     shortLabel: 'Rest',
+    chargePercent: 10,
     baseCapacityMinutes: 30,
     description: 'Low battery — keep only one tiny essential and rest guilt-free.',
   },
@@ -62,6 +65,7 @@ export const ENERGY_PRESETS: readonly EnergyPreset[] = [
     level: '30',
     label: 'Gentle 30%',
     shortLabel: '30%',
+    chargePercent: 30,
     baseCapacityMinutes: 90,
     description: 'Light focus — 1 to 2 small wins with generous breaks.',
   },
@@ -69,6 +73,7 @@ export const ENERGY_PRESETS: readonly EnergyPreset[] = [
     level: '50',
     label: 'Steady 50%',
     shortLabel: '50%',
+    chargePercent: 50,
     baseCapacityMinutes: 180,
     description: 'Balanced pace — a comfortable 3-hour focus budget.',
   },
@@ -76,10 +81,20 @@ export const ENERGY_PRESETS: readonly EnergyPreset[] = [
     level: '100',
     label: 'Full 100%',
     shortLabel: '100%',
+    chargePercent: 100,
     baseCapacityMinutes: 300,
     description: 'Clear and charged — great day for deep work and big goals.',
   },
 ];
+
+/** How full each battery cell is, 0 to 1, so 50% fills exactly half of the battery. */
+export function batteryCellFill(level: EnergyLevel | null | undefined, cells = 4): number[] {
+  const charge = ENERGY_PRESETS.find((p) => p.level === level)?.chargePercent ?? 0;
+  const perCell = 100 / cells;
+  return Array.from({ length: cells }, (_, i) =>
+    Math.min(1, Math.max(0, (charge - i * perCell) / perCell))
+  );
+}
 
 /**
  * Minutes asleep between a bedtime and a wake-up time (HH:MM, 24h), crossing midnight when
@@ -422,10 +437,8 @@ export function computePersonalPatternStats(
     if (log.energyLevel === 'rest' || log.energyLevel === '30') restDaysCount += 1;
   }
 
-  const topMood =
-    Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const topWeather =
-    Object.entries(weatherCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const topWeather = Object.entries(weatherCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
   const highlights: string[] = [];
   if (avgSleepMinutes != null) {

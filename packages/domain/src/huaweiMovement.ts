@@ -214,7 +214,8 @@ export function movementRings(
     | 'stepsGoal'
     | 'activeCaloriesGoal'
     | 'activeMinutesGoal'
-  >
+  >,
+  stepGoal?: number | null
 ): MovementRing[] {
   const ring = (
     key: MovementRing['key'],
@@ -231,7 +232,7 @@ export function movementRings(
     progress: goal && goal > 0 ? Math.min(1, (value ?? 0) / goal) : null,
   });
   return [
-    ring('steps', 'Steps', 'steps', day.steps, day.stepsGoal),
+    ring('steps', 'Steps', 'steps', day.steps, stepGoal ?? day.stepsGoal),
     ring('activeCalories', 'Active calories', 'kcal', day.activeCalories, day.activeCaloriesGoal),
     ring('activeMinutes', 'Active minutes', 'min', day.activeMinutes, day.activeMinutesGoal),
   ];
@@ -243,7 +244,7 @@ export interface MovementYearTotals {
   totalKm: number;
   walkingKm: number;
   runningKm: number;
-  /** Days the step goal was reached (Huawei goal for that day, else the fallback goal). */
+  /** Days the step goal was reached (the goal set in Chestlist, else Huawei's for that day). */
   goalDays: number;
   bestStepDay: { date: string; steps: number } | null;
   longestWalk: { date: string; km: number; minutes: number } | null;
@@ -259,7 +260,7 @@ export function movementYearTotals(
   activities: ReadonlyArray<
     Pick<FitnessActivity, 'activityDate' | 'kind' | 'distanceMeters' | 'durationMinutes'>
   >,
-  fallbackStepGoal: number | null = null
+  stepGoal: number | null = null
 ): MovementYearTotals {
   const prefix = `${year}-`;
   let totalSteps = 0;
@@ -271,7 +272,7 @@ export function movementYearTotals(
     const steps = d.steps ?? 0;
     totalSteps += steps;
     meters += d.distanceMeters ?? 0;
-    const goal = d.stepsGoal ?? fallbackStepGoal;
+    const goal = stepGoal ?? d.stepsGoal;
     if (goal && steps >= goal) goalDays += 1;
     if (steps > 0 && (!best || steps > best.steps)) best = { date: d.logDate, steps };
   }

@@ -468,12 +468,14 @@
   }
 
   .at-battery > [data-lit='true'] {
-    background-color: var(--c-positive);
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in srgb, #fff 42%, transparent),
-      transparent 55%
-    );
+    /* --fill is set per cell, so 50% reads as half a battery */
+    background-image:
+      linear-gradient(180deg, color-mix(in srgb, #fff 42%, transparent), transparent 55%),
+      linear-gradient(
+        90deg,
+        var(--c-positive) var(--fill, 100%),
+        transparent var(--fill, 100%)
+      );
   }
 
   /* The day you picked: a small porcelain tile, raised off the strip */

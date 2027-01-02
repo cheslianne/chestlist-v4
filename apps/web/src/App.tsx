@@ -78,6 +78,8 @@ import { navigateWithViewTransition } from '@chestlist/design-system/motion';
 import { useFrontDoor } from './hooks/useFrontDoor';
 import { useSpaceRoute } from './hooks/useSpaceRoute';
 import { parseSpaceRoute } from './lib/spaceRoutes';
+import { EditExpenseModal } from './components/EditExpenseModal';
+import { expenseSavedMessage } from './lib/expenseSavedMessage';
 import { QuickActionsButton } from './components/QuickActionsButton';
 import { RemindersModal } from './components/RemindersModal';
 import { FirstUseSetup } from './components/FirstUseSetup';
@@ -105,7 +107,7 @@ import { AiTasteModal } from './components/AiTasteModal';
 import { SpotifyCallbackView } from './components/SpotifyCallbackView';
 import { SPOTIFY_CALLBACK_PATH } from '@chestlist/domain/spotify';
 import { RefreshCw, AlertCircle, X } from 'lucide-react';
-import { SavedToast } from './components/ui/SavedToast';
+import { SavedToast, type ToastAction } from './components/ui/SavedToast';
 
 interface CategoryWithUsage extends CategoryConfig {
   spentCentavos: number;
@@ -223,7 +225,9 @@ function ChestlistApp() {
   const [actionError, setActionError] = useState<{ message: string; retry: () => void } | null>(
     null
   );
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; actions?: ToastAction[] } | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const [recategorizing, setRecategorizing] = useState<Expense | null>(null);
 
   // Modals
   const [isAddSavingsModalOpen, setIsAddSavingsModalOpen] = useState(false);
@@ -238,11 +242,10 @@ function ChestlistApp() {
   const [quickDepositGoalId, setQuickDepositGoalId] = useState<string | undefined>(undefined);
   const cancelResetBtnRef = useRef<HTMLButtonElement>(null);
 
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
+  const showToast = useCallback((message: string, actions?: ToastAction[]) => {
+    window.clearTimeout(toastTimerRef.current);
+    setToast({ message, actions });
+    toastTimerRef.current = window.setTimeout(() => setToast(null), actions ? 10000 : 3500);
   }, []);
 
   // Apply theme to document element
@@ -542,6 +545,11 @@ function ChestlistApp() {
       setActiveSpace('finances');
       setFinancesSubTab('budget');
       focusWhenReady('expense-amount');
+    } else if (target === 'task') {
+      setActiveSpace('planner');
+      setPlannerSubTab('today');
+      setSelectedDate(getManilaDateString());
+      focusWhenReady('new-task-title');
     } else if (target === 'checkin') {
       setActiveSpace('overview');
       focusWhenReady('daily-checkin');
@@ -883,12 +891,25 @@ function ChestlistApp() {
 
   // Expense Handlers
   const handleAddExpense = async (expenseData: Parameters<typeof api.addExpense>[0]) => {
-    await api.addExpense(expenseData);
+    const saved = await api.addExpense(expenseData);
     await reloadData();
     const isThisWeek = expensesInWeek([expenseData], getManilaDateString()).length > 0;
-    showToast(
-      isThisWeek ? 'Expense added.' : 'Expense added to its own week. Open Past weeks to see it.'
-    );
+    showToast(expenseSavedMessage(saved, { discrete: discreteMode, isThisWeek }), [
+      {
+        label: 'Undo',
+        onClick: () => {
+          setToast(null);
+          handleDeleteExpense(saved.id).catch((err) => showToast(api.getUserSafeErrorMessage(err)));
+        },
+      },
+      {
+        label: 'Change category',
+        onClick: () => {
+          setToast(null);
+          setRecategorizing(saved);
+        },
+      },
+    ]);
   };
 
   const handleUpdateExpense = async (id: string, updates: Partial<Expense>) => {
@@ -1239,7 +1260,7 @@ function ChestlistApp() {
           </Suspense>
         </SpaceBoundary>
 
-        <SavedToast message={toastMessage} className="bottom-6" />
+        <SavedToast message={toast?.message ?? null} className="bottom-6" />
       </div>
     );
   }
@@ -1550,7 +1571,24 @@ function ChestlistApp() {
       </AppShell>
 
       {/* Global Floating Toast */}
-      <SavedToast message={toastMessage} className="bottom-24 md:bottom-6" />
+      <SavedToast
+        message={toast?.message ?? null}
+        actions={toast?.actions}
+        className="bottom-24 md:bottom-6"
+      />
+      {recategorizing && (
+        <EditExpenseModal
+          expense={recategorizing}
+          categories={categories}
+          useSubcategories={useSubcategories}
+          accounts={accounts}
+          isOpen
+          onClose={() => setRecategorizing(null)}
+          onSave={handleUpdateExpense}
+          onDelete={handleDeleteExpense}
+          onSubcategoryCreated={reloadData}
+        />
+      )}
 
       {/* Global Safe Error Banner with Retry */}
       {actionError && (

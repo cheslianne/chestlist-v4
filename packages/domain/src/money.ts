@@ -59,3 +59,8 @@ export function computeBalanceFromLedger(
   }
   return balance;
 }
+
+/** Hides every peso amount inside a sentence, for Discrete Mode. */
+export function maskPesos(text: string): string {
+  return text.replace(/₱\s?\d[\d,]*(\.\d+)?/g, '₱••••');
+}
