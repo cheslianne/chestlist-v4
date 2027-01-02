@@ -191,7 +191,8 @@
   }
 
   /* Glossy enamel: set --enamel. Used for meter fills, bars, pills and stamps. */
-  .sk-enamel {
+  .sk-enamel,
+  .sk-enamel-fill {
     background-color: var(--enamel, var(--c-primary));
     background-image: linear-gradient(
       180deg,
@@ -204,13 +205,21 @@
       inset 0 0 0 1px color-mix(in srgb, #000 9%, transparent),
       0 1px 2px color-mix(in srgb, var(--c-shadow) 80%, transparent);
   }
-  [data-mode='dark'] .sk-enamel {
+  [data-mode='dark'] :is(.sk-enamel, .sk-enamel-fill) {
     background-image: linear-gradient(
       180deg,
       color-mix(in srgb, #fff 24%, transparent) 0,
       transparent 46%,
       color-mix(in srgb, #000 20%, transparent) 100%
     );
+  }
+
+  /* Progress fill: sits in a .sk-well track. Set --fill from 0 to 1. */
+  .sk-enamel-fill {
+    block-size: 100%;
+    inline-size: calc(var(--fill, 0) * 100%);
+    min-inline-size: 14px;
+    border-radius: 999px;
   }
 
   /* ---- Surfaces ---------------------------------------------------------- */
@@ -225,13 +234,14 @@
   }
 
   /* Paper: 3.5% grain, optional ruled lines locked to a 28px baseline */
-  .sk-paper {
+  .sk-paper,
+  .sk-lined-paper {
     position: relative;
     background-color: var(--sk-paper);
     box-shadow: var(--sk-elevated);
     isolation: isolate;
   }
-  .sk-paper::before {
+  :is(.sk-paper, .sk-lined-paper)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -242,7 +252,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
   }
-  [data-mode='dark'] .sk-paper::before {
+  [data-mode='dark'] :is(.sk-paper, .sk-lined-paper)::before {
     mix-blend-mode: screen;
   }
   .sk-paper--ruled {
@@ -273,6 +283,29 @@
         var(--sk-paper-line) 28px
       );
   }
+  /* A ruled page with its margin line. Text sits on the 28px baseline. */
+  .sk-lined-paper {
+    --sk-line: 28px;
+    padding: var(--sk-line) 24px var(--sk-line) 56px;
+    border-radius: 10px;
+    line-height: var(--sk-line);
+    background-image:
+      linear-gradient(
+        to right,
+        transparent 39px,
+        var(--sk-paper-margin) 39px,
+        var(--sk-paper-margin) 40px,
+        transparent 40px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--sk-line) - 1px),
+        var(--sk-paper-line) calc(var(--sk-line) - 1px),
+        var(--sk-paper-line) var(--sk-line)
+      );
+  }
+
   /* Tear-off calendar header: a cloth-colored strip, two pushpins and a perforated edge */
   .sk-calendar-head {
     position: relative;
@@ -368,7 +401,8 @@
   }
 
   /* Raised tactile button (Finch-style check); presses down on :active */
-  .sk-raised {
+  .sk-raised,
+  .sk-btn-porcelain {
     border-radius: 12px;
     background-color: var(--c-card-pure);
     background-image: linear-gradient(
@@ -383,8 +417,8 @@
       box-shadow 120ms var(--ease-soft),
       background-color 160ms ease;
   }
-  .sk-raised:active:not(:disabled),
-  .sk-raised[aria-pressed='true'] {
+  :is(.sk-raised, .sk-btn-porcelain):active:not(:disabled),
+  :is(.sk-raised, .sk-btn-porcelain)[aria-pressed='true'] {
     transform: translateY(1.5px);
     box-shadow: var(--sk-pressed);
   }
@@ -578,6 +612,37 @@
       ),
       var(--sk-sleeve);
     box-shadow: var(--sk-elevated);
+  }
+}
+
+/* Stitched leather card: set --leather. Light text, one line of thread inside the edge. */
+@layer materials {
+  .sk-wallet-card {
+    --leather: var(--c-primary-btn);
+    position: relative;
+    isolation: isolate;
+    padding: 22px 24px;
+    border-radius: 18px;
+    color: var(--c-on-primary);
+    background-color: var(--leather);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #fff 10%, transparent),
+      transparent 42%,
+      color-mix(in srgb, #000 12%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent),
+      0 2px 0 color-mix(in srgb, var(--leather) 62%, #000),
+      0 14px 22px -14px var(--c-shadow);
+  }
+  .sk-wallet-card::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1.5px dashed color-mix(in srgb, var(--c-on-primary) 42%, transparent);
+    border-radius: 12px;
+    pointer-events: none;
   }
 }
 

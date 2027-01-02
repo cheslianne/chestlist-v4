@@ -80,10 +80,11 @@ chestlist-v4/
 │   └── dart-engine/     # Dart 3 (shelf + shelf_router) AOT integrations & analytics engine
 ├── apps/
 │   ├── api/             # Node 22 Hono v4 gateway & core API
-│   └── web/             # React 19 + Vite 8 + Tailwind v4 + Motion v12 SPA
+│   ├── web/             # React 19 + Vite 8 + Tailwind v4 + Motion v12 SPA
+│   └── web-svelte/      # Svelte 5 client in plain JavaScript, replacing apps/web in phases (ADR-090)
 ├── supabase/migrations/ # Sequential PostgreSQL migrations with RLS & ACID RPCs
 ├── docker/              # Dual-process container supervisor entrypoint
-└── docs/                # Canonical specs, ADRs (ADR-001 through ADR-081), and UAT matrix
+└── docs/                # Canonical specs, ADRs (ADR-001 through ADR-090), and UAT matrix
 ```
 
 **Clean Branching Policy:** Only `main` (production) and `dev` (integration) are permanent branches. All changes land via short-lived `feat/*`, `fix/*`, or `docs/*` branches that squash-merge into `dev` and auto-delete immediately.

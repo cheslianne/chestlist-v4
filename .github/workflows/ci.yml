@@ -63,6 +63,8 @@ jobs:
             npm run test
             npm run test:integration
             npm run build
+            npm run test:web-svelte
+            npm run build:web-svelte
           else
             echo "Node workspaces pending v3 port — skipping until apps/ lands."
           fi

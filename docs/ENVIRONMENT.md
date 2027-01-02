@@ -70,6 +70,7 @@ Every environment variable MUST be documented here and mirrored (with safe place
 | `HUAWEI_CLIENT_ID` | Phase F | — | Huawei AppGallery Connect OAuth client ID |
 | `HUAWEI_CLIENT_SECRET` | Phase F | — | Huawei AppGallery Connect OAuth client secret |
 | `HUAWEI_REDIRECT_URI` | Phase F | — | `<APP_URL>/api/v1/integrations/huawei/callback` |
+| `API_PROXY_TARGET` | Optional, dev only | `http://localhost:3000` | Where the Svelte dev server sends `/api` (`ADR-090`) |
 | `DISABLE_HMR` | Dev/Headless | `false` | Disables Vite HMR/watcher in headless agent runs |
 
 ---
