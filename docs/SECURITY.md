@@ -20,6 +20,7 @@ Security and privacy are foundational product requirements — especially becaus
 1. **PostgreSQL Row-Level Security (RLS):** Enabled on EVERY `public.*` table (`auth.uid() = user_id`) AND the private Supabase Storage bucket (`memories`, scoped to `(storage.foldername(name))[1] = auth.uid()::text`).
 2. **API JWT Verification (Hono):** Every protected `/api/*` route validates the Supabase JWT signature and derives the user id strictly from the verified token.
 3. **Service-Role-Only Tables (Zero Client RLS):** `notes_security`, `notes_unlock_sessions`, `diary_entries`, `health_integrations`, `health_sync_tokens`, `calendar_feeds`, `app_secrets` and `usage_counters` are readable/writable **exclusively** by the API server. There is no `audit_log` or `ai_usage_log` table yet.
+   - **Dart API (`ADR-092`):** every table a person owns is read and written with that person's own JWT, so RLS applies to each query. The service role is kept for the tables above, `push_subscriptions`, `reminder_log`, writes to `reward_events` and `user_inventory`, and calls with no signed-in person. A test replays every recorded route and fails if the service role touches anything else.
 4. **Diary Unlock Gate (`ADR-006`, `R-23`):** Diary entries (strictly separate from unlocked Checklist/Planner and unlocked Bookshelf) require a server-verified scrypt 4-digit PIN, 5-attempt escalating lockout (`60s` → `300s` → `900s`), and 10-minute sliding HttpOnly unlock token.
 
 ---

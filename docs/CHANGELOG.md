@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ## [Unreleased]
 
 ### Added
+- **Dart API, Phase 3A (`ADR-090`, `ADR-092`):** `services/dart-engine` answers Finances, Planner, Habits, Check-ins, Compass, Companion, Reminders, Energy & Cycle, Huawei and Intervals.icu with the same JSON as `apps/api`, and can serve the web app. The calculators are in `packages/chestlist_dart`. It is not live yet; `apps/api` still answers the site.
+- **Database rules for five tables (`ADR-092`):** migration `20270102000100_owner_rls_for_dart_api.sql` lets people reach their own check-ins, workouts, step goal, movement and reminder settings. Apply it before the Dart API takes traffic.
 - **Svelte client, Phase 2B (`ADR-090`):** Energy & Cycle, Keepsakes, Library, Learning and Bucket list work in `apps/web-svelte`, so all eight spaces are real pages and the placeholder is gone. Settings has the four themes, Warm Dark, Discrete, reminders, password, diary PIN, song taste and Spotify. The install banner and service worker are in too. The React app still serves the site.
 - **Less diary text sent out (Svelte client):** an entry goes to the AI service only when you save with mood reading on, or tap Read my entry or Find songs. While you type, the mood is a simple estimate made on your device. The React app also sends it during pauses in typing.
 - **Complete data export (Svelte client):** the JSON file has every year of every space: money, Planner, habits, goals, check-ins, energy, watch data, cycle, Bookshelf, Library, Learning, Bucket list and achievements. Diary entries stay behind the PIN and photo files are not inside. If one part cannot be read, no file is made. `GET /api/v1/export` returns the parts only the server can read.
@@ -17,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ### Fixed
 - **Saved mood notes look saved:** in Mood & Patterns the note stayed in its box with the Save button active, and older notes could not be read anywhere. A saved note now shows as text with Edit, and Your notes lists the last 30 days under the mood calendar.
+- **`npm run dart:test` works on Windows:** it stopped after the first package, and could not start in a long folder path.
 - **Energy battery matches its level (`ADR-085`):** 50% fills half of the battery, where it used to light three of four cells.
 - **One step goal (`ADR-085`):** the Huawei steps ring, goal days and Overview use the daily goal set in Chestlist. Other rings keep their Huawei goals.
 - **Discrete Mode hides debt reminder amounts** on Overview and in notifications.

@@ -76,6 +76,13 @@ tests/
 
 ---
 
+### Dart API against the Node API (`ADR-092`)
+- `packages/chestlist_dart/test/parity_test.dart` runs each calculator on inputs recorded from `packages/domain`.
+- `services/dart-engine/test/route_parity_test.dart` sends recorded requests to the Dart server and compares status and JSON with what `apps/api` answered. Both use an in-memory database built from `supabase/`, so it does not replace a test on a real Supabase project.
+- `api_test.dart` covers sign-in, whose token reaches which table, limits, headers and static files. `security_test.dart` covers encryption, sign-in links and push messages.
+
+---
+
 ## 3. Critical Flow Verification Specs
 
 1. **Cross-User RLS & SPI Isolation (Mandatory CI Gate):** Seed `userA` and `userB` across Finances, Planner (`tasks`, `habits`, `goals`), Energy & Cycle (`daily_energy_logs`, `cycle_logs`), and Keepsakes (`diary_entries`, `memories` bucket). Assert `userA` receives zero rows/access to `userB` AND zero direct access to `notes_security` or `health_integrations`.
