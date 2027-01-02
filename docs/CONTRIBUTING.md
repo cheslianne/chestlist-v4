@@ -9,7 +9,8 @@ Engineering guidelines, workspace layout, and repository rules for `chestlist-v4
 - `services/dart-engine`: Dart 3 (`shelf` + `shelf_router`) AOT service compiled via `dart compile exe`, running on internal loopback (`127.0.0.1:4001`, ~25 MB RAM) inside the single Render Docker container (`ADR-071`).
 - `packages/domain` (`@chestlist/domain`): 100% pure zero-I/O TypeScript calculators, canonical types, and shared Zod API contracts (`strict: true`).
 - `apps/api` (`@chestlist/api`): Node 22 Hono v4 gateway and core API (`/api/health`, `/api/health/ready`, `/api/openapi.json`, `/api/docs`, `/api/v1/*`, plus loopback proxy to `services/dart-engine`).
-- `apps/web` (`@chestlist/web`): React 19 + Vite 8 + Tailwind v4 + `packages/design-system` + Motion v12 + TanStack Query + typed Hono RPC (`hc<AppType>`).
+- `apps/web` (`@chestlist/web`): React 19 + Vite 8 + Tailwind v4 + `packages/design-system` + Motion v12 + TanStack Query + typed Hono RPC (`hc<AppType>`). Live until Phase 4 of `ADR-090`.
+- `apps/web-svelte` (`@chestlist/web-svelte`): Svelte 5 + Vite 8 in plain JavaScript, styled by `packages/design-system` with no utility framework (`ADR-090`). No `.ts` or `.tsx` files. Run it with `npm run dev --workspace=@chestlist/web-svelte` beside `npm run dev`, which serves `/api`.
 
 ## Canonical Sources of Truth
 
@@ -42,6 +43,10 @@ npm run lint
 npm run test
 npm run test:integration
 npm run build
+
+# Svelte app
+npm run test:web-svelte
+npm run build:web-svelte
 ```
 
 Update affected files under `docs/` and `docs/CHANGELOG.md` in the same PR (see `docs/AGENTS.md` §6).

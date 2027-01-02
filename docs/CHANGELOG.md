@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ## [Unreleased]
 
+### Added
+- **Svelte client, Phase 1 (`ADR-090`):** `apps/web-svelte` has the app shell, landing, login and sign-up pages in Svelte 5 and plain JavaScript. It is not live yet; the React app still serves the site.
+- **Named material classes:** `.sk-folio-rail`, `.sk-btn-porcelain`, `.sk-tab-active`, `.sk-medallion`, `.sk-enamel-fill`, `.sk-enamel-badge`, `.sk-wallet-card` and `.sk-lined-paper`.
+
 ### Fixed
 - **Energy battery matches its level (`ADR-085`):** 50% fills half of the battery, where it used to light three of four cells.
 - **One step goal (`ADR-085`):** the Huawei steps ring, goal days and Overview use the daily goal set in Chestlist. Other rings keep their Huawei goals.

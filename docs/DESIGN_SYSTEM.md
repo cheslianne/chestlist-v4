@@ -108,7 +108,7 @@ Warm dark variants for all 4 themes (never pure `#000000`) live under `[data-mod
 | Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom |
 |---|---|---|---|---|
 | `--c-canvas` | `#1B1416` | `#141A13` | `#1B1510` | `#1C1318` |
-| `--c-rail` | `#21181B` | `#192017` | `#211A14` | `#22181D` |
+| `--c-rail` | `#23191C` | `#192017` | `#211A14` | `#22181D` |
 | `--c-card` | `#2A1F22` | `#212B1F` | `#2B221A` | `#2C1F26` |
 | `--c-card-pure` | `#32262A` | `#293526` | `#342A21` | `#35272F` |
 | `--c-soft` | `#3B2D31` | `#324030` | `#40342A` | `#40303A` |
@@ -144,6 +144,12 @@ Clean Skeuomorphism 80/20: the shell and cards stay warm-matte; real-object real
 | `.sk-press`, `--sk-card-lift` | Tappable tiles: lift on hover, press on tap |
 | `.sk-btn`, `--sk-btn-shadow` / `--sk-btn-pressed` | Filled buttons with a 2px thickness that press down |
 | `.sk-enamel` | Glossy enamel for fills, active steps and status pills |
+| `.sk-enamel-fill` | Enamel progress fill in a `.sk-well` track; set `--fill` from 0 to 1 |
+| `.sk-enamel-badge`, `.sk-medallion`, `.sk-folio-rail`, `.sk-btn-porcelain` | The same rules as `.at-badge`, `.at-medallion`, `.at-folio` and `.sk-raised`, named for the Svelte app (ADR-090) |
+| `.sk-tab-active` | Raised porcelain pill behind the picked tab or space |
+| `.sk-wallet-card` | Stitched leather card; set `--leather` to tint it |
+| `.sk-lined-paper` | Ruled page with a margin line; text sits on the 28px lines |
+| `.sk-key` (+ `--lg`, `--block`, `--pill`), `.sk-btn--danger` | Keycap size and label, paired with `.sk-btn` or `.sk-btn-porcelain` |
 | `MoodSticker` + `public/moods/*.webp` | Her bunny sticker per check-in mood; decorative unless `label` is passed (ADR-060) |
 | `.sk-spine` (+ `--empty`, `.sk-spine-plate`, `.sk-spine-label`) | Cloth book spine; set `--spine` to tint it; paper label for the name (ADR-058) |
 | `.sk-lined`, `.sk-washi` | Ruled lines on a textarea that scroll with the text; washi tape strip |

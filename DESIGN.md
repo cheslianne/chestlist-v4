@@ -40,7 +40,7 @@ Themes apply through `[data-theme]` on `<html>`, and Warm Dark adds `[data-mode=
 | Token | Blush & Espresso | Pistachio Cream | Honeybee Amber | Sakura Blossom |
 |---|---|---|---|---|
 | `--c-canvas` | `#1B1416` | `#141A13` | `#1B1510` | `#1C1318` |
-| `--c-rail` | `#21181B` | `#192017` | `#211A14` | `#22181D` |
+| `--c-rail` | `#23191C` | `#192017` | `#211A14` | `#22181D` |
 | `--c-card` | `#2A1F22` | `#212B1F` | `#2B221A` | `#2C1F26` |
 | `--c-card-pure` | `#32262A` | `#293526` | `#342A21` | `#35272F` |
 | `--c-soft` | `#3B2D31` | `#324030` | `#40342A` | `#40303A` |

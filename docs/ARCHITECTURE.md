@@ -146,7 +146,7 @@ chestlist-v4/
 │   │       ├── middleware/      # authJwt.ts (Supabase Bearer JWT verifier)
 │   │       ├── routes/          # openapi.ts (OpenAPI 3.1.0 contract builder)
 │   │       └── services/        # financeStore.ts (InMemory + user-JWT Supabase RPC), gemini.ts, crypto.ts, pin.ts, ...
-│   └── web/                     # @chestlist/web — React 19 + Vite 8 + Tailwind v4 SPA (builds -> root dist/)
+│   ├── web/                     # @chestlist/web — React 19 + Vite 8 + Tailwind v4 SPA (builds -> root dist/)
 │       ├── index.html
 │       ├── vite.config.ts
 │       ├── public/              # PWA icons, manifest.webmanifest, sw.js
@@ -157,6 +157,11 @@ chestlist-v4/
 │           ├── layout/          # AppShell.tsx, VerticalSidebar.tsx, ModuleTabs.tsx, MobileCapsuleDock.tsx
 │           ├── components/      # shadcn/ui (Radix) + Animate UI + shared modals/SVGs
 │           └── views/           # overview/, planner/, energy-cycle/, finances/, keepsakes/, library/, learning/, bucket-list/
+│   └── web-svelte/              # @chestlist/web-svelte — Svelte 5 + Vite 8, plain JavaScript (ADR-090, not deployed yet)
+│       ├── src/lib/             # ui/ (shared parts), shell/, front-door/, state/ (look, route, session, toast), auth.js
+│       ├── src/views/           # LandingView, LoginView, SignUpView, SpaceView
+│       ├── src/styles/          # layout for this app; materials and colors come from packages/design-system
+│       └── tests/               # contrast in all 8 palettes, addresses, login storage, parity with packages/domain
 ├── supabase/migrations/         # Sequential SQL migrations with strict RLS & SECURITY INVOKER RPCs
 └── tests/                       # unit/, integration/, fixtures/
 ```
@@ -167,7 +172,7 @@ chestlist-v4/
 
 1. **`packages/domain/src/` MUST stay 100% pure:** zero imports from React, DOM, `fetch`, `localStorage`, Supabase, Hono, or `apps/api` (enforced via ESLint `no-restricted-imports`).
 2. **`apps/web` imports only types from `@chestlist/api/rpc`** — zero server runtime code enters the browser bundle.
-3. **Private secrets NEVER touch `apps/web/`** (`GEMINI_API_KEY`, `DIARY_ENCRYPTION_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `HUAWEI_CLIENT_SECRET`, `HEALTH_TOKEN_ENCRYPTION_KEY`).
+3. **Private secrets NEVER touch `apps/web/` or `apps/web-svelte/`** (`GEMINI_API_KEY`, `DIARY_ENCRYPTION_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `HUAWEI_CLIENT_SECRET`, `HEALTH_TOKEN_ENCRYPTION_KEY`).
 4. **Diary PIN verification, diary/cycle encryption, and Huawei/Google OAuth token refresh NEVER run in the browser.**
 5. **Images uploaded to Bookshelf or Vision Board MUST be compressed & EXIF-stripped before reaching Storage.**
 

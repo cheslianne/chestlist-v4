@@ -837,3 +837,19 @@ This log is the permanent record of every product and technical decision. Do not
   2. Planning a meal lists Your usual: the titles logged most often under that meal. Tapping one saves it.
   3. Favorites are counted from logged expenses, not starred, so there is nothing to keep up to date.
 - **Consequences:** No migration and no API change. Meals are saved through the existing endpoint, five at a time.
+
+### ADR-090 — Phased Move to Svelte 5, Dart 3 and PL/pgSQL
+- **Date:** 2027-01-02
+- **Status:** Accepted (Extends `ADR-070`, `ADR-071`, `ADR-072`, `ADR-073` and `ADR-082`. Replaces the React and TypeScript parts of `ADR-043` as each phase ships)
+- **Context:** Chestlist runs on React and TypeScript in the browser, Hono and TypeScript on the server, and Dart for analytics. The same rules are written in two languages, and the React app carries a utility framework beside the CSS design system. `ADR-082` already retired the spiral-ring notebook of `ADR-081` for the Boutique Tactile Atelier look (80% clean, 20% skeuomorphic), so the new client starts from that look.
+- **Decision:**
+  1. TypeScript is phased out. New code is written in Svelte 5 with JavaScript (`.svelte`, `.js`), Dart 3, layered CSS or PL/pgSQL. `apps/web-svelte` has no `.ts` or `.tsx` files, and a test checks it.
+  2. The move has phases, and each one ships on its own:
+     - **Phase 1:** `apps/web-svelte` with the shared UI parts, the app shell, and the landing, login and sign-up pages.
+     - **Phase 2:** the 8 spaces move one at a time.
+     - **Phase 3:** API routes and the calculators in `packages/domain` move to the Dart AOT service. Rules that must be atomic move to PL/pgSQL with row-level security.
+     - **Phase 4:** the live site switches to the new client and server, then `apps/web`, `apps/api` and `packages/domain` are removed.
+  3. Until Phase 4 the React app and Hono server stay live. The Render build, start command and health checks do not change, and the Svelte app is not part of the deployed bundle.
+  4. Both clients use the same addresses, accounts, tables and design system. Material classes have one rule each: the `.sk-*` names added here share it with the `.at-*` names the React app uses.
+  5. The Svelte app has no utility framework. Its own CSS holds layout only.
+- **Consequences:** No migration and no API change. Two clients exist for a while, so a change to login, themes or addresses has to be made in both. A new account still gets its profile and first jar when the React app first opens it; that step moves in Phase 2. "Keep me signed in" works in the Svelte app: unticked, the login ends with the tab.
